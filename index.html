@@ -290,6 +290,109 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 .skin-card.on{cursor:pointer}
 @media (max-width:900px){.img-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.img-sliders{grid-template-columns:minmax(0,1fr)}}
+/* ---------- Design dropdowns (vertical accordions) + quick bar ---------- */
+.creator{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding:0}
+.creator .creator-status{margin-top:2px}
+.acc{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden}
+.panel.acc{padding:0}
+.acc[data-open="true"]{border-color:rgba(142,230,58,.45)}
+.acc-head{width:100%;display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 12px;background:transparent;border:0;text-align:left;color:var(--text)}
+.acc-head:hover{background:rgba(255,255,255,.035)}
+.acc-title{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1;text-transform:uppercase;letter-spacing:.04em;font-weight:600;white-space:nowrap}
+.creator-acc .acc-head{min-height:52px;padding:11px 14px}
+.creator-acc .acc-title{font-size:22px}
+.acc-meta{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px}
+.meta-dot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.55);flex:0 0 auto;display:inline-block}
+.acc-chev{flex:0 0 auto;width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--accent);transition:transform .32s ease;background:#0b0f16}
+.acc[data-open="true"]>.acc-head .acc-chev{transform:rotate(180deg)}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s ease}
+.acc[data-open="true"]>.acc-body{grid-template-rows:1fr}
+.acc-inner{overflow:hidden;min-height:0}
+.acc-pad{padding:2px 12px 12px}
+.creator-acc .acc-pad{padding:2px 14px 14px}
+.pin-row .pin-title{display:none}
+.mark-panel .pin-btn{min-height:38px;padding:5px 10px;font-size:14px}
+.shortcut-list{margin:9px 2px 0;line-height:1.9}
+kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:#0b0f16;color:var(--text);font-family:inherit;font-size:11.5px;font-weight:700;line-height:1.5}
+/* quick-access mini toolbar: always visible while designing */
+.mini-bar{position:sticky;top:72px;z-index:35;display:flex;align-items:center;gap:6px;padding:7px 8px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:rgba(21,27,36,.97);box-shadow:0 12px 30px rgba(0,0,0,.42)}
+.mini-label{font-family:"Barlow Condensed",sans-serif;font-size:17px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 4px 0 6px}
+.mini-btn{min-height:42px;min-width:42px;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;display:inline-flex;align-items:center;gap:7px;justify-content:center;color:var(--text)}
+.mini-btn:hover{border-color:var(--accent2)}
+.mini-btn:disabled{opacity:.42;cursor:not-allowed}
+.mini-btn.tool{flex-direction:row;font-size:14.5px}
+.mini-btn.tool.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
+.mini-sep{width:1px;height:27px;background:var(--line);flex:0 0 auto}
+.mini-dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.6);flex:0 0 auto;display:inline-block}
+.mini-colour{font-variant-numeric:tabular-nums}
+.kbd-hint{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.mini-panels{font-size:13.5px;padding:7px 10px}
+/* canvas + preview get the space, and stick while scrolling Design */
+.editor{grid-template-columns:224px minmax(0,1fr) 352px;gap:10px;height:min(880px,calc(100svh - 150px));min-height:540px;position:sticky;top:140px;z-index:4;background:var(--bg);border-radius:14px}
+body.flat-open .editor{position:static}
+.toolbox{gap:8px;padding-right:4px}
+.tool-grid{gap:6px}
+.tool{min-height:46px}
+.swatches{gap:5px;margin-bottom:5px}
+.swatch{height:33px;min-height:33px}
+.colour-panel label.f{margin:7px 0 2px}
+.colour-panel input[type=range]{min-height:28px}
+.stage-tip{margin-top:6px}
+.below-editor{display:block;margin-top:10px}
+.flat-panel .acc-pad{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.flat-panel .preview-canvas{margin:0;width:min(100%,280px)}
+.flat-panel .acc-pad p{flex:1 1 220px;margin:0}
+@media (max-width:1240px){.editor{grid-template-columns:212px minmax(0,1fr) 324px}}
+@media (max-width:1020px){.editor{grid-template-columns:200px minmax(0,1fr) 292px;gap:9px}}
+@media (max-width:1180px){.kbd-hint{display:none}.mini-panels{margin-left:auto}}
+@media (max-width:900px){
+  /* bottom-sheet style accordions + fixed quick bar while in Design */
+  #edit{padding-bottom:84px}
+  .editor{display:flex;flex-direction:column;height:auto;min-height:0;position:static;background:transparent}
+  .toolbox{display:contents}
+  .preview-col{order:1;width:100%}
+  .stage-col{order:2;width:100%}
+  .tools-panel{order:3}.colour-panel{order:4}.mark-panel{order:5}
+  .obj-panel{order:6}.quick-panel{order:7}.recolour-panel{order:8}
+  .preview-col .gl-wrap{height:min(48svh,440px)}
+  .stage-wrap{height:min(620px,64svh)}
+  .acc{border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.32)}
+  .acc-head{position:relative;min-height:56px;padding:18px 14px 10px}
+  .acc-head::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:99px;background:#3d4f6b}
+  .creator-acc .acc-head{padding:18px 14px 10px}
+  .mini-bar{position:fixed;left:10px;right:10px;top:auto;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),10px);margin:0;z-index:45;border-radius:18px;justify-content:space-between;transform:translateY(160%);transition:transform .3s ease}
+  body.mini-on .mini-bar{transform:none}
+  .mini-label,.kbd-hint,.mini-panels,.mini-sep{display:none}
+  .mini-btn{flex:1 1 0;padding:7px 6px}
+  .mini-colour{flex:0 0 auto}
+  #miniColourHex{display:none}
+  .tool-grid{grid-template-columns:repeat(3,1fr)}
+  .swatches{grid-template-columns:repeat(8,1fr)}
+  .swatch{height:38px;min-height:38px}
+}
+@media (max-width:560px){
+  .acc-meta{display:none}
+  .colour-panel .acc-meta{display:inline-flex}
+  .mini-txt{display:none}
+  .swatches{grid-template-columns:repeat(4,1fr)}
+  .flat-panel .preview-canvas{margin:0 auto}
+}
+/* rail headers: keep titles whole, meta only where it carries live state */
+.toolbox .acc-title{font-size:19px;letter-spacing:.02em}
+.toolbox .acc-meta{display:none}
+.toolbox .tools-panel .acc-meta,.toolbox .colour-panel .acc-meta{display:inline-flex;flex:0 0 auto}
+.acc-title{flex:0 1 auto;min-width:0}
+.acc[data-open="false"]>.acc-body{visibility:hidden;transition:grid-template-rows .34s ease,visibility 0s .34s}
+.acc[data-open="true"]>.acc-body{visibility:visible;transition:grid-template-rows .34s ease,visibility 0s}
+@media (max-height:980px) and (min-width:901px){.shortcut-list{display:none}}
+.toolbox .acc-title{white-space:normal;line-height:1.05}
+.acc-title{flex:0 0 auto}
+.below-editor{position:relative;z-index:6}
+.below-editor .acc{box-shadow:0 -10px 28px rgba(0,0,0,.35)}
+@media (max-width:900px){.acc-title{white-space:normal}.creator-acc .acc-title{font-size:20px}}
+@media (prefers-reduced-motion:reduce){
+  .acc-body,.acc-chev,.mini-bar{transition:none}
+}
 </style>
 </head>
 <body>
@@ -355,23 +458,17 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
   </section>
 
   <section id="edit">
-    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Start with a preset, your own uploaded image, or a prompt — or paint the texture yourself. Watch the exact 3D preview.</p></div>
-    <div class="panel creator" id="creatorPanel">
-      <div class="creator-tabs" role="tablist" aria-label="Easy designer">
-        <button class="ctab on" type="button" data-pane="panePresets" role="tab" aria-selected="true">Outfit presets</button>
-        <button class="ctab img-tab" type="button" data-pane="paneImage" role="tab" aria-selected="false">Add image to body part</button>
-        <button class="ctab" type="button" data-pane="panePrompt" role="tab" aria-selected="false">Instant designer — no AI, runs in browser</button>
-        <button class="ctab" type="button" data-pane="paneZones" role="tab" aria-selected="false">Paint by body part</button>
-        <span class="creator-note">No UV knowledge needed — pick a look, watch the 3D preview.</span>
-      </div>
+    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Open a dropdown for presets, your own image, or body-part paint — or paint below. The canvas and 3D preview stay in view while you work.</p></div>
+    <div class="creator" id="creatorPanel" aria-label="Easy designer">
+      
 
-      <div class="creator-pane" id="panePresets">
+      <div class="acc creator-acc" data-acc="presets" data-acc-group="creator" data-pane="panePresets" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-presets-body"><span class="acc-title">Outfit presets</span><span class="acc-meta">start here · one-tap outfits</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-presets-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="panePresets" hidden>
         <div class="preset-grid" id="presetGrid"></div>
-        <p class="small" style="margin:9px 2px 0">One tap dresses the whole skin. The shape stays your skin's real shape — coats, hoods and emblems are painted on. Preset text (gang name etc.) is editable below in <b>Text &amp; logos</b>, and <b>Undo</b> brings the old look back.</p>
-      </div>
+        <p class="small" style="margin:9px 2px 0">One tap dresses the whole skin. The shape stays your skin's real shape — coats, hoods and emblems are painted on. Preset text (gang name etc.) is editable in the <b>Text &amp; logos</b> dropdown, and <b>Undo</b> brings the old look back.</p>
+      </div></div></div></div></div>
 
 
-      <div class="creator-pane" id="paneImage" hidden>
+      <div class="acc creator-acc" data-acc="image" data-acc-group="creator" data-pane="paneImage" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-image-body"><span class="acc-title">Add image to body part</span><span class="acc-meta">your photo on body parts</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-image-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="paneImage" hidden>
         <div class="img-cols">
           <div>
             <label class="f" style="margin-top:0">1 · Your image <span class="small">— stays on your device, no AI</span></label>
@@ -423,13 +520,13 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
               <button class="btn primary" id="imgApply" type="button" disabled>Apply image to selected parts</button>
               <button class="btn" id="imgUndoLayer" type="button" disabled>Remove last applied image</button>
             </div>
-            <p class="small" style="margin:8px 2px 0">Apply as many images as you like, one after another — e.g. a print on <b>Torso front + Arms</b>, then different shoes. <b>Undo</b> (in Tools) also reverses an apply.</p>
+            <p class="small" style="margin:8px 2px 0">Apply as many images as you like, one after another — e.g. a print on <b>Torso front + Arms</b>, then different shoes. <b>Undo</b> (quick bar above the canvas) also reverses an apply.</p>
             <div class="img-layers" id="imgLayers"></div>
           </div>
         </div>
-      </div>
+      </div></div></div></div></div>
 
-      <div class="creator-pane" id="panePrompt" hidden>
+      <div class="acc creator-acc" data-acc="prompt" data-acc-group="creator" data-pane="panePrompt" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-prompt-body"><span class="acc-title">Instant designer</span><span class="acc-meta">describe it in words · no AI</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-prompt-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="panePrompt" hidden>
         <div class="prompt-row">
           <input type="text" id="promptInput" maxlength="140" placeholder="Describe your outfit… e.g. black white pink spider hero" aria-label="Describe your outfit">
           <button class="btn primary" id="promptGo" type="button">Design &amp; apply</button>
@@ -445,9 +542,9 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
           <span class="small">Reference photo stays on your device — we only read its colours.</span>
         </div>
         <p class="small" style="margin:9px 2px 0"><b>Instant designer — no AI, runs in browser</b> (nothing uploaded): it reads your colours, theme, pattern and gang name, then paints the outfit onto your skin's real body parts.</p>
-      </div>
+      </div></div></div></div></div>
 
-      <div class="creator-pane" id="paneZones" hidden>
+      <div class="acc creator-acc" data-acc="zones" data-acc-group="creator" data-pane="paneZones" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-zones-body"><span class="acc-title">Paint by body part</span><span class="acc-meta">one body part at a time</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-zones-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="paneZones" hidden>
         <div class="creator-cols">
           <div>
             <label class="f" style="margin-top:0">1 · Body part <span class="small" id="zoneSource"></span></label>
@@ -472,14 +569,28 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
             <p class="small" style="margin:8px 2px 0">Tip: tap a part on the 3D preview to select it here. Paint lands only on that body part, on this skin's exact shape.</p>
           </div>
         </div>
-      </div>
+      </div></div></div></div></div>
       <div class="status creator-status" id="creatorStatus" aria-live="polite">Pick an outfit preset, add your own image to body parts, describe one in words, or paint body part by body part.</div>
+    </div>
+
+    <div class="mini-bar" id="miniBar" aria-label="Quick tools">
+      <span class="mini-label">Quick</span>
+      <button class="mini-btn tool on" type="button" data-tool="brush" data-mini-tool="brush" title="Brush (B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/></svg>Brush</button>
+      <button class="mini-btn tool" type="button" data-tool="eraser" data-mini-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/></svg>Eraser</button>
+      <span class="mini-sep" aria-hidden="true"></span>
+      <button class="mini-btn" type="button" id="miniUndo" title="Undo (Ctrl+Z)" disabled>&#8617;<span class="mini-txt">Undo</span></button>
+      <button class="mini-btn" type="button" id="miniRedo" title="Redo (Ctrl+Shift+Z)" disabled><span class="mini-txt">Redo</span>&#8618;</button>
+      <span class="mini-sep" aria-hidden="true"></span>
+      <button class="mini-btn mini-colour" type="button" id="miniColour" title="Current colour — open the Colour dropdown"><span class="mini-dot" id="miniColourDot" style="background:#8ee63a"></span><span id="miniColourHex">#8ee63a</span></button>
+      <span class="kbd-hint"><kbd>B</kbd> brush <kbd>E</kbd> eraser <kbd>F</kbd> fill <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span>
+      <button class="mini-btn mini-panels" type="button" data-acc-all="open" title="Open every side panel">Expand panels</button>
+      <button class="mini-btn mini-panels" type="button" data-acc-all="close" title="Collapse side panels to Tools + Colour">Collapse</button>
     </div>
 
     <div class="editor">
       <div class="toolbox">
-        <div class="panel tools-panel">
-          <h3>Tools</h3>
+        <div class="acc panel tools-panel" data-acc="tools" data-open="true">
+          <button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-tools-body"><span class="acc-title">Tools</span><span class="acc-meta"><span id="toolsMeta">Brush</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-tools-body"><div class="acc-inner"><div class="acc-pad">
           <div class="tool-grid" id="toolGrid"></div>
           <div class="toggle-row">
             <label class="toggle"><input type="checkbox" id="mirrorToggle"> Mirror</label>
@@ -490,9 +601,9 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
             <button class="btn" id="undoBtn" type="button">↩ Undo</button>
             <button class="btn" id="redoBtn" type="button">Redo ↪</button>
           </div>
-        </div>
-        <div class="panel colour-panel">
-          <h3>Colour</h3>
+        <p class="small shortcut-list"><kbd>B</kbd> brush · <kbd>E</kbd> eraser · <kbd>F</kbd> fill · <kbd>I</kbd> pick · <kbd>V</kbd> move · <kbd>H</kbd> pan · <kbd>[</kbd><kbd>]</kbd> brush size · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p></div></div></div></div>
+        <div class="acc panel colour-panel" data-acc="colour" data-open="true">
+          <button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-colour-body"><span class="acc-title">Colour</span><span class="acc-meta"><span class="meta-dot" id="colourMetaDot" style="background:#8ee63a"></span><span id="colourMetaText">#8ee63a</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-colour-body"><div class="acc-inner"><div class="acc-pad">
           <div class="swatches" id="swatches"></div>
           <div class="colour-inline"><label for="customColor">Custom colour</label>
           <input type="color" id="customColor" value="#8ee63a"></div>
@@ -500,15 +611,77 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
           <input type="range" id="brushSize" min="2" max="160" value="36">
           <label class="f" for="brushOpacity">Brush strength <output id="brushOpacityOut">100%</output></label>
           <input type="range" id="brushOpacity" min="5" max="100" value="100">
+        </div></div></div></div>
+
+        <div class="acc panel mark-panel" data-acc="mark" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-mark-body"><span class="acc-title">Mark regions</span><span class="acc-meta">pins guide placement</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-mark-body"><div class="acc-inner"><div class="acc-pad">
+          <div class="pin-row" id="pinRow"></div>
+          <p class="small pin-hint" id="pinHint">Pick a region, tap texture to pin it. Drag pins to move. Pins never export.</p>
+        </div></div></div></div>
+        <div class="acc panel obj-panel" id="objPanel" data-acc="text" data-open="false">
+        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-text-body"><span class="acc-title">Text &amp; logos</span><span class="acc-meta"><span id="textMeta">gang name · logos</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-text-body"><div class="acc-inner"><div class="acc-pad">
+        <div class="obj-list" id="objList"><p class="small">Nothing added yet. Open <b>Quick add</b> for gang name, chest text, logo or stripes.</p></div>
+        <div id="objControls" hidden>
+          <label class="f" for="objText">Text</label>
+          <input type="text" id="objText" maxlength="40">
+          <label class="f" for="objFont">Font style</label>
+          <select id="objFont">
+            <option value="'Arial Black',Arial,sans-serif">Bold block</option>
+            <option value="Impact,'Arial Black',sans-serif">Tall impact</option>
+            <option value="Georgia,serif">Classic serif</option>
+            <option value="'Courier New',monospace">Typewriter</option>
+            <option value="Verdana,sans-serif">Clean</option>
+          </select>
+          <label class="f" for="objSize">Size <output id="objSizeOut"></output></label>
+          <input type="range" id="objSize" min="14" max="340" value="90">
+          <label class="f" for="objColor">Text / tint colour</label>
+          <input type="color" id="objColor" value="#ffffff">
+          <label class="f" for="objOutline">Outline colour</label>
+          <input type="color" id="objOutline" value="#000000">
+          <label class="f" for="objOutlineW">Outline thickness <output id="objOutlineWOut"></output></label>
+          <input type="range" id="objOutlineW" min="0" max="24" value="6">
+          <label class="f" for="objRotate">Rotate <output id="objRotateOut"></output></label>
+          <input type="range" id="objRotate" min="-180" max="180" value="0">
+          <label class="f" for="objOpacity">Visibility <output id="objOpacityOut"></output></label>
+          <input type="range" id="objOpacity" min="10" max="100" value="100">
+          <label class="toggle"><input type="checkbox" id="objFlipX"> Mirror horizontally (on for back text — reads correctly from behind)</label>
+          <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> Make white background transparent (logos)</label>
+          <div class="row">
+            <button class="btn" id="objDup" type="button">Duplicate</button>
+            <button class="btn danger" id="objDel" type="button">Delete</button>
+          </div>
         </div>
+      </div></div></div></div>
+        <div class="acc panel quick-panel" data-acc="quick" data-open="false">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-quick-body"><span class="acc-title">Quick add</span><span class="acc-meta">text · logo · stripes</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-quick-body"><div class="acc-inner"><div class="acc-pad">
+      <div class="stack">
+        <button class="btn primary" id="quickImg" type="button">Image on body part</button>
+        <button class="btn" id="addGangText" type="button">Gang name (back)</button>
+        <button class="btn" id="addChestText" type="button">Chest text</button>
+        <label class="btn" for="logoFile">Logo / image</label>
+        <input type="file" id="logoFile" accept="image/*" hidden>
+        <button class="btn" id="addStripes" type="button">Stripes</button>
+      </div>
+      <p class="small">Then tap the texture where it should go.</p>
+    </div></div></div></div>
+        <div class="acc panel recolour-panel" data-acc="recolour" data-open="false">
+        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-recolour-body"><span class="acc-title">Recolour whole skin</span><span class="acc-meta">whole-skin tint</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-recolour-body"><div class="acc-inner"><div class="acc-pad">
+        <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
+        <input type="range" id="adjHue" min="-180" max="180" value="0">
+        <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
+        <input type="range" id="adjSat" min="0" max="220" value="100">
+        <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
+        <input type="range" id="adjBright" min="40" max="170" value="100">
+        <label class="f" for="tintColor">Gang tint colour</label>
+        <input type="color" id="tintColor" value="#7c3aed">
+        <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
+        <input type="range" id="tintStrength" min="0" max="85" value="0">
+        <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
+      </div></div></div></div>
       </div>
 
       <div class="stage-col">
         <div class="hint" id="placeHint"></div>
-        <div class="pin-bar" aria-label="Mark regions">
-          <div class="pin-row" id="pinRow"><span class="pin-title">Mark regions</span></div>
-          <p class="small pin-hint" id="pinHint">Pick a region, tap texture to pin it. Drag pins to move. Pins never export.</p>
-        </div>
+        
         <div class="stage-bar">
           <strong id="canvasLabel">Canvas 1024 × 1024</strong>
           <div class="row">
@@ -565,71 +738,11 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 
     </div>
     <div class="below-editor">
-    <div class="panel quick-panel">
-      <h3>Quick add</h3>
-      <div class="stack">
-        <button class="btn primary" id="quickImg" type="button">Image on body part</button>
-        <button class="btn" id="addGangText" type="button">Gang name (back)</button>
-        <button class="btn" id="addChestText" type="button">Chest text</button>
-        <label class="btn" for="logoFile">Logo / image</label>
-        <input type="file" id="logoFile" accept="image/*" hidden>
-        <button class="btn" id="addStripes" type="button">Stripes</button>
-      </div>
-      <p class="small">Then tap the texture where it should go.</p>
-    </div>
-      <div class="panel obj-panel" id="objPanel">
-        <h3>Text &amp; logos</h3>
-        <div class="obj-list" id="objList"><p class="small">Nothing added yet. Use “Add gang name” or “Add logo”.</p></div>
-        <div id="objControls" hidden>
-          <label class="f" for="objText">Text</label>
-          <input type="text" id="objText" maxlength="40">
-          <label class="f" for="objFont">Font style</label>
-          <select id="objFont">
-            <option value="'Arial Black',Arial,sans-serif">Bold block</option>
-            <option value="Impact,'Arial Black',sans-serif">Tall impact</option>
-            <option value="Georgia,serif">Classic serif</option>
-            <option value="'Courier New',monospace">Typewriter</option>
-            <option value="Verdana,sans-serif">Clean</option>
-          </select>
-          <label class="f" for="objSize">Size <output id="objSizeOut"></output></label>
-          <input type="range" id="objSize" min="14" max="340" value="90">
-          <label class="f" for="objColor">Text / tint colour</label>
-          <input type="color" id="objColor" value="#ffffff">
-          <label class="f" for="objOutline">Outline colour</label>
-          <input type="color" id="objOutline" value="#000000">
-          <label class="f" for="objOutlineW">Outline thickness <output id="objOutlineWOut"></output></label>
-          <input type="range" id="objOutlineW" min="0" max="24" value="6">
-          <label class="f" for="objRotate">Rotate <output id="objRotateOut"></output></label>
-          <input type="range" id="objRotate" min="-180" max="180" value="0">
-          <label class="f" for="objOpacity">Visibility <output id="objOpacityOut"></output></label>
-          <input type="range" id="objOpacity" min="10" max="100" value="100">
-          <label class="toggle"><input type="checkbox" id="objFlipX"> Mirror horizontally (on for back text — reads correctly from behind)</label>
-          <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> Make white background transparent (logos)</label>
-          <div class="row">
-            <button class="btn" id="objDup" type="button">Duplicate</button>
-            <button class="btn danger" id="objDel" type="button">Delete</button>
-          </div>
-        </div>
-      </div>
-      <div class="panel recolour-panel">
-        <h3>Recolour whole skin</h3>
-        <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
-        <input type="range" id="adjHue" min="-180" max="180" value="0">
-        <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
-        <input type="range" id="adjSat" min="0" max="220" value="100">
-        <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
-        <input type="range" id="adjBright" min="40" max="170" value="100">
-        <label class="f" for="tintColor">Gang tint colour</label>
-        <input type="color" id="tintColor" value="#7c3aed">
-        <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
-        <input type="range" id="tintStrength" min="0" max="85" value="0">
-        <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
-      </div>
-      <div class="panel flat-panel">
-        <h3>Flat texture</h3>
+    <div class="acc panel flat-panel" data-acc="flat" data-open="false">
+        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-flat-body"><span class="acc-title">Flat texture</span><span class="acc-meta">exactly what exports</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-flat-body"><div class="acc-inner"><div class="acc-pad">
         <canvas class="preview-canvas" id="previewCanvas" width="512" height="512"></canvas>
         <p class="small">Exactly what exports. Confirm in-game with <b>/stp</b> — you can change it only once.</p>
-      </div>
+      </div></div></div></div>
     </div>
   </section>
 
@@ -683,6 +796,128 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
     </div>
   </div>
 </div>
+
+<script>
+"use strict";
+/* ---------- Design dropdowns: vertical accordions + quick bar ----------
+   Open/closed state is remembered for the whole session (in memory):
+   switching tools, applying presets or scrolling never resets panels.
+   Only Tools + Colour start open; creator dropdowns are exclusive. */
+(function(){
+  var state={}, lastObjId=null;
+  var RAIL=["tools","colour","mark","text","quick","recolour"];
+  var TOOL_LABEL={brush:"Brush",eraser:"Eraser",fill:"Fill",picker:"Pick",move:"Move",hand:"Pan"};
+  function el(id){return document.querySelector('[data-acc="'+id+'"]');}
+  function isOpen(id){var e=el(id);return !!(e&&e.getAttribute("data-open")==="true");}
+  function setOpen(e,open,opts){
+    if(!e)return;
+    opts=opts||{};
+    var id=e.getAttribute("data-acc");
+    if(open&&e.getAttribute("data-acc-group")==="creator"){
+      document.querySelectorAll('[data-acc-group="creator"]').forEach(function(other){
+        if(other!==e&&other.getAttribute("data-open")==="true")setOpen(other,false,{});
+      });
+    }
+    e.setAttribute("data-open",open?"true":"false");
+    state[id]=open;
+    var head=e.querySelector(".acc-head");
+    if(head)head.setAttribute("aria-expanded",open?"true":"false");
+    var paneId=e.getAttribute("data-pane");
+    if(paneId){var pane=document.getElementById(paneId);if(pane)pane.hidden=!open;}
+    if(id==="flat")document.body.classList.toggle("flat-open",open);
+    if(paneId&&typeof window.refreshImgGhost==="function")window.refreshImgGhost();
+    if(open&&opts.scroll)e.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function open(id,opts){setOpen(el(id),true,opts);}
+  function close(id){setOpen(el(id),false,{});}
+  function toggle(id){setOpen(el(id),!isOpen(id),{});}
+
+  document.querySelectorAll(".acc").forEach(function(e){
+    state[e.getAttribute("data-acc")]=e.getAttribute("data-open")==="true";
+    var head=e.querySelector(".acc-head");
+    if(head)head.addEventListener("click",function(){toggle(e.getAttribute("data-acc"));});
+  });
+
+  /* expand / collapse side panels (Collapse returns to Tools + Colour) */
+  document.querySelectorAll("[data-acc-all]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(btn.getAttribute("data-acc-all")==="open"){RAIL.forEach(function(id){open(id);});}
+      else{RAIL.forEach(function(id){if(id==="tools"||id==="colour")open(id);else close(id);});}
+    });
+  });
+
+  /* quick bar */
+  document.querySelectorAll("[data-mini-tool]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(typeof window.setTool==="function")window.setTool(btn.getAttribute("data-mini-tool"));
+    });
+  });
+  var miniUndo=document.getElementById("miniUndo"),miniRedo=document.getElementById("miniRedo");
+  if(miniUndo)miniUndo.addEventListener("click",function(){document.getElementById("undoBtn").click();});
+  if(miniRedo)miniRedo.addEventListener("click",function(){document.getElementById("redoBtn").click();});
+  var miniColour=document.getElementById("miniColour");
+  if(miniColour)miniColour.addEventListener("click",function(){open("colour",{scroll:true});});
+
+  /* mobile: quick bar docks at the bottom only while Design is on screen */
+  var edit=document.getElementById("edit");
+  if(edit&&"IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      document.body.classList.toggle("mini-on",entries[0].isIntersecting);
+    },{rootMargin:"-8% 0px -8% 0px"}).observe(edit);
+  }else{document.body.classList.add("mini-on");}
+
+  /* keyboard shortcuts (never while typing) */
+  document.addEventListener("keydown",function(e){
+    var t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable);
+    if(typing)return;
+    var modal=document.getElementById("exportModal");
+    if(modal&&modal.classList.contains("show"))return;
+    var key=(e.key||"").toLowerCase();
+    if((e.ctrlKey||e.metaKey)&&key==="z"){
+      e.preventDefault();
+      document.getElementById(e.shiftKey?"redoBtn":"undoBtn").click();
+      return;
+    }
+    if((e.ctrlKey||e.metaKey)&&key==="y"){e.preventDefault();document.getElementById("redoBtn").click();return;}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    var map={b:"brush",e:"eraser",f:"fill",i:"picker",v:"move",h:"hand"};
+    if(map[key]&&typeof window.setTool==="function"){window.setTool(map[key]);return;}
+    if(key==="["||key==="]"){
+      var slider=document.getElementById("brushSize");
+      if(slider){
+        slider.value=Math.min(160,Math.max(2,(+slider.value)+(key==="]"?8:-8)));
+        slider.dispatchEvent(new Event("input",{bubbles:true}));
+      }
+    }
+  });
+
+  window.SaurAcc={
+    open:open,close:close,toggle:toggle,isOpen:isOpen,state:state,
+    syncTool:function(t){
+      var meta=document.getElementById("toolsMeta");
+      if(meta)meta.textContent=TOOL_LABEL[t]||t;
+    },
+    syncColour:function(c){
+      var dot=document.getElementById("colourMetaDot"),txt=document.getElementById("colourMetaText");
+      var miniDot=document.getElementById("miniColourDot"),miniHex=document.getElementById("miniColourHex");
+      if(dot)dot.style.background=c;
+      if(txt)txt.textContent=c;
+      if(miniDot)miniDot.style.background=c;
+      if(miniHex)miniHex.textContent=c;
+    },
+    syncUndo:function(undoDisabled,redoDisabled){
+      if(miniUndo)miniUndo.disabled=undoDisabled;
+      if(miniRedo)miniRedo.disabled=redoDisabled;
+    },
+    syncObj:function(id,label){
+      var meta=document.getElementById("textMeta");
+      if(meta)meta.textContent=id?(label||"selected"):"gang name · logos";
+      if(id&&id!==lastObjId)open("text");
+      lastObjId=id||null;
+    }
+  };
+})();
+</script>
 
 <script>
 "use strict";
@@ -919,17 +1154,18 @@ var TOOLS=[
 ];
 TOOLS.forEach(function(t){
   var b=document.createElement("button");b.type="button";b.className="tool"+(t[0]===tool?" on":"");b.dataset.tool=t[0];
+  b.title=t[1]+" ("+({brush:"B",eraser:"E",fill:"F",picker:"I",move:"V",hand:"H"})[t[0]]+")";
   b.innerHTML='<svg viewBox="0 0 24 24">'+t[2]+'</svg>'+t[1];
   b.onclick=function(){setTool(t[0]);};
   $("toolGrid").appendChild(b);
 });
-function setTool(t){tool=t;placing=null;$("placeHint").className="hint";$("hit").classList.remove("placing");document.querySelectorAll(".tool").forEach(function(x){x.classList.toggle("on",x.dataset.tool===t);});updateHitCursor();syncPinUI();}
+function setTool(t){tool=t;placing=null;$("placeHint").className="hint";$("hit").classList.remove("placing");document.querySelectorAll(".tool").forEach(function(x){x.classList.toggle("on",x.dataset.tool===t);});if(window.SaurAcc)SaurAcc.syncTool(t);updateHitCursor();syncPinUI();}
 var PALETTE=["#ffffff","#111111","#8ee63a","#16a34a","#7c3aed","#a78bfa","#facc15","#f59e0b","#ef4444","#991b1b","#2563eb","#22d3ee","#ec4899","#92400e","#d6a05a","#6b7280"];
 PALETTE.forEach(function(c){
   var b=document.createElement("button");b.type="button";b.className="swatch"+(c===color?" on":"");b.style.background=c;b.title=c;b.setAttribute("aria-label","Colour "+c);
   b.onclick=function(){setColor(c);};$("swatches").appendChild(b);
 });
-function setColor(c){color=c;$("customColor").value=c;document.querySelectorAll(".swatch").forEach(function(x){x.classList.toggle("on",x.title.toLowerCase()===c.toLowerCase());});}
+function setColor(c){color=c;$("customColor").value=c;if(window.SaurAcc)SaurAcc.syncColour(c);document.querySelectorAll(".swatch").forEach(function(x){x.classList.toggle("on",x.title.toLowerCase()===c.toLowerCase());});}
 $("customColor").addEventListener("input",function(e){setColor(e.target.value);});
 $("brushSize").addEventListener("input",function(e){$("brushSizeOut").textContent=e.target.value;});
 $("brushOpacity").addEventListener("input",function(e){$("brushOpacityOut").textContent=e.target.value+"%";});
@@ -944,7 +1180,7 @@ function snapshot(){
 }
 function serializeObj(o){var c={};for(var k in o){if(k!=="img")c[k]=o[k];}return c;}
 function pushHistory(snap){undoStack.push(snap||snapshot());if(undoStack.length>24)undoStack.shift();redoStack=[];updateUndo();}
-function updateUndo(){$("undoBtn").disabled=!undoStack.length;$("redoBtn").disabled=!redoStack.length;}
+function updateUndo(){$("undoBtn").disabled=!undoStack.length;$("redoBtn").disabled=!redoStack.length;if(window.SaurAcc)SaurAcc.syncUndo(!undoStack.length,!redoStack.length);}
 function restore(snap){
   var found=SKINS.filter(function(s){return s.id===snap.skinId;})[0];
   if(found)selectSkin(found,{auto:false});
@@ -1062,7 +1298,7 @@ function syncPinUI(){
   var sig=pins.map(function(x){return x.label;}).sort().join(",")+"|"+(selectedPin||"")+"|"+(armed||"");
   if(sig!==pinUiSig){
     pinUiSig=sig;
-    var row=$("pinRow");row.innerHTML='<span class="pin-title">Mark regions</span>';
+    var row=$("pinRow");row.innerHTML='';
     PIN_LABELS.forEach(function(label){
       var placed=pins.some(function(x){return x.label===label;});
       var wrap=document.createElement("span");wrap.className="pin-btn-wrap";
@@ -1168,7 +1404,7 @@ function renderAll(){
 }
 function renderObjList(){
   var list=$("objList");list.innerHTML="";
-  if(!objects.length){list.innerHTML='<p class="small">Nothing added yet. Use “Add gang name” or “Add logo”.</p>';return;}
+  if(!objects.length){list.innerHTML='<p class="small">Nothing added yet. Open <b>Quick add</b> for gang name, chest text, logo or stripes.</p>';return;}
   objects.slice().reverse().forEach(function(o){
     var row=document.createElement("div");row.className="obj-item"+(o.id===selectedId?" on":"");
     var name=document.createElement("button");name.type="button";name.className="grow";
@@ -1183,7 +1419,9 @@ function renderObjList(){
 }
 function selectedObj(){return objects.filter(function(o){return o.id===selectedId;})[0]||null;}
 function syncObjControls(){
-  var o=selectedObj();$("objControls").hidden=!o;if(!o)return;
+  var o=selectedObj();$("objControls").hidden=!o;
+  if(window.SaurAcc)SaurAcc.syncObj(o?o.id:null,o?(o.type==="text"?"Text: "+o.text:"Logo image"):null);
+  if(!o)return;
   $("objText").value=o.type==="text"?o.text:"";$("objText").disabled=o.type!=="text";
   $("objFont").value=o.font||"'Arial Black',Arial,sans-serif";$("objFont").disabled=o.type!=="text";
   var size=o.type==="text"?o.size:o.w;
@@ -1244,7 +1482,7 @@ function startPlacing(kind,label){
   ensureStageVisible();
 }
 function setToolKeepPlacing(){document.querySelectorAll(".tool").forEach(function(x){x.classList.remove("on");});}
-$("addGangText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.11),text:"YOUR GANG",flipX:true},"Tap the middle of the torso-BACK area on your template — your gang name will be placed there. It looks mirrored on the flat texture on purpose: that is what makes it read correctly on the model's back. Then type your real gang name in the Text box on the right.");};
+$("addGangText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.11),text:"YOUR GANG",flipX:true},"Tap the middle of the torso-BACK area on your template — your gang name will be placed there. It looks mirrored on the flat texture on purpose: that is what makes it read correctly on the model's back. Then type your real gang name in the Text &amp; logos dropdown.");};
 $("addChestText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.045),text:"CREW"},"Tap the chest area on your template to place small text there.");};
 $("addStripes").onclick=function(){startPlacing({type:"stripes"},"Tap where the stripes should cross (for example across the chest or back). They use your current colour.");};
 var PIN_LABELS=["Face","Torso front","Torso back","Arm","Legs","Shoes"];
@@ -3557,20 +3795,11 @@ $("quickImg").onclick=function(){
 };
 function renderImgUI(){renderImgZones();renderImgLayers();updateZoneSource();drawImgFramePreview();}
 
-/* creator tabs */
-document.querySelectorAll(".ctab").forEach(function(tab){
-  tab.onclick=function(){
-    document.querySelectorAll(".ctab").forEach(function(t){
-      var on=t===tab;t.classList.toggle("on",on);t.setAttribute("aria-selected",on?"true":"false");
-      $(t.dataset.pane).hidden=!on;
-    });
-    if(typeof refreshImgGhost==="function")refreshImgGhost();
-  };
-});
+/* creator dropdowns: opening one closes the others, state is remembered */
 function showCreatorPane(paneId){
-  document.querySelectorAll(".ctab").forEach(function(t){
-    if(t.dataset.pane===paneId)t.click();
-  });
+  var accId={panePresets:"presets",paneImage:"image",panePrompt:"prompt",paneZones:"zones"}[paneId];
+  if(accId&&window.SaurAcc)SaurAcc.open(accId);
+  if(typeof refreshImgGhost==="function")refreshImgGhost();
 }
 
 /* ---------- tap the 3D preview to pick a body part ---------- */
