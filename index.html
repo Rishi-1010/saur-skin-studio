@@ -718,14 +718,111 @@ body.auth-locked{overflow:hidden}
   .adm-modal{padding:18px}
   .auth-toasts{left:16px;right:16px;max-width:none}
 }
+
+/* ---------- Minimal studio ---------- */
+.wrap{max-width:1520px;padding-top:10px}
+.hero{margin:0 0 8px;align-items:center}
+.hero h1{font-size:clamp(24px,2.6vw,32px)}
+.hero p{display:none}
+.maker-credit{padding:5px 11px;font-size:13px}
+section{margin-top:14px}
+.sec-head{margin-bottom:7px}
+.sec-head h2{font-size:23px}
+.sec-head p{display:none}
+.panel{padding:12px}
+.skin-grid{max-height:264px}
+.template-flex{display:block}
+.drop{padding:12px;gap:8px}
+.drop strong{font-size:17px}
+.texture-fit{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.texture-fit label{color:var(--muted);font-size:13px;font-weight:600}
+.texture-fit select{width:auto;min-height:40px}
+.adv-details{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left}
+.adv-details summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.adv-details .row{margin-top:8px}
+.status{padding:8px 11px;font-size:14px}
+.creator{margin-bottom:8px}
+.creator-status:empty{display:none}
+.creator-status{margin-top:0}
+.img-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.img-mode button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:800}
+.img-mode button.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
+.mini-bar{gap:5px;padding:6px}
+.mini-btn{min-height:40px;padding:6px 9px;font-size:13.5px}
+.mini-zen{margin-left:auto;background:var(--accent);color:#10160a;border-color:var(--accent)}
+.editor{grid-template-columns:208px minmax(0,1fr) 330px}
+.toolbox{gap:8px}
+.acc-head{min-height:44px;padding:7px 11px}
+.acc-title{font-size:18px}
+.swatches{grid-template-columns:repeat(8,1fr);gap:4px}
+.swatch{height:26px;min-height:26px;border-radius:7px}
+.colour-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.colour-row input[type=color]{height:40px}
+.colour-row .hex-input{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;padding:7px 10px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.quick-grid .btn{padding:7px 5px;font-size:13.5px}
+.advanced-inner{display:flex;flex-direction:column;gap:8px}
+.advanced-inner .acc{border-radius:11px}
+.advanced-inner .acc-head{min-height:42px}
+.stage-wrap{position:relative}
+.zen-btn{position:absolute;top:10px;right:10px;z-index:6;min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid rgba(142,230,58,.7);background:rgba(10,14,20,.92);color:#d9f99d;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.zen-btn:hover{background:var(--accent);color:#10160a}
+.stage-bar strong{color:var(--muted);font-size:13px}
+.preview-head h3{font-size:19px}
+.btn.share-btn,.btn.gl-fs-btn{min-height:40px;padding:7px 11px;font-size:14px;box-shadow:none}
+.focus-head{display:none}
+.focus-row{margin-top:9px}
+.focus-row .btn,.view-row .btn{min-height:38px;font-size:13px}
+.gl-status{font-size:13px;max-height:54px}
+.gl-controls-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.gl-controls-foot .gl-status{flex:1 1 180px}
+footer{font-size:12.5px;line-height:1.5;margin-top:22px}
+.grid2{gap:10px}
+/* Zen: canvas + toolbar only */
+body.zen{overflow:hidden}
+body.zen .hero,body.zen .steps-bar,body.zen #pick,body.zen #template,body.zen #export,
+body.zen footer,body.zen #edit>.sec-head,body.zen .creator,body.zen .below-editor,
+body.zen .toolbox,body.zen .preview-col,body.zen .stage-tip{display:none!important}
+body.zen .wrap{max-width:none;padding:8px}
+body.zen #edit{margin:0;padding:0}
+body.zen .editor{display:block;height:auto;min-height:0}
+body.zen .stage-col{height:calc(100dvh - 76px)}
+body.zen .stage-wrap{flex:1 1 auto}
+body.zen .mini-bar{position:sticky;top:0;bottom:auto;transform:none}
+@media (max-width:1240px){.editor{grid-template-columns:196px minmax(0,1fr) 304px}}
+@media (max-width:900px){
+  .editor{display:flex}
+  .mini-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .mini-bar::-webkit-scrollbar{display:none}
+  .mini-btn{flex:0 0 auto}
+  .mini-zen{margin-left:0}
+  body.zen .stage-col{height:calc(100dvh - 70px)}
+  .advanced-panel{order:10}
+  .options-panel{order:5}
+}
+@media (prefers-reduced-motion:reduce){.zen-btn{transition:none}}
+
+
+.advanced-inner .creator-cols{grid-template-columns:minmax(0,1fr)}
+body.zen.show-colour .toolbox{display:block!important;position:fixed;left:10px;top:66px;z-index:70;width:min(230px,calc(100vw - 20px));max-height:calc(100dvh - 86px);overflow-y:auto}
+body.zen.show-colour .toolbox>*{display:none!important}
+body.zen.show-colour .toolbox>.colour-panel{display:block!important}
+@media (max-width:900px){
+  .mini-bar{flex-wrap:wrap;overflow:visible}
+  .mini-btn{flex:1 1 17%}
+  body.zen .mini-bar{position:sticky}
+  body.zen .stage-col{height:calc(100dvh - 118px)}
+}
+.view-row{grid-template-columns:1fr 1fr 44px}
+.focus-row{grid-template-columns:repeat(6,minmax(0,1fr))}
+.view-row #glReset{grid-column:auto}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>Design your <span>skin texture</span> without Photoshop</h1>
-      <p>Pick a skin, design it with presets, images or paint, check the exact 3D preview, export the JPG.</p>
+      <h1>Design your <span>skin</span></h1>
     </div>
     <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
     <div class="user-chip" id="userChip" hidden>
@@ -736,18 +833,18 @@ body.auth-locked{overflow:hidden}
   </div>
   <nav class="steps-bar" aria-label="Steps">
     <a href="#pick"><b>1</b> Skin</a>
-    <a href="#template"><b>2</b> Template</a>
+    <a href="#template"><b>2</b> JPG</a>
     <a href="#edit"><b>3</b> Design</a>
     <a href="#export"><b>4</b> Export</a>
     <span class="steps-skin" id="stepsSkin">ID 105 · Grove Street 1</span>
   </nav>
 
   <section id="pick">
-    <div class="sec-head"><h2><b>1.</b> Pick your skin</h2><p>Search by SAUR skin ID, model, or name (Catalina, Ballas…).</p></div>
+    <div class="sec-head"><h2><b>1.</b> Skin</h2></div>
     <div class="panel">
       <div id="pickerBody">
       <div class="searchrow">
-        <input type="search" id="skinSearch" placeholder="Search ID, model or name… e.g. 298, ballas, catalina" aria-label="Search skins">
+        <input type="search" id="skinSearch" placeholder="Search ID or name…" aria-label="Search skins">
         <div class="chips" id="catChips" role="group" aria-label="Skin categories"></div>
         <p class="search-note" id="skinSearchNote" aria-live="polite"></p>
       </div>
@@ -756,43 +853,37 @@ body.auth-locked{overflow:hidden}
       <div class="selected-bar">
         <div class="sel-text">Selected: <strong id="selLabel">—</strong> <span class="small" id="selSub"></span></div>
         <button class="btn" id="togglePicker" type="button" aria-expanded="true">Hide skins</button>
-        <a class="btn cyan" id="prinesideLink" target="_blank" rel="noopener" href="https://dev.prineside.com/en/gtasa_samp_game_texture/">Prineside template ↗</a>
+
       </div>
-      <div class="no-skin-prompt" id="noSkinPrompt" hidden><b>No skin selected.</b> Pick a skin above to open the template, designer and exact 3D preview. Tip: tapping the selected skin again deselects it.</div>
+      <div class="no-skin-prompt" id="noSkinPrompt" hidden><b>Pick a skin.</b></div>
     </div>
   </section>
 
   <section id="template">
-    <div class="sec-head"><h2><b>2.</b> Exact model, template &amp; skin JPG</h2><p>Your skin's real model + template load automatically. Already have a ready skin texture JPG? Upload it here — it goes straight on the exact model.</p></div>
+    <div class="sec-head"><h2><b>2.</b> Skin JPG</h2></div>
     <div class="panel template-flex">
-      <div class="how">
-        <ol class="flow">
-          <li>Pick an <b>“Exact 3D”</b> skin — real model in the preview, original texture as your canvas.</li>
-          <li>Have a <b>ready-made skin texture</b> (a JPG/PNG sheet with the face, top, arms and legs laid out)? Upload it below: it replaces the canvas, wraps live on the exact 3D model, and you can still paint, add text and export it.</li>
-          <li>Paint the flat texture; the 3D model updates instantly, exactly as in-game.</li>
-          <li>CJ (ID 0): his head, vest, hands, jeans and sneakers load as separate parts and merge into one exact preview; paint each labelled section of his composite sheet.</li>
-        </ol>
-        <div class="status" id="templateStatus">Loading your skin's exact model and template…</div>
-      </div>
       <div class="drop" id="dropZone">
-        <strong>Upload skin JPG / texture — or drop files here</strong>
-        <p>Drop a ready <b>skin texture JPG/PNG/WebP</b>, a template image, or a custom model. Custom model? Drop its <b>.dff + .txd together</b>, or its <b>.dff + skin JPG together</b> — the model is auto-uprighted and your texture wraps on it live.</p>
+        <strong>Drop skin JPG here</strong>
+        <div class="status" id="templateStatus">Loading…</div>
         <div class="row" style="justify-content:center">
-          <label class="btn primary texture-upload" for="templateFile">Upload skin JPG / texture</label>
-          <label class="btn" for="pairFile">Upload .dff + .txd / JPG together</label>
-          <label class="btn" for="dffFile">Upload .dff only</label>
-          <label class="btn" for="txdFile">Upload .txd only</label>
-          <button class="btn" id="blankBtn" type="button">Blank guide</button>
+          <label class="btn primary texture-upload" for="templateFile">Upload JPG</label>
+          <button class="btn" id="blankBtn" type="button">Blank</button>
         </div>
         <div class="texture-fit">
-          <label for="textureFitMode">If your texture's shape differs from the skin canvas</label>
+          <label for="textureFitMode">Fit</label>
           <select id="textureFitMode">
-            <option value="stretch" selected>Stretch to skin — best for ready skin textures</option>
-            <option value="fit">Fit whole image — bars may show on the model</option>
-            <option value="crop">Crop to fill — edges may be cut off</option>
+            <option value="stretch" selected>Stretch</option>
+            <option value="fit">Fit whole</option>
+            <option value="crop">Crop</option>
           </select>
         </div>
-        <p class="accept-note">Accepts <b>.jpg, .jpeg, .png and .webp</b> at any size — resized to the skin canvas (never over 1024×1024), model kept. Drag &amp; drop works here, on the canvas and on the 3D preview.</p>
+        <details class="adv-details"><summary>Advanced · custom model (.dff / .txd)</summary>
+          <div class="row">
+            <label class="btn" for="pairFile">.dff + .txd / JPG</label>
+            <label class="btn" for="dffFile">.dff only</label>
+            <label class="btn" for="txdFile">.txd only</label>
+          </div>
+        </details>
         <input type="file" id="pairFile" accept=".dff,.txd,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
         <input type="file" id="dffFile" accept=".dff,.txd,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
         <input type="file" id="txdFile" accept=".txd,.dff,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
@@ -801,49 +892,40 @@ body.auth-locked{overflow:hidden}
       <div class="custom-bar" id="customBar" hidden>
         <div id="customBarText" aria-live="polite"></div>
         <div class="row">
-          <label class="btn primary" for="templateFile" id="customTextureBtn">Upload skin JPG / texture</label>
-          <label class="btn" for="txdFile" id="customTxdBtn">Upload matching .txd</label>
-          <label class="btn" for="dffFile" id="customDffBtn" hidden>Upload matching .dff</label>
-          <button class="btn" id="customBackBtn" type="button">Back to skin model</button>
+          <label class="btn primary" for="templateFile" id="customTextureBtn">Upload JPG</label>
+          <label class="btn" for="txdFile" id="customTxdBtn">Upload .txd</label>
+          <label class="btn" for="dffFile" id="customDffBtn" hidden>Upload .dff</label>
+          <button class="btn" id="customBackBtn" type="button">Back</button>
         </div>
       </div>
     </div>
   </section>
 
   <section id="edit">
-    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Presets, images and body-part paint are in the dropdowns. Canvas + 3D preview are right below.</p></div>
+    <div class="sec-head"><h2><b>3.</b> Design</h2></div>
     <div class="creator" id="creatorPanel" aria-label="Easy design tools">
       
 
-      <div class="acc creator-acc" data-acc="presets" data-acc-group="creator" data-pane="panePresets" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-presets-body"><span class="acc-title">Outfit presets</span><span class="acc-meta">start here · one-tap outfits</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-presets-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="panePresets" hidden>
-        <div class="preset-grid" id="presetGrid"></div>
-        <p class="small" style="margin:9px 2px 0">One tap dresses the whole skin. The shape stays your skin's real shape — coats, hoods and emblems are painted on. Preset text (gang name etc.) is editable in the <b>Text &amp; images</b> dropdown, and <b>Undo</b> brings the old look back.</p>
-      </div></div></div></div></div>
-
-
-      <div class="acc creator-acc" data-acc="freeimage" data-acc-group="creator" data-pane="paneFreeImage" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-freeimage-body"><span class="acc-title">Put image anywhere</span><span class="acc-meta">drag it · resize it · turn it</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-freeimage-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="paneFreeImage" hidden>
-        <p class="small" style="margin:2px 2px 0;font-size:14.5px">Add any picture and place it <b>exactly where you want</b> on the skin — chest, back, sleeve, anywhere. It does not have to fill a whole body part.</p>
+      <div class="acc creator-acc" data-acc="image" data-acc-group="creator" data-pane="paneImage" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-image-body"><span class="acc-title">Image</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-image-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="paneImage" hidden>
+        <div class="img-mode" role="group" aria-label="Image placement">
+          <button type="button" id="imgModeAny" class="on" aria-pressed="true">Anywhere</button>
+          <button type="button" id="imgModePart" aria-pressed="false">Body part</button>
+        </div>
+        <div id="imgAnyPane">
         <div class="row" style="margin-top:10px">
-          <label class="btn primary" for="freeImgFile" style="flex:1 1 220px;min-height:50px;font-size:16px">＋ Add image anywhere</label>
-          <button class="btn" id="freeFlatten" type="button" disabled>Fix selected image in place</button>
-          <button class="btn danger" id="freeDelete" type="button" disabled>Delete selected image</button>
+          <label class="btn primary" for="freeImgFile" style="flex:1 1 220px;min-height:50px;font-size:16px">＋ Add image</label>
+          <button class="btn" id="freeFlatten" type="button" disabled title="Paint it onto the skin">Fix in place</button>
+          <button class="btn danger" id="freeDelete" type="button" disabled>Delete</button>
         </div>
         <input type="file" id="freeImgFile" accept="image/*" hidden>
-        <div class="free-steps">
-          <div class="free-step"><span class="step-num">1</span><b>Add your image</b>It appears on the texture below, in the middle.</div>
-          <div class="free-step"><span class="step-num">2</span><b>Drag, resize, turn</b>Drag the image to move it. Drag a corner to make it bigger or smaller. Drag the round handle on top to turn it. Size, turn and see-through sliders are in <b>Text &amp; images</b>.</div>
-          <div class="free-step"><span class="step-num">3</span><b>Fix it in place (optional)</b>Tap <b>Fix selected image in place</b> to paint it onto the skin for good. Or just leave it movable — it still exports.</div>
-        </div>
-        <p class="small" id="freeImgStatus" style="margin:9px 2px 0" aria-live="polite">No image added yet. Your image stays on your device.</p>
-      </div></div></div></div></div>
-
-      <div class="acc creator-acc" data-acc="image" data-acc-group="creator" data-pane="paneImage" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-image-body"><span class="acc-title">Add image to body part</span><span class="acc-meta">your photo on body parts</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-image-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="paneImage" hidden>
+        <p class="small" id="freeImgStatus" style="margin:9px 2px 0" aria-live="polite">Drag to move · corner to resize · top handle to turn.</p></div>
+        <div id="imgPartPane" hidden>
         <div class="img-cols">
           <div>
-            <label class="f" style="margin-top:0">1 · Your image <span class="small">— stays on your device, no AI</span></label>
+            <label class="f" style="margin-top:0">Image</label>
             <div class="img-drop" id="imgDrop">
               <img class="img-thumb" id="imgThumb" alt="Your uploaded image" hidden>
-              <p id="imgDropText"><b>Drop an image here</b> — an outfit photo, a print, a picture, anything.<br>Then choose which body parts it goes on.</p>
+              <p id="imgDropText"><b>Drop image</b></p>
               <div class="img-meta" id="imgMeta" hidden></div>
               <div class="row" style="justify-content:center">
                 <label class="btn primary" for="imgFile" id="imgFileLabel">Upload image</label>
@@ -851,138 +933,94 @@ body.auth-locked{overflow:hidden}
               </div>
               <input type="file" id="imgFile" accept="image/*" hidden>
             </div>
-            <label class="f">Placement preview <span class="small">(each selected part gets this framing)</span></label>
+            <label class="f">Preview</label>
             <canvas class="img-frame" id="imgFrame" width="400" height="300" aria-label="Preview of how your image is framed on a body part"></canvas>
             <div class="toggle-row">
-              <label class="toggle"><input type="checkbox" id="imgPreviewOn" checked> Live preview on texture &amp; 3D</label>
+              <label class="toggle"><input type="checkbox" id="imgPreviewOn" checked> Live preview</label>
             </div>
-            <p class="small" style="margin:4px 2px 0">Preview is not baked in until you tap <b>Apply image</b>. Torso-back images are auto-mirrored so they read correctly from behind.</p>
           </div>
           <div>
-            <label class="f" style="margin-top:0">2 · Put it on <span class="small" id="imgZoneSource"></span> <span class="small">— tap as many as you like</span></label>
+            <label class="f" style="margin-top:0">Body part <span class="small" id="imgZoneSource"></span></label>
             <div class="zone-row" id="imgZoneRow"></div>
-            <label class="f">3 · How it fits each part</label>
+            <label class="f">Fit</label>
             <div class="pattern-chips" id="imgFitRow">
-              <button type="button" data-fit="cover" class="on" aria-pressed="true">Fill zone (crop)</button>
-              <button type="button" data-fit="contain" aria-pressed="false">Fit inside (whole image)</button>
-              <button type="button" data-fit="stretch" aria-pressed="false">Stretch to zone</button>
+              <button type="button" data-fit="cover" class="on" aria-pressed="true">Fill</button>
+              <button type="button" data-fit="contain" aria-pressed="false">Fit inside</button>
+              <button type="button" data-fit="stretch" aria-pressed="false">Stretch</button>
             </div>
             <div class="img-sliders">
               <div><label class="f" for="imgZoom">Zoom <output id="imgZoomOut">100%</output></label>
               <input type="range" id="imgZoom" min="40" max="300" value="100"></div>
               <div><label class="f" for="imgOpacity">Opacity <output id="imgOpacityOut">100%</output></label>
               <input type="range" id="imgOpacity" min="10" max="100" value="100"></div>
-              <div><label class="f" for="imgMoveX">Move left / right <output id="imgMoveXOut">0</output></label>
+              <div><label class="f" for="imgMoveX">Left / right <output id="imgMoveXOut">0</output></label>
               <input type="range" id="imgMoveX" min="-80" max="80" value="0"></div>
-              <div><label class="f" for="imgMoveY">Move up / down <output id="imgMoveYOut">0</output></label>
+              <div><label class="f" for="imgMoveY">Up / down <output id="imgMoveYOut">0</output></label>
               <input type="range" id="imgMoveY" min="-80" max="80" value="0"></div>
               <div><label class="f" for="imgRotate">Rotate <output id="imgRotateOut">0°</output></label>
               <input type="range" id="imgRotate" min="-180" max="180" value="0"></div>
-              <div style="display:flex;align-items:end;padding-bottom:6px"><button class="btn" id="imgResetPos" type="button" style="width:100%">Reset position</button></div>
+              <div style="display:flex;align-items:end;padding-bottom:6px"><button class="btn" id="imgResetPos" type="button" style="width:100%">Reset</button></div>
             </div>
             <div class="toggle-row">
-              <label class="toggle"><input type="checkbox" id="imgKeepFace"> Keep the face (Head)</label>
-              <label class="toggle"><input type="checkbox" id="imgShading"> Keep folds &amp; shading</label>
-              <label class="toggle"><input type="checkbox" id="imgMirror"> Mirror image</label>
+              <label class="toggle"><input type="checkbox" id="imgKeepFace"> Keep face</label>
+              <label class="toggle"><input type="checkbox" id="imgShading"> Shading</label>
+              <label class="toggle"><input type="checkbox" id="imgMirror"> Mirror</label>
             </div>
             <div class="row" style="margin-top:8px">
-              <button class="btn primary" id="imgApply" type="button" disabled>Apply image to selected parts</button>
-              <button class="btn" id="imgUndoLayer" type="button" disabled>Remove last applied image</button>
+              <button class="btn primary" id="imgApply" type="button" disabled>Apply</button>
+              <button class="btn" id="imgUndoLayer" type="button" disabled>Remove last</button>
             </div>
-            <p class="small" style="margin:8px 2px 0">Apply as many images as you like, one after another — e.g. a print on <b>Torso front + Arms</b>, then different shoes. <b>Undo</b> (quick bar above the canvas) also reverses an apply.</p>
             <div class="img-layers" id="imgLayers"></div>
           </div>
         </div>
+        </div>
       </div></div></div></div></div>
 
-      <div class="acc creator-acc" data-acc="prompt" data-acc-group="creator" data-pane="panePrompt" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-prompt-body"><span class="acc-title">Describe your outfit</span><span class="acc-meta">describe it in words · no AI</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-prompt-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="panePrompt" hidden>
-        <div class="prompt-row">
-          <input type="text" id="promptInput" maxlength="140" placeholder="Describe your outfit… e.g. black white pink spider hero" aria-label="Describe your outfit">
-          <button class="btn primary" id="promptGo" type="button">Design &amp; apply</button>
-          <button class="btn" id="promptVariation" type="button" disabled>Variation</button>
-        </div>
-        <div class="example-chips" id="exampleChips" aria-label="Example prompts"></div>
-        <div class="understood" id="understood" aria-live="polite"></div>
-        <div class="prompt-row" style="margin-top:11px;align-items:center">
-          <label class="btn" for="refFile">Use colours from a photo</label>
-          <input type="file" id="refFile" accept="image/*" hidden>
-          <span class="palette-swatches" id="refPalette"></span>
-          <span class="small">Reference photo stays on your device — we only read its colours.</span>
-        </div>
-        <p class="small" style="margin:9px 2px 0"><b>Describe it in words — no AI, runs in browser</b> (nothing uploaded): it reads your colours, theme, pattern and gang name, then paints the outfit onto your skin's real body parts.</p>
-      </div></div></div></div></div>
-
-      <div class="acc creator-acc" data-acc="zones" data-acc-group="creator" data-pane="paneZones" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-zones-body"><span class="acc-title">Paint by body part</span><span class="acc-meta">one body part at a time</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-zones-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="paneZones" hidden>
-        <div class="creator-cols">
-          <div>
-            <label class="f" style="margin-top:0">1 · Body part <span class="small" id="zoneSource"></span></label>
-            <div class="zone-row" id="zoneRow"></div>
-            <label class="f">2 · Pattern</label>
-            <div class="pattern-chips" id="patternChips"></div>
-          </div>
-          <div>
-            <div class="zone-colours">
-              <div class="zc"><label class="f" for="zoneColor1" style="margin-top:0">Main colour</label><input type="color" id="zoneColor1" value="#7c3aed"></div>
-              <div class="zc"><label class="f" for="zoneColor2" style="margin-top:0">Second colour</label><input type="color" id="zoneColor2" value="#ffffff"></div>
-            </div>
-            <div class="toggle-row">
-              <label class="toggle"><input type="checkbox" id="preserveFace" checked> Keep the face</label>
-              <label class="toggle"><input type="checkbox" id="preserveShading" checked> Keep folds &amp; shading</label>
-              <label class="toggle"><input type="checkbox" id="tapPaint"> Tap 3D part to paint it</label>
-            </div>
-            <div class="row" style="margin-top:6px">
-              <button class="btn primary" id="zoneApply" type="button">Paint this part</button>
-              <button class="btn danger" id="clearPaint" type="button">Clear paint layer</button>
-            </div>
-            <p class="small" style="margin:8px 2px 0">Tip: tap a part on the 3D preview to select it here. Paint lands only on that body part, on this skin's exact shape.</p>
-          </div>
-        </div>
-      </div></div></div></div></div>
-      <div class="status creator-status" id="creatorStatus" aria-live="polite">Start with an outfit preset, or use Lasso / Image / History in the quick bar.</div>
+      <div class="status creator-status" id="creatorStatus" aria-live="polite"></div>
     </div>
 
 
-    <div class="mini-bar" id="miniBar" aria-label="Quick tools">
-      <span class="mini-label">Quick</span>
-      <button class="mini-btn tool on" type="button" data-tool="brush" data-mini-tool="brush" title="Brush (B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/></svg>Brush</button>
-      <button class="mini-btn tool" type="button" data-tool="eraser" data-mini-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/></svg>Eraser</button>
-      <button class="mini-btn tool new-tool" type="button" data-tool="lasso" data-mini-tool="lasso" title="Lasso select area (L) — click points around an area, straight lines join them"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z" stroke-dasharray="3.5 3"/><path d="M12 17v4"/><circle cx="12" cy="21" r="1" fill="currentColor"/></svg><span class="mini-txt">Lasso</span></button>
-      <button class="mini-btn new-tool" type="button" id="miniImage" title="Put an image anywhere on the skin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg><span class="mini-txt">Image</span></button>
-      <button class="mini-btn new-tool" type="button" id="miniHistory" title="History — jump back to any earlier step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span class="mini-txt">History</span></button>
+    <div class="mini-bar" id="miniBar" aria-label="Tools">
+      <button class="mini-btn tool on" type="button" data-tool="brush" data-mini-tool="brush" title="Brush (B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/></svg><span class="mini-txt">Brush</span></button>
+      <button class="mini-btn tool" type="button" data-tool="eraser" data-mini-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/></svg><span class="mini-txt">Eraser</span></button>
+      <button class="mini-btn tool" type="button" data-tool="lasso" data-mini-tool="lasso" title="Lasso (L)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z" stroke-dasharray="3.5 3"/><path d="M12 17v4"/></svg><span class="mini-txt">Lasso</span></button>
+      <button class="mini-btn tool" type="button" data-tool="fill" data-mini-tool="fill" title="Fill (F)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l6-6 7 7-6 6z"/><path d="M5 21h14"/><path d="M19 15c1 1.4 1 2.6 0 3.4C18 17.6 18 16.4 19 15z"/></svg><span class="mini-txt">Fill</span></button>
+      <button class="mini-btn tool" type="button" data-tool="picker" data-mini-tool="picker" title="Pick colour (I)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8H6v-6z"/><path d="M12 6l6 6"/></svg><span class="mini-txt">Pick</span></button>
+      <button class="mini-btn tool" type="button" data-tool="move" data-mini-tool="move" title="Move (V)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9 3 12l3 3M18 9l3 3-3 3"/></svg><span class="mini-txt">Move</span></button>
+      <button class="mini-btn tool" type="button" data-tool="hand" data-mini-tool="hand" title="Pan (H)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5V5a1.5 1.5 0 0 1 3 0v6V6a1.5 1.5 0 0 1 3 0v7c0 4-3 7-7 7s-6-2-8-6l-1-3c-.3-1.4 1.6-2.2 2.5-1L8 12z"/></svg><span class="mini-txt">Pan</span></button>
       <span class="mini-sep" aria-hidden="true"></span>
-      <button class="mini-btn" type="button" id="miniUndo" title="Undo (Ctrl+Z)" disabled>&#8617;<span class="mini-txt">Undo</span></button>
-      <button class="mini-btn" type="button" id="miniRedo" title="Redo (Ctrl+Shift+Z)" disabled><span class="mini-txt">Redo</span>&#8618;</button>
-      <span class="mini-sep" aria-hidden="true"></span>
-      <button class="mini-btn mini-colour" type="button" id="miniColour" title="Current colour — open the Colour dropdown"><span class="mini-dot" id="miniColourDot" style="background:#8ee63a"></span><span id="miniColourHex">#8ee63a</span></button>
+      <button class="mini-btn" type="button" id="miniImage" title="Add image"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg><span class="mini-txt">Image</span></button>
+      <button class="mini-btn" type="button" id="undoBtn" title="Undo (Ctrl+Z)" disabled>&#8617;<span class="mini-txt">Undo</span></button>
+      <button class="mini-btn" type="button" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled><span class="mini-txt">Redo</span>&#8618;</button>
+      <button class="mini-btn mini-colour" type="button" id="miniColour" title="Colour"><span class="mini-dot" id="miniColourDot" style="background:#8ee63a"></span></button>
+      <button class="mini-btn mini-zen" type="button" id="zenBtn" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; <span class="mini-txt">Full screen</span></button>
     </div>
 
     <div class="editor">
       <div class="toolbox">
-        <div class="acc panel tools-panel" data-acc="tools" data-open="true">
-          <button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-tools-body"><span class="acc-title">Tools</span><span class="acc-meta"><span id="toolsMeta">Brush</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-tools-body"><div class="acc-inner"><div class="acc-pad">
-          <div class="tool-grid" id="toolGrid"></div>
+        <div class="acc panel tools-panel options-panel" data-acc="tools" data-open="false">
+          <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-tools-body"><span class="acc-title">Options</span><span class="acc-meta"><span id="toolsMeta">Brush</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-tools-body"><div class="acc-inner"><div class="acc-pad">
           <div class="sel-box" id="selBox" hidden>
-            <h4>Lasso select area</h4>
+            <h4>Lasso</h4>
             <div class="sel-modes" role="group" aria-label="Lasso type">
-              <button type="button" id="selModePoly" class="on" aria-pressed="true">Straight lines<small>polygonal · click points</small></button>
-              <button type="button" id="selModeFree" aria-pressed="false">Freehand<small>draw a loop</small></button>
+              <button type="button" id="selModePoly" class="on" aria-pressed="true">Straight lines</button>
+              <button type="button" id="selModeFree" aria-pressed="false">Freehand</button>
             </div>
-            <p class="small" id="selHint">Tap <b>Lasso</b> above, then click around any part of the texture to place points — straight lines join them.</p>
+            <p class="small" id="selHint">Click around an area.</p>
             <div class="sel-poly-actions" id="selPolyActions" hidden>
               <button class="btn primary sel-close" id="selCloseShape" type="button" disabled>Close shape ✓</button>
               <button class="btn" id="selUndoPoint" type="button">Undo point</button>
               <button class="btn danger" id="selCancelShape" type="button">Cancel</button>
             </div>
             <div class="sel-actions">
-              <button class="btn primary" id="selFill" type="button" disabled>Fill with colour</button>
+              <button class="btn primary" id="selFill" type="button" disabled>Fill</button>
               <button class="btn" id="selErase" type="button" disabled>Erase inside</button>
               <label class="btn" for="selImgFile" id="selImgLabel" aria-disabled="true">Image inside</label>
-              <button class="btn danger" id="selClear" type="button" disabled>Clear selection</button>
+              <button class="btn danger" id="selClear" type="button" disabled>Clear</button>
             </div>
             <div class="sel-feather">
-              <label for="selFeather">Soft edge (feather) <output id="selFeatherOut">0 px · sharp</output></label>
+              <label for="selFeather">Soft edge <output id="selFeatherOut">0 px · sharp</output></label>
               <input type="range" id="selFeather" min="0" max="20" step="1" value="0" aria-label="Selection soft edge in pixels">
-              <p class="small" style="margin:0">Blurs the edge when you fill, erase or put an image inside. 0 is a sharp Photoshop-style cut.</p>
             </div>
             <input type="file" id="selImgFile" accept="image/*" hidden disabled>
           </div>
@@ -991,53 +1029,35 @@ body.auth-locked{overflow:hidden}
             <label class="toggle"><input type="checkbox" id="gridToggle"> Grid</label>
             <label class="toggle"><input type="checkbox" id="pinsToggle" checked> Pins</label>
           </div>
-          <div class="row">
-            <button class="btn" id="undoBtn" type="button">↩ Undo</button>
-            <button class="btn" id="redoBtn" type="button">Redo ↪</button>
-          </div>
-        <p class="small shortcut-list"><kbd>L</kbd> lasso · <kbd>B</kbd> brush · <kbd>E</kbd> eraser · <kbd>F</kbd> fill · <kbd>I</kbd> pick · <kbd>V</kbd> move · <kbd>H</kbd> pan · <kbd>Enter</kbd> close lasso · <kbd>Backspace</kbd> undo lasso point · <kbd>Esc</kbd> cancel / clear selection · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p></div></div></div></div>
+</div></div></div></div>
         <div class="acc panel colour-panel" data-acc="colour" data-open="true">
           <button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-colour-body"><span class="acc-title">Colour</span><span class="acc-meta"><span class="meta-dot" id="colourMetaDot" style="background:#8ee63a"></span><span id="colourMetaText">#8ee63a</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-colour-body"><div class="acc-inner"><div class="acc-pad">
           <div class="swatches" id="swatches"></div>
-          <div class="colour-inline"><label for="customColor">Custom colour</label>
-          <input type="color" id="customColor" value="#8ee63a"></div>
-          <div class="colour-inline" style="margin-top:7px"><label for="customHex">Hex code</label>
+          <div class="colour-row">
+          <input type="color" id="customColor" value="#8ee63a" aria-label="Custom colour">
           <input type="text" class="hex-input" id="customHex" value="#8ee63a" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour code, for example #8ee63a"></div>
-          <label class="f" for="brushSize">Brush size <output id="brushSizeOut">36</output></label>
+          <label class="f" for="brushSize">Size <output id="brushSizeOut">36</output></label>
           <input type="range" id="brushSize" min="2" max="160" value="36">
-          <label class="f" for="brushOpacity">Brush strength <output id="brushOpacityOut">100%</output></label>
+          <label class="f" for="brushOpacity">Strength <output id="brushOpacityOut">100%</output></label>
           <input type="range" id="brushOpacity" min="5" max="100" value="100">
         </div></div></div></div>
 
-        <div class="acc panel recolour-panel" data-acc="recolour" data-open="false">
-        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-recolour-body"><span class="acc-title">Recolour skin</span><span class="acc-meta">whole-skin tint</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-recolour-body"><div class="acc-inner"><div class="acc-pad">
-        <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
-        <input type="range" id="adjHue" min="-180" max="180" value="0">
-        <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
-        <input type="range" id="adjSat" min="0" max="220" value="100">
-        <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
-        <input type="range" id="adjBright" min="40" max="170" value="100">
-        <label class="f" for="tintColor">Gang tint colour</label>
-        <input type="color" id="tintColor" value="#7c3aed">
-        <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
-        <input type="range" id="tintStrength" min="0" max="85" value="0">
-        <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
-      </div></div></div></div>
-        <div class="acc panel history-panel" data-acc="history" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-history-body"><span class="acc-title">History</span><span class="acc-meta"><span id="historyMeta">1 step</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-history-body"><div class="acc-inner"><div class="acc-pad">
-          <p class="small" style="margin:2px 2px 9px">Every change is saved here. <b>Tap any step</b> to jump back or forward — Undo and Redo move one step at a time.</p>
-          <div class="history-list" id="historyList" aria-label="Design history steps"></div>
-        </div></div></div></div>
-        <div class="acc panel mark-panel" data-acc="mark" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-mark-body"><span class="acc-title">Mark regions</span><span class="acc-meta">pins guide placement</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-mark-body"><div class="acc-inner"><div class="acc-pad">
-          <div class="pin-row" id="pinRow"></div>
-          <p class="small pin-hint" id="pinHint">Pick a region, tap texture to pin it. Drag pins to move. Pins never export.</p>
-        </div></div></div></div>
+        
+        
+        
         <div class="acc panel obj-panel" id="objPanel" data-acc="text" data-open="false">
-        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-text-body"><span class="acc-title">Text &amp; images</span><span class="acc-meta"><span id="textMeta">text · images</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-text-body"><div class="acc-inner"><div class="acc-pad">
-        <div class="obj-list" id="objList"><p class="small">Nothing added yet. Open <b>Quick add</b> for text, an image anywhere, or stripes.</p></div>
+        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-text-body"><span class="acc-title">Text</span><span class="acc-meta"><span id="textMeta">text · images</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-text-body"><div class="acc-inner"><div class="acc-pad">
+        <div class="quick-grid">
+        <button class="btn" id="addGangText" type="button">Back text</button>
+        <button class="btn" id="addChestText" type="button">Chest text</button>
+        <button class="btn" id="addFreeText" type="button">Text</button>
+        <button class="btn" id="addStripes" type="button">Stripes</button>
+      </div>
+        <div class="obj-list" id="objList"><p class="small">Nothing yet.</p></div>
         <div id="objControls" hidden>
           <label class="f" for="objText">Text</label>
           <input type="text" id="objText" maxlength="40">
-          <label class="f" for="objFont">Font style</label>
+          <label class="f" for="objFont">Font</label>
           <select id="objFont">
             <option value="'Arial Black',Arial,sans-serif">Bold block</option>
             <option value="Impact,'Arial Black',sans-serif">Tall impact</option>
@@ -1047,51 +1067,94 @@ body.auth-locked{overflow:hidden}
           </select>
           <label class="f" for="objSize">Size <output id="objSizeOut"></output></label>
           <input type="range" id="objSize" min="14" max="340" value="90">
-          <label class="f" for="objColor">Text / tint colour</label>
+          <label class="f" for="objColor">Colour</label>
           <input type="color" id="objColor" value="#ffffff">
-          <label class="f" for="objOutline">Outline colour</label>
+          <label class="f" for="objOutline">Outline</label>
           <input type="color" id="objOutline" value="#000000">
-          <label class="f" for="objOutlineW">Outline thickness <output id="objOutlineWOut"></output></label>
+          <label class="f" for="objOutlineW">Thickness <output id="objOutlineWOut"></output></label>
           <input type="range" id="objOutlineW" min="0" max="24" value="6">
           <label class="f" for="objRotate">Rotate <output id="objRotateOut"></output></label>
           <input type="range" id="objRotate" min="-180" max="180" value="0">
-          <label class="f" for="objOpacity">Opacity (see-through) <output id="objOpacityOut"></output></label>
+          <label class="f" for="objOpacity">Opacity <output id="objOpacityOut"></output></label>
           <input type="range" id="objOpacity" min="10" max="100" value="100">
-          <label class="toggle"><input type="checkbox" id="objFlipX"> Mirror horizontally (on for back text — reads correctly from behind)</label>
-          <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> Make white background transparent (pictures)</label>
+          <label class="toggle"><input type="checkbox" id="objFlipX"> Mirror (back text)</label>
+          <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> White → transparent</label>
           <div class="row">
             <button class="btn" id="objDup" type="button">Duplicate</button>
             <button class="btn danger" id="objDel" type="button">Delete</button>
           </div>
-          <button class="btn primary" id="objFlatten" type="button" style="width:100%;margin-top:7px" hidden>Fix image in place (flatten)</button>
-          <p class="small" id="objFlattenHint" style="margin:6px 2px 0" hidden>Paints this image onto the skin so it stops moving. Undo brings the movable image back.</p>
+          <button class="btn primary" id="objFlatten" type="button" style="width:100%;margin-top:7px" hidden>Fix in place</button>
+          <p class="small" id="objFlattenHint" hidden></p>
         </div>
       </div></div></div></div>
-        <div class="acc panel quick-panel" data-acc="quick" data-open="false">
-      <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-quick-body"><span class="acc-title">Quick add</span><span class="acc-meta">text · image · stripes</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-quick-body"><div class="acc-inner"><div class="acc-pad">
-      <div class="stack">
-        <button class="btn" id="addGangText" type="button">Gang name (back)</button>
-        <button class="btn" id="addChestText" type="button">Chest text</button>
-        <button class="btn" id="addFreeText" type="button">Text anywhere</button>
-        <button class="btn" id="addStripes" type="button">Stripes</button>
-      </div>
-      <p class="small">Then tap the texture where it should go.</p>
-    </div></div></div></div>
+        
+        <div class="acc panel advanced-panel" data-acc="advanced" data-open="false">
+          <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-advanced-body"><span class="acc-title">Advanced</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+          <div class="acc-body" id="acc-advanced-body"><div class="acc-inner"><div class="acc-pad"><div class="advanced-inner">
+      <div class="acc" data-acc="zones" data-acc-group="creator" data-pane="paneZones" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-zones-body"><span class="acc-title">Paint by part</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-zones-body"><div class="acc-inner"><div class="acc-pad"><div class="creator-pane" id="paneZones" hidden>
+        <div class="creator-cols">
+          <div>
+            <label class="f" style="margin-top:0">Part <span class="small" id="zoneSource"></span></label>
+            <div class="zone-row" id="zoneRow"></div>
+            <label class="f">Pattern</label>
+            <div class="pattern-chips" id="patternChips"></div>
+          </div>
+          <div>
+            <div class="zone-colours">
+              <div class="zc"><label class="f" for="zoneColor1" style="margin-top:0">Main</label><input type="color" id="zoneColor1" value="#7c3aed"></div>
+              <div class="zc"><label class="f" for="zoneColor2" style="margin-top:0">Second</label><input type="color" id="zoneColor2" value="#ffffff"></div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="preserveFace" checked> Keep face</label>
+              <label class="toggle"><input type="checkbox" id="preserveShading" checked> Shading</label>
+              <label class="toggle"><input type="checkbox" id="tapPaint"> Tap 3D to paint</label>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <button class="btn primary" id="zoneApply" type="button">Paint</button>
+              <button class="btn danger" id="clearPaint" type="button">Clear paint</button>
+            </div>
+          </div>
+        </div>
+      </div></div></div></div></div>
+
+<div class="acc panel recolour-panel" data-acc="recolour" data-open="false">
+        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-recolour-body"><span class="acc-title">Recolour</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-recolour-body"><div class="acc-inner"><div class="acc-pad">
+        <label class="f" for="adjHue">Shift <output id="adjHueOut">0°</output></label>
+        <input type="range" id="adjHue" min="-180" max="180" value="0">
+        <label class="f" for="adjSat">Intensity <output id="adjSatOut">100%</output></label>
+        <input type="range" id="adjSat" min="0" max="220" value="100">
+        <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
+        <input type="range" id="adjBright" min="40" max="170" value="100">
+        <label class="f" for="tintColor">Tint</label>
+        <input type="color" id="tintColor" value="#7c3aed">
+        <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
+        <input type="range" id="tintStrength" min="0" max="85" value="0">
+        <button class="btn" id="adjReset" type="button" style="width:100%">Reset</button>
+      </div></div></div></div>
+<div class="acc panel mark-panel" data-acc="mark" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-mark-body"><span class="acc-title">Mark regions</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-mark-body"><div class="acc-inner"><div class="acc-pad">
+          <div class="pin-row" id="pinRow"></div><p class="small pin-hint" id="pinHint" hidden></p>
+        </div></div></div></div>
+<div class="acc panel history-panel" data-acc="history" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-history-body"><span class="acc-title">History</span><span class="acc-meta"><span id="historyMeta">1 step</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-history-body"><div class="acc-inner"><div class="acc-pad">
+          <div class="history-list" id="historyList" aria-label="Design history steps"></div>
+        </div></div></div></div>
+          </div></div></div></div>
+        </div>
       </div>
 
       <div class="stage-col">
         <div class="hint" id="placeHint"></div>
         
         <div class="stage-bar">
-          <strong id="canvasLabel">Canvas 1024 × 1024</strong>
+          <strong id="canvasLabel">1024 × 1024</strong>
           <div class="row">
             <button class="btn" id="zoomOut" type="button" aria-label="Zoom texture out">−</button>
             <span class="zoom-label" id="zoomLabel">100%</span>
             <button class="btn" id="zoomIn" type="button" aria-label="Zoom texture in">+</button>
-            <button class="btn" id="zoomFit" type="button">Fit whole texture</button>
+            <button class="btn" id="zoomFit" type="button">Fit</button>
           </div>
         </div>
         <div class="stage-wrap" id="stageWrap">
+          <button class="zen-btn" id="zenCornerBtn" type="button" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; Full screen</button>
           <div class="stage-inner" id="stageInner">
             <div class="stage" id="stage">
               <canvas id="baseCanvas" width="1024" height="1024"></canvas>
@@ -1102,33 +1165,32 @@ body.auth-locked{overflow:hidden}
             </div>
           </div>
         </div>
-        <p class="small stage-tip"><b>Move</b> drags text/images. Eraser removes only your paint — the original skin stays.</p>
       </div>
 
       <div class="preview-col">
         <div class="panel" id="previewPanel">
           <div class="preview-head">
-            <h3>Live preview · exact shape</h3>
-            <button class="btn cyan share-btn" id="sharePreviewBtn" type="button" title="Create a secret link that shows only this 3D preview — no site name, no editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg><span>Share preview</span></button>
-            <button class="btn primary gl-fs-btn gl-fs-toggle" type="button" aria-pressed="false" title="Open the 3D preview full screen (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="gl-fs-label">Full screen</span></button>
+            <h3>3D</h3>
+            <button class="btn cyan share-btn" id="sharePreviewBtn" type="button" title="Share preview link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg><span>Share</span></button>
+            <button class="btn primary gl-fs-btn gl-fs-toggle" type="button" aria-pressed="false" title="3D full screen (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="gl-fs-label">Full</span></button>
           </div>
           <div class="gl-wrap" id="glWrap">
             <canvas id="glCanvas" aria-label="Exact 3D preview of your selected skin. Drag to rotate."></canvas>
             <div class="gl-overlay" id="glOverlay"><div class="box">
               <div class="spinner" id="glSpinner"></div>
-              <strong id="glOverlayTitle">Loading exact model…</strong>
-              <p id="glOverlayText">Fetching the real .dff model and .txd texture for this skin.</p>
+              <strong id="glOverlayTitle">Loading…</strong>
+              <p id="glOverlayText"></p>
               <div class="row" style="justify-content:center">
                 <button class="btn primary" id="glRetry" type="button" hidden>Retry</button>
                 <label class="btn" for="dffFile" id="glUploadDff" hidden>Upload .dff</label>
                 <label class="btn" for="txdFile" id="glUploadTxd" hidden>Upload .txd</label>
-                <label class="btn" for="templateFile" id="glUploadTexture" hidden>Upload skin JPG / texture</label>
+                <label class="btn" for="templateFile" id="glUploadTexture" hidden>Upload JPG</label>
               </div>
             </div></div>
           </div>
           <div class="focus-head"><span class="focus-title">Perspective</span><span id="focusNow" aria-live="polite">Full body</span></div>
           <div class="focus-row" role="group" aria-label="Perspective — zoom to a body part">
-            <button class="btn focus-btn on" type="button" data-focus="full" aria-pressed="true" >Full body</button>
+            <button class="btn focus-btn on" type="button" data-focus="full" aria-pressed="true" >Full</button>
             <button class="btn focus-btn" type="button" data-focus="head" aria-pressed="false">Head</button>
             <button class="btn focus-btn" type="button" data-focus="torso" aria-pressed="false">Torso</button>
             <button class="btn focus-btn" type="button" data-focus="arms" aria-pressed="false">Arms</button>
@@ -1138,21 +1200,16 @@ body.auth-locked{overflow:hidden}
           <div class="view-row" role="group" aria-label="Preview angle">
             <button class="btn view-btn on" type="button" data-yaw="0">Front</button>
             <button class="btn view-btn" type="button" data-yaw="180">Back</button>
-            <button class="btn view-btn" type="button" data-yaw="-90">Left</button>
-            <button class="btn view-btn" type="button" data-yaw="90">Right</button>
-            <button class="btn" type="button" id="glZoomOut" aria-label="Zoom preview out">−</button>
-            <button class="btn" type="button" id="glZoomIn" aria-label="Zoom preview in">+</button>
-            <button class="btn" type="button" id="glReset">Reset view</button>
+            <button class="btn" type="button" id="glReset" title="Reset view">&#10227;</button>
           </div>
           <div class="gl-controls-foot">
           <label class="toggle"><input type="checkbox" id="glSpin"> Auto-rotate</label>
-          <p class="small" style="margin:0">Drag to turn · pinch to zoom · tap a part to paint it.</p>
-          <div class="gl-status" id="glStatus">Preparing exact preview…</div>
+          <div class="gl-status" id="glStatus">Loading…</div>
           <div class="custom-preview-bar" id="customPreviewBar" hidden>
-            <label class="btn primary" for="templateFile" id="customPreviewTextureBtn">Upload skin JPG / texture</label>
-            <label class="btn" for="txdFile" id="customPreviewTxdBtn">Upload matching .txd</label>
-            <label class="btn primary" for="dffFile" id="customPreviewDffBtn" hidden>Upload matching .dff</label>
-            <button class="btn" id="customPreviewBackBtn" type="button">Back to skin model</button>
+            <label class="btn primary" for="templateFile" id="customPreviewTextureBtn">Upload JPG</label>
+            <label class="btn" for="txdFile" id="customPreviewTxdBtn">Upload .txd</label>
+            <label class="btn primary" for="dffFile" id="customPreviewDffBtn" hidden>Upload .dff</label>
+            <button class="btn" id="customPreviewBackBtn" type="button">Back</button>
           </div>
           </div>
         </div>
@@ -1161,49 +1218,47 @@ body.auth-locked{overflow:hidden}
     </div>
     <div class="below-editor">
     <div class="acc panel flat-panel" data-acc="flat" data-open="false">
-        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-flat-body"><span class="acc-title">Flat texture</span><span class="acc-meta">exactly what exports</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-flat-body"><div class="acc-inner"><div class="acc-pad">
+        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-flat-body"><span class="acc-title">Flat</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-flat-body"><div class="acc-inner"><div class="acc-pad">
         <canvas class="preview-canvas" id="previewCanvas" width="512" height="512"></canvas>
-        <p class="small">Exactly what exports. Confirm in-game with <b>/stp</b> — you can change it only once.</p>
+        <p class="small">Check in-game with <b>/stp</b> first.</p>
       </div></div></div></div>
     </div>
   </section>
 
   <section id="export">
-    <div class="sec-head"><h2><b>4.</b> Check &amp; export</h2><p>JPG at your template's exact shape, never over 1024×1024.</p></div>
+    <div class="sec-head"><h2><b>4.</b> Export</h2></div>
     <div class="grid2">
       <div class="panel">
-        <h3>Before you download</h3>
+        <h3>Download</h3>
         <ul class="check" id="liveCheck"></ul>
         <div class="row" style="margin-top:14px">
-          <button class="btn primary" id="exportBtn" type="button">Check &amp; download JPG</button>
-          <button class="btn" id="pngBtn" type="button">Check &amp; download PNG</button>
+          <button class="btn primary" id="exportBtn" type="button">Download JPG</button>
+          <button class="btn" id="pngBtn" type="button">PNG</button>
         </div>
         <div class="row" style="margin-top:8px">
-          <button class="btn" id="saveProject" type="button">Save project file</button>
-          <label class="btn" for="loadProjectFile">Open project file</label>
+          <button class="btn" id="saveProject" type="button">Save project</button>
+          <label class="btn" for="loadProjectFile">Open project</label>
           <input type="file" id="loadProjectFile" accept="application/json,.json" hidden>
         </div>
-        <p class="small" id="autosaveStatus" aria-live="polite">Autosave starts after sign-in and is tied to your account in this browser. Another account on this device will not be offered your design. Save a project file for a backup you can move.</p>
+        <p class="small" id="autosaveStatus" aria-live="polite"></p>
       </div>
       <div class="panel">
-        <h3>Use it in SAUR</h3>
+        <h3>In SAUR</h3>
         <ol class="flow">
-          <li>Download the JPG here.</li>
-          <li>Upload it to <a href="https://imgur.com/upload" target="_blank" rel="noopener">Imgur</a> and copy the <b>direct image link</b> (ends in .jpg).</li>
-          <li>In-game, preview first with <b>/stp</b> / texture preview and walk around your character — check front, back and arms.</li>
-          <li>Happy? Paste the link in the <b>donation panel</b> for your skin texture.</li>
+          <li>Download JPG → upload → copy direct .jpg link.</li>
+          <li>Preview in-game with <b>/stp</b>.</li>
+          <li>Paste link in the donation panel.</li>
         </ol>
-        <div class="status warn"><b>Change-once warning:</b> SAUR lets you change a personal skin texture only once, and single-colour / offensive / unrealistic textures get rejected. Preview carefully before submitting — a wrong design is expensive to fix.</div>
+        <div class="status warn"><b>Change-once:</b> check carefully before submitting.</div>
       </div>
     </div>
   </section>
 
   <footer>
-    Skin IDs &amp; model names from the <a href="https://wiki.multitheftauto.com/wiki/All_Skins_Page" target="_blank" rel="noopener">MTA Wiki — All Skins Page</a>.
-    Exact model &amp; texture files for all 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins. CJ has no single .dff/.txd pair, so he is assembled from the real player clothing parts (head, vest, hands, jeans, sneaker) and their textures. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
-    PNG templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
-    Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
-    Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Designer accounts are approval-based: passwords are stored only as secure hashes, and the admin sees each designer's username, country/city, device, browser and sign-in times (IP kept only as a one-way hash, no GPS). Anonymous usage counts are recorded so we can see how many people visit the studio. Your autosave is tied to your signed-in account in this browser; signing out clears the editor, and another account is never offered your design.
+    Skins: <a href="https://wiki.multitheftauto.com/wiki/All_Skins_Page" target="_blank" rel="noopener">MTA Wiki</a> ·
+    Models: <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff</a> ·
+    <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">SAUR guide</a>.
+    Fan-made, not affiliated with SAUR or Rockstar. Approval-based accounts; passwords hashed; admin sees username, country/city, device, browser, sign-in times (IP hashed, no GPS). Anonymous usage counts recorded.
   </footer>
 </div>
 
@@ -1214,13 +1269,8 @@ body.auth-locked{overflow:hidden}
     <div class="auth-brand">
       <span class="auth-eyebrow">SAUR Skin Studio · Designers only</span>
       <h1>Design skins.<br><span>Approved</span> designers only.</h1>
-      <p class="auth-lede">The studio is invite-by-approval: register with a username and password, the admin reviews your request, and only then can you sign in and design.</p>
-      <div class="auth-steps">
-        <div class="auth-step"><span class="n">1</span><div><b>Request access</b><span>Pick a username and password. Your request goes to the admin.</span></div></div>
-        <div class="auth-step"><span class="n">2</span><div><b>Wait for approval</b><span>The admin approves or rejects each designer from the dashboard.</span></div></div>
-        <div class="auth-step"><span class="n">3</span><div><b>Sign in &amp; design</b><span>Approved designers get the full editor, exact 3D preview and share links.</span></div></div>
-      </div>
-      <p class="auth-note">Got a share-preview link from a designer? Those still open without an account — the viewer only shows the 3D preview.</p>
+      <p class="auth-lede">Approved designers only.</p>
+      <p class="auth-note">Share links open without an account.</p>
     </div>
 
     <div class="auth-card">
@@ -1452,7 +1502,7 @@ body.auth-locked{overflow:hidden}
    Only Tools + Colour start open; creator dropdowns are exclusive. */
 (function(){
   var state={}, lastObjId=null;
-  var RAIL=["tools","colour","recolour","history","mark","text","quick"];
+  var RAIL=["tools","colour","text","advanced","recolour","history","mark","zones"];
   var TOOL_LABEL={brush:"Brush",eraser:"Eraser",fill:"Fill",picker:"Pick",move:"Move",hand:"Pan",lasso:"Lasso"};
   function el(id){return document.querySelector('[data-acc="'+id+'"]');}
   function isOpen(id){var e=el(id);return !!(e&&e.getAttribute("data-open")==="true");}
@@ -1489,7 +1539,7 @@ body.auth-locked{overflow:hidden}
   document.querySelectorAll("[data-acc-all]").forEach(function(btn){
     btn.addEventListener("click",function(){
       if(btn.getAttribute("data-acc-all")==="open"){RAIL.forEach(function(id){open(id);});}
-      else{RAIL.forEach(function(id){if(id==="tools"||id==="colour")open(id);else close(id);});}
+      else{RAIL.forEach(function(id){if(id==="colour")open(id);else close(id);});}
     });
   });
 
@@ -1664,7 +1714,7 @@ function renderSkins(){
   if(!list.length){grid.innerHTML='<p class="small">No skin matches that. Try an ID number like 105, or a model like fam1.</p>';return;}
   list.slice(0,400).forEach(function(s){
     var b=document.createElement("button");b.type="button";b.className="skin-card"+(skin&&s.id===skin.id?" on":"");
-    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>'+(s.model==="cj"?'<span class="s3d">● Exact 3D · assembled parts</span>':'<span class="s3d">● Exact 3D + template</span>');
+    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span>'; b.title=s.model;
     b.querySelector(".sname").textContent=s.name;
     var isSel=skin&&s.id===skin.id;
     b.setAttribute("aria-pressed",isSel?"true":"false");
@@ -1812,12 +1862,12 @@ function applySelectSkin(s,opts){
   if(changed){lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;}
   document.body.classList.remove("no-skin");
   $("noSkinPrompt").hidden=true;
-  $("prinesideLink").hidden=false;
+  
   if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas){imgGhostCanvas=null;renderOverlay();markGlTextureDirty();}
   $("selLabel").textContent="ID "+s.id+" — "+s.name;
   $("stepsSkin").textContent="ID "+s.id+" · "+s.name;
-  $("selSub").textContent="(model: "+s.model+(s.model==="cj"?" · exact 3D assembled from head + vest + hands + jeans + sneakers":" · exact 3D loads automatically")+")";
-  $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
+  $("selSub").textContent="";
+  
   renderSkins();updateCheck();
   if(changed){
     /* No stale banners from the previous skin: clear transient hints and
@@ -1826,7 +1876,7 @@ function applySelectSkin(s,opts){
     var und=$("understood");if(und)und.innerHTML="";
     var rp=$("refPalette");if(rp)rp.innerHTML="";
     if(typeof creatorStatus==="function")
-      creatorStatus("Designing <b>ID "+s.id+" — "+esc(s.name)+"</b>. Start with an outfit preset, or use Lasso / Image / History in the quick bar.");
+      creatorStatus("");
   }
   if(changed&&!(opts&&opts.auto===false)){
     clearCustomState();
@@ -1847,7 +1897,7 @@ function deselectSkin(){
   $("selLabel").textContent="None — pick a skin";
   $("selSub").textContent="";
   $("stepsSkin").textContent="No skin selected";
-  $("prinesideLink").hidden=true;
+  
   $("noSkinPrompt").hidden=false;
   clearCustomState();
   baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
@@ -1862,9 +1912,9 @@ function deselectSkin(){
   setCanvasSize(1024,1024,false); /* blank canvas, paint cleared */
   pctx.clearRect(0,0,W,H);renderAll();
   setGlOverlay("error","No skin selected","Pick a skin above and its exact model, template and designer will open here.",false,false);
-  setGlStatus("No skin selected — pick a skin above to load its exact 3D preview.");
+  setGlStatus("Pick a skin.");
   var st=$("templateStatus");st.className="status";
-  st.innerHTML="<b>No skin selected.</b> Pick a skin above first — its exact model and template load automatically for “Exact 3D” skins.";
+  st.innerHTML="<b>Pick a skin.</b>";
   creatorStatus("No skin selected — pick a skin above to open the design tools.");
   if(typeof renderImgLayers==="function")renderImgLayers();
   setPickerOpen(true);
@@ -1895,7 +1945,7 @@ function setCanvasSize(w,h,keepPaint){
   W=w;H=h;
   [baseC,paintC,objC,overC].forEach(function(c){c.width=W;c.height=H;});
   $("stage").style.aspectRatio=W+"/"+H;
-  $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
+  $("canvasLabel").textContent=W+" × "+H;
   if(oldPaint)pctx.drawImage(oldPaint,0,0,oldW,oldH,0,0,W,H);
   objects.forEach(function(o){o.x*=W/oldW;o.y*=H/oldH;if(o.w)o.w*=W/oldW;if(o.h)o.h*=H/oldH;if(o.size)o.size*=W/oldW;});
   pins.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
@@ -1915,9 +1965,9 @@ function redrawBase(){
     bctx.fillStyle="#c9d1d9";bctx.fillRect(0,0,W,H);
     bctx.fillStyle="rgba(255,255,255,.35)";bctx.fillRect(0,0,W,H/2);
     bctx.fillStyle="rgba(90,105,125,.55)";bctx.font="700 "+Math.round(W*0.045)+"px Barlow,sans-serif";bctx.textAlign="center";
-    bctx.fillText("BLANK GUIDE",W/2,H/2-10);
+    bctx.fillText("BLANK",W/2,H/2-10);
     bctx.font="500 "+Math.round(W*0.026)+"px Barlow,sans-serif";
-    bctx.fillText("Not your skin's real layout — load the template above",W/2,H/2+W*0.045);
+    bctx.fillText("Load a skin JPG",W/2,H/2+W*0.045);
   }
   if(adj.tintStrength>0){bctx.globalCompositeOperation="overlay";bctx.globalAlpha=adj.tintStrength/100;bctx.fillStyle=adj.tint;bctx.fillRect(0,0,W,H);}
   bctx.restore();
@@ -2172,7 +2222,7 @@ $("blankBtn").onclick=function(){
     uploadedTextureName=null;uploadedTextureFit=null;
     setCanvasSize(1024,1024,true);
     var st=$("templateStatus");st.className="status warn";
-    st.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ."+
+    st.innerHTML="<b>Blank.</b> Load a JPG for the real template."+
       (choice==="keep"?" Your previous design layers were kept on it, as you chose.":"");
   });
 };
@@ -2192,7 +2242,7 @@ TOOLS.forEach(function(t){
   b.title=(t[0]==="lasso"?"Lasso select area":t[1])+" ("+({brush:"B",eraser:"E",fill:"F",picker:"I",move:"V",hand:"H",lasso:"L"})[t[0]]+")";
   b.innerHTML='<svg viewBox="0 0 24 24">'+t[2]+'</svg>'+t[1];
   b.onclick=function(){setTool(t[0]);};
-  $("toolGrid").appendChild(b);
+  var tg=$("toolGrid");if(tg)tg.appendChild(b);
 });
 function setTool(t){
   if(t!=="lasso"&&polyPts&&typeof cancelPoly==="function")cancelPoly(true);
@@ -2202,9 +2252,7 @@ function setTool(t){
   updateHitCursor();syncPinUI();selUiSig="";syncSelUI();
   var hint=$("placeHint");
   if(t==="lasso"){
-    hint.textContent=lassoMode==="polygonal"
-      ?"Lasso — straight lines: click around the area to place points. Click the first point (or double-click / Enter) to finish. Esc cancels."
-      :"Lasso — freehand: draw a loop around any area of the texture, then let go to finish.";
+    hint.textContent=lassoMode==="polygonal"?"Lasso: click around the area. Enter to finish, Esc to cancel.":"Lasso: draw a loop, let go to finish.";
     hint.className="hint show";
   }else hint.className="hint";
   renderOverlay();
@@ -2343,18 +2391,18 @@ function restore(snap,opts){
   if(found)selectSkin(found,{auto:false});
   else if(snap.skinId==null){skin=null;document.body.classList.add("no-skin");$("noSkinPrompt").hidden=false;
     $("selLabel").textContent="None — pick a skin";$("selSub").textContent="";$("stepsSkin").textContent="No skin selected";
-    $("prinesideLink").hidden=true;setPickerOpen(true);renderSkins();}
+    setPickerOpen(true);renderSkins();}
   if(!opts.keepCustom)clearCustomState();
   templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";templateFor=snap.templateFor||null;baseSrcData=snap.baseSrcData;
   uploadedTextureName=snap.uploadedTextureName||null;uploadedTextureFit=snap.uploadedTextureFit||null;
   adj=snap.adj;syncAdjUI();
   /* status must describe the restored state, never the previous one */
   var tst=$("templateStatus");
-  if(snap.skinId==null){tst.className="status";tst.innerHTML="<b>No skin selected.</b> Pick a skin above first — its exact model and template load automatically for \u201cExact 3D\u201d skins.";}
+  if(snap.skinId==null){tst.className="status";tst.innerHTML="<b>Pick a skin.</b>";}
   else if(templateLoaded){tst.className="status good";tst.innerHTML=uploadedTextureName
     ?"<b>Skin texture restored:</b> "+esc(uploadedTextureName)+" — it is back on the canvas and wraps on the exact model."
     :"<b>Template restored:</b> "+esc(templateName)+" — your design is back on it.";}
-  else{tst.className="status warn";tst.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ.";}
+  else{tst.className="status warn";tst.innerHTML="<b>Blank.</b> Load a JPG for the real template.";}
   /* reload the exact 3D shape for the restored skin, but keep the restored template/design
      (unless the autosave had to drop the base template to fit: then reload it exactly) */
   if(opts.skipModelLoad)loadToken++;
@@ -2371,7 +2419,7 @@ function restore(snap,opts){
     if(sessionGen!==designSessionGeneration)return;
     W=snap.w;H=snap.h;[baseC,paintC,objC,overC].forEach(function(c){c.width=W;c.height=H;});
     $("stage").style.aspectRatio=W+"/"+H;
-    $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
+    $("canvasLabel").textContent=W+" × "+H;
     fitZoom();
     var pimg=new Image();pimg.onload=function(){if(sessionGen!==designSessionGeneration)return;pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0,W,H);redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
     pimg.src=snap.paint;
@@ -2947,7 +2995,7 @@ function renderAll(){
 }
 function renderObjList(){
   var list=$("objList");list.innerHTML="";
-  if(!objects.length){list.innerHTML='<p class="small">Nothing added yet. Open <b>Quick add</b> for text, an image anywhere, or stripes.</p>';return;}
+  if(!objects.length){list.innerHTML='<p class="small">Nothing yet.</p>';return;}
   objects.slice().reverse().forEach(function(o){
     var row=document.createElement("div");row.className="obj-item"+(o.id===selectedId?" on":"");
     var name=document.createElement("button");name.type="button";name.className="grow";
@@ -3068,10 +3116,10 @@ function startPlacing(kind,label){
   ensureStageVisible();
 }
 function setToolKeepPlacing(){document.querySelectorAll(".tool").forEach(function(x){x.classList.remove("on");});}
-$("addGangText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.11),text:"YOUR GANG",flipX:true},"Tap the middle of the torso-BACK area on your template — your gang name will be placed there. It looks mirrored on the flat texture on purpose: that is what makes it read correctly on the model's back. Then type your real gang name in the Text & images dropdown.");};
-$("addChestText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.045),text:"CREW"},"Tap the chest area on your template to place small text there.");};
-$("addFreeText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.07),text:"YOUR TEXT"},"Tap anywhere on the texture to put your text there. Then type your words in the Text & images dropdown, and drag the text to move it.");};
-$("addStripes").onclick=function(){startPlacing({type:"stripes"},"Tap where the stripes should cross (for example across the chest or back). They use your current colour.");};
+$("addGangText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.11),text:"YOUR GANG",flipX:true},"Tap the back.");};
+$("addChestText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.045),text:"CREW"},"Tap the chest.");};
+$("addFreeText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.07),text:"YOUR TEXT"},"Tap to place text.");};
+$("addStripes").onclick=function(){startPlacing({type:"stripes"},"Tap to place stripes.");};
 var PIN_LABELS=["Face","Torso front","Torso back","Arm","Legs","Shoes"];
 syncPinUI();
 function handleFreeImage(file){
@@ -3087,7 +3135,7 @@ function handleFreeImage(file){
       objects.push(o);selectedId=o.id;freeUiSig="";setTool("move");renderAll();
       ensureStageVisible();
       var hint=$("placeHint");
-      hint.textContent="Image added in the middle \u2713 Drag it where you want. Drag a corner to resize, drag the round top handle to turn it. Sliders are in Text & images.";
+      hint.textContent="Image added — drag to move.";
       hint.className="hint show";
     };
     img.src=reader.result;
@@ -3096,8 +3144,9 @@ function handleFreeImage(file){
 }
 $("freeImgFile").addEventListener("change",function(e){handleFreeImage(e.target.files[0]);e.target.value="";});
 $("miniImage").onclick=function(){$("freeImgFile").click();};
-$("miniHistory").onclick=function(){
-  if(window.SaurAcc)SaurAcc.open("history");
+var miniHistoryBtn=$("miniHistory");
+if(miniHistoryBtn)miniHistoryBtn.onclick=function(){
+  if(window.SaurAcc){SaurAcc.open("advanced");SaurAcc.open("history");}
   var panel=document.querySelector('[data-acc="history"]');
   if(panel)setTimeout(function(){panel.scrollIntoView({behavior:"smooth",block:"center"});renderHistory();},60);
 };
@@ -3449,51 +3498,50 @@ function analyse(){
   return{distinct:Object.keys(counts).length,dominant:dom/total,painted:painted>4,unchanged:painted<=4&&!objects.length&&!recoloured&&!uploadedTextureName};
 }
 function checkItems(){
-  if(!skin)return[{ok:false,html:"<b>No skin selected.</b> Pick a skin above to open the designer and export."}];
+  if(!skin)return[{ok:false,html:"<b>Pick a skin.</b>"}];
   var a=analyse(),items=[];
-  items.push({ok:W<=1024&&H<=1024,html:"<b>Size "+W+"×"+H+"</b> — inside SAUR's 1024×1024 limit, shape matches your template."});
+  items.push({ok:W<=1024&&H<=1024,html:"<b>"+W+"×"+H+"</b> ✓"});
   if(customModel&&customModel.dffName){
     /* Custom .dff (+ maybe .txd): the checklist names the uploaded files,
        never the previously selected skin's model/template. */
     items.push(uploadedTextureName&&customModel.mainTexture
-      ?{ok:true,html:"<b>Your skin texture is on the custom model</b> ("+esc(uploadedTextureName)+") — this canvas is the <b>"+esc(customModel.mainTexture)+"</b> texture of <b>"+esc(customModel.dffName)+"</b>, wrapping live in the preview. The exported JPG is this texture."}
+      ?{ok:true,html:"<b>Texture on custom model</b> ("+esc(uploadedTextureName)+")" }
       :customModel.txdName&&customModel.mainTexture
-      ?{ok:true,html:"<b>Custom template loaded</b> ("+esc(templateName)+") from <b>"+esc(customModel.txdName)+"</b> — this canvas is the <b>"+esc(customModel.mainTexture)+"</b> texture of <b>"+esc(customModel.dffName)+"</b>."}
-      :{ok:false,html:"<b>No texture yet for "+esc(customModel.dffName)+".</b> The preview is upright in placeholder colours by part — upload the matching <b>.txd</b>, or a ready <b>skin JPG / texture</b>, so it wraps live and this canvas becomes its exact template. Exporting now would not match the custom model."});
+      ?{ok:true,html:"<b>Custom template</b> ("+esc(templateName)+")" }
+      :{ok:false,html:"<b>No texture yet</b> — upload .txd or JPG."});
     if(customModel.missingTextures&&customModel.missingTextures.length&&(customModel.txdName||uploadedTextureName)){
-      items.push({ok:false,html:"<b>Some parts have no texture yet:</b> "+esc(customModel.missingTextures.join(", "))+" — those parts stay in placeholder colours in the preview; the exported JPG covers the main texture only."});
+      items.push({ok:false,html:"<b>Missing textures:</b> "+esc(customModel.missingTextures.join(", "))});
     }
-    items.push({ok:true,html:"<b>Custom 3D checked</b> — preview is your uploaded <b>"+esc(customModel.dffName)+"</b>"+(customModel.orientation?" (auto-uprighted, "+esc(customModel.orientation)+")":"")+", not skin ID "+skin.id+" ("+skin.model+"). Turn it around and use Perspective (Head / Torso / Arms / Legs / Shoes) to check each part."});
+    items.push({ok:true,html:"<b>Custom 3D</b> ✓"});
     if(customModel.textureCount>1&&customModel.txdName){
-      items.push({ok:true,html:"<b>Multi-texture model:</b> "+customModel.textureCount+" material textures matched by name. You paint the main one (<b>"+esc(customModel.mainTexture||"")+"</b>) on this canvas; the others stay original in the preview, so the exported JPG is that main texture only."});
+      items.push({ok:true,html:"<b>Multi-texture:</b> main texture exports."});
     }
   }else if(customModel&&customModel.txdName&&!customModel.dffName){
-    items.push({ok:false,html:"<b>"+esc(customModel.txdName)+" is waiting for its model.</b> Its textures do not match skin ID "+skin.id+" ("+skin.model+"), so nothing was overwritten — upload the matching <b>.dff</b> and they will pair up by material name."});
+    items.push({ok:false,html:"<b>"+esc(customModel.txdName)+"</b> needs its .dff."});
     items.push(modelState.status==="ready"&&modelState.model===skin.model
-      ?{ok:true,html:"<b>Exact 3D checked</b> — preview is still skin ID "+skin.id+"'s real model ("+skin.model+".dff)."}
-      :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified."});
+      ?{ok:true,html:"<b>3D</b> ✓"}
+      :{ok:false,html:"<b>3D not loaded.</b>"});
   }else{
     items.push(uploadedTextureName&&templateLoaded
-      ?{ok:true,html:"<b>Your skin texture is loaded</b> ("+esc(uploadedTextureName)+") on skin ID "+skin.id+" · "+skin.model+" at "+W+"×"+H+" — the export is this texture, with any paint/text you added."}
+      ?{ok:true,html:"<b>Your JPG loaded</b> ("+esc(uploadedTextureName)+")"}
       :templateLoaded
-      ?{ok:true,html:"<b>Real template loaded</b> ("+esc(templateName)+") for skin ID "+skin.id+" · "+skin.model+"."}
-      :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the exact .txd, a Prineside template, or a ready skin JPG first for an accurate design."});
+      ?{ok:true,html:"<b>Template</b> ("+esc(templateName)+") ✓"}
+      :{ok:false,html:"<b>Blank guide</b> — load a JPG."});
     items.push(modelState.status==="ready"&&modelState.model===skin.model
       ?{ok:true,html:skin.model==="cj"
         ?"<b>Exact 3D checked</b> — CJ assembled from his real clothing parts (head, vest, hands, jeans, sneakers). Turn him around: face, chest, back, arms, hands. The export is the whole labelled composite sheet."
         :"<b>Exact 3D checked</b> — preview is skin ID "+skin.id+"'s real model ("+skin.model+".dff). Turn it around: face, chest, back, arms."}
-      :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified. Tap Retry in the preview, upload its .dff + .txd above, or preview in-game with /stp before submitting."});
+      :{ok:false,html:"<b>3D not loaded</b> — Retry, or check with /stp."});
   }
   items.push(a.unchanged
-    ?{ok:false,html:"<b>Design looks unchanged.</b> You haven't painted, recoloured, uploaded a skin texture, or added text/logo yet."}
+    ?{ok:false,html:"<b>Unchanged.</b>"}
     :{ok:true,html:uploadedTextureName
-      ?"<b>Your uploaded texture is the design</b> ("+esc(uploadedTextureName)+") — export it as-is, or paint/add text on top first."
-      :"<b>Your design is on the texture</b> (paint, recolour, text or logo detected)."});
+      ?"<b>Design ready.</b>"
+      :"<b>Design ready.</b>"});
   items.push((a.dominant>0.92&&a.distinct<10)
-    ?{ok:false,html:"<b>Almost single-colour.</b> SAUR rejects whole-model single-colour textures — add detail, shading or a second colour."}
-    :{ok:true,html:"<b>Not single-colour</b> — enough colour variety for the realism rule."});
-  items.push({ok:true,html:"<b>Rules reminder:</b> nothing offensive, keep it realistic. Preview with <b>/stp</b> in-game before submitting."});
-  items.push({ok:false,html:"<b>Change-once:</b> you can change a personal texture only once — double-check front, back and arms in the preview first."});
+    ?{ok:false,html:"<b>Almost single-colour</b> — add detail."}
+    :{ok:true,html:"<b>Colour variety</b> ✓"});
+  items.push({ok:false,html:"<b>Change-once</b> — check front, back, arms."});
   return items;
 }
 function renderCheck(el){
@@ -4710,8 +4758,8 @@ function glFrame(now){
       document.querySelectorAll(".view-btn").forEach(function(x){x.classList.toggle("on",x===b);});
     };
   });
-  $("glZoomIn").onclick=function(){cam.tDist=Math.max(0.16,cam.tDist*0.82);};
-  $("glZoomOut").onclick=function(){cam.tDist=Math.min(2.2,cam.tDist*1.22);};
+  if($("glZoomIn"))$("glZoomIn").onclick=function(){cam.tDist=Math.max(0.16,cam.tDist*0.82);};
+  if($("glZoomOut"))$("glZoomOut").onclick=function(){cam.tDist=Math.min(2.2,cam.tDist*1.22);};
   $("glReset").onclick=function(){resetGlView(false);};
   $("glRetry").onclick=function(){
     if(customModel&&customModel.dffName){refreshCustomModel();return;}
@@ -4837,7 +4885,7 @@ function applyTxd(textures,sourceLabel,applyTemplate,opts){
     var scale=1024/Math.max(main.width,main.height);
     setCanvasSize(Math.max(64,Math.round(main.width*scale)),Math.max(64,Math.round(main.height*scale)),true);
     var st=$("templateStatus");st.className="status good";
-    st.innerHTML=opts.statusHtml||("<b>Exact template loaded</b> ("+esc(sourceLabel)+"): <b>"+esc(main.name)+"</b> "+main.width+"×"+main.height+", editing at "+W+"×"+H+"."+(accNames.length?" Accessories kept original in 3D: "+esc(accNames.join(", "))+".":""));
+    st.innerHTML=opts.statusHtml||("<b>Ready:</b> "+esc(main.name)+" "+W+"×"+H);
   }
   return{main:main,accessories:accessories};
 }
@@ -5014,7 +5062,7 @@ function applyCj(entry,opts,sourceLabel){
   modelState={status:"ready",model:"cj",source:sourceLabel,mainTexture:"cj-composite",
     nativeSize:"1024×1024 composite",accessories:[]};
   setGlOverlay("hide");
-  setGlStatus("<span class='ok'>CJ assembled:</span> <b>head + vest + hands + jeans + sneakers</b> · OG default thin build · composite template 1024×1024 · skin ID 0."+missingNote);
+  setGlStatus("<span class='ok'>CJ ready.</span>"+missingNote);
   updateCheck();
 }
 function loadCjParts(opts,token){
@@ -5064,10 +5112,10 @@ function loadCjAssembled(opts,token){
   modelState={status:"loading",model:"cj",source:null,mainTexture:null,nativeSize:null,accessories:[]};
   setGlOverlay("loading","Assembling CJ…",
     "CJ is built from separate clothing parts, so his head, vest, hands, jeans and sneakers are loading and merging into one exact preview.",false,false);
-  setGlStatus("Assembling CJ from his clothing parts…");
+  setGlStatus("Loading CJ…");
   if(opts.template){
     var lst=$("templateStatus");lst.className="status";
-    lst.innerHTML="Loading CJ's parts — <b>head + vest + hands + jeans + sneakers</b> will become one labelled composite canvas…";
+    lst.innerHTML="Loading CJ…";
   }
   /* Try the single player model first; use it only if it is a real body
      (today player.dff is a 6-vertex stub, so parts assembly takes over). */
@@ -5085,7 +5133,7 @@ function loadCjAssembled(opts,token){
             mainTexture:applied.main.name,nativeSize:applied.main.width+"×"+applied.main.height,
             accessories:modelState.accessories};
           setGlOverlay("hide");
-          setGlStatus("<span class='ok'>Exact model loaded:</span> <b>player.dff</b> · skin ID 0 (CJ).");
+          setGlStatus("<span class='ok'>CJ ready.</span>");
           updateCheck();
         }else loadCjParts(opts,token);
       });
@@ -5113,8 +5161,8 @@ function loadExactForSkin(opts){
   if(modelCache[model]){applyAll(modelCache[model],"cached");return;}
   modelState={status:"loading",model:model,source:null,mainTexture:null,nativeSize:null,accessories:[]};
   setGlOverlay("loading","Loading exact model…","Fetching "+model+".dff and "+model+".txd for skin ID "+skin.id+".",false,false);
-  setGlStatus("Loading exact model <b>"+esc(model)+".dff</b>…");
-  if(opts.template){var lst=$("templateStatus");lst.className="status";lst.innerHTML="Loading <b>"+esc(model)+".txd</b> — its original texture will become your canvas…";}
+  setGlStatus("Loading 3D…");
+  if(opts.template){var lst=$("templateStatus");lst.className="status";lst.innerHTML="Loading…";}
   Promise.all([settle(fetchModelFile(model,"dff",parseDFFPed)),settle(fetchModelFile(model,"txd",parseTXD))]).then(function(res){
     if(token!==loadToken)return;
     var dffRes=res[0],txdRes=res[1],dff=null,textures=null,errors=[];
@@ -5134,10 +5182,10 @@ function loadExactForSkin(opts){
       setGlModel(dff,{},model);
       modelState={status:"ready",model:model,source:"online (model only)",mainTexture:model,nativeSize:null,accessories:[]};
       setGlOverlay("hide");
-      setGlStatus("<span class='bad'>Exact model loaded, texture failed:</span> "+esc(errors.join("; "))+". Upload "+esc(model)+".txd, a Prineside template, or a ready skin JPG / texture — it wraps on this model live.");
+      setGlStatus("<span class='bad'>Exact model loaded, texture failed:</span> "+esc(errors.join("; "))+". Upload "+esc(model)+".txd, a ready skin JPG / texture — it wraps on this model live.");
       if((opts.template||!templateLoaded)&&!uploadedTextureName){
         var tst=$("templateStatus");tst.className="status warn";
-        tst.innerHTML="<b>Template download failed</b> ("+esc(errors.join("; "))+"). The exact model is loaded — upload <b>"+esc(model)+".txd</b>, a Prineside template, or a <b>skin JPG / texture</b>, or tap Retry in the preview.";
+        tst.innerHTML="<b>Template download failed</b> ("+esc(errors.join("; "))+"). The exact model is loaded — upload <b>"+esc(model)+".txd</b>, a <b>skin JPG / texture</b>, or tap Retry in the preview.";
       }
       updateCheck();
     }else{
@@ -5553,11 +5601,7 @@ function invalidateZones(){zoneCache={key:null,tris:null,bounds:null};updateZone
   if(typeof refreshImgGhost==="function")refreshImgGhost();}
 function updateZoneSource(){
   var el=$("zoneSource");
-  var txt=!skin?"— pick a skin first"
-    :(customModel&&customModel.dffName)?"— exact zones from your custom "+customModel.dffName
-    :glParsedDff
-    ?(skin.model==="cj"?"— exact zones from CJ's clothing parts":"— exact zones from "+skin.model+".dff")
-    :"— approximate (no 3D file for this skin; uses your pins / bands)";
+  var txt="";
   if(el)el.textContent=txt;
   var ie=$("imgZoneSource");if(ie)ie.textContent=txt;
 }
@@ -6076,7 +6120,7 @@ function cloneSpec(p){
   return JSON.parse(JSON.stringify({zones:p.zones,text:p.text||null}));
 }
 function renderPresets(){
-  var grid=$("presetGrid");grid.innerHTML="";
+  var grid=$("presetGrid");if(!grid)return;grid.innerHTML="";
   PRESETS.forEach(function(p){
     var b=document.createElement("button");b.type="button";
     b.className="preset-card"+(activePreset===p.id?" on":"");
@@ -6209,16 +6253,16 @@ function runPrompt(seed){
   showUnderstood(built.parsed,built.preset);
   applyOutfit(built.spec,"Prompt outfit");
 }
-$("promptGo").onclick=function(){runPrompt(hashStr($("promptInput").value.trim().toLowerCase())%97);};
-$("promptVariation").onclick=function(){if(lastPrompt)runPrompt(lastPrompt.seed+1);};
-$("promptInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("promptGo").click();}});
+if($("promptGo"))$("promptGo").onclick=function(){runPrompt(hashStr($("promptInput").value.trim().toLowerCase())%97);};
+if($("promptVariation"))$("promptVariation").onclick=function(){if(lastPrompt)runPrompt(lastPrompt.seed+1);};
+if($("promptInput"))$("promptInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("promptGo").click();}});
 ["black white pink spider hero","purple gang hoodie name Ballas on back","camo army","dark suit red tie","neon gradient streetwear","pink anime stars"].forEach(function(ex){
   var b=document.createElement("button");b.type="button";b.textContent=ex;
   b.onclick=function(){$("promptInput").value=ex;runPrompt(hashStr(ex)%97);};
-  $("exampleChips").appendChild(b);
+  if($("exampleChips"))$("exampleChips").appendChild(b);
 });
 /* reference photo -> palette -> outfit (all on-device) */
-$("refFile").addEventListener("change",function(e){
+if($("refFile"))$("refFile").addEventListener("change",function(e){
   var file=e.target.files[0];e.target.value="";if(!file)return;
   var reader=new FileReader();
   reader.onload=function(){
@@ -6577,7 +6621,7 @@ $("imgRemove").onclick=function(){
   $("imgDropText").hidden=false;$("imgMeta").hidden=true;
   $("imgFileLabel").textContent="Upload image";$("imgRemove").hidden=true;
   updateImgApplyBtn();refreshImgGhost();renderOverlay();markGlTextureDirty();
-  creatorStatus("Image removed. Upload another, or use a preset / paint by body part.");
+  creatorStatus("Image removed.");
 };
 function renderImgLayers(){
   var box=$("imgLayers");if(!box)return;
@@ -6655,8 +6699,8 @@ function renderImgUI(){renderImgZones();renderImgLayers();updateZoneSource();dra
 
 /* creator dropdowns: opening one closes the others, state is remembered */
 function showCreatorPane(paneId){
-  var accId={panePresets:"presets",paneImage:"image",paneFreeImage:"freeimage",panePrompt:"prompt",paneZones:"zones"}[paneId];
-  if(accId&&window.SaurAcc)SaurAcc.open(accId);
+  var accId={paneImage:"image",paneZones:"zones"}[paneId];
+  if(accId&&window.SaurAcc){if(accId==="zones")SaurAcc.open("advanced");SaurAcc.open(accId);}
   if(typeof refreshImgGhost==="function")refreshImgGhost();
 }
 
@@ -6788,9 +6832,7 @@ function deleteLegacyDesignStorage(){
 function autosaveStatusEl(){return $("autosaveStatus");}
 function setAutosaveStatus(text){var el=autosaveStatusEl();if(el)el.textContent=text;}
 function autosaveReadyStatus(){
-  return autosaveOwner
-    ?"Autosave is on for @"+autosaveOwner.username+" — your design saves under this account in this browser, and only this account will be asked to restore it. Save a project file for a backup you can move."
-    :"Autosave starts after sign-in and is tied to your account in this browser. Another account on this device will not be offered your design.";
+  return autosaveOwner?"Autosave on for @"+autosaveOwner.username+".":"";
 }
 function hideAutosavePrompt(){
   var modal=$("autosaveModal");if(modal)modal.classList.remove("show");
@@ -7412,7 +7454,7 @@ function clearDesignSession(opts){
   renderPresets();renderZoneUI();renderImgUI();renderAll();updateUndo();updateCheck();
   syncCustomBar();shareRenderList();
   setAutosaveStatus(autosaveReadyStatus());
-  creatorStatus("Designing <b>ID "+defaultSkin.id+" — "+esc(defaultSkin.name)+"</b>. Start with an outfit preset, or use Lasso / Image / History in the quick bar.");
+  creatorStatus("");
   if(opts.loadTemplate!==false)loadExactForSkin({template:true});
 }
 function activateDesignSession(user,opts){
@@ -8273,6 +8315,61 @@ loadExactForSkin({template:true});
   if(savedUser)$("loginUsername").value=savedUser;
   setInert(true);
   checkSession();
+})();
+</script>
+
+<script>
+"use strict";
+(function(){
+  /* Image: Anywhere / Body part modes in one section */
+  function setImgMode(part){
+    var any=document.getElementById("imgAnyPane"),pp=document.getElementById("imgPartPane");
+    var ba=document.getElementById("imgModeAny"),bp=document.getElementById("imgModePart");
+    if(any)any.hidden=!!part; if(pp)pp.hidden=!part;
+    if(ba){ba.classList.toggle("on",!part);ba.setAttribute("aria-pressed",!part?"true":"false");}
+    if(bp){bp.classList.toggle("on",!!part);bp.setAttribute("aria-pressed",part?"true":"false");}
+    if(typeof window.refreshImgGhost==="function")window.refreshImgGhost();
+  }
+  var ba=document.getElementById("imgModeAny"),bp=document.getElementById("imgModePart");
+  if(ba)ba.addEventListener("click",function(){setImgMode(false);});
+  if(bp)bp.addEventListener("click",function(){setImgMode(true);});
+  window.SaurImgMode=setImgMode;
+
+  /* Zen full-screen design: canvas + toolbar, panels hidden */
+  var zen=false;
+  function syncZen(){
+    document.body.classList.toggle("zen",zen);
+    ["zenBtn","zenCornerBtn"].forEach(function(id){
+      var b=document.getElementById(id);if(!b)return;
+      b.setAttribute("aria-pressed",zen?"true":"false");
+      b.innerHTML=zen?"&#10005; <span class=\"mini-txt\">Exit</span>":"&#9974; <span class=\"mini-txt\">Full screen</span>";
+      if(id==="zenCornerBtn")b.innerHTML=zen?"&#10005; Exit":"&#9974; Full screen";
+    });
+    setTimeout(function(){window.dispatchEvent(new Event("resize"));},60);
+  }
+  function setZen(on){
+    zen=!!on;if(!zen)document.body.classList.remove("show-colour");syncZen();
+    if(zen){
+      var el=document.documentElement;
+      try{var r=el.requestFullscreen||el.webkitRequestFullscreen;if(r){var p=r.call(el);if(p&&p.catch)p.catch(function(){});}}catch(e){}
+      var ed=document.getElementById("edit");if(ed)ed.scrollIntoView({block:"start"});
+    }else if(document.fullscreenElement||document.webkitFullscreenElement){
+      try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
+    }
+  }
+  ["zenBtn","zenCornerBtn"].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b)b.addEventListener("click",function(){setZen(!zen);});
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&zen&&!(document.fullscreenElement||document.webkitFullscreenElement))setZen(false);
+  });
+  document.addEventListener("fullscreenchange",function(){
+    if(zen&&!document.fullscreenElement){zen=false;syncZen();}
+  });
+  var mc=document.getElementById("miniColour");
+  if(mc)mc.addEventListener("click",function(){if(zen)document.body.classList.toggle("show-colour");});
+  window.SaurZen={toggle:function(){setZen(!zen);},set:setZen,isOn:function(){return zen;}};
 })();
 </script>
 </body>
