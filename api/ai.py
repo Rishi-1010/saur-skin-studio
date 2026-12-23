@@ -19,7 +19,7 @@ class handler(BaseHTTPRequestHandler):
             return self._json(400, {"error": "prompt and image required"})
         if image.startswith("data:"):
             image = image.split(",", 1)[1]
-        payload = {"prompt": prompt, "image": "data:image/jpeg;base64,"+image, "mode": "Image Editing", "steps": 4, "cfg_scale": 1.0, "seed": int(body.get("seed") or 0), "width": 512, "height": 1024}
+        payload = {"prompt": prompt, "image": "data:image/jpeg;base64,"+image, "steps": 4, "cfg_scale": 1.0, "width": 512, "height": 1024}
         req = urllib.request.Request(ENDPOINT, data=json.dumps(payload).encode(),
             headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"})
         try:
