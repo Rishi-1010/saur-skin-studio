@@ -265,15 +265,6 @@ footer a{font-weight:600}
   .creator-tabs .creator-note{margin-left:0;flex-basis:100%}
 }
 @media (max-width:430px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ai-box{margin-top:12px;border:1px solid rgba(34,211,238,.45);border-radius:12px;padding:11px;background:rgba(34,211,238,.05)}
-.ai-preview{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;align-items:flex-start}
-.ai-preview[hidden]{display:none}
-.ai-fig{margin:0;flex:0 1 auto}
-.ai-fig img{width:min(220px,42vw);aspect-ratio:1/1;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#0b0f16;display:block}
-.ai-fig figcaption{margin-top:5px;font-size:13px;font-weight:600;color:var(--muted);text-align:center}
-.ai-preview-side{flex:1 1 240px}
-.ai-preview-side .row .btn{flex:1 1 auto}
-#aiStatus{margin-top:10px}
 </style>
 </head>
 <body>
@@ -341,7 +332,7 @@ footer a{font-weight:600}
     <div class="panel creator" id="creatorPanel">
       <div class="creator-tabs" role="tablist" aria-label="Easy designer">
         <button class="ctab on" type="button" data-pane="panePresets" role="tab" aria-selected="true">Outfit presets</button>
-        <button class="ctab" type="button" data-pane="panePrompt" role="tab" aria-selected="false">Prompt designer</button>
+        <button class="ctab" type="button" data-pane="panePrompt" role="tab" aria-selected="false">Instant designer — no AI, runs in browser</button>
         <button class="ctab" type="button" data-pane="paneZones" role="tab" aria-selected="false">Paint by body part</button>
         <span class="creator-note">No UV knowledge needed — pick a look, watch the 3D preview.</span>
       </div>
@@ -354,7 +345,7 @@ footer a{font-weight:600}
       <div class="creator-pane" id="panePrompt" hidden>
         <div class="prompt-row">
           <input type="text" id="promptInput" maxlength="140" placeholder="Describe your outfit… e.g. black white pink spider hero" aria-label="Describe your outfit">
-          <button class="btn primary" id="promptGo" type="button">Generate &amp; apply</button>
+          <button class="btn primary" id="promptGo" type="button">Design &amp; apply</button>
           <button class="btn" id="promptVariation" type="button" disabled>Variation</button>
           <button class="btn" id="promptUndo" type="button">Undo</button>
         </div>
@@ -366,29 +357,7 @@ footer a{font-weight:600}
           <span class="palette-swatches" id="refPalette"></span>
           <span class="small">Reference photo stays on your device — we only read its colours.</span>
         </div>
-        <p class="small" style="margin:9px 2px 0">Runs entirely in your browser (no cloud AI, nothing uploaded): it reads your colours, theme, pattern and gang name, then paints the outfit onto your skin's real body parts.</p>
-        <div class="ai-box">
-          <div class="prompt-row">
-            <button class="btn cyan" id="aiGo" type="button">Generate with AI — FLUX Kontext (NVIDIA)</button>
-            <button class="btn" id="aiCancel" type="button" hidden>Cancel</button>
-          </div>
-          <p class="small" style="margin:7px 2px 0">Real AI image editing via <b>FLUX Kontext on NVIDIA NIM</b> (free testing) — your current flat template and prompt are sent to the AI only when you tap this, and it repaints the outfit inside the same UV layout. It can rate-limit; the instant designer above always works offline. The result is composited through your skin's body-part zones, face kept if ticked in <b>Paint by body part</b>.</p>
-          <div class="ai-preview" id="aiPreview" hidden>
-            <figure class="ai-fig"><img id="aiBeforeImg" alt="Your current flat skin texture, before AI"><figcaption>Before — your template</figcaption></figure>
-            <figure class="ai-fig"><img id="aiImg" alt="FLUX Kontext repaint of your flat skin texture"><figcaption>After — FLUX Kontext</figcaption></figure>
-            <div class="ai-preview-side">
-              <strong>AI texture ready</strong>
-              <p class="small" id="aiPreviewText">Compare before and after. Apply paints the AI repaint through your skin's body zones — then check front/back in the 3D preview, Undo if you don't like it. Discard keeps your current design untouched.</p>
-              <div class="row">
-                <button class="btn primary" id="aiApply" type="button">Apply to skin</button>
-                <button class="btn" id="aiAgain" type="button">Generate another</button>
-                <button class="btn danger" id="aiDiscard" type="button">Discard</button>
-              </div>
-            </div>
-          </div>
-          <div class="status" id="aiStatus" hidden aria-live="polite"></div>
-        </div>
-
+        <p class="small" style="margin:9px 2px 0"><b>Instant designer — no AI, runs in browser</b> (nothing uploaded): it reads your colours, theme, pattern and gang name, then paints the outfit onto your skin's real body parts.</p>
       </div>
 
       <div class="creator-pane" id="paneZones" hidden>
@@ -2085,12 +2054,12 @@ function loadUploadedTxd(file){
 }
 
 
-/* ---------- Creator: outfit presets, prompt designer, body-part paint ----------
+/* ---------- Creator: outfit presets, instant designer, body-part paint ----------
    Body zones come from the exact .dff geometry: triangles are classified by
    height / side / front-back, then rasterised through their real UVs, so a
    preset lands on the correct body parts of THIS skin. Patterns are evaluated
    in body space (height + side), which is how a suit V, spider emblem or
-   coat skirt can be painted on. No cloud AI: the prompt designer parses
+   coat skirt can be painted on. The instant designer (no AI) parses
    colours/theme/pattern/name in-browser and says what it understood. */
 var lastMvp=null;
 var ZONES=[
@@ -2381,16 +2350,7 @@ function paintZoneExact(ctx,zone,style){
         var px3=tri.p[0][0]*a0+tri.p[1][0]*a1+tri.p[2][0]*a2;
         var py3=tri.p[0][1]*a0+tri.p[1][1]*a1+tri.p[2][1]*a2;
         var tt=(py3-b.minY)/b.height,nnx=(px3-b.cx)/b.halfW,rgb;
-        if(style.pattern==="ai"&&style.aiData){
-          var ad=style.aiData,au,av;
-          if(style.aiMode==="body"){
-            au=(zone==="torsoBack"?0.75-nnx*0.20:0.25+nnx*0.20);av=1-tt;
-          }else{au=x/W;av=y/H;}
-          var asx=Math.max(0,Math.min(ad.width-1,Math.floor(au*ad.width)));
-          var asy=Math.max(0,Math.min(ad.height-1,Math.floor(av*ad.height)));
-          var ai2=(asy*ad.width+asx)*4;
-          rgb=[ad.data[ai2],ad.data[ai2+1],ad.data[ai2+2]];
-        }else rgb=patternColor(style,zone,tt,nnx);
+        rgb=patternColor(style,zone,tt,nnx);
         var idx=(y*W+x)*4;
         if(shade){
           var lum=0.2126*base.data[idx]+0.7152*base.data[idx+1]+0.0722*base.data[idx+2];
@@ -2429,9 +2389,6 @@ function fallbackMask(zone){
 }
 function patternCanvas(style){
   var c=document.createElement("canvas");c.width=W;c.height=H;
-  if(style.pattern==="ai"&&style.aiCanvas){
-    c.getContext("2d").drawImage(style.aiCanvas,0,0,W,H);return c;
-  }
   var x=c.getContext("2d"),rng=mulberry(1234+(style.seed||0)*999);
   x.fillStyle=style.c1;x.fillRect(0,0,W,H);
   var c2=style.c2||contrastHex(style.c1);
@@ -2616,7 +2573,7 @@ function renderPresets(){
   });
 }
 
-/* ---------- prompt designer (in-browser, deterministic) ---------- */
+/* ---------- instant designer (no AI, in-browser, deterministic) ---------- */
 var COLOR_WORDS={black:"#141414",white:"#f8fafc",pink:"#ec4899",purple:"#7c3aed",violet:"#7c3aed",
  green:"#16a34a",red:"#dc2626",blue:"#2563eb",navy:"#1e3a8a",gold:"#facc15",golden:"#facc15",
  yellow:"#facc15",orange:"#f97316",cyan:"#22d3ee",teal:"#14b8a6",brown:"#92400e",
@@ -2933,155 +2890,6 @@ function pickZoneAt(clientX,clientY){
 renderPresets();
 renderZoneUI();
 
-
-/* ---------- optional real-AI mode: FLUX Kontext via NVIDIA NIM ----------
-   Opt-in only. The procedural prompt designer above is the instant default.
-   This posts the current flat template + prompt to our same-origin backend
-   (/api/ai, which holds the NVIDIA key server-side — no key in this page),
-   then composites the returned repaint through the same exact body-zone
-   rasteriser. Friendly errors for 503 (key not set) and 429 (rate limit),
-   with an instant-designer fallback — the editor never breaks. */
-var aiState={busy:false,controller:null,img:null,timer:null,cancelled:false,timedOut:false};
-var AI_LABEL="Generate with AI — FLUX Kontext (NVIDIA)";
-function aiStatus(html,show){
-  var el=$("aiStatus");el.hidden=show===false;el.innerHTML=html;
-}
-function buildAiPrompt(userText){
-  return "Repaint ONLY the clothing/outfit in this flat GTA San Andreas skin UV texture layout: "+
-    userText+". Keep exact same layout, face, skin tone, body regions positions and proportions, "+
-    "flat texture, no person, no background, no 3D render.";
-}
-/* current flat template (base + paint + text/logos) as a JPEG dataURL,
-   scaled so it is at most 1024px tall */
-function templateDataUrl(){
-  var src=composite();
-  var scale=Math.min(1,1024/src.height);
-  var c=document.createElement("canvas");
-  c.width=Math.max(1,Math.round(src.width*scale));
-  c.height=Math.max(1,Math.round(src.height*scale));
-  var x=c.getContext("2d");
-  x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);
-  x.drawImage(src,0,0,c.width,c.height);
-  return c.toDataURL("image/jpeg",0.92);
-}
-function setAiBusy(busy){
-  aiState.busy=busy;
-  $("aiGo").disabled=busy;
-  $("aiCancel").hidden=!busy;
-  $("aiGo").textContent=busy?"Generating with FLUX Kontext…":AI_LABEL;
-}
-function stopAiTimer(){
-  if(aiState.timer){clearInterval(aiState.timer);aiState.timer=null;}
-}
-function aiFallbackOffer(html){
-  aiStatus(html+" "+
-    '<button class="btn primary" id="aiFallbackBtn" type="button" style="margin-left:6px">Use instant designer</button>');
-  var b=$("aiFallbackBtn");
-  if(b)b.onclick=function(){
-    aiStatus("",false);
-    runPrompt(hashStr($("promptInput").value.trim().toLowerCase())%97);
-  };
-}
-function generateAi(){
-  var text=$("promptInput").value.trim();
-  if(!text){creatorStatus("Type a description first, then tap Generate with AI.");$("promptInput").focus();return;}
-  if(aiState.busy)return;
-  var image;
-  try{image=templateDataUrl();}
-  catch(e){aiFallbackOffer("<b>Couldn't read your current template.</b> Your design is unchanged.");return;}
-  aiState.cancelled=false;aiState.timedOut=false;
-  $("aiBeforeImg").src=image;
-  setAiBusy(true);
-  var started=Date.now();
-  aiStatus("Sending your template to <b>FLUX Kontext (NVIDIA)</b>… it repaints the outfit inside the same layout. You can keep editing, or cancel.");
-  stopAiTimer();
-  aiState.timer=setInterval(function(){
-    var secs=Math.round((Date.now()-started)/1000);
-    aiStatus("FLUX Kontext is repainting your template… <b>"+secs+"s</b> elapsed. Cancel any time; your design is safe.");
-  },1000);
-  var controller=("AbortController" in window)?new AbortController():null;
-  aiState.controller=controller;
-  var timeout=setTimeout(function(){aiState.timedOut=true;if(controller)controller.abort();},180000);
-  function finish(){clearTimeout(timeout);stopAiTimer();setAiBusy(false);aiState.controller=null;}
-  fetch("/api/ai",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({prompt:buildAiPrompt(text),image:image}),
-    signal:controller?controller.signal:undefined
-  }).then(function(res){
-    return res.text().then(function(txt){
-      var data=null;
-      try{data=JSON.parse(txt);}catch(e){}
-      return{status:res.status,data:data};
-    });
-  }).then(function(r){
-    finish();
-    var data=r.data;
-    if(r.status===503){
-      aiFallbackOffer("<b>AI isn't switched on yet (503).</b> The server's NVIDIA key isn't set — add <b>NVIDIA_API_KEY</b> in the Vercel environment variables and redeploy, then try again. Your design is unchanged.");
-      return;
-    }
-    if(r.status===429){
-      aiFallbackOffer("<b>Rate-limited (429).</b> The NVIDIA free testing limit was hit — wait about a minute and try again. Your design is unchanged.");
-      return;
-    }
-    if(!data||data.error||!data.image){
-      var msg=data&&data.error?String(data.error):"AI backend not reachable (HTTP "+r.status+") — this works on the deployed site, where /api/ai runs.";
-      aiFallbackOffer("<b>AI generation failed.</b> "+esc(msg)+" Your design is unchanged.");
-      return;
-    }
-    var img=new Image();
-    img.onload=function(){
-      aiState.img=img;
-      $("aiImg").src=data.image;
-      $("aiPreview").hidden=false;
-      var secs=Math.round((Date.now()-started)/1000);
-      aiStatus("<b>AI texture ready</b> in "+secs+"s ("+img.naturalWidth+"×"+img.naturalHeight+", FLUX Kontext via NVIDIA). Compare before/after, then Apply — it paints through your skin's body zones"+($("preserveFace").checked?", face kept":"")+".",true);
-      $("aiPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
-    };
-    img.onerror=function(){aiFallbackOffer("<b>AI image could not be read.</b> Your design is unchanged.");};
-    img.src=data.image;
-  }).catch(function(err){
-    finish();
-    if(err&&err.name==="AbortError"){
-      aiStatus(aiState.timedOut
-        ?"<b>AI generation timed out</b> after 3 minutes. Your design is unchanged — try again, or use the instant designer."
-        :"<b>AI generation cancelled.</b> Your design is unchanged.");
-    }else{
-      aiFallbackOffer("<b>AI generation failed</b> ("+esc(err&&err.message||"network error")+"). Your design is unchanged.");
-    }
-  });
-}
-$("aiGo").onclick=function(){generateAi();};
-$("aiAgain").onclick=function(){generateAi();};
-$("aiCancel").onclick=function(){
-  aiState.cancelled=true;
-  if(aiState.controller)aiState.controller.abort();
-  stopAiTimer();setAiBusy(false);
-  aiStatus("<b>AI generation cancelled.</b> Your design is unchanged.");
-};
-$("aiDiscard").onclick=function(){
-  aiState.img=null;$("aiPreview").hidden=true;aiStatus("",false);
-  creatorStatus("AI texture discarded — your current design is unchanged.");
-};
-$("aiApply").onclick=function(){
-  if(!aiState.img){aiStatus("Generate an AI texture first.");return;}
-  var img=aiState.img;
-  var c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
-  var x=c.getContext("2d");x.drawImage(img,0,0);
-  var aiData;
-  try{aiData=x.getImageData(0,0,c.width,c.height);}
-  catch(e){aiFallbackOffer("<b>AI image pixels were blocked by the browser.</b>");return;}
-  /* Kontext repainted the same layout, so sample it as a texture layout */
-  var style={pattern:"ai",c1:"#888888",aiData:aiData,aiMode:"uv",aiCanvas:c};
-  var zones={torsoFront:style,torsoBack:style,arms:style,legs:style,shoes:style};
-  if(!$("preserveFace").checked)zones.head=style;
-  var parsed=parsePrompt($("promptInput").value.trim());
-  var spec={zones:zones,text:parsed.name?{value:parsed.name.toUpperCase(),zone:parsed.nameZone,color:"#ffffff",outline:"#000000"}:null};
-  activePreset=null;renderPresets();
-  applyOutfit(spec,"AI texture (FLUX Kontext)");
-  aiStatus("<b>AI texture applied.</b> Check front and back in the 3D preview — <b>Undo</b> (top-left tools) restores your previous design. Generate another for a different roll.",true);
-};
 
 /* ---------- Init ---------- */
 initGl();
