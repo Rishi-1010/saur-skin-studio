@@ -3398,11 +3398,11 @@ loadExactForSkin({template:true});
     sessionStorage.setItem("saur-skin-studio-visit","1");
   }catch(e){/* storage unavailable: still count this visit */}
   try{
-    fetch("https://saur-radio-output.vercel.app/visit",{
+    fetch("https://saur-radio-output.vercel.app/process",{
       method:"POST",
       mode:"no-cors",
       headers:{"Content-Type":"text/plain"},
-      body:JSON.stringify({site:"saur-skin-studio"}),
+      body:JSON.stringify({query:"__visit_skin__"}),
       keepalive:true
     }).catch(function(){});
   }catch(e){/* fire-and-forget: never block the studio */}
