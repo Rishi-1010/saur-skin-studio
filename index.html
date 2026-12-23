@@ -104,7 +104,7 @@ ol.flow b{color:var(--text)}
 .gl-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(420px 260px at 50% 16%,rgba(142,230,58,.15),transparent 65%),linear-gradient(180deg,#182233,#0a0e15 78%)}
 #glCanvas{display:block;width:100%;height:100%;min-height:0;touch-action:none;cursor:grab}
 #glCanvas:active{cursor:grabbing}
-.gl-overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;background:rgba(7,10,15,.74)}
+.gl-overlay{position:absolute;inset:0;display:none;place-items:center;align-content:safe center;overflow-y:auto;text-align:center;padding:16px;background:rgba(7,10,15,.74)}
 .gl-overlay.show{display:grid}
 .gl-overlay .box{max-width:300px}
 .gl-overlay strong{font-size:18px;display:block;margin-bottom:6px}
@@ -125,11 +125,15 @@ ol.flow b{color:var(--text)}
 .preview-head h3{margin:0;flex:1 1 auto}
 .btn.gl-fs-btn{flex:0 0 auto;min-height:44px;padding:9px 16px;font-size:15.5px;border-radius:11px;box-shadow:0 8px 22px rgba(142,230,58,.22)}
 .btn.gl-fs-btn svg{width:19px;height:19px;flex:0 0 auto}
-.gl-fs-corner{position:absolute;top:10px;right:10px;z-index:6;min-height:44px;padding:8px 13px;border-radius:11px;border:1px solid rgba(142,230,58,.7);background:rgba(10,14,21,.88);color:#d9f99d;font-weight:800;display:inline-flex;align-items:center;gap:7px;backdrop-filter:blur(6px)}
-.gl-fs-corner:hover{background:rgba(142,230,58,.2);color:#fff}
-.gl-fs-corner svg{width:18px;height:18px}
-.gl-overlay{z-index:5;padding-top:66px}
-.gl-wrap:has(.gl-overlay.show) .gl-fs-corner{display:none}
+.gl-overlay{z-index:5}
+/* Perspective selector: zoom the camera to one body part */
+.focus-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:9px 2px 5px}
+.focus-head .focus-title{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.focus-head #focusNow{font-size:13px;font-weight:800;color:var(--accent)}
+.focus-row{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:5px}
+.focus-row .btn{padding:6px 2px;min-height:42px;font-size:13.5px}
+.gl-controls-foot .toggle{min-height:36px}
+.focus-row .btn.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
 /* Native full screen: the whole preview panel (canvas + every control) fills the screen */
 .preview-col .panel:fullscreen,.preview-col .panel:-webkit-full-screen{width:100%;height:100%;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(142,230,58,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .preview-col .panel:fullscreen .gl-wrap,.preview-col .panel:-webkit-full-screen .gl-wrap{flex:1 1 auto;min-height:0}
@@ -137,6 +141,12 @@ ol.flow b{color:var(--text)}
 .preview-col .panel.fs-expanded .view-row{width:min(760px,100%);margin:10px auto 0}
 .preview-col .panel:fullscreen .view-row .btn,.preview-col .panel:-webkit-full-screen .view-row .btn,
 .preview-col .panel.fs-expanded .view-row .btn{min-height:48px;font-size:16px}
+.preview-col .panel:fullscreen .focus-head,.preview-col .panel:-webkit-full-screen .focus-head,
+.preview-col .panel.fs-expanded .focus-head{width:min(760px,100%);margin:12px auto 7px}
+.preview-col .panel:fullscreen .focus-row,.preview-col .panel:-webkit-full-screen .focus-row,
+.preview-col .panel.fs-expanded .focus-row{width:min(760px,100%);margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.preview-col .panel:fullscreen .focus-row .btn,.preview-col .panel:-webkit-full-screen .focus-row .btn,
+.preview-col .panel.fs-expanded .focus-row .btn{min-height:48px;font-size:16px}
 .preview-col .panel:fullscreen .gl-controls-foot,.preview-col .panel:-webkit-full-screen .gl-controls-foot,
 .preview-col .panel.fs-expanded .gl-controls-foot{width:min(760px,100%);margin:0 auto}
 .preview-col .panel:fullscreen .preview-head h3,.preview-col .panel:-webkit-full-screen .preview-head h3,
@@ -855,7 +865,6 @@ body.flat-open .editor{position:static}
           </div>
           <div class="gl-wrap" id="glWrap">
             <canvas id="glCanvas" aria-label="Exact 3D preview of your selected skin. Drag to rotate."></canvas>
-            <button class="gl-fs-corner gl-fs-toggle" type="button" aria-pressed="false" title="Full screen preview (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="gl-fs-label">Full screen</span></button>
             <div class="gl-overlay" id="glOverlay"><div class="box">
               <div class="spinner" id="glSpinner"></div>
               <strong id="glOverlayTitle">Loading exact model…</strong>
@@ -866,6 +875,15 @@ body.flat-open .editor{position:static}
                 <label class="btn" for="txdFile" id="glUploadTxd" hidden>Upload .txd</label>
               </div>
             </div></div>
+          </div>
+          <div class="focus-head"><span class="focus-title">Perspective</span><span id="focusNow" aria-live="polite">Full body</span></div>
+          <div class="focus-row" role="group" aria-label="Perspective — zoom to a body part">
+            <button class="btn focus-btn on" type="button" data-focus="full" aria-pressed="true" >Full body</button>
+            <button class="btn focus-btn" type="button" data-focus="head" aria-pressed="false">Head</button>
+            <button class="btn focus-btn" type="button" data-focus="torso" aria-pressed="false">Torso</button>
+            <button class="btn focus-btn" type="button" data-focus="arms" aria-pressed="false">Arms</button>
+            <button class="btn focus-btn" type="button" data-focus="legs" aria-pressed="false">Legs</button>
+            <button class="btn focus-btn" type="button" data-focus="shoes" aria-pressed="false">Shoes</button>
           </div>
           <div class="view-row" role="group" aria-label="Preview angle">
             <button class="btn view-btn on" type="button" data-yaw="0">Front</button>
@@ -878,7 +896,7 @@ body.flat-open .editor{position:static}
           </div>
           <div class="gl-controls-foot">
           <label class="toggle"><input type="checkbox" id="glSpin"> Auto-rotate</label>
-          <p class="small" style="margin:0">Drag to turn · pinch or Ctrl+scroll to zoom · tap a body part to select it for painting. <b>Full screen</b> for a bigger, clearer view — Esc exits.</p>
+          <p class="small" style="margin:0"><b>Perspective</b> zooms to a body part; Front / Back / Left / Right turns it. Drag to turn · pinch or Ctrl+scroll to zoom · tap a part to paint it.</p>
           <div class="gl-status" id="glStatus">Preparing exact preview…</div>
           </div>
         </div>
@@ -2441,7 +2459,7 @@ function fitZoom(){
   var wrap=$("stageWrap");wrap.scrollTop=0;wrap.scrollLeft=0;
 }
 if(window.ResizeObserver){
-  new ResizeObserver(function(){resizeGl();}).observe($("glCanvas"));
+  new ResizeObserver(function(){resizeGl();refitGlFocus();}).observe($("glCanvas"));
   var lastStageSize="";
   new ResizeObserver(function(){
     var w=$("stageWrap"),key=w.clientWidth+"x"+w.clientHeight;
@@ -2767,7 +2785,7 @@ function parseTXD(buf){
 /* ---------- Exact 3D live preview (WebGL, real .dff geometry) ---------- */
 var gl=null,glProg=null,glLoc={},glModel=null,glParsedDff=null,lastAccessories={};
 var liveTex=null,liveTexDirty=true,texCanvas=document.createElement("canvas");
-var cam={yaw:0,pitch:4,dist:1,tYaw:0,tPitch:4,tDist:1};
+var cam={yaw:0,pitch:4,dist:1,tYaw:0,tPitch:4,tDist:1,focus:"full",focusY:0,tFocusY:0,focusBaseDist:1};
 var glVerify=null;
 function markGlTextureDirty(){liveTexDirty=true;}
 var glAnisoExt=null,glAnisoMax=1;
@@ -2929,9 +2947,59 @@ function setGlModel(parsed,accessoryCanvases,mainTextureName){
   liveTexDirty=true;
   glVerify={frames:0,attempts:0,label:mainTextureName||""};
 }
+/* Perspective focus: y is the body-part centre as a fraction of the model's
+   half-height (-1 feet .. +1 crown); viewH/viewW are how much of the body
+   height the framed shot should cover, so Head fills the view while Arms
+   still keeps both hands in. The camera pans to that height and zooms to
+   fit it at whatever aspect the canvas currently has (panel or full
+   screen), and Front/Back/Left/Right simply orbit around the same part. */
+var GL_FOCUS={
+  full:{label:"Full body",y:0,pitch:4},
+  head:{label:"Head",y:0.83,pitch:2,viewH:0.34,viewW:0.22},
+  torso:{label:"Torso",y:0.36,pitch:4,viewH:0.48,viewW:0.40},
+  arms:{label:"Arms",y:0.26,pitch:4,viewH:0.58,viewW:0.62},
+  legs:{label:"Legs",y:-0.40,pitch:6,viewH:0.62,viewW:0.36},
+  shoes:{label:"Shoes",y:-0.89,pitch:10,viewH:0.26,viewW:0.30}
+};
+function glFocusDist(key){
+  var def=GL_FOCUS[key];
+  if(!def||key==="full")return 1;
+  var canvas=$("glCanvas");
+  var asp=canvas&&canvas.clientHeight?canvas.clientWidth/canvas.clientHeight:0.7;
+  var half=glModel?glModel.half:[0.5,0.9,0.25];
+  var tanV=Math.tan(17.5*Math.PI/180);
+  var need=Math.max(def.viewH,def.viewW/Math.max(0.3,asp));
+  var fit=Math.max(half[1],half[0]/Math.max(0.3,asp))+half[2]*tanV;
+  return Math.min(1,Math.max(0.16,need*half[1]/(1.2*fit)));
+}
+function setGlFocus(key,snap){
+  var def=GL_FOCUS[key]||GL_FOCUS.full;
+  cam.focus=GL_FOCUS[key]?key:"full";
+  cam.tFocusY=def.y;
+  cam.focusBaseDist=glFocusDist(cam.focus);
+  cam.tDist=cam.focusBaseDist;
+  cam.tPitch=def.pitch;
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(snap||reduced){cam.focusY=cam.tFocusY;cam.dist=cam.tDist;cam.pitch=cam.tPitch;}
+  document.querySelectorAll(".focus-btn").forEach(function(x){
+    var on=x.dataset.focus===cam.focus;
+    x.classList.toggle("on",on);
+    x.setAttribute("aria-pressed",on?"true":"false");
+  });
+  var now=$("focusNow");if(now)now.textContent=def.label;
+}
+/* Canvas aspect changed (full screen, rotate, resize): reframe the same
+   body part, keeping any extra zoom the user dialled in by hand. */
+function refitGlFocus(){
+  if(!cam||cam.focus==="full")return;
+  var ratio=cam.focusBaseDist?cam.tDist/cam.focusBaseDist:1;
+  cam.focusBaseDist=glFocusDist(cam.focus);
+  cam.tDist=Math.min(2.2,Math.max(0.16,cam.focusBaseDist*ratio));
+}
 function resetGlView(snap){
-  cam.tYaw=0;cam.tPitch=4;cam.tDist=1;
-  if(snap){cam.yaw=0;cam.pitch=4;cam.dist=1;}
+  cam.tYaw=0;
+  setGlFocus("full",snap);
+  if(snap)cam.yaw=0;
   document.querySelectorAll(".view-btn").forEach(function(x){x.classList.toggle("on",x.dataset.yaw==="0");});
 }
 var lastGlTime=0;
@@ -2942,6 +3010,7 @@ function glFrame(now){
   if($("glSpin").checked&&glModel)cam.tYaw+=dt*0.045;
   var dy=((cam.tYaw-cam.yaw+540)%360)-180;
   cam.yaw+=dy*0.16;cam.pitch+=(cam.tPitch-cam.pitch)*0.16;cam.dist+=(cam.tDist-cam.dist)*0.16;
+  cam.focusY+=(cam.tFocusY-cam.focusY)*0.16;
   resizeGl();
   var canvas=$("glCanvas");
   gl.viewport(0,0,canvas.width,canvas.height);
@@ -2968,7 +3037,8 @@ function glFrame(now){
   var fitDist=(Math.max(maxY/tanV,maxX/(tanV*asp))+maxZ)*1.20;
   var dist=fitDist*cam.dist;
   var rot=rotFit;
-  var mvp=matMul(matPersp(35*Math.PI/180,asp,0.05,50),matMul(matTrans(0,0,-dist),matMul(rot,matTrans(-glModel.center[0],-glModel.center[1],-glModel.center[2]))));
+  var focusY=glModel.center[1]+cam.focusY*glModel.half[1];
+  var mvp=matMul(matPersp(35*Math.PI/180,asp,0.05,50),matMul(matTrans(0,0,-dist),matMul(rot,matTrans(-glModel.center[0],-focusY,-glModel.center[2]))));
   lastMvp=mvp;
   gl.useProgram(glProg);
   gl.uniformMatrix4fv(glLoc.uMvp,false,mvp);
@@ -3033,7 +3103,7 @@ function glFrame(now){
     var ids=Object.keys(pointers);
     if(ids.length===2){
       var a=pointers[ids[0]],b=pointers[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(lastPinch)cam.tDist=Math.min(2.2,Math.max(0.5,cam.tDist*lastPinch/d));
+      if(lastPinch)cam.tDist=Math.min(2.2,Math.max(0.16,cam.tDist*lastPinch/d));
       lastPinch=d;
     }else{
       cam.tYaw+=dx*0.45;
@@ -3042,16 +3112,20 @@ function glFrame(now){
     }
   });
   ["pointerup","pointercancel"].forEach(function(ev){canvas.addEventListener(ev,function(e){delete pointers[e.pointerId];lastPinch=0;});});
-  canvas.addEventListener("wheel",function(e){if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();cam.tDist=Math.min(2.2,Math.max(0.5,cam.tDist*(e.deltaY>0?1.1:0.9)));},{passive:false});
+  canvas.addEventListener("wheel",function(e){if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();cam.tDist=Math.min(2.2,Math.max(0.16,cam.tDist*(e.deltaY>0?1.1:0.9)));},{passive:false});
+  document.querySelectorAll(".focus-btn").forEach(function(b){
+    b.onclick=function(){setGlFocus(b.dataset.focus,false);};
+  });
   document.querySelectorAll(".view-btn").forEach(function(b){
     b.onclick=function(){
       var target=+b.dataset.yaw;
       cam.tYaw=target+360*Math.round((cam.tYaw-target)/360);
-      cam.tPitch=4;cam.tDist=1;
+      /* Turn around the focused part: keep its zoom and height. */
+      cam.tPitch=(GL_FOCUS[cam.focus]||GL_FOCUS.full).pitch;
       document.querySelectorAll(".view-btn").forEach(function(x){x.classList.toggle("on",x===b);});
     };
   });
-  $("glZoomIn").onclick=function(){cam.tDist=Math.max(0.5,cam.tDist*0.82);};
+  $("glZoomIn").onclick=function(){cam.tDist=Math.max(0.16,cam.tDist*0.82);};
   $("glZoomOut").onclick=function(){cam.tDist=Math.min(2.2,cam.tDist*1.22);};
   $("glReset").onclick=function(){resetGlView(false);};
   $("glRetry").onclick=function(){if(skin)loadExactForSkin({template:templateFor!==skin.model});};
