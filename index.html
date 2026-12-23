@@ -221,6 +221,56 @@ footer a{font-weight:600}
   .skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .selected-bar .btn{flex:1 1 auto}
 }
+/* ---------- Creator: presets / prompt / body-part paint ---------- */
+.creator{margin-bottom:12px;padding:12px}
+.creator-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.creator-tabs .ctab{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#0b0f16;font-weight:700}
+.creator-tabs .ctab.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
+.creator-tabs .creator-note{margin-left:auto;color:var(--muted);font-size:13px}
+.creator-pane[hidden]{display:none}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.preset-card{text-align:left;border:1px solid var(--line);background:#0f141d;border-radius:12px;padding:9px 11px;min-height:86px;display:flex;flex-direction:column;gap:3px}
+.preset-card:hover{border-color:var(--accent2)}
+.preset-card.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(142,230,58,.4) inset}
+.preset-card .sw{display:flex;height:20px;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+.preset-card .sw i{flex:1}
+.preset-card .pname{font-weight:700;line-height:1.15}
+.preset-card .pdesc{color:var(--muted);font-size:12.5px;line-height:1.3}
+.prompt-row{display:flex;flex-wrap:wrap;gap:8px}
+.prompt-row input[type=text]{flex:1 1 280px;min-height:48px;font-size:16px}
+.prompt-row .btn{min-height:48px}
+.example-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.example-chips button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-weight:600}
+.example-chips button:hover{color:var(--text);border-color:var(--accent2)}
+.understood{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.understood:empty{display:none}
+.uchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.5);color:#a5f3fc;font-size:13.5px;font-weight:600}
+.uchip .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.6);display:inline-block}
+.zone-row{display:flex;flex-wrap:wrap;gap:6px}
+.zone-btn{min-height:44px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#0b0f16;font-weight:700}
+.zone-btn.on{background:var(--accent2);color:#06202a;border-color:var(--accent2)}
+.creator-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.pattern-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pattern-chips button{min-height:42px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#0b0f16;font-weight:600}
+.pattern-chips button.on{background:var(--purple);color:#1d1033;border-color:var(--purple)}
+.zone-colours{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.zone-colours .zc{flex:1 1 130px}
+.creator-status{margin-top:10px}
+.palette-swatches{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.palette-swatches i{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.35);display:inline-block}
+@media (max-width:900px){
+  .creator-cols{grid-template-columns:minmax(0,1fr)}
+  .preset-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));max-height:340px;overflow:auto;padding-right:4px;scrollbar-width:thin}
+  .creator-tabs .creator-note{margin-left:0;flex-basis:100%}
+}
+@media (max-width:430px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ai-box{margin-top:12px;border:1px solid rgba(34,211,238,.45);border-radius:12px;padding:11px;background:rgba(34,211,238,.05)}
+.ai-preview{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;align-items:flex-start}
+.ai-preview[hidden]{display:none}
+.ai-preview img{width:min(180px,44vw);aspect-ratio:1/2;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0b0f16}
+.ai-preview-side{flex:1 1 240px}
+.ai-preview-side .row .btn{flex:1 1 auto}
+#aiStatus{margin-top:10px}
 </style>
 </head>
 <body>
@@ -228,7 +278,7 @@ footer a{font-weight:600}
   <div class="hero">
     <div>
       <h1>Design your <span>skin texture</span> without Photoshop</h1>
-      <p>Pick a skin marked <b>“Exact 3D”</b> — its real model and original template load automatically. Paint, check it live on the exact shape, export the JPG SAUR needs.</p>
+      <p>Pick a skin marked <b>“Exact 3D”</b> — its real model loads automatically. Then tap an <b>outfit preset</b>, describe one in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
     </div>
   </div>
   <nav class="steps-bar" aria-label="Steps">
@@ -284,7 +334,92 @@ footer a{font-weight:600}
   </section>
 
   <section id="edit">
-    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Paint on the texture, watch the exact 3D preview. Zoom in for detail.</p></div>
+    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Start with a preset or a prompt — or paint the texture yourself. Watch the exact 3D preview.</p></div>
+    <div class="panel creator" id="creatorPanel">
+      <div class="creator-tabs" role="tablist" aria-label="Easy designer">
+        <button class="ctab on" type="button" data-pane="panePresets" role="tab" aria-selected="true">Outfit presets</button>
+        <button class="ctab" type="button" data-pane="panePrompt" role="tab" aria-selected="false">Prompt designer</button>
+        <button class="ctab" type="button" data-pane="paneZones" role="tab" aria-selected="false">Paint by body part</button>
+        <span class="creator-note">No UV knowledge needed — pick a look, watch the 3D preview.</span>
+      </div>
+
+      <div class="creator-pane" id="panePresets">
+        <div class="preset-grid" id="presetGrid"></div>
+        <p class="small" style="margin:9px 2px 0">One tap dresses the whole skin. The shape stays your skin's real shape — coats, hoods and emblems are painted on. Preset text (gang name etc.) is editable below in <b>Text &amp; logos</b>, and <b>Undo</b> brings the old look back.</p>
+      </div>
+
+      <div class="creator-pane" id="panePrompt" hidden>
+        <div class="prompt-row">
+          <input type="text" id="promptInput" maxlength="140" placeholder="Describe your outfit… e.g. black white pink spider hero" aria-label="Describe your outfit">
+          <button class="btn primary" id="promptGo" type="button">Generate &amp; apply</button>
+          <button class="btn" id="promptVariation" type="button" disabled>Variation</button>
+          <button class="btn" id="promptUndo" type="button">Undo</button>
+        </div>
+        <div class="example-chips" id="exampleChips" aria-label="Example prompts"></div>
+        <div class="understood" id="understood" aria-live="polite"></div>
+        <div class="prompt-row" style="margin-top:11px;align-items:center">
+          <label class="btn" for="refFile">Use colours from a photo</label>
+          <input type="file" id="refFile" accept="image/*" hidden>
+          <span class="palette-swatches" id="refPalette"></span>
+          <span class="small">Reference photo stays on your device — we only read its colours.</span>
+        </div>
+        <p class="small" style="margin:9px 2px 0">Runs entirely in your browser (no cloud AI, nothing uploaded): it reads your colours, theme, pattern and gang name, then paints the outfit onto your skin's real body parts.</p>
+        <div class="ai-box">
+          <div class="prompt-row">
+            <button class="btn cyan" id="aiGo" type="button">Generate with AI (free, may queue)</button>
+            <button class="btn" id="aiCancel" type="button" hidden>Cancel</button>
+            <select id="aiMode" aria-label="How to apply the AI image" style="flex:0 1 230px;width:auto">
+              <option value="uv">Apply as texture layout</option>
+              <option value="body">Apply by body position</option>
+            </select>
+          </div>
+          <p class="small" style="margin:7px 2px 0">Real AI via the <b>Pollinations free image model</b> — your prompt is sent to Pollinations only when you tap this. It can queue or rate-limit; the instant designer above always works offline. AI art is composited through your skin's body-part zones, face kept if ticked.</p>
+          <div class="ai-preview" id="aiPreview" hidden>
+            <img id="aiImg" alt="AI-generated skin texture preview">
+            <div class="ai-preview-side">
+              <strong>AI texture ready</strong>
+              <p class="small" id="aiPreviewText">This is the raw AI image. Apply paints it through your skin's body zones — compare front/back in the 3D preview, Undo if you don't like it.</p>
+              <div class="row">
+                <button class="btn primary" id="aiApply" type="button">Apply to skin</button>
+                <button class="btn" id="aiAgain" type="button">Generate another</button>
+                <button class="btn danger" id="aiDiscard" type="button">Discard</button>
+              </div>
+            </div>
+          </div>
+          <div class="status" id="aiStatus" hidden aria-live="polite"></div>
+        </div>
+
+      </div>
+
+      <div class="creator-pane" id="paneZones" hidden>
+        <div class="creator-cols">
+          <div>
+            <label class="f" style="margin-top:0">1 · Body part <span class="small" id="zoneSource"></span></label>
+            <div class="zone-row" id="zoneRow"></div>
+            <label class="f">2 · Pattern</label>
+            <div class="pattern-chips" id="patternChips"></div>
+          </div>
+          <div>
+            <div class="zone-colours">
+              <div class="zc"><label class="f" for="zoneColor1" style="margin-top:0">Main colour</label><input type="color" id="zoneColor1" value="#7c3aed"></div>
+              <div class="zc"><label class="f" for="zoneColor2" style="margin-top:0">Second colour</label><input type="color" id="zoneColor2" value="#ffffff"></div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="preserveFace" checked> Keep the face</label>
+              <label class="toggle"><input type="checkbox" id="preserveShading" checked> Keep folds &amp; shading</label>
+              <label class="toggle"><input type="checkbox" id="tapPaint"> Tap 3D part to paint it</label>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <button class="btn primary" id="zoneApply" type="button">Paint this part</button>
+              <button class="btn danger" id="clearPaint" type="button">Clear paint layer</button>
+            </div>
+            <p class="small" style="margin:8px 2px 0">Tip: tap a part on the 3D preview to select it here. Paint lands only on that body part, on this skin's exact shape.</p>
+          </div>
+        </div>
+      </div>
+      <div class="status creator-status" id="creatorStatus" aria-live="polite">Pick an outfit preset, describe one in words, or paint body part by body part.</div>
+    </div>
+
     <div class="editor">
       <div class="toolbox">
         <div class="panel tools-panel">
@@ -367,7 +502,7 @@ footer a{font-weight:600}
             <button class="btn" type="button" id="glReset">Reset view</button>
           </div>
           <label class="toggle"><input type="checkbox" id="glSpin"> Auto-rotate</label>
-          <p class="small" style="margin:0">Drag to turn · pinch or Ctrl+scroll to zoom · check face, chest, back, arms.</p>
+          <p class="small" style="margin:0">Drag to turn · pinch or Ctrl+scroll to zoom · tap a body part to select it for painting.</p>
           <div class="gl-status" id="glStatus">Preparing exact preview…</div>
         </div>
       </div>
@@ -1572,12 +1707,14 @@ function clearGlModel(){
     if(glModel.shadowBuf)gl.deleteBuffer(glModel.shadowBuf);
   }
   glModel=null;glParsedDff=null;glVerify=null;
+  if(typeof invalidateZones==="function")invalidateZones();
 }
 function setGlModel(parsed,accessoryCanvases,mainTextureName){
   if(!gl)initGl();
   if(!gl)return;
   clearGlModel();
   glParsedDff=parsed;lastAccessories=accessoryCanvases||{};
+  if(typeof invalidateZones==="function")invalidateZones();
   var pos=[],norm=[],uv=[],meshes=[],vertOffset=0;
   var min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
   var mainLower=(mainTextureName||"").toLowerCase(),anyLive=false,largest=null;
@@ -1672,6 +1809,7 @@ function glFrame(now){
   var dist=fitDist*cam.dist;
   var rot=rotFit;
   var mvp=matMul(matPersp(35*Math.PI/180,asp,0.05,50),matMul(matTrans(0,0,-dist),matMul(rot,matTrans(-glModel.center[0],-glModel.center[1],-glModel.center[2]))));
+  lastMvp=mvp;
   gl.useProgram(glProg);
   gl.uniformMatrix4fv(glLoc.uMvp,false,mvp);
   gl.uniformMatrix4fv(glLoc.uRot,false,rot);
@@ -1934,6 +2072,992 @@ function loadUploadedTxd(file){
     st.innerHTML="<b>That .txd could not be read:</b> "+esc(e.message)+". Make sure it is a GTA SA .txd file.";
   });
 }
+
+
+/* ---------- Creator: outfit presets, prompt designer, body-part paint ----------
+   Body zones come from the exact .dff geometry: triangles are classified by
+   height / side / front-back, then rasterised through their real UVs, so a
+   preset lands on the correct body parts of THIS skin. Patterns are evaluated
+   in body space (height + side), which is how a suit V, spider emblem or
+   coat skirt can be painted on. No cloud AI: the prompt designer parses
+   colours/theme/pattern/name in-browser and says what it understood. */
+var lastMvp=null;
+var ZONES=[
+ ["head","Head"],["torsoFront","Torso front"],["torsoBack","Torso back"],
+ ["arms","Arms"],["legs","Legs"],["shoes","Shoes"],["outfit","Whole outfit"]
+];
+var ZONE_LABEL={head:"Head",torsoFront:"Torso front",torsoBack:"Torso back",arms:"Arms",legs:"Legs",shoes:"Shoes",outfit:"Whole outfit"};
+var PATTERNS=[["solid","Solid"],["stripes","Stripes"],["camo","Camo"],["check","Check"],["gradient","Gradient"],["web","Web lines"],["stars","Stars"]];
+var selectedZone="torsoFront",selectedPattern="solid",activePreset=null;
+var zoneCache={key:null,tris:null,bounds:null};
+function creatorStatus(html,good){
+  var el=$("creatorStatus");el.className="status creator-status"+(good?" good":"");el.innerHTML=html;
+}
+function invalidateZones(){zoneCache={key:null,tris:null,bounds:null};updateZoneSource();}
+function updateZoneSource(){
+  var el=$("zoneSource");if(!el)return;
+  el.textContent=glParsedDff
+    ?"— exact zones from "+skin.model+".dff"
+    :"— approximate (no 3D file for this skin; uses your pins / bands)";
+}
+/* colour helpers */
+function hexToRgb(h){h=String(h||"#888888");if(h[0]!=="#")h="#"+h;var n=parseInt(h.slice(1),16);if(isNaN(n))n=0x888888;return[(n>>16)&255,(n>>8)&255,n&255];}
+function rgbToHex(c){return"#"+c.map(function(v){return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0");}).join("");}
+function mixRgb(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function shadeHex(h,f){var c=hexToRgb(h);return rgbToHex(c.map(function(v){return v*f;}));}
+function lumOf(c){return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
+function contrastHex(h){return lumOf(hexToRgb(h))>140?"#111111":"#ffffff";}
+function mulberry(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+
+/* exact-geometry triangles of the live (editable) texture only */
+function liveTriangles(){
+  if(!glParsedDff)return null;
+  var key=skin.model+"|"+(modelState.mainTexture||"");
+  if(zoneCache.key===key&&zoneCache.tris)return zoneCache;
+  var mainLower=(modelState.mainTexture||"").toLowerCase(),anyLive=false,largest=null,perGeom=[];
+  glParsedDff.geometries.forEach(function(g){
+    var entries=g.meshes.map(function(mesh){
+      var mat=g.materials[mesh.materialIndex]||{};
+      var e={mesh:mesh,texName:(mat.textureName||"").toLowerCase(),live:false};
+      if(e.texName&&e.texName===mainLower){e.live=true;anyLive=true;}
+      if(!largest||mesh.indices.length>largest.mesh.indices.length)largest=e;
+      return e;
+    });
+    perGeom.push({g:g,entries:entries});
+  });
+  if(!anyLive&&largest)largest.live=true;
+  var tris=[],min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+  perGeom.forEach(function(pg){
+    pg.entries.forEach(function(e){
+      if(!e.live)return;
+      var g=pg.g,idx=e.mesh.indices;
+      for(var i=0;i+2<idx.length;i+=3){
+        var tri={p:[],n:[],uv:[]};
+        for(var k=0;k<3;k++){
+          var vi=idx[i+k];
+          tri.p.push([g.positions[vi*3],g.positions[vi*3+1],g.positions[vi*3+2]]);
+          tri.n.push([g.normals[vi*3],g.normals[vi*3+1],g.normals[vi*3+2]]);
+          tri.uv.push([g.uvs[vi*2],g.uvs[vi*2+1]]);
+          for(var a=0;a<3;a++){var v=tri.p[k][a];if(v<min[a])min[a]=v;if(v>max[a])max[a]=v;}
+        }
+        tris.push(tri);
+      }
+    });
+  });
+  if(!tris.length)return null;
+  var bounds={min:min,max:max,
+    cx:(min[0]+max[0])/2,cz:(min[2]+max[2])/2,
+    halfW:Math.max(0.01,(max[0]-min[0])/2),halfD:Math.max(0.01,(max[2]-min[2])/2),
+    minY:min[1],height:Math.max(0.01,max[1]-min[1])};
+  var zoneTris={};
+  tris.forEach(function(tri){
+    var cls=classifyPoint(triCentroid(tri),triNormalAvg(tri),bounds);
+    tri.zone=cls.zone;tri.face=cls.face;
+    (zoneTris[cls.zone]=zoneTris[cls.zone]||[]).push(tri);
+  });
+  zoneCache={key:key,tris:tris,bounds:bounds,zoneTris:zoneTris};
+  return zoneCache;
+}
+function bodyCoords(pt,b){
+  return{t:(pt[1]-b.minY)/b.height,nx:(pt[0]-b.cx)/b.halfW,nz:(pt[2]-b.cz)/b.halfD};
+}
+function classifyPoint(pt,norm,b){
+  var c=bodyCoords(pt,b),t=c.t,anx=Math.abs(c.nx);
+  var zone;
+  if(t>=0.845)zone="head";
+  else if(anx>0.70&&t<0.49&&t>0.38)zone="hands"; /* keep skin hands unpainted */
+  else if(anx>0.40&&t>0.40)zone="arms";
+  else if(t<0.082)zone="shoes";
+  else if(t<0.52)zone="legs";
+  else zone=c.nz>=0?"torsoFront":"torsoBack";
+  var face=zone==="head"&&c.nz>0.12&&(!norm||norm[2]>0.18)&&t<0.972;
+  return{zone:zone,face:face,t:t,nx:c.nx,nz:c.nz};
+}
+function triCentroid(tri){
+  return[(tri.p[0][0]+tri.p[1][0]+tri.p[2][0])/3,
+         (tri.p[0][1]+tri.p[1][1]+tri.p[2][1])/3,
+         (tri.p[0][2]+tri.p[1][2]+tri.p[2][2])/3];
+}
+function triNormalAvg(tri){
+  return[(tri.n[0][0]+tri.n[1][0]+tri.n[2][0])/3,
+         (tri.n[0][1]+tri.n[1][1]+tri.n[2][1])/3,
+         (tri.n[0][2]+tri.n[1][2]+tri.n[2][2])/3];
+}
+
+/* ---------- body-space patterns ----------
+   style: {pattern,c1,c2,c3,seed}  c: {t height 0..1, nx side -1..1, nz front}
+   Returns [r,g,b]. */
+function patternColor(style,zone,t,nx){
+  if(!style._rgb)style._rgb=[hexToRgb(style.c1),
+    hexToRgb(style.c2||contrastHex(style.c1)),
+    hexToRgb(style.c3||style.c2||"#111111")];
+  var c1=style._rgb[0],c2=style._rgb[1],c3=style._rgb[2];
+  var anx=Math.abs(nx),seed=style.seed||0;
+  switch(style.pattern){
+    case "stripes":{
+      var band=Math.floor(t*26+seed*3)%2;
+      return band?c2:c1;
+    }
+    case "check":{
+      var cx2=Math.floor((nx+1)*5.5),cy2=Math.floor(t*15);
+      return ((cx2+cy2)%2===0)?c1:mixRgb(c1,c2,0.72);
+    }
+    case "gradient":{
+      var g=Math.max(0,Math.min(1,(0.88-t)/0.8));
+      return mixRgb(c1,c2,g);
+    }
+    case "camo":{
+      var n=Math.sin(nx*14.3+seed*7.1)*Math.cos(t*31.7-seed*3.3)
+           +Math.sin((nx*2+t*3)*19.1+seed)*0.7
+           +Math.cos((t*44-nx*9)+seed*5)*0.55;
+      if(n>0.85)return c2;
+      if(n>0.15)return mixRgb(c1,c3,0.55);
+      if(n<-0.95)return mixRgb(c1,[0,0,0],0.45);
+      return c1;
+    }
+    case "web":{
+      var u=(nx+1)*7,v=t*16;
+      var line=(Math.abs(u-Math.round(u))<0.06)||(Math.abs(v-Math.round(v))<0.06)
+             ||(Math.abs((u+v)-Math.round(u+v))<0.045);
+      return line?c2:c1;
+    }
+    case "stars":{
+      var gx=(nx+1)*4,gy=t*9;
+      var fx=gx-Math.floor(gx)-0.5,fy=gy-Math.floor(gy)-0.5;
+      var d=Math.hypot(fx,fy*1.4);
+      var star=(d<0.10)||(Math.abs(fx)<0.035&&Math.abs(fy)<0.24)||(Math.abs(fy)<0.035&&Math.abs(fx)<0.24);
+      return star?c2:c1;
+    }
+    case "suit": /* c1 suit, c2 shirt, c3 tie */
+      if(zone==="torsoFront"&&t>0.56){
+        var wedge=0.30*(t-0.56)/0.29; /* shirt V widening to the neck */
+        if(anx<0.05&&t>0.60)return c3;               /* tie */
+        if(anx<wedge)return c2;                       /* shirt */
+        if(anx<wedge+0.055)return mixRgb(c1,[0,0,0],0.35); /* lapel edge */
+      }
+      if(zone==="torsoFront"&&t<=0.56&&anx<0.02)return mixRgb(c1,[0,0,0],0.4);
+      return c1;
+    case "coat": /* long coat over vest: c1 coat, c2 shirt, c3 vest/trousers */
+      if(zone==="legs")return t>0.365?c1:c3;          /* coat skirt over trousers */
+      if(zone==="torsoFront"){
+        var open=0.16+0.20*Math.max(0,(0.85-t))/0.35; /* opening widens downward */
+        if(t>0.76&&anx<0.20*(t-0.76)/0.09+0.02){
+          if(anx<0.045)return c3;                     /* tie/scarf */
+          return c2;                                  /* shirt */
+        }
+        if(anx<open)return c3;                        /* vest */
+        if(anx<open+0.04)return mixRgb(c1,[255,255,255],0.14); /* coat edge */
+      }
+      return c1;
+    case "hoodie": /* c1 body, c2 pocket/zip/cuffs */
+      if(zone==="torsoFront"){
+        if(anx<0.022&&t>0.53)return c2;               /* zip */
+        if(t>0.535&&t<0.635&&anx>0.10&&anx<0.34)return mixRgb(c1,c2,0.45); /* pocket */
+        if(t<0.535)return c2;                         /* hem band */
+      }
+      if(zone==="arms"&&t<0.50)return c2;             /* cuffs */
+      if(zone==="torsoBack"&&t<0.535)return c2;
+      return c1;
+    case "spider": /* c1 suit, c2 web/emblem, c3 accent */
+      if(zone==="torsoFront"){
+        var ex=nx/0.19,ey=(t-0.715)/0.058;
+        if(ex*ex+ey*ey<1)return c2;                   /* emblem body */
+        var leg=Math.abs((t-0.715)-anx*0.55)<0.016&&anx>0.10&&anx<0.62&&t>0.60;
+        var leg2=Math.abs((t-0.715)+anx*0.45)<0.016&&anx>0.10&&anx<0.62&&t<0.83;
+        if(leg||leg2)return c2;                       /* emblem legs */
+      }
+      if(zone==="torsoBack"){
+        var bx=nx/0.24,by=(t-0.72)/0.075;
+        if(bx*bx+by*by<1)return c3;
+      }
+      var uu=(nx+1)*7,vv=t*16;
+      if(Math.abs(uu-Math.round(uu))<0.055||Math.abs(vv-Math.round(vv))<0.055)return c3;
+      return c1;
+    case "police": /* c1 uniform, c2 trim, c3 belt/badge */
+      if(zone==="torsoFront"||zone==="torsoBack"){
+        if(t<0.555)return c3;                         /* belt */
+        if(zone==="torsoFront"&&anx<0.025)return mixRgb(c1,[0,0,0],0.45); /* buttons */
+        if(zone==="torsoFront"&&nx<-0.16&&nx>-0.30&&t>0.72&&t<0.79)return c3; /* badge */
+        if(t>0.815)return c2;                         /* collar */
+      }
+      if(zone==="arms"&&t>0.74&&t<0.80)return c2;     /* sleeve patch band */
+      if(zone==="legs"&&anx>0.30)return c2;           /* trouser stripe */
+      return c1;
+    case "racer": /* c1 body, c2 diagonal stripe, c3 trim */
+      if(zone==="torsoFront"||zone==="torsoBack"){
+        var diag=t+nx*0.28;
+        if(diag>0.78&&diag<0.90)return c2;
+        if(diag>=0.90&&diag<0.94)return c3;
+        if(t<0.545)return c3;
+      }
+      if(zone==="arms"&&(t<0.52))return c2;
+      if(zone==="legs"&&anx>0.28)return c2;
+      return c1;
+    case "christmas": /* c1 red, c2 white trim, c3 green */
+      if(zone==="torsoFront"||zone==="torsoBack"){
+        if(t<0.56||t>0.815)return c2;
+        if(zone==="torsoFront"&&t>0.60&&t<0.80){
+          var treeW=0.30*(0.80-t)/0.20;
+          if(anx<treeW)return c3;                     /* tree */
+          if(anx<0.05&&t>0.775)return[250,204,21];    /* star */
+        }
+      }
+      if(zone==="arms"&&t<0.52)return c2;
+      if(zone==="head")return t>0.93?c2:c1;           /* santa hat */
+      return c1;
+    case "chain": /* c1 top, c2 gold, c3 accent */
+      if(zone==="torsoFront"){
+        var arcY=0.845-0.16*(1-Math.pow(Math.min(1,anx/0.34),2));
+        if(anx<0.36&&Math.abs(t-arcY)<0.018)return c2; /* chain */
+        if(anx<0.07&&t>0.645&&t<0.70)return c2;        /* pendant */
+        if(t<0.545)return c3;
+      }
+      if(zone==="arms"&&t<0.50)return c2;
+      return c1;
+    case "anime": /* c1 main, c2 frill/stripe, c3 skirt */
+      if(zone==="legs")return t>0.415?c3:mixRgb(c2,[255,255,255],0.25); /* skirt + light legs */
+      if(zone==="torsoFront"||zone==="torsoBack"){
+        if(t<0.565)return c2;
+        if(Math.floor(t*30)%4===0)return c2;
+      }
+      if(zone==="arms"&&t<0.52)return c2;
+      return c1;
+    default:
+      return c1;
+  }
+}
+
+/* rasterise one zone through the exact UVs into the paint layer */
+function paintZoneExact(ctx,zone,style){
+  var data=liveTriangles();if(!data)return false;
+  var b=data.bounds,preserveFace=$("preserveFace").checked;
+  var paint=ctx.paint,base=ctx.base,shade=$("preserveShading").checked;
+  (data.zoneTris[zone]||[]).forEach(function(tri){
+    if(zone==="head"&&preserveFace&&tri.face)return;
+    var cu=(tri.uv[0][0]+tri.uv[1][0]+tri.uv[2][0])/3;
+    var cv=(tri.uv[0][1]+tri.uv[1][1]+tri.uv[2][1])/3;
+    var su=-Math.floor(cu),sv=-Math.floor(cv);
+    var xs=[],ys=[];
+    for(var k=0;k<3;k++){xs.push((tri.uv[k][0]+su)*W);ys.push((tri.uv[k][1]+sv)*H);}
+    var minX=Math.max(0,Math.floor(Math.min(xs[0],xs[1],xs[2]))-1);
+    var maxX=Math.min(W-1,Math.ceil(Math.max(xs[0],xs[1],xs[2]))+1);
+    var minY=Math.max(0,Math.floor(Math.min(ys[0],ys[1],ys[2]))-1);
+    var maxY=Math.min(H-1,Math.ceil(Math.max(ys[0],ys[1],ys[2]))+1);
+    var den=(ys[1]-ys[2])*(xs[0]-xs[2])+(xs[2]-xs[1])*(ys[0]-ys[2]);
+    if(Math.abs(den)<0.001)return;
+    var invDen=1/den;
+    for(var y=minY;y<=maxY;y++){
+      /* scanline span: only loop pixels the triangle actually covers */
+      var yc=y+0.5,spanLo=1e9,spanHi=-1e9;
+      for(var e=0;e<3;e++){
+        var e2=(e+1)%3;
+        if((ys[e]<=yc&&ys[e2]>yc)||(ys[e2]<=yc&&ys[e]>yc)){
+          var xi=xs[e]+(yc-ys[e])/(ys[e2]-ys[e])*(xs[e2]-xs[e]);
+          if(xi<spanLo)spanLo=xi;if(xi>spanHi)spanHi=xi;
+        }
+      }
+      if(spanHi<spanLo)continue;
+      var xFrom=Math.max(minX,Math.floor(spanLo)-1),xTo=Math.min(maxX,Math.ceil(spanHi)+1);
+      for(var x=xFrom;x<=xTo;x++){
+        var w0=((ys[1]-ys[2])*(x-xs[2])+(xs[2]-xs[1])*(y-ys[2]))*invDen;
+        var w1=((ys[2]-ys[0])*(x-xs[2])+(xs[0]-xs[2])*(y-ys[2]))*invDen;
+        var w2=1-w0-w1;
+        var mn=Math.min(w0,w1,w2);
+        if(mn<-0.035)continue; /* slight dilation closes UV seams */
+        var a0=Math.max(0,w0),a1=Math.max(0,w1),a2=Math.max(0,w2),sum=a0+a1+a2||1;
+        a0/=sum;a1/=sum;a2/=sum;
+        var px3=tri.p[0][0]*a0+tri.p[1][0]*a1+tri.p[2][0]*a2;
+        var py3=tri.p[0][1]*a0+tri.p[1][1]*a1+tri.p[2][1]*a2;
+        var tt=(py3-b.minY)/b.height,nnx=(px3-b.cx)/b.halfW,rgb;
+        if(style.pattern==="ai"&&style.aiData){
+          var ad=style.aiData,au,av;
+          if(style.aiMode==="body"){
+            au=(zone==="torsoBack"?0.75-nnx*0.20:0.25+nnx*0.20);av=1-tt;
+          }else{au=x/W;av=y/H;}
+          var asx=Math.max(0,Math.min(ad.width-1,Math.floor(au*ad.width)));
+          var asy=Math.max(0,Math.min(ad.height-1,Math.floor(av*ad.height)));
+          var ai2=(asy*ad.width+asx)*4;
+          rgb=[ad.data[ai2],ad.data[ai2+1],ad.data[ai2+2]];
+        }else rgb=patternColor(style,zone,tt,nnx);
+        var idx=(y*W+x)*4;
+        if(shade){
+          var lum=0.2126*base.data[idx]+0.7152*base.data[idx+1]+0.0722*base.data[idx+2];
+          var f=0.62+0.55*(lum/255);
+          rgb=[rgb[0]*f,rgb[1]*f,rgb[2]*f];
+        }
+        var alpha=mn>=0?1:0.88,ea=paint.data[idx+3]/255;
+        var outA=alpha+ea*(1-alpha);
+        for(var ch=0;ch<3;ch++)
+          paint.data[idx+ch]=(rgb[ch]*alpha+paint.data[idx+ch]*ea*(1-alpha))/outA;
+        paint.data[idx+3]=Math.round(outA*255);
+      }
+    }
+  });
+  return true;
+}
+
+/* fallback for skins with no 3D file: pin ellipse or proportional band,
+   pattern in texture space. Clearly labelled approximate in the UI. */
+function fallbackMask(zone){
+  var c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d");x.fillStyle="#fff";
+  var pinLabel={head:"Face",torsoFront:"Torso front",torsoBack:"Torso back",arms:"Arm",legs:"Legs",shoes:"Shoes"}[zone];
+  var pin=pins.filter(function(p){return p.label===pinLabel;})[0];
+  if(pin){
+    x.beginPath();x.ellipse(pin.x,pin.y,W*0.21,H*0.19,0,0,7);x.fill();
+    return c;
+  }
+  var bands={head:[0,0.24],torsoFront:[0.24,0.56],torsoBack:[0.24,0.56],arms:[0.24,0.62],legs:[0.56,0.90],shoes:[0.90,1]};
+  var band=bands[zone]||[0,1];
+  if(zone==="arms"){x.fillRect(0,H*band[0],W*0.20,H*(band[1]-band[0]));x.fillRect(W*0.80,H*band[0],W*0.20,H*(band[1]-band[0]));}
+  else if(zone==="torsoFront")x.fillRect(0,H*band[0],W*0.52,H*(band[1]-band[0]));
+  else if(zone==="torsoBack")x.fillRect(W*0.48,H*band[0],W*0.52,H*(band[1]-band[0]));
+  else x.fillRect(0,H*band[0],W,H*(band[1]-band[0]));
+  return c;
+}
+function patternCanvas(style){
+  var c=document.createElement("canvas");c.width=W;c.height=H;
+  if(style.pattern==="ai"&&style.aiCanvas){
+    c.getContext("2d").drawImage(style.aiCanvas,0,0,W,H);return c;
+  }
+  var x=c.getContext("2d"),rng=mulberry(1234+(style.seed||0)*999);
+  x.fillStyle=style.c1;x.fillRect(0,0,W,H);
+  var c2=style.c2||contrastHex(style.c1);
+  if(style.pattern==="stripes"||style.pattern==="hoodie"||style.pattern==="anime"){
+    x.fillStyle=c2;var sh=H/26;
+    for(var i=0;i<26;i+=2)x.fillRect(0,i*sh,W,sh);
+  }else if(style.pattern==="check"){
+    x.fillStyle=c2;x.globalAlpha=0.75;var s=W/11;
+    for(var a=0;a<11;a++)for(var b2=0;b2<Math.ceil(H/s);b2++)if((a+b2)%2===0)x.fillRect(a*s,b2*s,s,s);
+    x.globalAlpha=1;
+  }else if(style.pattern==="gradient"){
+    var gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,style.c1);gr.addColorStop(1,c2);
+    x.fillStyle=gr;x.fillRect(0,0,W,H);
+  }else if(style.pattern==="camo"){
+    [c2,style.c3||"#3f4a2a",shadeHex(style.c1,0.55)].forEach(function(col){
+      x.fillStyle=col;
+      for(var j=0;j<90;j++){x.beginPath();x.ellipse(rng()*W,rng()*H,14+rng()*46,9+rng()*26,rng()*3,0,7);x.fill();}
+    });
+  }else if(style.pattern==="web"||style.pattern==="spider"){
+    x.strokeStyle=c2;x.lineWidth=Math.max(2,W/300);
+    var step=W/9;
+    for(var gx=0;gx<=W;gx+=step){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke();}
+    for(var gy=0;gy<=H;gy+=step){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();}
+    x.beginPath();x.moveTo(0,0);x.lineTo(W,H);x.moveTo(W,0);x.lineTo(0,H);x.stroke();
+  }else if(style.pattern==="stars"){
+    x.fillStyle=c2;
+    for(var s2=0;s2<130;s2++){
+      var sx=rng()*W,sy=rng()*H,r=4+rng()*9;
+      x.beginPath();
+      for(var p=0;p<10;p++){var ang=p*Math.PI/5-Math.PI/2,rr=p%2?r*0.45:r;
+        var px=sx+Math.cos(ang)*rr,py=sy+Math.sin(ang)*rr;
+        if(p===0)x.moveTo(px,py);else x.lineTo(px,py);}
+      x.closePath();x.fill();
+    }
+  }
+  return c;
+}
+function paintZoneFallback(ctx,zone,style){
+  var mask=fallbackMask(zone).getContext("2d").getImageData(0,0,W,H);
+  var pat=patternCanvas(style).getContext("2d").getImageData(0,0,W,H);
+  var paint=ctx.paint,base=ctx.base,shade=$("preserveShading").checked;
+  for(var i=0;i<mask.data.length;i+=4){
+    if(mask.data[i+3]<10)continue;
+    var rgb=[pat.data[i],pat.data[i+1],pat.data[i+2]];
+    if(shade){
+      var lum=0.2126*base.data[i]+0.7152*base.data[i+1]+0.0722*base.data[i+2];
+      var f=0.62+0.55*(lum/255);rgb=[rgb[0]*f,rgb[1]*f,rgb[2]*f];
+    }
+    var alpha=mask.data[i+3]/255,ea=paint.data[i+3]/255,outA=alpha+ea*(1-alpha);
+    for(var ch=0;ch<3;ch++)paint.data[i+ch]=(rgb[ch]*alpha+paint.data[i+ch]*ea*(1-alpha))/outA;
+    paint.data[i+3]=Math.round(outA*255);
+  }
+  return false;
+}
+function expandZones(zone){
+  if(zone==="outfit")return["torsoFront","torsoBack","arms","legs","shoes"];
+  if(zone==="torso")return["torsoFront","torsoBack"];
+  return[zone];
+}
+/* apply a full outfit spec {zones:{zone:style}, text:{...}|null} */
+function applyOutfit(spec,label){
+  if(liveTriangles()&&W*H>300000){
+    creatorStatus("Applying <b>"+esc(label)+"</b> to the exact body parts…");
+    setTimeout(function(){applyOutfitNow(spec,label);},40);
+    return;
+  }
+  applyOutfitNow(spec,label);
+}
+function applyOutfitNow(spec,label){
+  pushHistory();
+  var ctx={paint:pctx.getImageData(0,0,W,H),base:bctx.getImageData(0,0,W,H)};
+  var exact=!!liveTriangles();
+  Object.keys(spec.zones).forEach(function(zone){
+    expandZones(zone).forEach(function(z){
+      if(exact)paintZoneExact(ctx,z,spec.zones[zone]);
+      else paintZoneFallback(ctx,z,spec.zones[zone]);
+    });
+  });
+  pctx.putImageData(ctx.paint,0,0);
+  /* replace previous preset/prompt text, keep the user's own objects */
+  objects=objects.filter(function(o){return !o.presetText;});
+  if(spec.text&&spec.text.value)addPresetText(spec.text);
+  renderAll();
+  creatorStatus("<b>"+esc(label)+"</b> applied"+(exact
+    ?" on skin ID "+skin.id+"'s exact body parts. Turn the preview — check front and back."
+    :" approximately (no 3D file for this skin — pin the regions for better placement, and check with /stp).")
+    +" Undo brings the old look back.",true);
+  if(window.innerWidth<900){
+    var pv=document.querySelector(".preview-col");
+    if(pv)pv.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+function zoneAnchor(zone){
+  var data=liveTriangles();
+  if(data){
+    var b=data.bounds,best=null,bestScore=1e18;
+    var wantT=zone==="torsoBack"?0.70:0.72;
+    data.tris.forEach(function(tri){
+      var cen=triCentroid(tri),cls=classifyPoint(cen,triNormalAvg(tri),b);
+      if(cls.zone!==zone)return;
+      var score=Math.abs(cls.nx)*2+Math.abs(cls.t-wantT)*3;
+      if(score<bestScore){
+        bestScore=score;
+        var cu=(tri.uv[0][0]+tri.uv[1][0]+tri.uv[2][0])/3;
+        var cv=(tri.uv[0][1]+tri.uv[1][1]+tri.uv[2][1])/3;
+        best={x:(cu-Math.floor(cu))*W,y:(cv-Math.floor(cv))*H};
+      }
+    });
+    if(best)return best;
+  }
+  var pinLabel=zone==="torsoBack"?"Torso back":"Torso front";
+  var pin=pins.filter(function(p){return p.label===pinLabel;})[0];
+  if(pin)return{x:pin.x,y:pin.y};
+  return{x:zone==="torsoBack"?W*0.72:W*0.26,y:H*0.40};
+}
+function addPresetText(text){
+  var zone=text.zone==="chest"?"torsoFront":"torsoBack";
+  var at=zoneAnchor(zone);
+  var size=text.zone==="chest"?Math.round(W*0.055):Math.round(W*0.085);
+  /* shrink long names so they fit across the torso */
+  size=Math.min(size,Math.round(W*1.15/Math.max(4,text.value.length)));
+  var o={id:uid++,type:"text",x:at.x,y:at.y,text:text.value,size:Math.max(20,size),
+    color:text.color||"#ffffff",outline:text.outline||"#000000",
+    outlineW:Math.max(3,Math.round(size/13)),font:"'Arial Black',Arial,sans-serif",
+    rotation:0,opacity:100,presetText:true};
+  objects.push(o);selectedId=o.id;
+}
+
+/* ---------- outfit presets ---------- */
+function st(pattern,c1,c2,c3){return{pattern:pattern,c1:c1,c2:c2,c3:c3};}
+var PRESETS=[
+ {id:"gang-green",name:"Gang Green",desc:"Grove colours, gang name on the back",sw:["#16a34a","#052e16","#ffffff"],
+  zones:{head:st("solid","#16a34a"),torsoFront:st("hoodie","#16a34a","#052e16"),torsoBack:st("hoodie","#16a34a","#052e16"),arms:st("solid","#15803d"),legs:st("solid","#1f2937"),shoes:st("solid","#f8fafc")},
+  text:{value:"YOUR GANG",zone:"back",color:"#ffffff",outline:"#052e16"}},
+ {id:"ballas-purple",name:"Ballas Purple",desc:"Purple hoodie, name across the back",sw:["#7c3aed","#2e1065","#facc15"],
+  zones:{head:st("solid","#7c3aed"),torsoFront:st("hoodie","#7c3aed","#2e1065"),torsoBack:st("hoodie","#7c3aed","#2e1065"),arms:st("solid","#6d28d9"),legs:st("solid","#111827"),shoes:st("solid","#f8fafc")},
+  text:{value:"BALLAS",zone:"back",color:"#ffffff",outline:"#2e1065"}},
+ {id:"black-suit",name:"Black Suit",desc:"Sharp suit, white shirt, dark tie",sw:["#111111","#ffffff","#7f1d1d"],
+  zones:{torsoFront:st("suit","#171717","#f8fafc","#7f1d1d"),torsoBack:st("solid","#171717"),arms:st("solid","#171717"),legs:st("solid","#1c1c1c"),shoes:st("solid","#0a0a0a")}},
+ {id:"white-hoodie",name:"White Hoodie",desc:"Clean hoodie, jeans, fresh shoes",sw:["#f8fafc","#2563eb","#111111"],
+  zones:{head:st("solid","#f1f5f9"),torsoFront:st("hoodie","#f8fafc","#cbd5e1"),torsoBack:st("hoodie","#f8fafc","#cbd5e1"),arms:st("solid","#f1f5f9"),legs:st("solid","#2563eb"),shoes:st("solid","#ffffff")},
+  text:{value:"SAUR",zone:"chest",color:"#111111",outline:"#ffffff"}},
+ {id:"camo-soldier",name:"Camo Soldier",desc:"Full army camo, boots",sw:["#4d5b2f","#2f3a1e","#8a7a52"],
+  zones:{head:st("camo","#4d5b2f","#2f3a1e","#8a7a52"),torsoFront:st("camo","#55663a","#2f3a1e","#8a7a52"),torsoBack:st("camo","#55663a","#2f3a1e","#8a7a52"),arms:st("camo","#4d5b2f","#2f3a1e","#8a7a52"),legs:st("camo","#46542f","#26301a","#7c6c47"),shoes:st("solid","#292018")},
+  text:{value:"ARMY",zone:"back",color:"#e7e5d4",outline:"#26301a"}},
+ {id:"police-blue",name:"Police Blue",desc:"Uniform, badge, POLICE on the back",sw:["#1e3a8a","#facc15","#0f172a"],
+  zones:{head:st("solid","#172554"),torsoFront:st("police","#1e3a8a","#93c5fd","#facc15"),torsoBack:st("police","#1e3a8a","#93c5fd","#0f172a"),arms:st("police","#1e3a8a","#93c5fd"),legs:st("police","#172554","#93c5fd"),shoes:st("solid","#0a0a0a")},
+  text:{value:"POLICE",zone:"back",color:"#ffffff",outline:"#172554"}},
+ {id:"red-racer",name:"Red Racer",desc:"Racing stripe, number on the chest",sw:["#dc2626","#ffffff","#111111"],
+  zones:{torsoFront:st("racer","#dc2626","#ffffff","#111111"),torsoBack:st("racer","#dc2626","#ffffff","#111111"),arms:st("racer","#b91c1c","#ffffff"),legs:st("racer","#1f2937","#dc2626"),shoes:st("solid","#f8fafc")},
+  text:{value:"01",zone:"chest",color:"#ffffff",outline:"#7f1d1d"}},
+ {id:"pink-anime",name:"Pink Anime",desc:"Striped top, skirt look, pink shoes",sw:["#f9a8d4","#ffffff","#be185d"],
+  zones:{head:st("solid","#f9a8d4"),torsoFront:st("anime","#fdf2f8","#f472b6","#be185d"),torsoBack:st("anime","#fdf2f8","#f472b6","#be185d"),arms:st("anime","#fdf2f8","#f472b6"),legs:st("anime","#f9a8d4","#fdf2f8","#be185d"),shoes:st("solid","#ec4899")}},
+ {id:"spider-hero",name:"Spider Hero",desc:"Black suit, pink webs, white emblem",sw:["#111111","#ffffff","#ec4899"],
+  zones:{head:st("web","#f8fafc","#ec4899"),torsoFront:st("spider","#111111","#f8fafc","#ec4899"),torsoBack:st("spider","#111111","#f8fafc","#ec4899"),arms:st("web","#161616","#ec4899"),legs:st("web","#111111","#be185d"),shoes:st("solid","#111111")}},
+ {id:"peaky-suit",name:"Peaky Suit",desc:"Long dark coat look, vest and tie",sw:["#1a1a1a","#f5f0e6","#3f3f46"],
+  zones:{torsoFront:st("coat","#1a1a1a","#f5f0e6","#27272a"),torsoBack:st("solid","#1a1a1a"),arms:st("solid","#1a1a1a"),legs:st("coat","#1a1a1a","#f5f0e6","#3f3f46"),shoes:st("solid","#0a0a0a")}},
+ {id:"christmas",name:"Christmas",desc:"Santa red, tree on the chest",sw:["#dc2626","#ffffff","#15803d"],
+  zones:{head:st("christmas","#dc2626","#ffffff"),torsoFront:st("christmas","#dc2626","#ffffff","#15803d"),torsoBack:st("christmas","#b91c1c","#ffffff","#15803d"),arms:st("christmas","#dc2626","#ffffff"),legs:st("solid","#14532d"),shoes:st("solid","#292018")},
+  text:{value:"HO HO HO",zone:"back",color:"#ffffff",outline:"#7f1d1d"}},
+ {id:"gold-chain",name:"Gold Chain",desc:"Streetwear with a painted gold chain",sw:["#111827","#facc15","#7c3aed"],
+  zones:{torsoFront:st("chain","#111827","#facc15","#7c3aed"),torsoBack:st("solid","#111827"),arms:st("chain","#111827","#facc15"),legs:st("solid","#1e293b"),shoes:st("solid","#f8fafc")},
+  text:{value:"SAUR",zone:"chest",color:"#facc15",outline:"#111827"}}
+];
+function cloneSpec(p){
+  return JSON.parse(JSON.stringify({zones:p.zones,text:p.text||null}));
+}
+function renderPresets(){
+  var grid=$("presetGrid");grid.innerHTML="";
+  PRESETS.forEach(function(p){
+    var b=document.createElement("button");b.type="button";
+    b.className="preset-card"+(activePreset===p.id?" on":"");
+    b.innerHTML='<span class="sw">'+p.sw.map(function(c){return'<i style="background:'+c+'"></i>';}).join("")+'</span>'+
+      '<span class="pname"></span><span class="pdesc"></span>';
+    b.querySelector(".pname").textContent=p.name;
+    b.querySelector(".pdesc").textContent=p.desc;
+    b.onclick=function(){
+      activePreset=p.id;renderPresets();
+      applyOutfit(cloneSpec(p),p.name+" outfit");
+    };
+    grid.appendChild(b);
+  });
+}
+
+/* ---------- prompt designer (in-browser, deterministic) ---------- */
+var COLOR_WORDS={black:"#141414",white:"#f8fafc",pink:"#ec4899",purple:"#7c3aed",violet:"#7c3aed",
+ green:"#16a34a",red:"#dc2626",blue:"#2563eb",navy:"#1e3a8a",gold:"#facc15",golden:"#facc15",
+ yellow:"#facc15",orange:"#f97316",cyan:"#22d3ee",teal:"#14b8a6",brown:"#92400e",
+ grey:"#6b7280",gray:"#6b7280",silver:"#c0c6ce",lime:"#84cc16",magenta:"#d946ef",
+ maroon:"#7f1d1d",cream:"#f5f0e6",olive:"#5b6236",turquoise:"#2dd4bf",neon:"#39ff6a"};
+var THEMES=[
+ [/spider|gwen|hero|superhero/,"spider-hero","Spider hero"],
+ [/christmas|santa|xmas|festive/,"christmas","Christmas"],
+ [/peaky|tommy|shelby|long coat|coat/,"peaky-suit","Peaky long-coat suit"],
+ [/police|cop|officer|swat/,"police-blue","Police uniform"],
+ [/army|camo|soldier|military/,"camo-soldier","Army camo"],
+ [/anime|kawaii|cute|girl/,"pink-anime","Pink anime"],
+ [/racer|racing|race|sport/,"red-racer","Racer"],
+ [/gold|chain|bling|streetwear|rapper/,"gold-chain","Gold-chain streetwear"],
+ [/suit|mafia|boss|formal|business/,"black-suit","Suit"],
+ [/ballas/,"ballas-purple","Ballas gang"],
+ [/grove|gang|vagos|aztecas|rifa|triad/,"gang-green","Gang"],
+ [/hoodie|hooded/,"white-hoodie","Hoodie"],
+ [/neon|cyber|glow/,"spider-hero","Neon web suit"]
+];
+var PATTERN_WORDS=[[/camo/,"camo","Camo"],[/stripe|striped/,"stripes","Stripes"],
+ [/check|plaid/,"check","Check"],[/gradient|fade|ombre/,"gradient","Gradient"],
+ [/web/,"web","Web lines"],[/star/,"stars","Stars"],[/plain|solid/,"solid","Solid"]];
+var lastPrompt=null;
+function parsePrompt(text){
+  var low=" "+text.toLowerCase()+" ";
+  var colors=[],seen={};
+  text.toLowerCase().split(/[^a-z]+/).forEach(function(w){
+    if(COLOR_WORDS[w]&&!seen[w]){seen[w]=1;colors.push({word:w,hex:COLOR_WORDS[w]});}
+  });
+  var dark=/\bdark\b/.test(low);
+  var theme=null;
+  for(var i=0;i<THEMES.length;i++)if(THEMES[i][0].test(low)){theme={preset:THEMES[i][1],label:THEMES[i][2]};break;}
+  var pattern=null;
+  for(var j=0;j<PATTERN_WORDS.length;j++)if(PATTERN_WORDS[j][0].test(low)){pattern={id:PATTERN_WORDS[j][1],label:PATTERN_WORDS[j][2]};break;}
+  var name=null,nameZone="back",m;
+  if((m=text.match(/name\s+(.+?)\s+on\s+(?:the\s+)?(back|chest|front)/i))){name=m[1].trim();nameZone=m[2].toLowerCase()==="back"?"back":"chest";}
+  else if((m=text.match(/"([^"]{1,24})"/))){name=m[1].trim();}
+  else if((m=text.match(/\btext\s+(.+?)(?:\s+on\s+(?:the\s+)?(back|chest|front))?$/i))){name=m[1].trim();if(m[2])nameZone=m[2].toLowerCase()==="back"?"back":"chest";}
+  if(name)name=name.replace(/^(the|my)\s+/i,"").slice(0,24);
+  var tieColor=null;
+  var tieM=low.match(/(\w+)\s+tie\b/);
+  if(tieM&&COLOR_WORDS[tieM[1]])tieColor=COLOR_WORDS[tieM[1]];
+  return{colors:colors,dark:dark,theme:theme,pattern:pattern,name:name,nameZone:nameZone,tieColor:tieColor};
+}
+function buildFromPrompt(text,seed){
+  var parsed=parsePrompt(text);
+  var presetId=parsed.theme?parsed.theme.preset:(parsed.pattern?"white-hoodie":"gang-green");
+  var preset=PRESETS.filter(function(p){return p.id===presetId;})[0]||PRESETS[0];
+  var spec=cloneSpec(preset);
+  var cols=parsed.colors.map(function(c){return c.hex;});
+  if(parsed.dark&&cols.indexOf("#141414")<0)cols.unshift("#141414");
+  /* a tie colour is an accent, not the suit colour */
+  if(parsed.tieColor&&cols.length>1)cols=cols.filter(function(c){return c!==parsed.tieColor;});
+  if(cols.length){
+    var primary=cols[0],secondary=cols[1]||contrastHex(primary),accent=cols[2]||secondary;
+    if(seed%3===1&&cols.length>2){var tmp=secondary;secondary=accent;accent=tmp;}
+    if(seed%3===2&&cols.length>1){var t2=primary;primary=secondary;secondary=t2;}
+    Object.keys(spec.zones).forEach(function(z){
+      var s=spec.zones[z];
+      if(presetId==="spider-hero"){
+        s.c1=z==="head"?secondary:primary;
+        s.c2=secondary;s.c3=accent;
+      }else if(z==="legs"){
+        s.c1=cols[2]?shadeHex(accent,0.85):shadeHex(primary,0.55);
+        if(s.pattern==="coat"||s.pattern==="anime")s.c1=primary;
+        s.c2=secondary;if(s.c3)s.c3=shadeHex(primary,0.7);
+      }else if(z==="shoes"){
+        s.c1=lumOf(hexToRgb(primary))>150?"#141414":secondary;
+      }else if(z==="head"){
+        s.c1=primary;s.c2=secondary;
+      }else{
+        s.c1=primary;s.c2=secondary;if(s.c3)s.c3=accent;
+      }
+    });
+    if(spec.text){spec.text.color=contrastHex(primary);spec.text.outline=shadeHex(primary,0.45);}
+  }
+  if(parsed.tieColor){
+    ["torsoFront"].forEach(function(z){if(spec.zones[z])spec.zones[z].c3=parsed.tieColor;});
+  }
+  if(parsed.pattern){
+    ["torsoFront","torsoBack","arms"].forEach(function(z){
+      if(spec.zones[z])spec.zones[z].pattern=parsed.pattern.id;
+    });
+    if(parsed.pattern.id==="camo"&&spec.zones.legs)spec.zones.legs.pattern="camo";
+  }
+  Object.keys(spec.zones).forEach(function(z){spec.zones[z].seed=seed;});
+  if(parsed.name){
+    spec.text={value:parsed.name.toUpperCase(),zone:parsed.nameZone,
+      color:spec.text?spec.text.color:"#ffffff",outline:spec.text?spec.text.outline:"#000000"};
+  }
+  return{spec:spec,parsed:parsed,preset:preset};
+}
+function showUnderstood(parsed,preset){
+  var box=$("understood");box.innerHTML="";
+  function chip(html){var s=document.createElement("span");s.className="uchip";s.innerHTML=html;box.appendChild(s);}
+  chip("Theme: "+esc(parsed.theme?parsed.theme.label:preset.name));
+  parsed.colors.forEach(function(c){
+    chip('<span class="dot" style="background:'+c.hex+'"></span>'+esc(c.word));
+  });
+  if(parsed.dark)chip("dark");
+  if(parsed.pattern)chip("Pattern: "+esc(parsed.pattern.label));
+  if(parsed.name)chip("Text “"+esc(parsed.name.toUpperCase())+"” on "+parsed.nameZone);
+  if(!parsed.colors.length&&!parsed.theme&&!parsed.pattern&&!parsed.name)
+    chip("Try adding a colour, theme or pattern — e.g. “purple camo hoodie”");
+}
+function runPrompt(seed){
+  var text=$("promptInput").value.trim();
+  if(!text){creatorStatus("Type a description first — colours, a theme, a pattern, your gang name.");$("promptInput").focus();return;}
+  var built=buildFromPrompt(text,seed);
+  lastPrompt={text:text,seed:seed};
+  $("promptVariation").disabled=false;
+  activePreset=null;renderPresets();
+  showUnderstood(built.parsed,built.preset);
+  applyOutfit(built.spec,"Prompt outfit");
+}
+$("promptGo").onclick=function(){runPrompt(hashStr($("promptInput").value.trim().toLowerCase())%97);};
+$("promptVariation").onclick=function(){if(lastPrompt)runPrompt(lastPrompt.seed+1);};
+$("promptUndo").onclick=function(){$("undoBtn").click();};
+$("promptInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("promptGo").click();}});
+["black white pink spider hero","purple gang hoodie name Ballas on back","camo army","dark suit red tie","neon gradient streetwear","pink anime stars"].forEach(function(ex){
+  var b=document.createElement("button");b.type="button";b.textContent=ex;
+  b.onclick=function(){$("promptInput").value=ex;runPrompt(hashStr(ex)%97);};
+  $("exampleChips").appendChild(b);
+});
+/* reference photo -> palette -> outfit (all on-device) */
+$("refFile").addEventListener("change",function(e){
+  var file=e.target.files[0];e.target.value="";if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement("canvas");c.width=72;c.height=72;
+      var x=c.getContext("2d");x.drawImage(img,0,0,72,72);
+      var d=x.getImageData(0,0,72,72).data,buckets={};
+      for(var i=0;i<d.length;i+=4){
+        if(d[i+3]<200)continue;
+        var key=(d[i]>>5)+","+(d[i+1]>>5)+","+(d[i+2]>>5);
+        var bk=buckets[key]||(buckets[key]={n:0,r:0,g:0,b:0});
+        bk.n++;bk.r+=d[i];bk.g+=d[i+1];bk.b+=d[i+2];
+      }
+      var sorted=Object.keys(buckets).map(function(k){
+        var bk=buckets[k],rgb=[bk.r/bk.n,bk.g/bk.n,bk.b/bk.n];
+        var mx=Math.max.apply(null,rgb),mn=Math.min.apply(null,rgb);
+        return{rgb:rgb,n:bk.n,sat:mx-mn,hex:rgbToHex(rgb)};
+      }).sort(function(a,b){return b.n-a.n;});
+      var palette=[];
+      sorted.forEach(function(col){
+        if(palette.length>=5)return;
+        var far=palette.every(function(p){
+          return Math.hypot(p.rgb[0]-col.rgb[0],p.rgb[1]-col.rgb[1],p.rgb[2]-col.rgb[2])>70;
+        });
+        if(far)palette.push(col);
+      });
+      if(!palette.length){creatorStatus("Could not read colours from that photo — try another image.");return;}
+      var sw=$("refPalette");sw.innerHTML="";
+      palette.forEach(function(col){
+        var i2=document.createElement("i");i2.style.background=col.hex;i2.title=col.hex;sw.appendChild(i2);
+      });
+      var bySat=palette.slice().sort(function(a,b){return b.sat-a.sat;});
+      var primary=bySat[0].hex;
+      var secondary=(palette.filter(function(p){return p.hex!==primary;})[0]||bySat[1]||palette[0]).hex;
+      var accent=(palette[2]||palette[1]||palette[0]).hex;
+      var pat=selectedPattern;
+      var spec={zones:{
+        head:st("solid",primary),
+        torsoFront:st(pat,primary,secondary,accent),
+        torsoBack:st(pat,primary,secondary,accent),
+        arms:st(pat,shadeHex(primary,0.88),secondary,accent),
+        legs:st("solid",shadeHex(accent,0.8)),
+        shoes:st("solid",lumOf(hexToRgb(primary))>150?"#141414":secondary)
+      },text:null};
+      activePreset=null;renderPresets();
+      applyOutfit(spec,"Photo-colour outfit");
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ---------- paint-by-body-part UI ---------- */
+function renderZoneUI(){
+  var row=$("zoneRow");row.innerHTML="";
+  ZONES.forEach(function(z){
+    var b=document.createElement("button");b.type="button";
+    b.className="zone-btn"+(selectedZone===z[0]?" on":"");b.textContent=z[1];
+    b.setAttribute("aria-pressed",selectedZone===z[0]?"true":"false");
+    b.onclick=function(){selectedZone=z[0];renderZoneUI();};
+    row.appendChild(b);
+  });
+  var pc=$("patternChips");pc.innerHTML="";
+  PATTERNS.forEach(function(p){
+    var b=document.createElement("button");b.type="button";
+    b.className=selectedPattern===p[0]?"on":"";b.textContent=p[1];
+    b.setAttribute("aria-pressed",selectedPattern===p[0]?"true":"false");
+    b.onclick=function(){selectedPattern=p[0];renderZoneUI();};
+    pc.appendChild(b);
+  });
+  updateZoneSource();
+}
+function applyZonePaint(){
+  var style={pattern:selectedPattern,c1:$("zoneColor1").value,c2:$("zoneColor2").value,
+             c3:shadeHex($("zoneColor1").value,0.55),seed:0};
+  var spec={zones:{},text:null};
+  spec.zones[selectedZone]=style;
+  activePreset=null;renderPresets();
+  applyOutfit(spec,ZONE_LABEL[selectedZone]+" painted");
+}
+$("zoneApply").onclick=applyZonePaint;
+$("clearPaint").onclick=function(){
+  pushHistory();pctx.clearRect(0,0,W,H);
+  objects=objects.filter(function(o){return !o.presetText;});
+  activePreset=null;renderPresets();renderAll();
+  creatorStatus("Paint layer cleared — back to the original template. Your text and logos are untouched.",true);
+};
+$("zoneColor1").addEventListener("input",function(e){setColor(e.target.value);});
+/* creator tabs */
+document.querySelectorAll(".ctab").forEach(function(tab){
+  tab.onclick=function(){
+    document.querySelectorAll(".ctab").forEach(function(t){
+      var on=t===tab;t.classList.toggle("on",on);t.setAttribute("aria-selected",on?"true":"false");
+      $(t.dataset.pane).hidden=!on;
+    });
+  };
+});
+function showCreatorPane(paneId){
+  document.querySelectorAll(".ctab").forEach(function(t){
+    if(t.dataset.pane===paneId)t.click();
+  });
+}
+
+/* ---------- tap the 3D preview to pick a body part ---------- */
+function invertMat4(m){
+  var a=m.slice(),inv=new Float32Array(16);
+  inv[0]=a[5]*a[10]*a[15]-a[5]*a[11]*a[14]-a[9]*a[6]*a[15]+a[9]*a[7]*a[14]+a[13]*a[6]*a[11]-a[13]*a[7]*a[10];
+  inv[4]=-a[4]*a[10]*a[15]+a[4]*a[11]*a[14]+a[8]*a[6]*a[15]-a[8]*a[7]*a[14]-a[12]*a[6]*a[11]+a[12]*a[7]*a[10];
+  inv[8]=a[4]*a[9]*a[15]-a[4]*a[11]*a[13]-a[8]*a[5]*a[15]+a[8]*a[7]*a[13]+a[12]*a[5]*a[11]-a[12]*a[7]*a[9];
+  inv[12]=-a[4]*a[9]*a[14]+a[4]*a[10]*a[13]+a[8]*a[5]*a[14]-a[8]*a[6]*a[13]-a[12]*a[5]*a[10]+a[12]*a[6]*a[9];
+  inv[1]=-a[1]*a[10]*a[15]+a[1]*a[11]*a[14]+a[9]*a[2]*a[15]-a[9]*a[3]*a[14]-a[13]*a[2]*a[11]+a[13]*a[3]*a[10];
+  inv[5]=a[0]*a[10]*a[15]-a[0]*a[11]*a[14]-a[8]*a[2]*a[15]+a[8]*a[3]*a[14]+a[12]*a[2]*a[11]-a[12]*a[3]*a[10];
+  inv[9]=-a[0]*a[9]*a[15]+a[0]*a[11]*a[13]+a[8]*a[1]*a[15]-a[8]*a[3]*a[13]-a[12]*a[1]*a[11]+a[12]*a[3]*a[9];
+  inv[13]=a[0]*a[9]*a[14]-a[0]*a[10]*a[13]-a[8]*a[1]*a[14]+a[8]*a[2]*a[13]+a[12]*a[1]*a[10]-a[12]*a[2]*a[9];
+  inv[2]=a[1]*a[6]*a[15]-a[1]*a[7]*a[14]-a[5]*a[2]*a[15]+a[5]*a[3]*a[14]+a[13]*a[2]*a[7]-a[13]*a[3]*a[6];
+  inv[6]=-a[0]*a[6]*a[15]+a[0]*a[7]*a[14]+a[4]*a[2]*a[15]-a[4]*a[3]*a[14]-a[12]*a[2]*a[7]+a[12]*a[3]*a[6];
+  inv[10]=a[0]*a[5]*a[15]-a[0]*a[7]*a[13]-a[4]*a[1]*a[15]+a[4]*a[3]*a[13]+a[12]*a[1]*a[7]-a[12]*a[3]*a[5];
+  inv[14]=-a[0]*a[5]*a[14]+a[0]*a[6]*a[13]+a[4]*a[1]*a[14]-a[4]*a[2]*a[13]-a[12]*a[1]*a[6]+a[12]*a[2]*a[5];
+  inv[3]=-a[1]*a[6]*a[11]+a[1]*a[7]*a[10]+a[5]*a[2]*a[11]-a[5]*a[3]*a[10]-a[9]*a[2]*a[7]+a[9]*a[3]*a[6];
+  inv[7]=a[0]*a[6]*a[11]-a[0]*a[7]*a[10]-a[4]*a[2]*a[11]+a[4]*a[3]*a[10]+a[8]*a[2]*a[7]-a[8]*a[3]*a[6];
+  inv[11]=-a[0]*a[5]*a[11]+a[0]*a[7]*a[9]+a[4]*a[1]*a[11]-a[4]*a[3]*a[9]-a[8]*a[1]*a[7]+a[8]*a[3]*a[5];
+  inv[15]=a[0]*a[5]*a[10]-a[0]*a[6]*a[9]-a[4]*a[1]*a[10]+a[4]*a[2]*a[9]+a[8]*a[1]*a[6]-a[8]*a[2]*a[5];
+  var det=a[0]*inv[0]+a[1]*inv[4]+a[2]*inv[8]+a[3]*inv[12];
+  if(!det)return null;
+  for(var i=0;i<16;i++)inv[i]/=det;
+  return inv;
+}
+function pickZoneAt(clientX,clientY){
+  var data=liveTriangles();
+  if(!data||!lastMvp)return null;
+  var rect=$("glCanvas").getBoundingClientRect();
+  var ndcX=((clientX-rect.left)/rect.width)*2-1;
+  var ndcY=1-((clientY-rect.top)/rect.height)*2;
+  var inv=invertMat4(lastMvp);if(!inv)return null;
+  function unproject(z){
+    var v=[ndcX,ndcY,z,1],o=[0,0,0,0];
+    for(var r=0;r<4;r++)o[r]=inv[r]*v[0]+inv[4+r]*v[1]+inv[8+r]*v[2]+inv[12+r]*v[3];
+    return[o[0]/o[3],o[1]/o[3],o[2]/o[3]];
+  }
+  var near=unproject(-1),far=unproject(1);
+  var dir=[far[0]-near[0],far[1]-near[1],far[2]-near[2]];
+  var best=null,bestT=1e18;
+  data.tris.forEach(function(tri){
+    var e1=[tri.p[1][0]-tri.p[0][0],tri.p[1][1]-tri.p[0][1],tri.p[1][2]-tri.p[0][2]];
+    var e2=[tri.p[2][0]-tri.p[0][0],tri.p[2][1]-tri.p[0][1],tri.p[2][2]-tri.p[0][2]];
+    var pv=[dir[1]*e2[2]-dir[2]*e2[1],dir[2]*e2[0]-dir[0]*e2[2],dir[0]*e2[1]-dir[1]*e2[0]];
+    var det=e1[0]*pv[0]+e1[1]*pv[1]+e1[2]*pv[2];
+    if(Math.abs(det)<1e-9)return;
+    var invDet=1/det;
+    var tv=[near[0]-tri.p[0][0],near[1]-tri.p[0][1],near[2]-tri.p[0][2]];
+    var u=(tv[0]*pv[0]+tv[1]*pv[1]+tv[2]*pv[2])*invDet;
+    if(u<-0.02||u>1.02)return;
+    var qv=[tv[1]*e1[2]-tv[2]*e1[1],tv[2]*e1[0]-tv[0]*e1[2],tv[0]*e1[1]-tv[1]*e1[0]];
+    var v=(dir[0]*qv[0]+dir[1]*qv[1]+dir[2]*qv[2])*invDet;
+    if(v<-0.02||u+v>1.02)return;
+    var tt=(e2[0]*qv[0]+e2[1]*qv[1]+e2[2]*qv[2])*invDet;
+    if(tt>0&&tt<bestT){
+      bestT=tt;
+      var pt=[near[0]+dir[0]*tt,near[1]+dir[1]*tt,near[2]+dir[2]*tt];
+      best=classifyPoint(pt,triNormalAvg(tri),data.bounds);
+    }
+  });
+  return best;
+}
+(function(){
+  var canvas=$("glCanvas"),downAt=null;
+  canvas.addEventListener("pointerdown",function(e){downAt={x:e.clientX,y:e.clientY,t:Date.now()};});
+  canvas.addEventListener("pointerup",function(e){
+    if(!downAt)return;
+    var moved=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y);
+    var quick=Date.now()-downAt.t<450;
+    downAt=null;
+    if(moved>7||!quick)return;
+    var hit=pickZoneAt(e.clientX,e.clientY);
+    if(!hit)return;
+    selectedZone=hit.zone;
+    renderZoneUI();
+    if($("tapPaint").checked){
+      applyZonePaint();
+    }else{
+      showCreatorPane("paneZones");
+      creatorStatus("<b>"+ZONE_LABEL[hit.zone]+"</b> selected from the 3D preview. Choose a pattern and colour, then “Paint this part” — or tick “Tap 3D part to paint it”.",true);
+    }
+  });
+})();
+renderPresets();
+renderZoneUI();
+
+
+/* ---------- optional real-AI mode: Pollinations free image model ----------
+   Opt-in only. The procedural prompt designer above is the instant default;
+   this sends the prompt to Pollinations, then composites the returned image
+   through the same exact body-zone rasteriser. 429s get a friendly countdown
+   and an instant-designer fallback — the editor never breaks. */
+var aiState={busy:false,controller:null,img:null,url:null,seed:0,timer:null,retryTimer:null};
+function aiStatus(html,show){
+  var el=$("aiStatus");el.hidden=show===false;el.innerHTML=html;
+}
+function buildAiPrompt(userText){
+  return userText+", flat GTA San Andreas skin texture UV layout template, "+
+    "front and back torso, arms, legs and face texture regions laid out flat in one texture atlas, "+
+    "seamless edges, video game clothing texture, detailed fabric, "+
+    "no background, no character pose, no 3D render, no person standing";
+}
+function setAiBusy(busy){
+  aiState.busy=busy;
+  $("aiGo").disabled=busy;
+  $("aiCancel").hidden=!busy;
+  $("aiGo").textContent=busy?"Generating with AI…":"Generate with AI (free, may queue)";
+}
+function stopAiTimers(){
+  if(aiState.timer){clearInterval(aiState.timer);aiState.timer=null;}
+  if(aiState.retryTimer){clearInterval(aiState.retryTimer);aiState.retryTimer=null;}
+}
+function aiFallbackOffer(reason){
+  aiStatus("<b>"+esc(reason)+"</b> The free AI model is busy — use the instant in-browser designer instead, it needs no queue. "+
+    '<button class="btn primary" id="aiFallbackBtn" type="button" style="margin-left:6px">Use instant designer</button>');
+  var b=$("aiFallbackBtn");
+  if(b)b.onclick=function(){
+    aiStatus("",false);
+    runPrompt(hashStr($("promptInput").value.trim().toLowerCase())%97);
+  };
+}
+function generateAi(isRetry){
+  var text=$("promptInput").value.trim();
+  if(!text){creatorStatus("Type a description first, then tap Generate with AI.");$("promptInput").focus();return;}
+  if(aiState.busy)return;
+  stopAiTimers();
+  if(!isRetry)aiState.seed=Math.floor(Math.random()*1000000);
+  var prompt=buildAiPrompt(text);
+  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+
+    "?width=512&height=1024&nologo=true&seed="+aiState.seed;
+  setAiBusy(true);
+  var started=Date.now();
+  aiStatus("Asking the <b>Pollinations free image model</b>… free models can queue, this may take 10–60 seconds. You can keep editing, or cancel.");
+  aiState.timer=setInterval(function(){
+    var secs=Math.round((Date.now()-started)/1000);
+    aiStatus("Generating with Pollinations… <b>"+secs+"s</b> — free model, may queue. Cancel any time; your design is safe.");
+  },1000);
+  var controller=("AbortController" in window)?new AbortController():null;
+  aiState.controller=controller;
+  var timeout=setTimeout(function(){if(controller)controller.abort();},150000);
+  fetch(url,controller?{signal:controller.signal}:undefined).then(function(res){
+    clearTimeout(timeout);
+    if(res.status===429){
+      stopAiTimers();setAiBusy(false);
+      var retryAfter=parseInt(res.headers.get("Retry-After")||"",10);
+      if(isNaN(retryAfter)||retryAfter<5)retryAfter=30;
+      if(retryAfter>90)retryAfter=90;
+      if(!isRetry){
+        var left=retryAfter;
+        aiStatus("<b>AI rate-limited (429).</b> Free model is busy — retrying automatically in <b>"+left+"s</b>, or use the instant designer now. "+
+          '<button class="btn primary" id="aiFallbackBtn" type="button" style="margin-left:6px">Use instant designer</button>');
+        var fb=$("aiFallbackBtn");
+        if(fb)fb.onclick=function(){stopAiTimers();aiStatus("",false);runPrompt(hashStr(text.toLowerCase())%97);};
+        aiState.retryTimer=setInterval(function(){
+          left--;
+          if(left<=0){stopAiTimers();aiState.seed++;generateAi(true);return;}
+          aiStatus("<b>AI rate-limited (429).</b> Retrying automatically in <b>"+left+"s</b>… "+
+            '<button class="btn" id="aiStopRetry" type="button" style="margin-left:6px">Stop retrying</button>');
+          var sb=$("aiStopRetry");
+          if(sb)sb.onclick=function(){stopAiTimers();aiFallbackOffer("AI retry stopped.");};
+        },1000);
+      }else{
+        aiFallbackOffer("AI still rate-limited after retry.");
+      }
+      return null;
+    }
+    if(!res.ok)throw new Error("AI service returned HTTP "+res.status);
+    return res.blob();
+  }).then(function(blob){
+    if(!blob)return;
+    stopAiTimers();setAiBusy(false);
+    if(!/^image\//.test(blob.type))throw new Error("AI service did not return an image");
+    if(aiState.url)URL.revokeObjectURL(aiState.url);
+    aiState.url=URL.createObjectURL(blob);
+    var img=new Image();
+    img.onload=function(){
+      aiState.img=img;
+      $("aiImg").src=aiState.url;
+      $("aiPreview").hidden=false;
+      aiStatus("<b>AI texture ready</b> ("+img.naturalWidth+"×"+img.naturalHeight+", Pollinations free model). Preview it on the left, then Apply — it paints through your skin's body zones"+($("preserveFace").checked?", face kept":"")+".",true);
+      $("aiPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
+    };
+    img.onerror=function(){aiFallbackOffer("AI image could not be read.");};
+    img.src=aiState.url;
+  }).catch(function(err){
+    clearTimeout(timeout);stopAiTimers();setAiBusy(false);
+    if(err&&err.name==="AbortError"){
+      aiStatus("<b>AI generation cancelled / timed out.</b> Your design is unchanged — try again, or use the instant designer.");
+    }else{
+      aiFallbackOffer("AI generation failed ("+(err&&err.message||"network error")+").");
+    }
+  });
+}
+$("aiGo").onclick=function(){generateAi(false);};
+$("aiAgain").onclick=function(){aiState.seed++;generateAi(true);};
+$("aiCancel").onclick=function(){
+  if(aiState.controller)aiState.controller.abort();
+  stopAiTimers();setAiBusy(false);
+  aiStatus("<b>AI generation cancelled.</b> Your design is unchanged.");
+};
+$("aiDiscard").onclick=function(){
+  aiState.img=null;$("aiPreview").hidden=true;aiStatus("",false);
+  creatorStatus("AI texture discarded — your current design is unchanged.");
+};
+$("aiApply").onclick=function(){
+  if(!aiState.img){aiStatus("Generate an AI texture first.");return;}
+  var img=aiState.img;
+  var c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+  var x=c.getContext("2d");x.drawImage(img,0,0);
+  var aiData;
+  try{aiData=x.getImageData(0,0,c.width,c.height);}
+  catch(e){aiFallbackOffer("AI image pixels were blocked by the browser.");return;}
+  var mode=$("aiMode").value;
+  var style={pattern:"ai",c1:"#888888",aiData:aiData,aiMode:mode,aiCanvas:c};
+  var zones={torsoFront:style,torsoBack:style,arms:style,legs:style,shoes:style};
+  if(!$("preserveFace").checked)zones.head=style;
+  var parsed=parsePrompt($("promptInput").value.trim());
+  var spec={zones:zones,text:parsed.name?{value:parsed.name.toUpperCase(),zone:parsed.nameZone,color:"#ffffff",outline:"#000000"}:null};
+  activePreset=null;renderPresets();
+  applyOutfit(spec,"AI texture ("+(mode==="body"?"by body position":"texture layout")+")");
+  aiStatus("<b>AI texture applied.</b> Check front and back in the 3D preview — <b>Undo</b> (top-left tools) restores your previous design. Generate another for a different roll.",true);
+};
 
 /* ---------- Init ---------- */
 initGl();
