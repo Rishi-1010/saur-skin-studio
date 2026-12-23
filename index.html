@@ -29,6 +29,10 @@ button{min-height:42px;cursor:pointer}
 .hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,4vw,44px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em}
 .hero h1 span{color:var(--accent)}
 .hero p{margin:6px 0 0;color:var(--muted);max-width:760px;font-size:15px;line-height:1.4}
+.hero>div:first-child{flex:1 1 320px}
+.maker-credit{flex:0 0 auto;align-self:flex-start;margin-top:4px;padding:8px 15px;border:1px solid rgba(142,230,58,.55);border-radius:999px;background:rgba(142,230,58,.1);color:#d9f99d;font-size:14.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.maker-credit b{color:var(--accent);font-weight:800}
+@media (max-width:640px){.maker-credit{order:-1;margin:0 0 2px auto}}
 .steps-bar{position:sticky;top:8px;z-index:40;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:999px;background:#151b24;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .steps-bar a{display:inline-flex;flex:0 0 auto;align-items:center;min-height:40px;padding:7px 13px;border-radius:999px;color:var(--text);text-decoration:none;font-weight:600;white-space:nowrap}
 .steps-bar a:hover{background:var(--panel2)}
@@ -295,6 +299,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
       <h1>Design your <span>skin texture</span> without Photoshop</h1>
       <p>Pick a skin marked <b>“Exact 3D”</b> — its real model loads automatically. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
     </div>
+    <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
   </div>
   <nav class="steps-bar" aria-label="Steps">
     <a href="#pick"><b>1</b> Skin</a>
@@ -663,7 +668,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
     Exact model &amp; texture files for 116 skins load from the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a>; RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
     PNG templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
     Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
-    Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Your design stays in your browser until you upload it yourself.
+    Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Anonymous usage counts are recorded so we can see how many people visit the studio. Your design stays in your browser until you upload it yourself.
   </footer>
 </div>
 
@@ -3383,6 +3388,25 @@ initGl();
 selectSkin(skin,{auto:false});
 redrawBase();renderAll();updateUndo();syncAdjUI();
 loadExactForSkin({template:true});
+</script>
+<script>
+"use strict";
+/* Anonymous visit count, once per session — same logging as SAUR RADIO. */
+(function(){
+  try{
+    if(sessionStorage.getItem("saur-skin-studio-visit"))return;
+    sessionStorage.setItem("saur-skin-studio-visit","1");
+  }catch(e){/* storage unavailable: still count this visit */}
+  try{
+    fetch("https://saur-radio-output.vercel.app/visit",{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({site:"saur-skin-studio"}),
+      keepalive:true
+    }).catch(function(){});
+  }catch(e){/* fire-and-forget: never block the studio */}
+})();
 </script>
 </body>
 </html>
