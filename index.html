@@ -26,19 +26,19 @@ button{min-height:42px;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:6px}
 .wrap{max-width:1560px;margin:0 auto;padding:14px clamp(10px,2vw,22px) 48px}
 .hero{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin:2px 0 10px}
-.hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,4vw,44px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,3.4vw,38px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em}
 .hero h1 span{color:var(--accent)}
 .hero p{margin:6px 0 0;color:var(--muted);max-width:760px;font-size:15px;line-height:1.4}
 .hero>div:first-child{flex:1 1 320px}
 .maker-credit{flex:0 0 auto;align-self:flex-start;margin-top:4px;padding:8px 15px;border:1px solid rgba(142,230,58,.55);border-radius:999px;background:rgba(142,230,58,.1);color:#d9f99d;font-size:14.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
 .maker-credit b{color:var(--accent);font-weight:800}
 @media (max-width:640px){.maker-credit{order:-1;margin:0 0 2px auto}}
-.steps-bar{position:sticky;top:8px;z-index:40;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:999px;background:#151b24;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.steps-bar{position:relative;z-index:5;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:999px;background:#151b24;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .steps-bar a{display:inline-flex;flex:0 0 auto;align-items:center;min-height:40px;padding:7px 13px;border-radius:999px;color:var(--text);text-decoration:none;font-weight:600;white-space:nowrap}
 .steps-bar a:hover{background:var(--panel2)}
 .steps-bar a b{color:var(--accent);margin-right:6px}
 .steps-skin{margin-left:auto;flex:0 1 auto;min-width:0;padding:7px 13px;border-radius:999px;background:rgba(142,230,58,.12);color:#d9f99d;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-section{margin-top:20px;scroll-margin-top:96px}
+section{margin-top:18px;scroll-margin-top:82px}
 .sec-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
 .sec-head h2{font-family:"Barlow Condensed",sans-serif;font-size:28px;margin:0;text-transform:uppercase;letter-spacing:.03em}
 .sec-head h2 b{color:var(--accent)}
@@ -68,7 +68,16 @@ section{margin-top:20px;scroll-margin-top:96px}
 .btn.primary{background:var(--accent);color:#10160a;border-color:var(--accent)}
 .btn.cyan{background:var(--accent2);color:#06202a;border-color:var(--accent2)}
 .btn.danger{border-color:rgba(251,113,133,.6);color:#fda4af}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled,.btn[aria-disabled="true"]{background:#1b2330!important;color:#7d8da1!important;border-color:var(--line)!important;opacity:.6;cursor:not-allowed;box-shadow:none!important}
+button:disabled{cursor:not-allowed}
+input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.acc,.editor,.preview-col,.stage-col{scroll-margin-top:78px}
+.autosave-thumb{display:block;max-width:180px;max-height:180px;margin:12px auto 2px;border-radius:12px;border:1px solid var(--line);background:#fff;object-fit:contain}
+.mini-btn:disabled,.tool:disabled,.chip:disabled,.sel-modes button:disabled{background:#1b2330!important;color:#7d8da1!important;border-color:var(--line)!important;opacity:.6;box-shadow:none!important}
+.search-note{flex:1 1 100%;margin:0;color:var(--muted);font-size:13px}
+.search-note:empty{display:none}
+.hex-input{width:92px;flex:0 0 92px;min-height:44px;text-transform:lowercase;font-variant-numeric:tabular-nums}
+.hex-input.bad{border-color:var(--bad)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .template-flex{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
 .template-flex .how{flex:1 1 340px}
@@ -150,7 +159,7 @@ ol.flow b{color:var(--text)}
 .gl-controls-foot .toggle{min-height:36px}
 .focus-row .btn.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
 /* Native full screen: the whole preview panel (canvas + every control) fills the screen */
-.preview-col .panel:fullscreen,.preview-col .panel:-webkit-full-screen{width:100%;height:100%;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(142,230,58,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.preview-col .panel:fullscreen,.preview-col .panel:-webkit-full-screen{width:100%;height:100%;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(142,230,58,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
 .preview-col .panel:fullscreen .gl-wrap,.preview-col .panel:-webkit-full-screen .gl-wrap{flex:1 1 auto;min-height:0}
 .preview-col .panel:fullscreen .view-row,.preview-col .panel:-webkit-full-screen .view-row,
 .preview-col .panel.fs-expanded .view-row{width:min(760px,100%);margin:10px auto 0}
@@ -167,9 +176,12 @@ ol.flow b{color:var(--text)}
 .preview-col .panel:fullscreen .preview-head h3,.preview-col .panel:-webkit-full-screen .preview-head h3,
 .preview-col .panel.fs-expanded .preview-head h3{font-size:26px}
 /* Fallback expanded view when the browser/iframe blocks native full screen (e.g. iPhone Safari) */
-.preview-col .panel.fs-expanded{position:fixed;inset:0;z-index:95;width:100%;height:100dvh;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(142,230,58,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.preview-col .panel.fs-expanded{position:fixed;inset:0;z-index:95;width:100%;height:100dvh;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(142,230,58,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
 .preview-col .panel.fs-expanded .gl-wrap{flex:1 1 auto;min-height:0}
 body.gl-expanded{overflow:hidden}
+.preview-col .panel:fullscreen .gl-wrap,.preview-col .panel:-webkit-full-screen .gl-wrap,.preview-col .panel.fs-expanded .gl-wrap{min-height:min(52dvh,560px)}
+.preview-col .panel:fullscreen .gl-status,.preview-col .panel:-webkit-full-screen .gl-status,.preview-col .panel.fs-expanded .gl-status,
+.preview-col .panel:fullscreen .gl-controls-foot>p.small,.preview-col .panel:-webkit-full-screen .gl-controls-foot>p.small,.preview-col .panel.fs-expanded .gl-controls-foot>p.small{display:none}
 body.gl-expanded .mini-bar{display:none}
 @media (max-width:560px){
   .btn.gl-fs-btn{padding:9px 12px;font-size:14.5px}
@@ -220,7 +232,7 @@ input[type=text],select{width:100%;min-height:44px;border-radius:10px;border:1px
 .stage-bar,.stage-tip{flex:0 0 auto}
 #hit.pin-hover{cursor:grab}
 #hit.pin-dragging{cursor:grabbing}
-.stage{position:relative;width:100%;aspect-ratio:1/1;background:repeating-conic-gradient(#1a2230 0 25%,#121926 0 50%) 0 0/28px 28px;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.stage{position:relative;width:100%;aspect-ratio:1/1;background:#ffffff;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hit{position:absolute;inset:0;touch-action:none;cursor:crosshair}
 #hit.placing{cursor:copy}
@@ -358,7 +370,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 .acc-head{width:100%;display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 12px;background:transparent;border:0;text-align:left;color:var(--text)}
 .acc-head:hover{background:rgba(255,255,255,.035)}
 .acc-title{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1;text-transform:uppercase;letter-spacing:.04em;font-weight:600;white-space:nowrap}
-.creator-acc .acc-head{min-height:52px;padding:11px 14px}
+.creator-acc .acc-head{min-height:46px;padding:8px 14px}
 .creator-acc .acc-title{font-size:22px}
 .acc-meta{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px}
 .meta-dot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.55);flex:0 0 auto;display:inline-block}
@@ -374,7 +386,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 .shortcut-list{margin:9px 2px 0;line-height:1.9}
 kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:#0b0f16;color:var(--text);font-family:inherit;font-size:11.5px;font-weight:700;line-height:1.5}
 /* quick-access mini toolbar: always visible while designing */
-.mini-bar{position:sticky;top:72px;z-index:35;display:flex;align-items:center;gap:6px;padding:7px 8px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:rgba(21,27,36,.97);box-shadow:0 12px 30px rgba(0,0,0,.42)}
+.mini-bar{position:sticky;top:8px;z-index:35;display:flex;align-items:center;gap:6px;padding:7px 8px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:rgba(21,27,36,.97);box-shadow:0 12px 30px rgba(0,0,0,.42)}
 .mini-label{font-family:"Barlow Condensed",sans-serif;font-size:17px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 4px 0 6px}
 .mini-btn{min-height:42px;min-width:42px;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;display:inline-flex;align-items:center;gap:7px;justify-content:center;color:var(--text)}
 .mini-btn:hover{border-color:var(--accent2)}
@@ -387,9 +399,9 @@ kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 5px;border
 .kbd-hint{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .mini-panels{font-size:13.5px;padding:7px 10px}
 /* canvas + preview get the space, and stick while scrolling Design */
-.editor{grid-template-columns:224px minmax(0,1fr) 352px;gap:10px;height:min(880px,calc(100svh - 150px));min-height:540px;position:sticky;top:140px;z-index:4;background:var(--bg);border-radius:14px}
+.editor{grid-template-columns:224px minmax(0,1fr) 352px;gap:10px;height:min(880px,calc(100svh - 92px));min-height:540px;position:static;background:transparent;border-radius:14px}
 body.flat-open .editor{position:static}
-.toolbox{gap:8px;padding-right:4px}
+.toolbox{gap:8px;padding-right:4px;padding-bottom:18px;scroll-padding-bottom:18px;overscroll-behavior:contain}
 .tool-grid{gap:6px}
 .tool{min-height:46px}
 .swatches{gap:5px;margin-bottom:5px}
@@ -446,8 +458,7 @@ body.flat-open .editor{position:static}
 @media (max-height:980px) and (min-width:901px){.shortcut-list{display:none}}
 .toolbox .acc-title{white-space:normal;line-height:1.05}
 .acc-title{flex:0 0 auto}
-.below-editor{position:relative;z-index:6}
-.below-editor .acc{box-shadow:0 -10px 28px rgba(0,0,0,.35)}
+.below-editor{position:relative;z-index:auto;margin-top:12px}
 @media (max-width:900px){.acc-title{white-space:normal}.creator-acc .acc-title{font-size:20px}}
 @media (prefers-reduced-motion:reduce){
   .acc-body,.acc-chev,.mini-bar{transition:none}
@@ -478,16 +489,16 @@ body.flat-open .editor{position:static}
 .sel-poly-actions .btn{width:100%;padding:8px 5px;font-size:13.5px}
 .sel-poly-actions .sel-close{grid-column:span 2}
 .history-list{display:flex;flex-direction:column;gap:7px;max-height:420px;overflow:auto;padding-right:3px;scrollbar-width:thin}
-.hist-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px;border:1px solid var(--line);border-radius:12px;background:#0b0f16;color:var(--text)}
+.hist-item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px 10px;align-items:center;width:100%;text-align:left;padding:7px;border:1px solid var(--line);border-radius:12px;background:#0b0f16;color:var(--text)}
 .hist-item:hover{border-color:var(--accent2)}
 .hist-item.current{border-color:var(--accent);box-shadow:0 0 0 2px rgba(142,230,58,.3) inset}
 .hist-item.future{opacity:.62}
-.hist-item img{width:44px;height:44px;flex:0 0 auto;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}
+.hist-item img{width:44px;height:44px;grid-row:1/span 2;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}
 .hist-item .hist-main{flex:1;min-width:0}
 .hist-item .hist-label{display:block;font-weight:700;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .hist-item .hist-time{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-.hist-here{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:var(--accent);color:#10160a;font-size:12px;font-weight:800}
-.hist-go{flex:0 0 auto;color:var(--accent2);font-size:12.5px;font-weight:700}
+.hist-here{grid-column:2;justify-self:start;padding:3px 9px;border-radius:999px;background:var(--accent);color:#10160a;font-size:12px;font-weight:800}
+.hist-go{grid-column:2;justify-self:start;color:var(--accent2);font-size:12.5px;font-weight:700}
 .toolbox .history-panel .acc-meta{display:inline-flex;flex:0 0 auto}
 .free-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-top:10px}
 .free-step{border:1px solid var(--line);border-radius:12px;padding:11px;background:#0b0f16;line-height:1.45;color:var(--muted)}
@@ -514,7 +525,7 @@ body.flat-open .editor{position:static}
   <div class="hero">
     <div>
       <h1>Design your <span>skin texture</span> without Photoshop</h1>
-      <p>Pick any skin — <b>all 310 of 310</b> (CJ and Catalina included) load their real model + template automatically as <b>“Exact 3D”</b>. CJ is assembled from his real clothing parts (head, vest, hands, jeans, sneakers) onto one labelled design sheet. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
+      <p>Pick a skin, design it with presets, images or paint, check the exact 3D preview, export the JPG.</p>
     </div>
     <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
   </div>
@@ -533,6 +544,7 @@ body.flat-open .editor{position:static}
       <div class="searchrow">
         <input type="search" id="skinSearch" placeholder="Search ID, model or name… e.g. 298, ballas, catalina" aria-label="Search skins">
         <div class="chips" id="catChips" role="group" aria-label="Skin categories"></div>
+        <p class="search-note" id="skinSearchNote" aria-live="polite"></p>
       </div>
       <div class="skin-grid" id="skinGrid"></div>
       </div>
@@ -546,7 +558,7 @@ body.flat-open .editor{position:static}
   </section>
 
   <section id="template">
-    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>All 310 skins load automatically. CJ is assembled from his real clothing parts — head + vest + hands + jeans + sneakers — on one labelled composite sheet.</p></div>
+    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>Your skin's real model + template load automatically. Custom .dff/.txd? Drop them here.</p></div>
     <div class="panel template-flex">
       <div class="how">
         <ol class="flow">
@@ -583,7 +595,7 @@ body.flat-open .editor{position:static}
   </section>
 
   <section id="edit">
-    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Open a dropdown for presets, an image anywhere, body-part image or paint — or use Lasso / History in the quick bar. The canvas and 3D preview stay in view while you work.</p></div>
+    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Presets, images and body-part paint are in the dropdowns. Canvas + 3D preview are right below.</p></div>
     <div class="creator" id="creatorPanel" aria-label="Easy design tools">
       
 
@@ -672,7 +684,6 @@ body.flat-open .editor{position:static}
           <input type="text" id="promptInput" maxlength="140" placeholder="Describe your outfit… e.g. black white pink spider hero" aria-label="Describe your outfit">
           <button class="btn primary" id="promptGo" type="button">Design &amp; apply</button>
           <button class="btn" id="promptVariation" type="button" disabled>Variation</button>
-          <button class="btn" id="promptUndo" type="button">Undo</button>
         </div>
         <div class="example-chips" id="exampleChips" aria-label="Example prompts"></div>
         <div class="understood" id="understood" aria-live="polite"></div>
@@ -711,13 +722,9 @@ body.flat-open .editor{position:static}
           </div>
         </div>
       </div></div></div></div></div>
-      <div class="status creator-status" id="creatorStatus" aria-live="polite">Pick an outfit preset, put an image anywhere, add an image to body parts, describe an outfit in words, or paint body part by body part. Lasso, Image and History are in the quick bar below.</div>
+      <div class="status creator-status" id="creatorStatus" aria-live="polite">Start with an outfit preset, or use Lasso / Image / History in the quick bar.</div>
     </div>
 
-    <div class="first-hint" id="firstHint">
-      <span><b>New easy tools:</b> <b>Lasso</b> — click points around any area (straight lines, like Photoshop) or draw freehand, then fill it, erase it or put an image inside. <b>Image</b> — put a picture anywhere and drag it. <b>History</b> — tap any earlier step to jump back.</span>
-      <button class="btn" id="firstHintClose" type="button">Got it</button>
-    </div>
 
     <div class="mini-bar" id="miniBar" aria-label="Quick tools">
       <span class="mini-label">Quick</span>
@@ -731,9 +738,6 @@ body.flat-open .editor{position:static}
       <button class="mini-btn" type="button" id="miniRedo" title="Redo (Ctrl+Shift+Z)" disabled><span class="mini-txt">Redo</span>&#8618;</button>
       <span class="mini-sep" aria-hidden="true"></span>
       <button class="mini-btn mini-colour" type="button" id="miniColour" title="Current colour — open the Colour dropdown"><span class="mini-dot" id="miniColourDot" style="background:#8ee63a"></span><span id="miniColourHex">#8ee63a</span></button>
-      <span class="kbd-hint"><kbd>L</kbd> lasso <kbd>B</kbd> brush <kbd>E</kbd> eraser <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span>
-      <button class="mini-btn mini-panels" type="button" data-acc-all="open" title="Open every side panel">Expand panels</button>
-      <button class="mini-btn mini-panels" type="button" data-acc-all="close" title="Collapse side panels to Tools + Colour">Collapse</button>
     </div>
 
     <div class="editor">
@@ -741,7 +745,7 @@ body.flat-open .editor{position:static}
         <div class="acc panel tools-panel" data-acc="tools" data-open="true">
           <button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-tools-body"><span class="acc-title">Tools</span><span class="acc-meta"><span id="toolsMeta">Brush</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-tools-body"><div class="acc-inner"><div class="acc-pad">
           <div class="tool-grid" id="toolGrid"></div>
-          <div class="sel-box" id="selBox">
+          <div class="sel-box" id="selBox" hidden>
             <h4>Lasso select area</h4>
             <div class="sel-modes" role="group" aria-label="Lasso type">
               <button type="button" id="selModePoly" class="on" aria-pressed="true">Straight lines<small>polygonal · click points</small></button>
@@ -781,12 +785,28 @@ body.flat-open .editor{position:static}
           <div class="swatches" id="swatches"></div>
           <div class="colour-inline"><label for="customColor">Custom colour</label>
           <input type="color" id="customColor" value="#8ee63a"></div>
+          <div class="colour-inline" style="margin-top:7px"><label for="customHex">Hex code</label>
+          <input type="text" class="hex-input" id="customHex" value="#8ee63a" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour code, for example #8ee63a"></div>
           <label class="f" for="brushSize">Brush size <output id="brushSizeOut">36</output></label>
           <input type="range" id="brushSize" min="2" max="160" value="36">
           <label class="f" for="brushOpacity">Brush strength <output id="brushOpacityOut">100%</output></label>
           <input type="range" id="brushOpacity" min="5" max="100" value="100">
         </div></div></div></div>
 
+        <div class="acc panel recolour-panel" data-acc="recolour" data-open="false">
+        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-recolour-body"><span class="acc-title">Recolour skin</span><span class="acc-meta">whole-skin tint</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-recolour-body"><div class="acc-inner"><div class="acc-pad">
+        <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
+        <input type="range" id="adjHue" min="-180" max="180" value="0">
+        <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
+        <input type="range" id="adjSat" min="0" max="220" value="100">
+        <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
+        <input type="range" id="adjBright" min="40" max="170" value="100">
+        <label class="f" for="tintColor">Gang tint colour</label>
+        <input type="color" id="tintColor" value="#7c3aed">
+        <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
+        <input type="range" id="tintStrength" min="0" max="85" value="0">
+        <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
+      </div></div></div></div>
         <div class="acc panel history-panel" data-acc="history" data-open="false"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-history-body"><span class="acc-title">History</span><span class="acc-meta"><span id="historyMeta">1 step</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-history-body"><div class="acc-inner"><div class="acc-pad">
           <p class="small" style="margin:2px 2px 9px">Every change is saved here. <b>Tap any step</b> to jump back or forward — Undo and Redo move one step at a time.</p>
           <div class="history-list" id="historyList" aria-label="Design history steps"></div>
@@ -834,30 +854,13 @@ body.flat-open .editor{position:static}
         <div class="acc panel quick-panel" data-acc="quick" data-open="false">
       <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-quick-body"><span class="acc-title">Quick add</span><span class="acc-meta">text · image · stripes</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-quick-body"><div class="acc-inner"><div class="acc-pad">
       <div class="stack">
-        <button class="btn primary" id="quickImg" type="button">Image on body part</button>
         <button class="btn" id="addGangText" type="button">Gang name (back)</button>
         <button class="btn" id="addChestText" type="button">Chest text</button>
         <button class="btn" id="addFreeText" type="button">Text anywhere</button>
-        <label class="btn primary" for="logoFile">Put image anywhere</label>
-        <input type="file" id="logoFile" accept="image/*" hidden>
         <button class="btn" id="addStripes" type="button">Stripes</button>
       </div>
       <p class="small">Then tap the texture where it should go.</p>
     </div></div></div></div>
-        <div class="acc panel recolour-panel" data-acc="recolour" data-open="false">
-        <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-recolour-body"><span class="acc-title">Recolour whole skin</span><span class="acc-meta">whole-skin tint</span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-recolour-body"><div class="acc-inner"><div class="acc-pad">
-        <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
-        <input type="range" id="adjHue" min="-180" max="180" value="0">
-        <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
-        <input type="range" id="adjSat" min="0" max="220" value="100">
-        <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
-        <input type="range" id="adjBright" min="40" max="170" value="100">
-        <label class="f" for="tintColor">Gang tint colour</label>
-        <input type="color" id="tintColor" value="#7c3aed">
-        <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
-        <input type="range" id="tintStrength" min="0" max="85" value="0">
-        <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
-      </div></div></div></div>
       </div>
 
       <div class="stage-col">
@@ -883,7 +886,7 @@ body.flat-open .editor{position:static}
             </div>
           </div>
         </div>
-        <p class="small stage-tip"><b>Drag pins</b> to move them with any tool. <b>Lasso</b> click points around an area (straight lines) or draw a freehand loop — then fill, erase or put an image inside it. <b>Move</b> drags text/images (corner handles resize, top handle rotates). Eraser removes only your paint.</p>
+        <p class="small stage-tip"><b>Move</b> drags text/images. Eraser removes only your paint — the original skin stays.</p>
       </div>
 
       <div class="preview-col">
@@ -925,7 +928,7 @@ body.flat-open .editor{position:static}
           </div>
           <div class="gl-controls-foot">
           <label class="toggle"><input type="checkbox" id="glSpin"> Auto-rotate</label>
-          <p class="small" style="margin:0"><b>Perspective</b> zooms to a body part; Front / Back / Left / Right turns it. Drag to turn · pinch or Ctrl+scroll to zoom · tap a part to paint it.</p>
+          <p class="small" style="margin:0">Drag to turn · pinch to zoom · tap a part to paint it.</p>
           <div class="gl-status" id="glStatus">Preparing exact preview…</div>
           <div class="custom-preview-bar" id="customPreviewBar" hidden>
             <label class="btn primary" for="txdFile" id="customPreviewTxdBtn">Upload matching .txd</label>
@@ -954,14 +957,14 @@ body.flat-open .editor{position:static}
         <ul class="check" id="liveCheck"></ul>
         <div class="row" style="margin-top:14px">
           <button class="btn primary" id="exportBtn" type="button">Check &amp; download JPG</button>
-          <button class="btn" id="pngBtn" type="button">Download PNG copy</button>
+          <button class="btn" id="pngBtn" type="button">Check &amp; download PNG</button>
         </div>
         <div class="row" style="margin-top:8px">
           <button class="btn" id="saveProject" type="button">Save project file</button>
           <label class="btn" for="loadProjectFile">Open project file</label>
           <input type="file" id="loadProjectFile" accept="application/json,.json" hidden>
         </div>
-        <p class="small">Project file saves template, paint, text and images. Nothing is stored on a server.</p>
+        <p class="small" id="autosaveStatus" aria-live="polite">Autosave is on — your design saves in this browser as you work, and a reload will ask if you want it back. Save a project file for a backup you can move. Nothing is stored on a server.</p>
       </div>
       <div class="panel">
         <h3>Use it in SAUR</h3>
@@ -997,6 +1000,18 @@ body.flat-open .editor{position:static}
   </div>
 </div>
 
+<div class="modal-back" id="autosaveModal" role="alertdialog" aria-modal="true" aria-labelledby="autosaveTitle" aria-describedby="autosaveText">
+  <div class="modal">
+    <h3 id="autosaveTitle">Restore your last design?</h3>
+    <p class="small" id="autosaveText" style="font-size:15px"></p>
+    <img class="autosave-thumb" id="autosaveThumb" alt="Preview of your autosaved design" hidden>
+    <div class="design-choices">
+      <button class="btn primary" id="autosaveRestoreBtn" type="button">Restore design<small>Pick up exactly where you left off</small></button>
+      <button class="btn danger" id="autosaveDiscardBtn" type="button">Discard autosave<small>Start clean — the autosaved design is deleted</small></button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-back" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
   <div class="modal">
     <h3 id="exportTitle">Final check</h3>
@@ -1017,7 +1032,7 @@ body.flat-open .editor{position:static}
    Only Tools + Colour start open; creator dropdowns are exclusive. */
 (function(){
   var state={}, lastObjId=null;
-  var RAIL=["tools","colour","history","mark","text","quick","recolour"];
+  var RAIL=["tools","colour","recolour","history","mark","text","quick"];
   var TOOL_LABEL={brush:"Brush",eraser:"Eraser",fill:"Fill",picker:"Pick",move:"Move",hand:"Pan",lasso:"Lasso"};
   function el(id){return document.querySelector('[data-acc="'+id+'"]');}
   function isOpen(id){var e=el(id);return !!(e&&e.getAttribute("data-open")==="true");}
@@ -1141,7 +1156,8 @@ var FRIENDLY={0:"CJ",1:"The Truth",2:"Maccer",7:"Casual guy",42:"Suzie",102:"Bal
 var POPULAR=[0,298,105,106,107,102,103,104,108,109,110,114,115,116,280,285,286,287,270,271,269,292,293,297,299,7,47,21,124,173,247,265,306];
 var SPECIAL={1:1,2:1,3:1,4:1,5:1,6:1,8:1,42:1,65:1,86:1,119:1,265:1,266:1,267:1,268:1,269:1,270:1,272:1,273:1,289:1,290:1,291:1,292:1,293:1,294:1,295:1,296:1,297:1,298:1,299:1,300:1,301:1,302:1,303:1,304:1,305:1,306:1,307:1,308:1,309:1,310:1,311:1,312:1};
 function category(id,model){
-  if(POPULAR.indexOf(id)>=0)return"Popular";
+  /* Real category always: "Popular" is a filter list, not a category,
+     or popular cops/gangs vanish from their own category tabs. */
   if(/^(ballas|fam|lsv|vla|triad|maff|dnb|vmaff|sfr|biker)/.test(model))return"Gangs";
   if(/(pd1|pdm1|swat|fbi|army|sher|cdeput|emt1|fd1)/.test(model))return"Police & services";
   if(SPECIAL[id])return"Story characters";
@@ -1185,6 +1201,7 @@ var polyPts=null,polyCursor=null,polyPrevSel=null,polyHoverClose=false;
 var lastPolyCloseAt=0,lastPolyClosePt=null;
 var antsOffset=0,antsRaf=null,antsLast=0;
 var historyCurrentLabel="Start",historyCurrentTime=Date.now(),historyTimer=null;
+var autosaveTimer=null,autosaveDirty=false,autosaveReady=false,autosavePromptPending=false,autosaveLastOk=false,autosaveWarned=false,pendingAutosave=null;
 var $=function(id){return document.getElementById(id);};
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var baseC=$("baseCanvas"),paintC=$("paintCanvas"),objC=$("objCanvas"),overC=$("overCanvas");
@@ -1194,17 +1211,29 @@ var bctx=baseC.getContext("2d"),pctx=paintC.getContext("2d"),octx=objC.getContex
 var activeCat="Popular";
 CATS.forEach(function(c){
   var b=document.createElement("button");b.type="button";b.className="chip"+(c===activeCat?" on":"");b.textContent=c;
-  b.onclick=function(){activeCat=c;document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("on",x.textContent===c);});renderSkins();};
+  b.onclick=function(){setActiveCat(c);renderSkins();};
   $("catChips").appendChild(b);
 });
+function setActiveCat(c){
+  activeCat=c;
+  document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("on",x.textContent===c);});
+}
 function renderSkins(){
   var q=$("skinSearch").value.trim().toLowerCase(),grid=$("skinGrid");grid.innerHTML="";
-  var list=SKINS.filter(function(s){
-    if(q)return String(s.id)===q||s.model.indexOf(q)>=0||s.name.toLowerCase().indexOf(q)>=0;
+  var inCat=function(s){
     if(activeCat==="All skins")return true;
     if(activeCat==="Popular")return POPULAR.indexOf(s.id)>=0;
-    return s.cat===activeCat||(activeCat==="Gangs"&&/^(ballas|fam|lsv|vla|triad|maff|dnb|vmaff|sfr|biker)/.test(s.model));
+    return s.cat===activeCat;
+  };
+  var list=SKINS.filter(function(s){
+    if(!inCat(s))return false;
+    if(!q)return true;
+    return String(s.id)===q||s.model.indexOf(q)>=0||s.name.toLowerCase().indexOf(q)>=0;
   });
+  var note=$("skinSearchNote");
+  if(note)note.textContent=q
+    ?("Searching in "+activeCat+": "+list.length+" match"+(list.length===1?"":"es")+". Tap a category above to search only there.")
+    :"";
   if(activeCat==="Popular"&&!q)list.sort(function(a,b){return POPULAR.indexOf(a.id)-POPULAR.indexOf(b.id);});
   if(!list.length){grid.innerHTML='<p class="small">No skin matches that. Try an ID number like 105, or a model like fam1.</p>';return;}
   list.slice(0,400).forEach(function(s){
@@ -1362,6 +1391,15 @@ function applySelectSkin(s,opts){
   $("selSub").textContent="(model: "+s.model+(s.model==="cj"?" · exact 3D assembled from head + vest + hands + jeans + sneakers":" · exact 3D loads automatically")+")";
   $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
   renderSkins();updateCheck();
+  if(changed){
+    /* No stale banners from the previous skin: clear transient hints and
+       say plainly which skin is now being designed. */
+    $("placeHint").className="hint";placing=null;$("hit").classList.remove("placing");
+    var und=$("understood");if(und)und.innerHTML="";
+    var rp=$("refPalette");if(rp)rp.innerHTML="";
+    if(typeof creatorStatus==="function")
+      creatorStatus("Designing <b>ID "+s.id+" — "+esc(s.name)+"</b>. Start with an outfit preset, or use Lasso / Image / History in the quick bar.");
+  }
   if(changed&&!(opts&&opts.auto===false)){
     clearCustomState();
     loadExactForSkin({template:true});
@@ -1412,7 +1450,13 @@ $("togglePicker").onclick=function(){
   setPickerOpen(open);
   if(open)$("skinSearch").focus();
 };
-$("skinSearch").addEventListener("input",renderSkins);
+$("skinSearch").addEventListener("input",function(){
+  /* Typing a search visibly switches to All skins (chip + note say so),
+     instead of silently ignoring the category tab. Tapping a category
+     afterwards searches inside that category. */
+  if(this.value.trim()&&activeCat!=="All skins")setActiveCat("All skins");
+  renderSkins();
+});
 
 /* ---------- Canvas sizing / base ---------- */
 function setCanvasSize(w,h,keepPaint){
@@ -1560,8 +1604,24 @@ PALETTE.forEach(function(c){
   var b=document.createElement("button");b.type="button";b.className="swatch"+(c===color?" on":"");b.style.background=c;b.title=c;b.setAttribute("aria-label","Colour "+c);
   b.onclick=function(){setColor(c);};$("swatches").appendChild(b);
 });
-function setColor(c){color=c;$("customColor").value=c;if(window.SaurAcc)SaurAcc.syncColour(c);document.querySelectorAll(".swatch").forEach(function(x){x.classList.toggle("on",x.title.toLowerCase()===c.toLowerCase());});}
+function setColor(c){
+  color=c;$("customColor").value=c;
+  var hex=$("customHex");
+  if(hex&&document.activeElement!==hex){hex.value=c;hex.classList.remove("bad");}
+  if(window.SaurAcc)SaurAcc.syncColour(c);
+  document.querySelectorAll(".swatch").forEach(function(x){x.classList.toggle("on",x.title.toLowerCase()===c.toLowerCase());});
+}
 $("customColor").addEventListener("input",function(e){setColor(e.target.value);});
+$("customHex").addEventListener("input",function(e){
+  var v=e.target.value.trim().toLowerCase();
+  if(v&&v[0]!=="#")v="#"+v;
+  var m=v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  e.target.classList.toggle("bad",!!v&&!m);
+  if(!m)return;
+  var full=m[1].length===3?"#"+m[1].split("").map(function(ch){return ch+ch;}).join(""):"#"+m[1];
+  setColor(full);
+});
+$("customHex").addEventListener("blur",function(e){e.target.value=color;e.target.classList.remove("bad");});
 $("brushSize").addEventListener("input",function(e){$("brushSizeOut").textContent=e.target.value;});
 $("brushOpacity").addEventListener("input",function(e){$("brushOpacityOut").textContent=e.target.value+"%";});
 $("gridToggle").addEventListener("change",renderOverlay);
@@ -1637,6 +1697,7 @@ function jumpHistory(idx,timeline){
   historyCurrentLabel=target.label||null;
   historyCurrentTime=target.time||Date.now();
   restore(target);updateUndo();
+  creatorStatus("Jumped to <b>Step "+(idx+1)+(target.label?" — "+esc(target.label):"")+"</b>. The canvas, preview and export now show that step.",true);
 }
 function renderHistory(){
   var list=$("historyList");if(!list)return;
@@ -1664,16 +1725,24 @@ function renderHistory(){
     list.appendChild(b);
   });
 }
-function restore(snap){
+function restore(snap,opts){
+  opts=opts||{};
   var found=SKINS.filter(function(s){return s.id===snap.skinId;})[0];
   if(found)selectSkin(found,{auto:false});
   else if(snap.skinId==null){skin=null;document.body.classList.add("no-skin");$("noSkinPrompt").hidden=false;
     $("selLabel").textContent="None — pick a skin";$("selSub").textContent="";$("stepsSkin").textContent="No skin selected";
     $("prinesideLink").hidden=true;setPickerOpen(true);renderSkins();}
-  clearCustomState();
+  if(!opts.keepCustom)clearCustomState();
   templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";templateFor=snap.templateFor||null;baseSrcData=snap.baseSrcData;adj=snap.adj;syncAdjUI();
-  /* reload the exact 3D shape for the restored skin, but keep the restored template/design */
-  loadExactForSkin({template:false});
+  /* status must describe the restored state, never the previous one */
+  var tst=$("templateStatus");
+  if(snap.skinId==null){tst.className="status";tst.innerHTML="<b>No skin selected.</b> Pick a skin above first — its exact model and template load automatically for \u201cExact 3D\u201d skins.";}
+  else if(templateLoaded){tst.className="status good";tst.innerHTML="<b>Template restored:</b> "+esc(templateName)+" — your design is back on it.";}
+  else{tst.className="status warn";tst.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ.";}
+  /* reload the exact 3D shape for the restored skin, but keep the restored template/design
+     (unless the autosave had to drop the base template to fit: then reload it exactly) */
+  if(opts.skipModelLoad)loadToken++;
+  else loadExactForSkin({template:!!snap.baseMissing&&!!snap.templateLoaded});
   pins=snap.pins||[];selectedPin=snap.selectedPin||null;hoverPin=null;selectedId=snap.selectedId||null;
   lassoPts=snap.lasso?JSON.parse(JSON.stringify(snap.lasso)):null;
   polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
@@ -1687,14 +1756,14 @@ function restore(snap){
     $("stage").style.aspectRatio=W+"/"+H;
     $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
     fitZoom();
-    var pimg=new Image();pimg.onload=function(){pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0);redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
+    var pimg=new Image();pimg.onload=function(){pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0,W,H);redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
     pimg.src=snap.paint;
   };
   if(baseSrcData){var bi=new Image();bi.onload=function(){baseSrc=bi;finish();};bi.src=baseSrcData;}
   else{baseSrc=null;finish();}
 }
-$("undoBtn").onclick=function(){if(!undoStack.length)return;var cur=snapshot();cur.label=historyCurrentLabel;cur.time=historyCurrentTime;redoStack.push(cur);var target=undoStack.pop();historyCurrentLabel=target.label||null;historyCurrentTime=target.time||Date.now();restore(target);updateUndo();};
-$("redoBtn").onclick=function(){if(!redoStack.length)return;var cur=snapshot();cur.label=historyCurrentLabel;cur.time=historyCurrentTime;undoStack.push(cur);var target=redoStack.pop();historyCurrentLabel=target.label||null;historyCurrentTime=target.time||Date.now();restore(target);updateUndo();};
+$("undoBtn").onclick=function(){if(!undoStack.length)return;var cur=snapshot();cur.label=historyCurrentLabel;cur.time=historyCurrentTime;redoStack.push(cur);var target=undoStack.pop();historyCurrentLabel=target.label||null;historyCurrentTime=target.time||Date.now();restore(target);updateUndo();creatorStatus("<b>Undone</b> — back to "+(target.label?"<b>"+esc(target.label)+"</b>":"the previous step")+". Redo brings the change back.",true);};
+$("redoBtn").onclick=function(){if(!redoStack.length)return;var cur=snapshot();cur.label=historyCurrentLabel;cur.time=historyCurrentTime;undoStack.push(cur);var target=redoStack.pop();historyCurrentLabel=target.label||null;historyCurrentTime=target.time||Date.now();restore(target);updateUndo();creatorStatus("<b>Redone</b> — "+(target.label?"<b>"+esc(target.label)+"</b> is":"the change is")+" back on the canvas.",true);};
 updateUndo();
 
 /* ---------- Objects ---------- */
@@ -1851,13 +1920,21 @@ function lassoBBox(){
   var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
   return{x:x0,y:y0,w:x1-x0,h:y1-y0};
 }
+function lassoValid(pts){
+  if(!pts||pts.length<3)return false;
+  var xs=pts.map(function(p){return p.x;}),ys=pts.map(function(p){return p.y;});
+  var w=Math.max.apply(null,xs)-Math.min.apply(null,xs);
+  var h=Math.max.apply(null,ys)-Math.min.apply(null,ys);
+  /* A long thin sliver has area but selects nothing usable. */
+  return w>=10&&h>=10&&lassoArea(pts)>=100;
+}
 function lassoArea(pts){
   var a=0;
   for(var i=0;i<pts.length;i++){var p=pts[i],q=pts[(i+1)%pts.length];a+=p.x*q.y-q.x*p.y;}
   return Math.abs(a/2);
 }
 function clampToCanvas(p){return{x:Math.max(0,Math.min(W,p.x)),y:Math.max(0,Math.min(H,p.y))};}
-function polySnapRadius(){return 16*pinScale();} /* ~16 screen px, whatever the zoom */
+function polySnapRadius(){return 13*pinScale();} /* ~16 screen px, whatever the zoom */
 function polyNearStart(p){
   return !!(polyPts&&polyPts.length>=1&&Math.hypot(p.x-polyPts[0].x,p.y-polyPts[0].y)<=polySnapRadius());
 }
@@ -1888,6 +1965,8 @@ var selUiSig="";
 function syncSelUI(){
   startAnts();
   var has=lassoHas(),drawing=!!polyPts;
+  var selBox=$("selBox");
+  if(selBox)selBox.hidden=!(tool==="lasso"||has||drawing);
   var sig=(has?"1":"0")+"|"+tool+"|"+lassoMode+"|"+lassoFeather+"|"+(drawing?polyPts.length:0)+"|"+(polyHoverClose?"c":"");
   if(sig===selUiSig)return;selUiSig=sig;
   $("selFill").disabled=!has;$("selErase").disabled=!has;$("selClear").disabled=!has;
@@ -1950,8 +2029,8 @@ function closePoly(){
   if(!polyPts||polyPts.length<3)return false;
   var pts=polyPts.filter(function(p,i){return i===0||Math.hypot(p.x-polyPts[i-1].x,p.y-polyPts[i-1].y)>0.5;});
   if(pts.length>=3&&Math.hypot(pts[pts.length-1].x-pts[0].x,pts[pts.length-1].y-pts[0].y)<=0.5)pts.pop();
-  if(pts.length<3||lassoArea(pts)<60){
-    selPlaceHint("That shape is too small — click a few more points further apart, or press Esc to cancel.");
+  if(!lassoValid(pts)){
+    selPlaceHint("That shape is too small or too thin — click a few more points further apart, or press Esc to cancel.");
     return false;
   }
   lassoPts=pts;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
@@ -2239,6 +2318,7 @@ function renderOverlay(){
 var previewQueued=false;
 function renderAll(){
   renderObjects();renderOverlay();renderObjList();syncObjControls();syncPinUI();syncSelUI();scheduleHistoryRefresh();
+  if(typeof scheduleAutosave==="function")scheduleAutosave();
   if(!previewQueued){previewQueued=true;requestAnimationFrame(function(){
     previewQueued=false;
     var pc=$("previewCanvas");pc.width=512;pc.height=Math.round(512*H/W);
@@ -2269,7 +2349,7 @@ var freeUiSig="";
 function syncFreeUI(o){
   var isImg=!!(o&&o.type==="image");
   var sig=(isImg?o.id:"")+"|"+(o?o.type:"");
-  if(sig===freeUiSig)return;freeUiSig=sig;
+  freeUiSig=sig; /* no early return: the status line must never go stale */
   $("freeFlatten").disabled=!isImg;$("freeDelete").disabled=!isImg;
   $("freeImgStatus").textContent=isImg
     ?("Selected: "+(o.name||"your image")+" — drag it on the texture, drag a corner to resize, drag the round top handle to turn it.")
@@ -2330,7 +2410,22 @@ function applyWhiteTransparency(o){
   };
   img.src=o.origSrc;
 }
-$("objDup").onclick=function(){var o=selectedObj();if(!o)return;pushHistory(null,"Duplicated text or image");var c=serializeObj(o);c.id=uid++;c.x+=30;c.y+=30;if(o.img)c.img=o.img;objects.push(c);selectedId=c.id;renderAll();};
+$("objDup").onclick=function(){
+  var o=selectedObj();if(!o)return;
+  pushHistory(null,"Duplicated text or image");
+  var c=serializeObj(o);c.id=uid++;
+  var bb=objBBox(o);
+  var dx=Math.max(44,Math.min(110,bb.w*0.22)),dy=Math.max(44,Math.min(110,bb.h*0.35));
+  c.x=o.x+dx;c.y=o.y+dy;
+  if(c.x>W-30)c.x=Math.max(30,o.x-dx);
+  if(c.y>H-30)c.y=Math.max(30,o.y-dy);
+  c.x=Math.max(20,Math.min(W-20,c.x));c.y=Math.max(20,Math.min(H-20,c.y));
+  if(o.img)c.img=o.img;
+  objects.push(c);selectedId=c.id;renderAll();
+  var h=$("placeHint");
+  h.textContent="Duplicated \u2713 The copy is selected (green outline), offset from the original — drag it where you want.";
+  h.className="hint show";
+};
 $("objDel").onclick=function(){var o=selectedObj();if(!o)return;pushHistory(null,"Deleted text or image");objects=objects.filter(function(x){return x.id!==o.id;});selectedId=null;renderAll();};
 function flattenSelectedImage(){
   var o=selectedObj();if(!o||o.type!=="image"||!o.img)return;
@@ -2382,7 +2477,6 @@ function handleFreeImage(file){
   };
   reader.readAsDataURL(file);
 }
-$("logoFile").addEventListener("change",function(e){handleFreeImage(e.target.files[0]);e.target.value="";});
 $("freeImgFile").addEventListener("change",function(e){handleFreeImage(e.target.files[0]);e.target.value="";});
 $("miniImage").onclick=function(){$("freeImgFile").click();};
 $("miniHistory").onclick=function(){
@@ -2390,7 +2484,6 @@ $("miniHistory").onclick=function(){
   var panel=document.querySelector('[data-acc="history"]');
   if(panel)setTimeout(function(){panel.scrollIntoView({behavior:"smooth",block:"center"});renderHistory();},60);
 };
-$("firstHintClose").onclick=function(){$("firstHint").hidden=true;};
 document.querySelector('[data-acc="history"] .acc-head').addEventListener("click",function(){
   setTimeout(function(){if(historyPanelOpen())renderHistory();},380);
 });
@@ -2432,11 +2525,20 @@ function strokeSegment(a,b){
   var draw=function(p,q){
     pctx.beginPath();pctx.moveTo(p.x,p.y);pctx.lineTo(q.x,q.y);pctx.stroke();
   };
-  if(tool==="eraser"){pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;pctx.strokeStyle="rgba(0,0,0,1)";}
+  if(tool==="eraser"){pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;pctx.strokeStyle="rgba(0,0,0,1)";pctx.fillStyle="rgba(0,0,0,1)";}
   else{pctx.globalCompositeOperation="source-over";pctx.globalAlpha=alpha;pctx.strokeStyle=color;}
   if(lassoHas()){lassoPath(pctx,lassoPts);pctx.clip();}
   draw(a,b);
-  if($("mirrorToggle").checked)draw({x:W-a.x,y:a.y},{x:W-b.x,y:b.y});
+  if(tool==="eraser"){
+    /* Second pass + solid end caps: antialiased edges otherwise leave a
+       semi-transparent grey residue in the preview/export. */
+    draw(a,b);
+    [a,b].forEach(function(pt){pctx.beginPath();pctx.arc(pt.x,pt.y,size/2,0,7);pctx.fill();});
+  }
+  if($("mirrorToggle").checked){
+    draw({x:W-a.x,y:a.y},{x:W-b.x,y:b.y});
+    if(tool==="eraser")draw({x:W-a.x,y:a.y},{x:W-b.x,y:b.y});
+  }
   pctx.restore();
 }
 function floodFill(p){
@@ -2479,6 +2581,7 @@ function pickColor(p){
   setTool("brush");
 }
 $("hit").addEventListener("pointerdown",function(e){
+  if(e.isPrimary===false)return; /* second finger never steals/loses lasso points */
   if(e.pointerType==="mouse"&&e.button===2){
     if(polyPts){e.preventDefault();cancelPoly();}
     else if(tool==="lasso"&&lassoHas()){e.preventDefault();clearSelection();selPlaceHint("Selection cleared.");}
@@ -2582,10 +2685,18 @@ $("hit").addEventListener("pointermove",function(e){
     renderAll();
   }
 });
-["pointerup","pointercancel"].forEach(function(ev){$("hit").addEventListener(ev,function(){
+$("hit").addEventListener("pointercancel",function(){
+  if(drag&&drag.mode==="lasso"){
+    lassoPts=drag.prevSel||null;drag=null;
+    selPlaceHint(lassoHas()?"Lasso cancelled — your previous selection is back.":"Lasso cancelled. Draw a loop to select an area.");
+    selUiSig="";syncSelUI();renderAll();return;
+  }
+  drag=null;scheduleHistoryRefresh();
+});
+$("hit").addEventListener("pointerup",function(){
   if(drag&&drag.mode==="lasso"){
     var pts=drag.pts,prevSel=drag.prevSel;drag=null;
-    if(pts.length>=3&&lassoArea(pts)>=60){
+    if(lassoValid(pts)){
       lassoPts=pts;
       selPlaceHint("Area selected \u2713 Now tap Fill with colour, Erase inside, or Image inside in the Tools dropdown — or just paint, brush stays inside the shape. Esc clears it.");
       if(window.SaurAcc)SaurAcc.open("tools");
@@ -2598,7 +2709,7 @@ $("hit").addEventListener("pointermove",function(e){
   var wasPin=drag&&drag.mode==="pin";drag=null;
   if(wasPin){updateHitCursor();renderAll();}
   scheduleHistoryRefresh();
-});});
+});
 $("hit").addEventListener("pointerleave",function(){
   if(!drag&&hoverPin){hoverPin=null;updateHitCursor();renderOverlay();}
 });
@@ -2613,7 +2724,11 @@ $("hit").addEventListener("dblclick",function(e){
     selPlaceHint("Area selected \u2713 Now tap Fill with colour, Erase inside, or Image inside in the Tools dropdown. Esc clears it.");
     return;
   }
-  closePoly();
+  var p=pos(e),first=polyPts[0],last=polyPts[polyPts.length-1];
+  var nearEnd=Math.hypot(p.x-first.x,p.y-first.y)<=polySnapRadius()||
+              Math.hypot(p.x-last.x,p.y-last.y)<=polySnapRadius();
+  if(nearEnd)closePoly();
+  /* else: the user is just clicking points quickly — keep every point */
 });
 $("hit").addEventListener("contextmenu",function(e){
   if(tool==="lasso"||polyPts)e.preventDefault();
@@ -2719,7 +2834,7 @@ function analyse(){
 function checkItems(){
   if(!skin)return[{ok:false,html:"<b>No skin selected.</b> Pick a skin above to open the designer and export."}];
   var a=analyse(),items=[];
-  items.push({ok:W<=1024&&H<=1024,html:"<b>Size "+W+"×"+H+" JPG</b> — inside SAUR's 1024×1024 limit, shape matches your template."});
+  items.push({ok:W<=1024&&H<=1024,html:"<b>Size "+W+"×"+H+"</b> — inside SAUR's 1024×1024 limit, shape matches your template."});
   if(customModel&&customModel.dffName){
     /* Custom .dff (+ maybe .txd): the checklist names the uploaded files,
        never the previously selected skin's model/template. */
@@ -2774,21 +2889,41 @@ function download(canvas,type,name){
     setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
   },type,0.92);
 }
-$("exportBtn").onclick=function(){if(!skin)return;
+var exportMode="jpg";
+function exportFileBase(){
+  if(customModel&&customModel.dffName){
+    var clean=function(t){return String(t||"").replace(/\.(dff|txd)$/i,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-+|-+$/g,"").toLowerCase();};
+    var base=clean(customModel.dffName);
+    if(customModel.mainTexture)base+="-"+clean(customModel.mainTexture);
+    return base||"custom-skin";
+  }
+  return "saur-skin-"+(skin?skin.id:"none");
+}
+function openExportCheck(mode){
+  if(!skin)return;
+  exportMode=mode;
   renderCheck($("modalCheck"));
+  var ext=mode==="png"?".png":".jpg";
+  $("downloadJpg").textContent=mode==="png"?"Download PNG":"Download JPG";
   $("exportSub").textContent=(customModel&&customModel.dffName)
-    ?"saur-skin-"+skin.id+".jpg · "+W+"×"+H+" · main texture "+(customModel.mainTexture||"(no .txd yet)")+" of custom model "+customModel.dffName+(customModel.txdName?" + "+customModel.txdName:" — no matching .txd uploaded yet")
-    :"saur-skin-"+skin.id+".jpg · "+W+"×"+H+" · for skin ID "+skin.id+" ("+skin.name+", model "+skin.model+")";
+    ?exportFileBase()+ext+" · "+W+"×"+H+" · main texture "+(customModel.mainTexture||"(no .txd yet)")+" of custom model "+customModel.dffName+(customModel.txdName?" + "+customModel.txdName:" — no matching .txd uploaded yet")
+    :exportFileBase()+ext+" · "+W+"×"+H+" · for skin ID "+skin.id+" ("+skin.name+", model "+skin.model+")";
   $("exportModal").classList.add("show");
-};
+}
+$("exportBtn").onclick=function(){openExportCheck("jpg");};
 $("closeModal").onclick=function(){$("exportModal").classList.remove("show");};
 $("exportModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
-$("downloadJpg").onclick=function(){if(!skin)return;download(composite(),"image/jpeg","saur-skin-"+skin.id+".jpg");$("exportModal").classList.remove("show");};
-$("pngBtn").onclick=function(){if(!skin)return;download(composite(),"image/png","saur-skin-"+skin.id+".png");};
+$("downloadJpg").onclick=function(){
+  if(!skin)return;
+  if(exportMode==="png")download(composite(),"image/png",exportFileBase()+".png");
+  else download(composite(),"image/jpeg",exportFileBase()+".jpg");
+  $("exportModal").classList.remove("show");
+};
+$("pngBtn").onclick=function(){openExportCheck("png");}; /* PNG gets the same final check as JPG */
 $("saveProject").onclick=function(){
   var data=JSON.stringify({app:"saur-skin-studio",version:1,savedAt:new Date().toISOString(),state:snapshot()});
   var blob=new Blob([data],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saur-skin-"+(skin?skin.id:"none")+"-project.json";
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=exportFileBase()+"-project.json";
   document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
 };
 $("loadProjectFile").addEventListener("change",function(e){
@@ -2798,6 +2933,7 @@ $("loadProjectFile").addEventListener("change",function(e){
       var data=JSON.parse(text);
       if(data.app!=="saur-skin-studio"||!data.state)throw new Error("bad file");
       pushHistory(null,"Opened project file");restore(data.state);
+      creatorStatus("<b>Project opened</b> — your saved design is back on the canvas.",true);
       var st=$("templateStatus");
       if(data.state.templateLoaded){st.className="status good";st.innerHTML="<b>Project opened</b> — template, paint, text and logos restored.";}
     }catch(err){
@@ -3955,8 +4091,8 @@ function glFrame(now){
     document.body.classList.toggle("gl-expanded",panel.classList.contains("fs-expanded"));
     /* Resize now and again once the browser finishes the transition, so
        the render buffer jumps to full-screen resolution immediately. */
-    resizeGl();
-    requestAnimationFrame(resizeGl);
+    resizeGl();refitGlFocus();
+    requestAnimationFrame(function(){resizeGl();refitGlFocus();});
     setTimeout(resizeGl,120);
     setTimeout(resizeGl,400);
   }
@@ -4046,7 +4182,7 @@ function applyTxd(textures,sourceLabel,applyTemplate,opts){
     baseSrc=mainCanvas;baseSrcData=mainCanvas.toDataURL("image/png");
     templateLoaded=true;templateFor=opts.templateFor||skin.model;
     templateName=opts.templateName||(skin.model+".txd · "+main.name+" "+main.width+"×"+main.height);
-    adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
+    /* adj (recolour) is a design layer: fresh-start clears it, keep keeps it */
     var scale=1024/Math.max(main.width,main.height);
     setCanvasSize(Math.max(64,Math.round(main.width*scale)),Math.max(64,Math.round(main.height*scale)),true);
     var st=$("templateStatus");st.className="status good";
@@ -4216,7 +4352,6 @@ function applyCj(entry,opts,sourceLabel){
     baseSrc=entry.atlas;baseSrcData=entry.atlas.toDataURL("image/png");
     templateLoaded=true;templateFor="cj";
     templateName="CJ composite · head + vest + hands + jeans + sneakers 1024×1024";
-    adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
     setCanvasSize(1024,1024,true);
     var st=$("templateStatus");st.className="status good";
     st.innerHTML="<b>CJ assembled — OG default thin build</b> ("+esc(sourceLabel)+"): "+esc(entry.loaded.join(" · "))+
@@ -4342,8 +4477,10 @@ function loadExactForSkin(opts){
       modelState={status:"ready",model:model,source:"online (model only)",mainTexture:model,nativeSize:null,accessories:[]};
       setGlOverlay("hide");
       setGlStatus("<span class='bad'>Exact model loaded, texture failed:</span> "+esc(errors.join("; "))+". Upload "+esc(model)+".txd or a Prineside PNG for the exact template.");
-      var tst=$("templateStatus");tst.className="status warn";
-      tst.innerHTML="<b>Template download failed</b> ("+esc(errors.join("; "))+"). The exact model is loaded — upload <b>"+esc(model)+".txd</b> or a Prineside PNG, or tap Retry in the preview.";
+      if(opts.template||!templateLoaded){
+        var tst=$("templateStatus");tst.className="status warn";
+        tst.innerHTML="<b>Template download failed</b> ("+esc(errors.join("; "))+"). The exact model is loaded — upload <b>"+esc(model)+".txd</b> or a Prineside PNG, or tap Retry in the preview.";
+      }
       updateCheck();
     }else{
       clearGlModel();
@@ -4352,7 +4489,7 @@ function loadExactForSkin(opts){
       setGlOverlay("error","Exact model failed to load",
         "Could not load "+model+".dff ("+errors.join("; ")+"). Check your connection and retry, or upload the .dff + .txd yourself. No fake shape is shown.",true,true);
       setGlStatus("<span class='bad'>Exact 3D failed for "+esc(model)+"</span> — "+esc(errors.join("; "))+".");
-      if(!textures){
+      if(!textures&&(opts.template||!templateLoaded)){
         var fst=$("templateStatus");fst.className="status warn";
         fst.innerHTML="<b>Exact model &amp; template failed to load</b> ("+esc(errors.join("; "))+"). Check your connection and tap <b>Retry</b> in the preview, or upload <b>"+esc(model)+".dff + "+esc(model)+".txd</b> here.";
       }
@@ -4445,6 +4582,7 @@ function exitCustomModel(){
   return gateDesignTransition(target,"the skin model",function(){
     clearCustomState();
     if(skin)loadExactForSkin({template:true});
+    creatorStatus("Back to <b>ID "+(skin?skin.id:"?")+" — "+esc(skin?skin.name:"skin")+"</b>. Its exact model and template are reloading.");
     updateCheck();
   });
 }
@@ -4452,7 +4590,6 @@ function clearTemplateForCustom(){
   templateLoadHistory("Custom model — template cleared",false);
   baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";
   templateFor=customModel&&customModel.dffName?"custom:"+customModel.dffName:null;
-  adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
   setCanvasSize(1024,1024,true); /* paint layer is kept */
 }
 function renderCustomModel(){
@@ -4816,7 +4953,11 @@ function classifyPoint(pt,norm,b,part){
   else if(t<0.082)zone="shoes";
   else if(t<0.52)zone="legs";
   else zone=c.nz>=0?"torsoFront":"torsoBack";
-  var face=zone==="head"&&c.nz>0.12&&(!norm||norm[2]>0.18)&&t<0.972;
+  /* Keep-face region = face + forehead + scalp/crown. The old test
+     (front normal, below the crown) let presets paint the scalp and
+     forehead green while "Keep the face" was ticked. Sides/back of the
+     head can still take a hood/hat colour. */
+  var face=zone==="head"&&(t>=0.945||(c.nz>0.02&&(!norm||norm[2]>0.02)));
   return{zone:zone,face:face,t:t,nx:c.nx,nz:c.nz};
 }
 function triCentroid(tri){
@@ -5009,7 +5150,10 @@ function paintZoneExact(ctx,zone,style){
         var w1=((ys[2]-ys[0])*(x-xs[2])+(xs[0]-xs[2])*(y-ys[2]))*invDen;
         var w2=1-w0-w1;
         var mn=Math.min(w0,w1,w2);
-        if(mn<-0.035)continue; /* slight dilation closes UV seams */
+        /* Dilation closes UV seams, but on a keep-face head it bleeds
+           paint into the face texture — no dilation there. */
+        var dilate=(zone==="head"&&preserveFace)?0:-0.035;
+        if(mn<dilate)continue;
         var a0=Math.max(0,w0),a1=Math.max(0,w1),a2=Math.max(0,w2),sum=a0+a1+a2||1;
         a0/=sum;a1/=sum;a2/=sum;
         var px3=tri.p[0][0]*a0+tri.p[1][0]*a1+tri.p[2][0]*a2;
@@ -5092,6 +5236,7 @@ function patternCanvas(style){
   return c;
 }
 function paintZoneFallback(ctx,zone,style){
+  if(zone==="head"&&$("preserveFace").checked)return false; /* approximate layout: never paint the head when keep-face is on */
   var mask=fallbackMask(zone).getContext("2d").getImageData(0,0,W,H);
   var pat=patternCanvas(style).getContext("2d").getImageData(0,0,W,H);
   var paint=ctx.paint,base=ctx.base,shade=$("preserveShading").checked;
@@ -5114,15 +5259,16 @@ function expandZones(zone){
   return[zone];
 }
 /* apply a full outfit spec {zones:{zone:style}, text:{...}|null} */
-function applyOutfit(spec,label){
+function applyOutfit(spec,label,opts){
   if(liveTriangles()&&W*H>300000){
     creatorStatus("Applying <b>"+esc(label)+"</b> to the exact body parts…");
-    setTimeout(function(){applyOutfitNow(spec,label);},40);
+    setTimeout(function(){applyOutfitNow(spec,label,opts);},40);
     return;
   }
-  applyOutfitNow(spec,label);
+  applyOutfitNow(spec,label,opts);
 }
-function applyOutfitNow(spec,label){
+function applyOutfitNow(spec,label,opts){
+  opts=opts||{};
   pushHistory(null,label);
   var ctx={paint:pctx.getImageData(0,0,W,H),base:bctx.getImageData(0,0,W,H)};
   var exact=!!liveTriangles();
@@ -5133,14 +5279,23 @@ function applyOutfitNow(spec,label){
     });
   });
   pctx.putImageData(ctx.paint,0,0);
-  /* replace previous preset/prompt text, keep the user's own objects */
-  objects=objects.filter(function(o){return !o.presetText;});
+  /* Body-part paint must never delete text. A full outfit replaces the
+     previous preset text only, and says so — never silently. */
+  var removedPresetText=0;
+  if(!opts.keepText){
+    removedPresetText=objects.filter(function(o){return o.presetText;}).length;
+    objects=objects.filter(function(o){return !o.presetText;});
+  }
   if(spec.text&&spec.text.value)addPresetText(spec.text);
   renderAll();
+  var headNote=(spec.zones.head&&$("preserveFace").checked)
+    ?" Face and scalp kept original (\u201cKeep the face\u201d is on).":"";
+  var textNote=removedPresetText&&!(spec.text&&spec.text.value)
+    ?" The previous preset text was removed — Undo brings it back.":"";
   creatorStatus("<b>"+esc(label)+"</b> applied"+(exact
     ?" on skin ID "+(skin?skin.id:"?")+"'s exact body parts. Turn the preview — check front and back."
     :" approximately (no 3D file for this skin — pin the regions for better placement, and check with /stp).")
-    +" Undo brings the old look back.",true);
+    +headNote+textNote+" Undo brings the old look back.",true);
   if(window.innerWidth<900){
     var pv=document.querySelector(".preview-col");
     if(pv)pv.scrollIntoView({behavior:"smooth",block:"start"});
@@ -5357,7 +5512,6 @@ function runPrompt(seed){
 }
 $("promptGo").onclick=function(){runPrompt(hashStr($("promptInput").value.trim().toLowerCase())%97);};
 $("promptVariation").onclick=function(){if(lastPrompt)runPrompt(lastPrompt.seed+1);};
-$("promptUndo").onclick=function(){$("undoBtn").click();};
 $("promptInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("promptGo").click();}});
 ["black white pink spider hero","purple gang hoodie name Ballas on back","camo army","dark suit red tie","neon gradient streetwear","pink anime stars"].forEach(function(ex){
   var b=document.createElement("button");b.type="button";b.textContent=ex;
@@ -5445,13 +5599,13 @@ function applyZonePaint(){
   var spec={zones:{},text:null};
   spec.zones[selectedZone]=style;
   activePreset=null;renderPresets();
-  applyOutfit(spec,ZONE_LABEL[selectedZone]+" painted");
+  applyOutfit(spec,ZONE_LABEL[selectedZone]+" painted",{keepText:true});
 }
 $("zoneApply").onclick=applyZonePaint;
 $("clearPaint").onclick=function(){
   pushHistory(null,"Cleared paint");pctx.clearRect(0,0,W,H);
   if(typeof imgLayers!=="undefined"){imgLayers=[];renderImgLayers();}
-  objects=objects.filter(function(o){return !o.presetText;});
+  /* text/image layers are not paint: clearing paint never deletes them */
   activePreset=null;renderPresets();renderAll();
   creatorStatus("Paint layer cleared — back to the original template. Your text and images are untouched.",true);
 };
@@ -5549,7 +5703,8 @@ function imgZoneGroups(zone,opts){
         }
         mx.beginPath();mx.moveTo(pts[0][0],pts[0][1]);
         mx.lineTo(pts[1][0],pts[1][1]);mx.lineTo(pts[2][0],pts[2][1]);
-        mx.closePath();mx.fill();mx.stroke(); /* stroke dilates, closes UV seams */
+        mx.closePath();mx.fill();
+        if(!(zone==="head"&&opts.keepFace))mx.stroke(); /* stroke dilates seams; skip on keep-face head so it cannot bleed onto the face */
         drew=true;
       });
       if(!drew)return;
@@ -5561,6 +5716,7 @@ function imgZoneGroups(zone,opts){
     return{groups:groups,exact:true};
   }
   /* fallback: pin ellipse / proportional band, labelled approximate */
+  if(zone==="head"&&opts.keepFace)return{groups:[],exact:false};
   var full=fallbackMask(zone);
   if(zone==="arms"){
     [0,W/2].forEach(function(x0){
@@ -5776,7 +5932,13 @@ $("imgApply").onclick=function(){
 };
 function removeLastImgLayer(){
   if(!imgLayers.length)return;
-  var l=imgLayers.pop();
+  var l=imgLayers[imgLayers.length-1];
+  if(!l.beforePaint){
+    imgLayers.pop();renderImgLayers();
+    creatorStatus("<b>"+esc(l.name)+"</b> was restored from autosave, so it is baked into the paint layer — use <b>Undo</b> or the eraser to take it off. The layer entry is removed.",true);
+    return;
+  }
+  imgLayers.pop();
   pushHistory(null,"Removed body-part image");
   var im=new Image();
   im.onload=function(){
@@ -5788,10 +5950,6 @@ function removeLastImgLayer(){
     ". (Paint added after it on the paint layer rolled back too — Undo brings everything back.)",true);
 }
 $("imgUndoLayer").onclick=removeLastImgLayer;
-$("quickImg").onclick=function(){
-  showCreatorPane("paneImage");
-  document.getElementById("creatorPanel").scrollIntoView({behavior:"smooth",block:"start"});
-};
 function renderImgUI(){renderImgZones();renderImgLayers();updateZoneSource();drawImgFramePreview();}
 
 /* creator dropdowns: opening one closes the others, state is remembered */
@@ -5894,10 +6052,257 @@ renderZoneUI();
 renderImgUI();
 
 
+/* ---------- Autosave + restore on reload (QA bug 11) ----------
+   The design autosaves to this browser (localStorage), debounced after
+   changes and flushed on hide/close: skin id, custom-model meta, canvas
+   paint, base template, text/image layers, pins, recolour, history
+   label and a timestamp. On load, an existing autosave asks Restore /
+   Discard before anything can overwrite it. Payloads shrink in stages
+   (WebP, downscale, drop a reloadable base template) so a full quota
+   degrades gracefully instead of failing silently. A custom .dff/.txd
+   binary cannot be stored: its canvas design restores exactly and the
+   user is told to re-upload the pair for the exact 3D preview. */
+var AUTOSAVE_KEY="saur-skin-studio-autosave-v1";
+function autosaveStatusEl(){return $("autosaveStatus");}
+function setAutosaveStatus(text){var el=autosaveStatusEl();if(el)el.textContent=text;}
+function autosaveTimeText(ts){
+  return new Date(ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+}
+function scheduleAutosave(){
+  if(!autosaveReady||autosavePromptPending)return;
+  autosaveDirty=true;
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(saveAutosave,900);
+}
+function encodeCanvas(canvas,scale,quality,alpha){
+  var w=Math.max(8,Math.round(canvas.width*scale)),h=Math.max(8,Math.round(canvas.height*scale));
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var x=c.getContext("2d");
+  if(!alpha){x.fillStyle="#ffffff";x.fillRect(0,0,w,h);}
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  x.drawImage(canvas,0,0,w,h);
+  var webp=c.toDataURL("image/webp",quality);
+  if(webp.indexOf("data:image/webp")===0)return webp;
+  return alpha?c.toDataURL("image/png"):c.toDataURL("image/jpeg",quality);
+}
+function baseCanvasForSave(){
+  if(!baseSrc)return null;
+  var c=document.createElement("canvas");c.width=W;c.height=H;
+  c.getContext("2d").drawImage(baseSrc,0,0,W,H);
+  return c;
+}
+function compressObjectForSave(o,level){
+  var c=serializeObj(o);
+  if(o.type==="image"&&o.img&&o.src&&o.src.length>240000){
+    var maxDim=[1024,800,560,400][level]||400;
+    var iw=o.img.naturalWidth||maxDim,ih=o.img.naturalHeight||maxDim;
+    var scale=Math.min(1,maxDim/Math.max(iw,ih));
+    var cv=document.createElement("canvas");
+    cv.width=Math.max(8,Math.round(iw*scale));cv.height=Math.max(8,Math.round(ih*scale));
+    cv.getContext("2d").drawImage(o.img,0,0,cv.width,cv.height);
+    var enc=encodeCanvas(cv,1,0.88,true);
+    if(enc.length<c.src.length)c.src=enc;
+    c.origSrc=c.src; /* the uncompressed original does not fit an autosave */
+  }
+  return c;
+}
+function buildAutosavePayload(level,parts){
+  var paintScale=[1,1,0.66,0.5][level],paintQ=[0.92,0.85,0.8,0.72][level];
+  var paint=encodeCanvas(paintC,paintScale,paintQ,true);
+  if(level===0){
+    var png=paintC.toDataURL("image/png");
+    if(png.length<paint.length)paint=png; /* sharp paint stays lossless when it fits */
+  }
+  /* A normal skin's exact template reloads from its .txd, so under quota
+     pressure it is the first thing dropped; an uploaded/custom template
+     exists nowhere else, so it is compressed instead of dropped. */
+  var reloadableBase=templateLoaded&&!customModel&&templateFor&&templateFor!=="custom"&&
+    String(templateFor).indexOf("custom:")!==0;
+  var baseData=null,baseMissing=false;
+  if(level===0)baseData=baseSrcData;
+  else if(baseSrc&&!(reloadableBase&&level>=2)){
+    baseData=encodeCanvas(baseCanvasForSave(),[1,1,0.66,0.5][level],[0.92,0.92,0.85,0.8][level],true);
+  }else if(baseSrcData&&reloadableBase)baseMissing=true;
+  var state={
+    w:W,h:H,skinId:skin?skin.id:null,
+    templateLoaded:templateLoaded,templateName:templateName,templateFor:templateFor,
+    baseSrcData:baseData,baseMissing:baseMissing,
+    paint:paint,
+    objects:objects.map(function(o){return compressObjectForSave(o,level);}),
+    pins:JSON.parse(JSON.stringify(pins)),selectedPin:selectedPin,
+    adj:JSON.parse(JSON.stringify(adj)),selectedId:selectedId,
+    lasso:lassoPts?JSON.parse(JSON.stringify(lassoPts)):null,
+    lassoFeather:lassoFeather,lassoMode:lassoMode,
+    thumb:level<2?makeThumb():"",
+    time:historyCurrentTime,label:historyCurrentLabel
+  };
+  return{
+    app:"saur-skin-studio",version:1,savedAt:Date.now(),
+    skinId:skin?skin.id:null,
+    skinLabel:customModel&&customModel.dffName
+      ?"custom model "+customModel.dffName
+      :(skin?"ID "+skin.id+" — "+skin.name:"no skin"),
+    custom:customModel?{
+      dffName:customModel.dffName||null,txdName:customModel.txdName||null,
+      mainTexture:customModel.mainTexture||null,
+      textureCount:customModel.textureCount||0,
+      missingTextures:customModel.missingTextures||[],
+      materialNames:customModel.materialNames||[],
+      orientation:customModel.orientation||""
+    }:null,
+    historyLabel:historyCurrentLabel,historyTime:historyCurrentTime,
+    parts:parts,activePreset:activePreset,
+    selectedZone:selectedZone,selectedPattern:selectedPattern,color:color,
+    imgLayers:imgLayers.map(function(l){
+      return{name:l.name,zonesLabel:l.zonesLabel,thumb:level<2?l.thumb:"",beforePaint:null};
+    }),
+    state:state
+  };
+}
+function saveAutosave(){
+  clearTimeout(autosaveTimer);
+  if(!autosaveReady||autosavePromptPending)return false;
+  var parts=designModifiedParts();
+  if(!parts.length){
+    try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e){}
+    autosaveDirty=false;autosaveLastOk=true;
+    setAutosaveStatus("Autosave is on — your design saves in this browser as you work, and a reload will ask if you want it back. Save a project file for a backup you can move. Nothing is stored on a server.");
+    return true;
+  }
+  for(var level=0;level<4;level++){
+    try{
+      var payload=buildAutosavePayload(level,parts);
+      var json=JSON.stringify(payload);
+      if(json.length>4200000&&level<3)continue; /* shrink before hitting the quota */
+      localStorage.setItem(AUTOSAVE_KEY,json);
+      autosaveDirty=false;autosaveLastOk=true;autosaveWarned=false;
+      setAutosaveStatus("Autosaved in this browser at "+autosaveTimeText(payload.savedAt)+
+        " — reload and you will be asked to restore it. Save a project file for a backup you can move. Nothing is stored on a server.");
+      return true;
+    }catch(e){/* quota / storage unavailable: try the next smaller stage */}
+  }
+  autosaveLastOk=false;
+  setAutosaveStatus("Autosave could not fit in this browser — save a project file before closing, or this design will be lost on reload.");
+  if(!autosaveWarned){
+    autosaveWarned=true;
+    creatorStatus("<b>Autosave is full</b> — this design is too big for browser storage. Tap <b>Save project file</b> in Check &amp; export before closing.");
+  }
+  return false;
+}
+function flushAutosave(){if(autosaveDirty)saveAutosave();}
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden")flushAutosave();
+});
+window.addEventListener("pagehide",flushAutosave);
+/* Reload/close: flush the autosave first; only warn when the design
+   genuinely could not be saved. */
+window.addEventListener("beforeunload",function(e){
+  if(autosavePromptPending)return; /* the stored design survives either way */
+  flushAutosave();
+  if(designModifiedParts().length&&!autosaveLastOk){
+    e.preventDefault();
+    e.returnValue="";
+  }
+});
+function autosaveAgoText(ts){
+  var mins=Math.max(0,Math.round((Date.now()-ts)/60000));
+  if(mins<1)return"just now";
+  if(mins<60)return mins+" minute"+(mins===1?"":"s")+" ago";
+  var hrs=Math.round(mins/60);
+  if(hrs<24)return hrs+" hour"+(hrs===1?"":"s")+" ago";
+  var days=Math.round(hrs/24);
+  return days+" day"+(days===1?"":"s")+" ago";
+}
+function checkAutosaveOnLoad(){
+  var raw=null;
+  try{raw=localStorage.getItem(AUTOSAVE_KEY);}catch(e){}
+  if(!raw){autosaveReady=true;return;}
+  try{
+    var data=JSON.parse(raw);
+    if(!data||data.app!=="saur-skin-studio"||!data.state||!data.state.paint)throw new Error("bad autosave");
+    pendingAutosave=data;
+  }catch(e){
+    try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e2){}
+    autosaveReady=true;return;
+  }
+  autosavePromptPending=true; /* nothing may overwrite it until the user decides */
+  var d=pendingAutosave;
+  $("autosaveText").innerHTML="You have an autosaved design on <b>"+esc(d.skinLabel||"your skin")+"</b>, saved "+
+    autosaveAgoText(d.savedAt||Date.now())+" ("+autosaveTimeText(d.savedAt||Date.now())+")"+
+    (d.historyLabel?" — last step: <b>"+esc(d.historyLabel)+"</b>":"")+
+    (d.parts&&d.parts.length?" ("+esc(d.parts.join(", "))+")":"")+"."+
+    (d.custom&&d.custom.dffName
+      ?" The canvas design restores exactly; re-upload <b>"+esc(d.custom.dffName)+
+       (d.custom.txdName?" + "+esc(d.custom.txdName):"")+"</b> afterwards for the exact 3D preview."
+      :"");
+  var thumb=$("autosaveThumb");
+  if(d.state.thumb){thumb.src=d.state.thumb;thumb.hidden=false;}
+  else thumb.hidden=true;
+  $("autosaveModal").classList.add("show");
+  $("autosaveRestoreBtn").focus();
+}
+function settleAutosavePrompt(restoreIt){
+  var d=pendingAutosave;
+  pendingAutosave=null;autosavePromptPending=false;
+  $("autosaveModal").classList.remove("show");
+  if(!restoreIt||!d){
+    try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e){}
+    autosaveReady=true;autosaveDirty=false;autosaveLastOk=true;
+    setAutosaveStatus("Autosave discarded. Autosave is on — your next design saves in this browser as you work. Nothing is stored on a server.");
+    creatorStatus("Autosave discarded — starting clean. Pick an outfit preset, or use Lasso / Image / History in the quick bar.");
+    return;
+  }
+  var custom=d.custom&&d.custom.dffName?d.custom:null;
+  if(custom){
+    /* Canvas design restores exactly; the .dff/.txd pair itself cannot be
+       stored, so no skin model is shown wearing the custom texture. */
+    restore(d.state,{keepCustom:true,skipModelLoad:true});
+    customModel={
+      dffName:custom.dffName,parsed:null,txdName:custom.txdName,textures:null,
+      mainTexture:custom.mainTexture,missingTextures:custom.missingTextures||[],
+      materialNames:custom.materialNames||[],textureCount:custom.textureCount||0,
+      orientation:custom.orientation||"",restored:true
+    };
+    uploadedDff=null;uploadedTxd=null;
+    clearGlModel();
+    modelState={status:"error",model:"custom",source:"autosave",mainTexture:custom.mainTexture,nativeSize:null,accessories:[]};
+    setGlOverlay("error","Custom design restored",
+      "Your canvas design is back. Re-upload "+custom.dffName+(custom.txdName?" + "+custom.txdName:"")+
+      " to see it on the exact custom model again.",false,true);
+    setGlStatus("<span class='bad'>Custom design restored from autosave.</span> Re-upload <b>"+
+      esc(custom.dffName)+"</b>"+(custom.txdName?" + <b>"+esc(custom.txdName)+"</b>":"")+
+      " for the exact 3D preview — the canvas and export already use its main texture"+
+      (custom.mainTexture?" (<b>"+esc(custom.mainTexture)+"</b>)":"")+".");
+    syncCustomBar();
+  }else{
+    restore(d.state,{});
+  }
+  imgLayers=Array.isArray(d.imgLayers)?d.imgLayers:[];
+  activePreset=d.activePreset||null;
+  if(d.selectedZone&&ZONE_LABEL[d.selectedZone])selectedZone=d.selectedZone;
+  if(d.selectedPattern)selectedPattern=d.selectedPattern;
+  if(d.color)setColor(d.color);
+  historyCurrentLabel=d.historyLabel||d.state.label||null;
+  historyCurrentTime=d.historyTime||d.state.time||Date.now();
+  undoStack=[];redoStack=[];updateUndo();
+  renderPresets();renderZoneUI();renderImgLayers();renderAll();updateCheck();
+  autosaveReady=true;autosaveDirty=false;autosaveLastOk=true;
+  setAutosaveStatus("Autosaved design restored (saved "+autosaveTimeText(d.savedAt||Date.now())+
+    "). Autosave stays on as you keep designing. Nothing is stored on a server.");
+  creatorStatus("<b>Design restored</b> — "+esc(d.skinLabel||"your skin")+
+    (d.historyLabel?", last step <b>"+esc(d.historyLabel)+"</b>":"")+
+    ". Keep designing, or check the preview and export.",true);
+  document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+}
+$("autosaveRestoreBtn").onclick=function(){settleAutosavePrompt(true);};
+$("autosaveDiscardBtn").onclick=function(){settleAutosavePrompt(false);};
+
 /* ---------- Init ---------- */
 initGl();
 selectSkin(skin,{auto:false});
+setPickerOpen(false); /* skin is preselected: keep the canvas near the top, Change skin reopens */
 redrawBase();renderAll();updateUndo();syncAdjUI();
+checkAutosaveOnLoad();
 loadExactForSkin({template:true});
 </script>
 <script>
