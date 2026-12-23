@@ -28,12 +28,12 @@ button{min-height:42px;cursor:pointer}
 .hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,4vw,44px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em}
 .hero h1 span{color:var(--accent)}
 .hero p{margin:6px 0 0;color:var(--muted);max-width:760px;font-size:15px;line-height:1.4}
-.steps-bar{position:sticky;top:8px;z-index:40;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(21,27,36,.94);backdrop-filter:blur(8px);box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.steps-bar a{display:inline-flex;align-items:center;min-height:40px;padding:7px 13px;border-radius:999px;color:var(--text);text-decoration:none;font-weight:600;white-space:nowrap}
+.steps-bar{position:sticky;top:8px;z-index:40;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:999px;background:#151b24;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.steps-bar a{display:inline-flex;flex:0 0 auto;align-items:center;min-height:40px;padding:7px 13px;border-radius:999px;color:var(--text);text-decoration:none;font-weight:600;white-space:nowrap}
 .steps-bar a:hover{background:var(--panel2)}
 .steps-bar a b{color:var(--accent);margin-right:6px}
-.steps-skin{margin-left:auto;padding:7px 13px;border-radius:999px;background:rgba(142,230,58,.12);color:#d9f99d;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-section{margin-top:20px;scroll-margin-top:76px}
+.steps-skin{margin-left:auto;flex:0 1 auto;min-width:0;padding:7px 13px;border-radius:999px;background:rgba(142,230,58,.12);color:#d9f99d;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+section{margin-top:20px;scroll-margin-top:96px}
 .sec-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
 .sec-head h2{font-family:"Barlow Condensed",sans-serif;font-size:28px;margin:0;text-transform:uppercase;letter-spacing:.03em}
 .sec-head h2 b{color:var(--accent)}
@@ -59,6 +59,7 @@ section{margin-top:20px;scroll-margin-top:76px}
 .selected-bar .sel-text{flex:1 1 220px}
 .selected-bar strong{font-size:17px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;text-decoration:none;color:var(--text);text-align:center}
+.btn.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:#10160a;border-color:var(--accent)}
 .btn.cyan{background:var(--accent2);color:#06202a;border-color:var(--accent2)}
 .btn.danger{border-color:rgba(251,113,133,.6);color:#fda4af}
@@ -78,15 +79,16 @@ ol.flow b{color:var(--text)}
 /* ---------- Editor workspace: fits the viewport, columns scroll inside ---------- */
 .editor{display:grid;gap:12px;align-items:stretch;
   grid-template-columns:216px minmax(0,1fr) 348px;
+  grid-template-rows:minmax(0,1fr);
   grid-template-areas:"tools stage preview";
   height:min(880px,calc(100svh - 20px));min-height:600px}
-.toolbox{grid-area:tools;overflow-y:auto;overflow-x:hidden;padding-right:5px;scrollbar-width:thin;scrollbar-color:#3d4f6b transparent}
+.toolbox{grid-area:tools;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:5px;scrollbar-width:thin;scrollbar-color:#3d4f6b transparent}
 .toolbox::-webkit-scrollbar{width:8px}
 .toolbox::-webkit-scrollbar-thumb{background:#3d4f6b;border-radius:4px}
 .stage-col{grid-area:stage;display:flex;flex-direction:column;min-height:0}
-.preview-col{grid-area:preview;min-height:0}
-.preview-col .panel{height:100%;display:flex;flex-direction:column}
-.preview-col .gl-wrap{flex:1 1 auto;min-height:340px}
+.preview-col{grid-area:preview;min-height:0;overflow:hidden}
+.preview-col .panel{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.preview-col .gl-wrap{flex:1 1 auto;min-height:0}
 .toolbox{display:flex;flex-direction:column;gap:12px}
 .toolbox .panel{flex:0 0 auto}
 .below-editor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
@@ -95,7 +97,7 @@ ol.flow b{color:var(--text)}
 @media (max-width:900px){.below-editor{grid-template-columns:repeat(auto-fit,minmax(min(252px,100%),1fr))}}
 @media (max-width:560px){.below-editor{grid-template-columns:minmax(0,1fr)}}
 .gl-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(420px 260px at 50% 16%,rgba(142,230,58,.15),transparent 65%),linear-gradient(180deg,#182233,#0a0e15 78%)}
-#glCanvas{display:block;width:100%;height:100%;min-height:340px;touch-action:none;cursor:grab}
+#glCanvas{display:block;width:100%;height:100%;min-height:0;touch-action:none;cursor:grab}
 #glCanvas:active{cursor:grabbing}
 .gl-overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;background:rgba(7,10,15,.74)}
 .gl-overlay.show{display:grid}
@@ -139,8 +141,9 @@ input[type=text],select{width:100%;min-height:44px;border-radius:10px;border:1px
 .colour-inline label{font-size:13px;font-weight:600;color:var(--muted);flex:1}
 .colour-inline input[type=color]{width:92px;flex:0 0 92px}
 .toggle input{flex:0 0 auto;width:22px;height:22px;accent-color:var(--accent)}
-.stage-wrap{flex:1 1 auto;min-height:0;background:#070a0f;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;padding:12px;display:grid;place-items:center;scrollbar-width:thin}
+.stage-wrap{flex:1 1 auto;min-height:0;background:#070a0f;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;padding:12px;display:flex;scrollbar-width:thin}
 .stage-inner{margin:auto;position:relative;flex:0 0 auto}
+.stage-bar,.stage-tip{flex:0 0 auto}
 .stage{position:relative;width:100%;aspect-ratio:1/1;background:repeating-conic-gradient(#1a2230 0 25%,#121926 0 50%) 0 0/28px 28px;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hit{position:absolute;inset:0;touch-action:none;cursor:crosshair}
@@ -499,7 +502,7 @@ var MODEL_BASE="https://raw.githubusercontent.com/Kronavarb/Backup-Skins-GTA-SA/
 
 /* ---------- State ---------- */
 var W=1024,H=1024,skin=SKINS.filter(function(s){return s.id===105;})[0];
-var tool="brush",color="#8ee63a",placing=null,selectedId=null,zoom=1;
+var tool="brush",color="#8ee63a",placing=null,selectedId=null,zoom=1,atFit=true;
 var baseSrc=null,baseSrcData=null,templateLoaded=false,templateName="",templateFor=null;
 var modelState={status:"idle",model:null,source:null,mainTexture:null,nativeSize:null,accessories:[]};
 var loadToken=0,modelCache={},uploadedDff=null,uploadedTxd=null;
@@ -575,7 +578,7 @@ function setCanvasSize(w,h,keepPaint){
   if(oldPaint)pctx.drawImage(oldPaint,0,0,oldW,oldH,0,0,W,H);
   objects.forEach(function(o){o.x*=W/oldW;o.y*=H/oldH;if(o.w)o.w*=W/oldW;if(o.h)o.h*=H/oldH;if(o.size)o.size*=W/oldW;});
   pins.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
-  redrawBase();renderAll();setZoom(zoom);
+  redrawBase();renderAll();fitZoom();
 }
 function redrawBase(){
   bctx.save();bctx.globalCompositeOperation="source-over";bctx.globalAlpha=1;
@@ -689,6 +692,7 @@ function restore(snap){
     W=snap.w;H=snap.h;[baseC,paintC,objC,overC].forEach(function(c){c.width=W;c.height=H;});
     $("stage").style.aspectRatio=W+"/"+H;
     $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
+    fitZoom();
     var pimg=new Image();pimg.onload=function(){pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0);redrawBase();renderAll();};
     pimg.src=snap.paint;
   };
@@ -975,31 +979,46 @@ $("hit").addEventListener("pointermove",function(e){
 });
 ["pointerup","pointercancel"].forEach(function(ev){$("hit").addEventListener(ev,function(){drag=null;});});
 
-/* ---------- Zoom ---------- */
-function setZoom(z){
-  zoom=Math.min(3,Math.max(0.5,z));
+/* ---------- Zoom ----------
+   zoom is the real display scale vs the canvas's native pixels, so the
+   label always tells the truth. "Fit" scales the WHOLE texture into the
+   stage pane (width AND height, aspect preserved) — tall templates like
+   512x1024 end up height-limited with no internal scrollbar. */
+function fitScale(){
   var wrap=$("stageWrap");
-  var availW=Math.max(200,wrap.clientWidth-24);
-  var availH=Math.max(200,wrap.clientHeight-24);
-  /* Fit the WHOLE texture inside the stage box (width AND height), so tall
-     templates (e.g. 128x256) show fully with no scrollbar at 100%. */
-  var fitW=Math.min(availW,availH*W/H);
-  $("stageInner").style.width=Math.round(fitW*zoom)+"px";
+  var availW=Math.max(120,wrap.clientWidth-26);
+  var availH=Math.max(120,wrap.clientHeight-26);
+  return Math.min(availW/W,availH/H);
+}
+function applyZoom(){
+  $("stageInner").style.width=Math.max(40,Math.floor(W*zoom))+"px";
   $("zoomLabel").textContent=Math.round(zoom*100)+"%";
+  $("zoomFit").classList.toggle("on",atFit);
+}
+function setZoom(z){
+  atFit=false;
+  zoom=Math.min(4,Math.max(0.08,z));
+  applyZoom();
+}
+function fitZoom(){
+  atFit=true;
+  zoom=fitScale();
+  applyZoom();
+  var wrap=$("stageWrap");wrap.scrollTop=0;wrap.scrollLeft=0;
 }
 if(window.ResizeObserver){
   new ResizeObserver(function(){resizeGl();}).observe($("glCanvas"));
   var lastStageSize="";
   new ResizeObserver(function(){
     var w=$("stageWrap"),key=w.clientWidth+"x"+w.clientHeight;
-    if(key!==lastStageSize){lastStageSize=key;setZoom(zoom);}
+    if(key!==lastStageSize){lastStageSize=key;if(atFit)fitZoom();}
   }).observe($("stageWrap"));
 }
-$("zoomIn").onclick=function(){setZoom(zoom+0.35);};
-$("zoomOut").onclick=function(){setZoom(zoom-0.35);};
-$("zoomFit").onclick=function(){setZoom(1);};
-window.addEventListener("resize",function(){setZoom(zoom);resizeGl();});
-setZoom(1);
+$("zoomIn").onclick=function(){setZoom(zoom*1.3);};
+$("zoomOut").onclick=function(){setZoom(zoom/1.3);};
+$("zoomFit").onclick=function(){fitZoom();};
+window.addEventListener("resize",function(){if(atFit)fitZoom();resizeGl();});
+fitZoom();
 
 /* ---------- Recolour adjustments ---------- */
 function syncAdjUI(){
