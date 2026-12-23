@@ -76,11 +76,18 @@ section{margin-top:20px;scroll-margin-top:96px}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;background:#0b0f16;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .drop.over{border-color:var(--accent);background:rgba(142,230,58,.08)}
 .drop p{color:var(--muted);margin:0;line-height:1.4}
+.drop .row .btn{flex:1 1 150px}
+.custom-bar .row .btn{flex:1 1 170px}
 ol.flow{margin:0;padding-left:20px;line-height:1.5;color:var(--muted)}
 ol.flow b{color:var(--text)}
 .status{margin-top:10px;padding:9px 12px;border-radius:10px;background:#0b0f16;border:1px solid var(--line);color:var(--muted);line-height:1.45}
 .status.good{border-color:rgba(142,230,58,.55);color:#d9f99d}
 .status.warn{border-color:rgba(251,191,36,.55);color:#fde68a}
+.custom-bar{flex:1 1 100%;border:1px solid rgba(142,230,58,.55);background:rgba(142,230,58,.07);border-radius:12px;padding:12px 14px;line-height:1.45;color:var(--muted)}
+.custom-bar b{color:var(--text)}
+.custom-bar .row{margin-top:10px;flex-wrap:wrap}
+.custom-preview-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.custom-preview-bar .btn{flex:1 1 150px;min-height:44px}
 /* ---------- Editor workspace: fits the viewport, columns scroll inside ---------- */
 .editor{display:grid;gap:12px;align-items:stretch;
   grid-template-columns:216px minmax(0,1fr) 348px;
@@ -540,15 +547,26 @@ body.flat-open .editor{position:static}
       </div>
       <div class="drop" id="dropZone">
         <strong>Drop .dff / .txd / template PNG here</strong>
+        <p>Custom model? Drop its <b>.dff + .txd together</b> — the model is auto-uprighted and each texture is matched to its material by name.</p>
         <div class="row" style="justify-content:center">
-          <label class="btn primary" for="dffFile">Upload .dff</label>
-          <label class="btn" for="txdFile">Upload .txd</label>
+          <label class="btn primary" for="pairFile">Upload .dff + .txd together</label>
+          <label class="btn" for="dffFile">Upload .dff only</label>
+          <label class="btn" for="txdFile">Upload .txd only</label>
           <label class="btn" for="templateFile">Template PNG</label>
           <button class="btn" id="blankBtn" type="button">Blank guide</button>
         </div>
-        <input type="file" id="dffFile" accept=".dff" hidden>
-        <input type="file" id="txdFile" accept=".txd" hidden>
+        <input type="file" id="pairFile" accept=".dff,.txd" multiple hidden>
+        <input type="file" id="dffFile" accept=".dff,.txd" hidden>
+        <input type="file" id="txdFile" accept=".txd,.dff" hidden>
         <input type="file" id="templateFile" accept="image/*" hidden>
+      </div>
+      <div class="custom-bar" id="customBar" hidden>
+        <div id="customBarText" aria-live="polite"></div>
+        <div class="row">
+          <label class="btn primary" for="txdFile" id="customTxdBtn">Upload matching .txd</label>
+          <label class="btn" for="dffFile" id="customDffBtn" hidden>Upload matching .dff</label>
+          <button class="btn" id="customBackBtn" type="button">Back to skin model</button>
+        </div>
       </div>
     </div>
   </section>
@@ -898,6 +916,11 @@ body.flat-open .editor{position:static}
           <label class="toggle"><input type="checkbox" id="glSpin"> Auto-rotate</label>
           <p class="small" style="margin:0"><b>Perspective</b> zooms to a body part; Front / Back / Left / Right turns it. Drag to turn · pinch or Ctrl+scroll to zoom · tap a part to paint it.</p>
           <div class="gl-status" id="glStatus">Preparing exact preview…</div>
+          <div class="custom-preview-bar" id="customPreviewBar" hidden>
+            <label class="btn primary" for="txdFile" id="customPreviewTxdBtn">Upload matching .txd</label>
+            <label class="btn primary" for="dffFile" id="customPreviewDffBtn" hidden>Upload matching .dff</label>
+            <button class="btn" id="customPreviewBackBtn" type="button">Back to skin model</button>
+          </div>
           </div>
         </div>
       </div>
@@ -1128,7 +1151,7 @@ var W=1024,H=1024,skin=SKINS.filter(function(s){return s.id===105;})[0];
 var tool="brush",color="#8ee63a",placing=null,selectedId=null,zoom=1,atFit=true;
 var baseSrc=null,baseSrcData=null,templateLoaded=false,templateName="",templateFor=null;
 var modelState={status:"idle",model:null,source:null,mainTexture:null,nativeSize:null,accessories:[]};
-var loadToken=0,modelCache={},uploadedDff=null,uploadedTxd=null;
+var loadToken=0,modelCache={},uploadedDff=null,uploadedTxd=null,customModel=null;
 var objects=[],pins=[],uid=1,selectedPin=null,hoverPin=null,flashPin=null,flashUntil=0;
 var adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};
 var undoStack=[],redoStack=[];
@@ -1187,7 +1210,7 @@ function selectSkin(s,opts){
   $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
   renderSkins();updateCheck();
   if(changed&&!(opts&&opts.auto===false)){
-    uploadedDff=null;uploadedTxd=null;
+    clearCustomState();
     loadExactForSkin({template:true});
   }
   if(opts&&opts.user){
@@ -1206,7 +1229,7 @@ function deselectSkin(){
   $("stepsSkin").textContent="No skin selected";
   $("prinesideLink").hidden=true;
   $("noSkinPrompt").hidden=false;
-  uploadedDff=null;uploadedTxd=null;
+  clearCustomState();
   baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
   objects=[];pins=[];lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;selectedId=null;selectedPin=null;hoverPin=null;placing=null;
   adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
@@ -1299,19 +1322,32 @@ var dz=$("dropZone");
 ["dragover","dragenter"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("over");});});
 ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("over");});});
 function handleDroppedFile(file){
-  if(!file)return;
+  if(!file)return Promise.resolve();
   var n=file.name.toLowerCase();
-  if(n.endsWith(".dff"))loadUploadedDff(file);
-  else if(n.endsWith(".txd"))loadUploadedTxd(file);
-  else loadTemplateFile(file);
+  if(n.endsWith(".dff"))return loadUploadedDff(file);
+  if(n.endsWith(".txd"))return loadUploadedTxd(file);
+  loadTemplateFile(file);return Promise.resolve();
 }
-dz.addEventListener("drop",function(e){handleDroppedFile(e.dataTransfer.files[0]);});
+/* A .dff + .txd pair dropped/picked together loads model first, then its
+   textures, so matching by material name works in one go. */
+function handleDroppedFiles(files){
+  var list=Array.prototype.slice.call(files||[]);
+  list.sort(function(a,b){
+    var rank=function(f){var n=f.name.toLowerCase();return n.endsWith(".dff")?0:n.endsWith(".txd")?1:2;};
+    return rank(a)-rank(b);
+  });
+  return list.reduce(function(chain,file){
+    return chain.then(function(){return handleDroppedFile(file);});
+  },Promise.resolve());
+}
+dz.addEventListener("drop",function(e){handleDroppedFiles(e.dataTransfer.files);});
 $("stageWrap").addEventListener("dragover",function(e){e.preventDefault();});
-$("stageWrap").addEventListener("drop",function(e){e.preventDefault();handleDroppedFile(e.dataTransfer.files[0]);});
+$("stageWrap").addEventListener("drop",function(e){e.preventDefault();handleDroppedFiles(e.dataTransfer.files);});
 $("glWrap").addEventListener("dragover",function(e){e.preventDefault();});
-$("glWrap").addEventListener("drop",function(e){e.preventDefault();handleDroppedFile(e.dataTransfer.files[0]);});
-$("dffFile").addEventListener("change",function(e){loadUploadedDff(e.target.files[0]);e.target.value="";});
-$("txdFile").addEventListener("change",function(e){loadUploadedTxd(e.target.files[0]);e.target.value="";});
+$("glWrap").addEventListener("drop",function(e){e.preventDefault();handleDroppedFiles(e.dataTransfer.files);});
+$("dffFile").addEventListener("change",function(e){handleDroppedFiles(e.target.files);e.target.value="";});
+$("txdFile").addEventListener("change",function(e){handleDroppedFiles(e.target.files);e.target.value="";});
+$("pairFile").addEventListener("change",function(e){handleDroppedFiles(e.target.files);e.target.value="";});
 $("blankBtn").onclick=function(){
   pushHistory(null,"Blank guide");baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
   setCanvasSize(1024,1024,true);
@@ -1466,6 +1502,7 @@ function restore(snap){
   else if(snap.skinId==null){skin=null;document.body.classList.add("no-skin");$("noSkinPrompt").hidden=false;
     $("selLabel").textContent="None — pick a skin";$("selSub").textContent="";$("stepsSkin").textContent="No skin selected";
     $("prinesideLink").hidden=true;setPickerOpen(true);renderSkins();}
+  clearCustomState();
   templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";templateFor=snap.templateFor||null;baseSrcData=snap.baseSrcData;adj=snap.adj;syncAdjUI();
   /* reload the exact 3D shape for the restored skin, but keep the restored template/design */
   loadExactForSkin({template:false});
@@ -2515,14 +2552,34 @@ function checkItems(){
   if(!skin)return[{ok:false,html:"<b>No skin selected.</b> Pick a skin above to open the designer and export."}];
   var a=analyse(),items=[];
   items.push({ok:W<=1024&&H<=1024,html:"<b>Size "+W+"×"+H+" JPG</b> — inside SAUR's 1024×1024 limit, shape matches your template."});
-  items.push(templateLoaded
-    ?{ok:true,html:"<b>Real template loaded</b> ("+esc(templateName)+") for skin ID "+skin.id+" · "+skin.model+"."}
-    :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the exact .txd or Prineside PNG first for an accurate design."});
-  items.push(modelState.status==="ready"&&modelState.model===skin.model
-    ?{ok:true,html:skin.model==="cj"
-      ?"<b>Exact 3D checked</b> — CJ assembled from his real clothing parts (head, vest, hands, jeans, sneakers). Turn him around: face, chest, back, arms, hands. The export is the whole labelled composite sheet."
-      :"<b>Exact 3D checked</b> — preview is skin ID "+skin.id+"'s real model ("+skin.model+".dff). Turn it around: face, chest, back, arms."}
-    :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified. Tap Retry in the preview, upload its .dff + .txd above, or preview in-game with /stp before submitting."});
+  if(customModel&&customModel.dffName){
+    /* Custom .dff (+ maybe .txd): the checklist names the uploaded files,
+       never the previously selected skin's model/template. */
+    items.push(customModel.txdName&&customModel.mainTexture
+      ?{ok:true,html:"<b>Custom template loaded</b> ("+esc(templateName)+") from <b>"+esc(customModel.txdName)+"</b> — this canvas is the <b>"+esc(customModel.mainTexture)+"</b> texture of <b>"+esc(customModel.dffName)+"</b>."}
+      :{ok:false,html:"<b>No matching .txd yet for "+esc(customModel.dffName)+".</b> The preview is upright in placeholder colours by part — upload the matching <b>.txd</b> so the real textures load and this canvas becomes its exact template. Exporting now would not match the custom model."});
+    if(customModel.missingTextures&&customModel.missingTextures.length&&customModel.txdName){
+      items.push({ok:false,html:"<b>Some textures are missing from "+esc(customModel.txdName)+":</b> "+esc(customModel.missingTextures.join(", "))+" — those parts stay in placeholder colours in the preview."});
+    }
+    items.push({ok:true,html:"<b>Custom 3D checked</b> — preview is your uploaded <b>"+esc(customModel.dffName)+"</b>"+(customModel.orientation?" (auto-uprighted, "+esc(customModel.orientation)+")":"")+", not skin ID "+skin.id+" ("+skin.model+"). Turn it around and use Perspective (Head / Torso / Arms / Legs / Shoes) to check each part."});
+    if(customModel.textureCount>1){
+      items.push({ok:true,html:"<b>Multi-texture model:</b> "+customModel.textureCount+" material textures matched by name. You paint the main one (<b>"+esc(customModel.mainTexture||"")+"</b>) on this canvas; the others stay original in the preview, so the exported JPG is that main texture only."});
+    }
+  }else if(customModel&&customModel.txdName&&!customModel.dffName){
+    items.push({ok:false,html:"<b>"+esc(customModel.txdName)+" is waiting for its model.</b> Its textures do not match skin ID "+skin.id+" ("+skin.model+"), so nothing was overwritten — upload the matching <b>.dff</b> and they will pair up by material name."});
+    items.push(modelState.status==="ready"&&modelState.model===skin.model
+      ?{ok:true,html:"<b>Exact 3D checked</b> — preview is still skin ID "+skin.id+"'s real model ("+skin.model+".dff)."}
+      :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified."});
+  }else{
+    items.push(templateLoaded
+      ?{ok:true,html:"<b>Real template loaded</b> ("+esc(templateName)+") for skin ID "+skin.id+" · "+skin.model+"."}
+      :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the exact .txd or Prineside PNG first for an accurate design."});
+    items.push(modelState.status==="ready"&&modelState.model===skin.model
+      ?{ok:true,html:skin.model==="cj"
+        ?"<b>Exact 3D checked</b> — CJ assembled from his real clothing parts (head, vest, hands, jeans, sneakers). Turn him around: face, chest, back, arms, hands. The export is the whole labelled composite sheet."
+        :"<b>Exact 3D checked</b> — preview is skin ID "+skin.id+"'s real model ("+skin.model+".dff). Turn it around: face, chest, back, arms."}
+      :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified. Tap Retry in the preview, upload its .dff + .txd above, or preview in-game with /stp before submitting."});
+  }
   items.push(a.unchanged
     ?{ok:false,html:"<b>Design looks unchanged.</b> You haven't painted, recoloured, or added text/logo yet."}
     :{ok:true,html:"<b>Your design is on the texture</b> (paint, recolour, text or logo detected)."});
@@ -2551,7 +2608,9 @@ function download(canvas,type,name){
 }
 $("exportBtn").onclick=function(){if(!skin)return;
   renderCheck($("modalCheck"));
-  $("exportSub").textContent="saur-skin-"+skin.id+".jpg · "+W+"×"+H+" · for skin ID "+skin.id+" ("+skin.name+", model "+skin.model+")";
+  $("exportSub").textContent=(customModel&&customModel.dffName)
+    ?"saur-skin-"+skin.id+".jpg · "+W+"×"+H+" · main texture "+(customModel.mainTexture||"(no .txd yet)")+" of custom model "+customModel.dffName+(customModel.txdName?" + "+customModel.txdName:" — no matching .txd uploaded yet")
+    :"saur-skin-"+skin.id+".jpg · "+W+"×"+H+" · for skin ID "+skin.id+" ("+skin.name+", model "+skin.model+")";
   $("exportModal").classList.add("show");
 };
 $("closeModal").onclick=function(){$("exportModal").classList.remove("show");};
@@ -2580,19 +2639,168 @@ $("loadProjectFile").addEventListener("change",function(e){
 });
 
 /* ---------- RenderWare .dff / .txd parser (built in, no CDN) ----------
-   Minimal reader for GTA SA ped models: geometry positions/normals/UVs,
-   BinMesh material splits, material texture names; TXD textures in
-   DXT1/3/5, 32/24/16-bit and paletted formats. Validated against RWKit
-   output for the 116 Kronavarb skins; spot-checked on GTA Stuff-only skins
-   (cat, tenpen, vla1, swat, truth, sweet, zero...). Ped axes: local X = up,
-   Y = front, Z = side -> preview space (side, up, front). */
-function parseDFF(buf){
+   GTA SA ped models plus custom/exported .dff files: geometry
+   positions/normals/UVs, prelit vertex colours, BinMesh material splits,
+   material colours + texture names, frame list + atomics (multi-geometry
+   models), skinned flag. TXD textures in DXT1/3/5, 32/24/16-bit and
+   paletted formats.
+   Axes: preview space is always (side, up, front). Known files declare
+   their axes — ped: raw X=up, Y=front, Z=side; CJ player parts: raw
+   X=front, Y=side, Z=up. Uploaded custom files are auto-detected: the
+   skeleton frames (Head vs Pelvis/Feet for up, Toe vs Foot for front)
+   win when present, otherwise the bounding box (longest span = up,
+   shallowest remaining span = front) with head/face vs shoe material
+   names fixing the up sign. That is what uprights e.g. Z-up exports
+   (Astralis_Blisters: raw X=side 1.20, Y=depth 0.38, Z=up 1.86, front
+   -Y) that the old fixed ped mapping laid sideways. */
+/* CUSTOM_PURE_START */
+function dffDisplayGeometries(parsed){
+  var geoms=(parsed&&parsed.displayGeometries)||(parsed&&parsed.geometries)||[];
+  return geoms;
+}
+function selectDisplayGeometries(geometries){
+  if(!geometries||geometries.length<2)return geometries||[];
+  /* Body-morph clumps (CJ clothing parts and some custom exports carry
+     Ripped / Fat / Normal variants of the same body): show ONE morph —
+     Normal when present — never all three overlapping. */
+  var morphs={ripped:[],fat:[],normal:[]},morphCount=0;
+  geometries.forEach(function(g){
+    var n=String(g.clumpName||"").trim().toLowerCase();
+    if(morphs[n]){morphs[n].push(g);morphCount++;}
+  });
+  var distinct=Object.keys(morphs).filter(function(k){return morphs[k].length;});
+  if(distinct.length>=2&&morphCount===geometries.length){
+    return morphs.normal.length?morphs.normal:(morphs.ripped.length?morphs.ripped:morphs.fat);
+  }
+  /* Near-identical duplicate geometries (same bbox, same materials) are
+     variants, not parts: keep the most detailed one. Layered parts
+     (jacket over body) differ enough in size to survive this. */
+  function bbox(g){
+    var min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+    for(var v=0;v<g.vertexCount;v++)for(var a=0;a<3;a++){
+      var val=g.positions[v*3+a];if(val<min[a])min[a]=val;if(val>max[a])max[a]=val;
+    }
+    return{min:min,max:max};
+  }
+  var boxes=geometries.map(bbox);
+  var height=Math.max(0.01,boxes[0].max[1]-boxes[0].min[1]);
+  var allSame=boxes.every(function(b){
+    for(var a=0;a<3;a++){
+      if(Math.abs(b.min[a]-boxes[0].min[a])>height*0.01)return false;
+      if(Math.abs(b.max[a]-boxes[0].max[a])>height*0.01)return false;
+    }
+    return true;
+  });
+  if(allSame){
+    var matKey=function(g){return g.materials.map(function(m){return(m.textureName||"").toLowerCase();}).sort().join("|");};
+    if(geometries.every(function(g){return matKey(g)===matKey(geometries[0]);})){
+      return[geometries.slice().sort(function(a,b){return b.vertexCount-a.vertexCount;})[0]];
+    }
+  }
+  return geometries;
+}
+function dffMaterialUsage(parsed){
+  var usage={},order=[];
+  dffDisplayGeometries(parsed).forEach(function(g){
+    g.meshes.forEach(function(mesh){
+      var mat=g.materials[mesh.materialIndex]||{};
+      var name=(mat.textureName||"").trim();
+      var key=name.toLowerCase();
+      if(!usage[key]){usage[key]={name:name||"(no texture)",key:key,tris:0,uvArea:0,meshes:0};order.push(key);}
+      var u=usage[key];
+      u.tris+=Math.floor(mesh.indices.length/3);u.meshes++;
+      for(var i=0;i+2<mesh.indices.length;i+=3){
+        var a=mesh.indices[i],b=mesh.indices[i+1],c=mesh.indices[i+2];
+        var u1=g.uvs[a*2],v1=g.uvs[a*2+1],u2=g.uvs[b*2],v2=g.uvs[b*2+1],u3=g.uvs[c*2],v3=g.uvs[c*2+1];
+        var area=Math.abs((u2-u1)*(v3-v1)-(u3-u1)*(v2-v1))/2;
+        u.uvArea+=Math.min(area,1);
+      }
+    });
+  });
+  return{usage:usage,order:order};
+}
+/* Match a TXD's textures to a DFF's materials by name (case-insensitive).
+   The editable "main" texture is the matched one carrying the most of
+   the model (triangle count + UV coverage), with hair/face/eyes
+   deprioritised when a clothing/body texture exists to paint instead. */
+function matchTxdTextures(parsed,textures){
+  var info=dffMaterialUsage(parsed),usage=info.usage;
+  var byKey={};
+  (textures||[]).forEach(function(t){byKey[String(t.name||"").trim().toLowerCase()]=t;});
+  var matched=[],missing=[];
+  info.order.forEach(function(key){
+    if(!key)return;
+    if(byKey[key])matched.push({material:usage[key].name,texture:byKey[key],tris:usage[key].tris,uvArea:usage[key].uvArea});
+    else missing.push(usage[key].name);
+  });
+  var renamed=false;
+  if(!matched.length&&info.order.filter(function(k){return k;}).length===1&&(textures||[]).length===1){
+    /* One material, one texture, different names: they are plainly meant
+       for each other (renamed on export). Pair them, but say so. */
+    var onlyKey=info.order.filter(function(k){return k;})[0];
+    matched.push({material:usage[onlyKey].name,texture:textures[0],tris:usage[onlyKey].tris,uvArea:usage[onlyKey].uvArea});
+    missing=[];renamed=true;
+  }
+  function mainScore(m){
+    var n=m.material.toLowerCase(),factor=1;
+    if(/hair|cabelo|face|rosto|eye|teeth|brow|lash/.test(n))factor=0.35;
+    else if(/cloth|roupa|shirt|jacket|coat|body|corpo|torso|pants|jeans|leg|perna|skin/.test(n))factor=1.25;
+    var areaFactor=0.75+0.25*Math.min(1,Math.sqrt(m.texture.width*m.texture.height)/512);
+    return Math.sqrt(Math.max(1,m.tris))*(0.3+Math.min(m.uvArea,2))*factor*areaFactor;
+  }
+  var main=null,best=-1;
+  matched.forEach(function(m){var sc=mainScore(m);if(sc>best){best=sc;main=m;}});
+  var matchedKeys={};
+  matched.forEach(function(m){matchedKeys[String(m.texture.name||"").trim().toLowerCase()]=1;});
+  var extra=(textures||[]).filter(function(t){return!matchedKeys[String(t.name||"").trim().toLowerCase()];})
+    .map(function(t){return t.name;});
+  return{matched:matched,missing:missing,extra:extra,main:main,renamed:renamed,usage:usage,order:info.order};
+}
+/* Colour for a material whose texture is not loaded. A real saturated
+   material colour is used as-is; neutral grey/white materials (the
+   common export default, e.g. every Astralis material is 149 grey) get
+   a distinct placeholder by part-name hint or palette, so the model
+   reads as coloured parts instead of a pale statue. Placeholders are
+   labelled as such in the UI — never passed off as the real texture. */
+function placeholderColorForMaterial(name,index,materialColor){
+  var c=materialColor||[255,255,255,255];
+  var mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]);
+  if(mx-mn>28)return[c[0],c[1],c[2],c[3]==null?255:c[3]];
+  var n=String(name||"").toLowerCase();
+  var hints=[
+    [/vermelho|red|rouge/,[196,48,49]],
+    [/cabelo|hair|wig/,[74,48,32]],
+    [/rosto|face|skin|body_base|corpo|body|head/,[198,144,104]],
+    [/roupa|cloth|shirt|jacket|coat|dress|vest/,[38,116,140]],
+    [/perna|leg|pants|jeans|trouser|short/,[52,72,128]],
+    [/shoe|tenis|sneaker|boot|foot|feet/,[44,44,52]],
+    [/azul|blue/,[46,92,196]],
+    [/verde|green/,[52,148,76]],
+    [/amarelo|yellow|gold|dourado/,[212,168,44]],
+    [/rosa|pink/,[214,110,160]],
+    [/roxo|purple|violet/,[124,78,180]],
+    [/laranja|orange/,[220,116,40]],
+    [/preto|black/,[36,36,42]],
+    [/branco|white/,[232,232,228]],
+    [/eye|olho/,[70,50,40]],
+    [/teeth|dente/,[240,238,230]],
+    [/hat|cap|bone|boné|gorro/,[150,60,60]]
+  ];
+  for(var i=0;i<hints.length;i++)if(hints[i][0].test(n))return hints[i][1].concat([255]);
+  var palette=[[38,116,140],[196,84,52],[84,140,72],[140,84,168],[204,156,52],[72,96,180],[180,72,110],[64,150,140],[160,110,64],[96,120,72]];
+  var hash=0;
+  for(var j=0;j<n.length;j++)hash=(hash*31+n.charCodeAt(j))>>>0;
+  return palette[(hash+(index||0))%palette.length].concat([255]);
+}
+/* CUSTOM_PURE_END */
+function parseDFF(buf,opts){
+  opts=opts||{};
   var dv=new DataView(buf), u8=new Uint8Array(buf);
   function chunks(start,end,cb){
     var p=start;
     while(p+12<=end){
       var type=dv.getUint32(p,true), size=dv.getUint32(p+4,true);
-      if(size> end-p-12) break;
+      if(size>end-p-12)break;
       cb(type,p+12,size);
       p+=12+size;
     }
@@ -2600,9 +2808,8 @@ function parseDFF(buf){
   function cstr(start,size){
     var s="",i;for(i=0;i<size&&u8[start+i];i++)s+=String.fromCharCode(u8[start+i]);return s;
   }
-  var geometries=[];
   function parseGeometry(start,size){
-    var geom={materials:[],meshes:null};
+    var geom={materials:[],meshes:null,skinned:false,vertexColors:null,normalsMissing:false};
     chunks(start,start+size,function(type,ds,sz){
       if(type===0x01){ // struct
         var fmt=dv.getUint32(ds,true), nTris=dv.getUint32(ds+4,true), nVerts=dv.getUint32(ds+8,true);
@@ -2610,7 +2817,10 @@ function parseDFF(buf){
         if(!uvSets&&(fmt&0x04))uvSets=1;
         if(fmt&0x80)uvSets=Math.max(uvSets,2);
         var p=ds+16;
-        if(fmt&0x08)p+=nVerts*4;
+        if(fmt&0x08){ /* prelit vertex colours, RGBA per vertex */
+          geom.vertexColors=new Uint8ClampedArray(u8.subarray(p,p+nVerts*4));
+          p+=nVerts*4;
+        }
         geom.uvs=new Float32Array(nVerts*2);
         if(uvSets>0){for(var i=0;i<nVerts*2;i++)geom.uvs[i]=dv.getFloat32(p+i*4,true);p+=uvSets*nVerts*8;}
         geom.triangles=[];
@@ -2620,25 +2830,30 @@ function parseDFF(buf){
         }
         p+=16; // bounding sphere
         var hasVerts=dv.getUint32(p,true),hasNormals=dv.getUint32(p+4,true);p+=8;
-        geom.positions=new Float32Array(nVerts*3);geom.normals=new Float32Array(nVerts*3);
-        if(hasVerts){for(var v=0;v<nVerts;v++){var x=dv.getFloat32(p,true),y=dv.getFloat32(p+4,true),z=dv.getFloat32(p+8,true);p+=12;geom.positions[v*3]=z;geom.positions[v*3+1]=x;geom.positions[v*3+2]=y;}}
-        if(hasNormals){for(var n=0;n<nVerts;n++){var nx=dv.getFloat32(p,true),ny=dv.getFloat32(p+4,true),nz=dv.getFloat32(p+8,true);p+=12;geom.normals[n*3]=nz;geom.normals[n*3+1]=nx;geom.normals[n*3+2]=ny;}}
+        geom.rawPositions=new Float32Array(nVerts*3);
+        geom.rawNormals=new Float32Array(nVerts*3);
+        if(hasVerts){for(var v=0;v<nVerts;v++){geom.rawPositions[v*3]=dv.getFloat32(p,true);geom.rawPositions[v*3+1]=dv.getFloat32(p+4,true);geom.rawPositions[v*3+2]=dv.getFloat32(p+8,true);p+=12;}}
+        if(hasNormals){for(var n=0;n<nVerts;n++){geom.rawNormals[n*3]=dv.getFloat32(p,true);geom.rawNormals[n*3+1]=dv.getFloat32(p+4,true);geom.rawNormals[n*3+2]=dv.getFloat32(p+8,true);p+=12;}}
+        else geom.normalsMissing=true;
         geom.vertexCount=nVerts;
       }else if(type===0x08){ // material list
         chunks(ds,ds+sz,function(mt,md,ms){
           if(mt!==0x07)return;
-          var mat={textureName:null,color:[255,255,255,255]};
+          var mat={textureName:null,maskName:null,color:[255,255,255,255]};
           chunks(md,md+ms,function(ct,cd,cs){
             if(ct===0x01&&cs>=12){mat.color=[u8[cd+4],u8[cd+5],u8[cd+6],u8[cd+7]];}
             else if(ct===0x06){
-              var first=true;
-              chunks(cd,cd+cs,function(st,sd,ss){if(st===0x02&&first){mat.textureName=cstr(sd,ss);first=false;}});
+              var strings=[];
+              chunks(cd,cd+cs,function(st,sd,ss){if(st===0x02)strings.push(cstr(sd,ss).trim());});
+              if(strings[0])mat.textureName=strings[0];
+              if(strings[1])mat.maskName=strings[1];
             }
           });
           geom.materials.push(mat);
         });
       }else if(type===0x03){ // extension
         chunks(ds,ds+sz,function(et,ed,es){
+          if(et===0x0116){geom.skinned=true;return;}
           if(et!==0x050e)return;
           var nMesh=dv.getUint32(ed+4,true),p=ed+12;geom.meshes=[];
           for(var i=0;i<nMesh;i++){
@@ -2656,34 +2871,319 @@ function parseDFF(buf){
       geom.meshes=Object.keys(byMat).map(function(k){return{materialIndex:+k,indices:new Uint32Array(byMat[k])};});
     }
     delete geom.triangles;
+    /* Drop degenerate / out-of-range triangles some exporters emit. */
+    geom.meshes.forEach(function(mesh){
+      var clean=[];
+      for(var i=0;i+2<mesh.indices.length;i+=3){
+        var a=mesh.indices[i],b=mesh.indices[i+1],c=mesh.indices[i+2];
+        if(a<geom.vertexCount&&b<geom.vertexCount&&c<geom.vertexCount&&a!==b&&b!==c&&a!==c)clean.push(a,b,c);
+      }
+      mesh.indices=new Uint32Array(clean);
+    });
+    geom.meshes=geom.meshes.filter(function(m){return m.indices.length>=3;});
+    /* No normals (or all zero): build smooth normals from the triangles
+       so the model shades instead of rendering flat. */
+    var normLen=0;
+    if(geom.rawNormals)for(var q=0;q<geom.rawNormals.length;q++)normLen+=Math.abs(geom.rawNormals[q]);
+    if(geom.normalsMissing||!normLen){
+      geom.rawNormals=new Float32Array(geom.vertexCount*3);
+      geom.meshes.forEach(function(mesh){
+        for(var i=0;i+2<mesh.indices.length;i+=3){
+          var ia=mesh.indices[i],ib=mesh.indices[i+1],ic=mesh.indices[i+2];
+          var ax=geom.rawPositions[ia*3],ay=geom.rawPositions[ia*3+1],az=geom.rawPositions[ia*3+2];
+          var e1=[geom.rawPositions[ib*3]-ax,geom.rawPositions[ib*3+1]-ay,geom.rawPositions[ib*3+2]-az];
+          var e2=[geom.rawPositions[ic*3]-ax,geom.rawPositions[ic*3+1]-ay,geom.rawPositions[ic*3+2]-az];
+          var nx=e1[1]*e2[2]-e1[2]*e2[1],ny=e1[2]*e2[0]-e1[0]*e2[2],nz=e1[0]*e2[1]-e1[1]*e2[0];
+          [ia,ib,ic].forEach(function(vi){
+            geom.rawNormals[vi*3]+=nx;geom.rawNormals[vi*3+1]+=ny;geom.rawNormals[vi*3+2]+=nz;
+          });
+        }
+      });
+      for(var v2=0;v2<geom.vertexCount;v2++){
+        var lx=geom.rawNormals[v2*3],ly=geom.rawNormals[v2*3+1],lz=geom.rawNormals[v2*3+2];
+        var ll=Math.hypot(lx,ly,lz)||1;
+        geom.rawNormals[v2*3]=lx/ll;geom.rawNormals[v2*3+1]=ly/ll;geom.rawNormals[v2*3+2]=lz/ll;
+      }
+    }
     return geom;
   }
-  /* CJ's clothing parts carry three clumps (Ripped / Fat / Normal body
-     morphs); record each clump's root frame name on its geometry so the
-     assembler can pick a morph by name instead of by position. Ordinary
-     ped models have one clump, so this is a no-op for them. */
-  var pendingClumpName=null;
-  function clumpName(start,size){
-    var name=null;
+  /* RW frame rotation is stored as basis rows (right, up, at): a point
+     transforms as p' = p.x*row0 + p.y*row1 + p.z*row2 + pos. Verified
+     on Astralis: Head world (0,0,0.54), Feet (0,0,-1.0), Toes toward
+     -Y — matching its Z-up geometry. The transposed reading puts the
+     head sideways, which is exactly the bug being fixed. */
+  function applyRot(rot,p){
+    return[
+      rot[0]*p[0]+rot[3]*p[1]+rot[6]*p[2],
+      rot[1]*p[0]+rot[4]*p[1]+rot[7]*p[2],
+      rot[2]*p[0]+rot[5]*p[1]+rot[8]*p[2]
+    ];
+  }
+  function parseFrameList(start,size){
+    var frames=[],names=[];
     chunks(start,start+size,function(type,ds,sz){
-      if(name!==null||type!==0x03)return;
-      chunks(ds,ds+sz,function(et,ed,es){
-        if(et===0x0253f2fe&&name===null)name=cstr(ed,es).trim();
+      if(type===0x01){
+        var count=dv.getUint32(ds,true);
+        for(var i=0;i<count;i++){
+          var o=ds+4+i*56,rot=[];
+          for(var k=0;k<9;k++)rot.push(dv.getFloat32(o+k*4,true));
+          frames.push({rot:rot,
+            pos:[dv.getFloat32(o+36,true),dv.getFloat32(o+40,true),dv.getFloat32(o+44,true)],
+            parent:dv.getInt32(o+48,true),name:null,worldRot:null,worldPos:null});
+        }
+      }else if(type===0x03){
+        var name=null;
+        chunks(ds,ds+sz,function(et,ed,es){
+          if(et===0x0253f2fe&&name===null)name=cstr(ed,es).trim();
+        });
+        names.push(name);
+      }
+    });
+    frames.forEach(function(f,i){f.name=names[i]||null;});
+    function compute(i,depth){
+      var f=frames[i];
+      if(!f||f.worldPos)return f;
+      if(f.parent<0||f.parent>=frames.length||f.parent===i||depth>64){
+        f.worldRot=f.rot;f.worldPos=f.pos.slice();
+      }else{
+        var par=compute(f.parent,depth+1);
+        /* world basis rows = local rows carried by the parent frame */
+        f.worldRot=[];
+        for(var r=0;r<3;r++){
+          var row=applyRot(par.worldRot,[f.rot[r*3],f.rot[r*3+1],f.rot[r*3+2]]);
+          f.worldRot.push(row[0],row[1],row[2]);
+        }
+        var wp=applyRot(par.worldRot,f.pos);
+        f.worldPos=[wp[0]+par.worldPos[0],wp[1]+par.worldPos[1],wp[2]+par.worldPos[2]];
+      }
+      return f;
+    }
+    frames.forEach(function(f,i){compute(i,0);});
+    return frames;
+  }
+  var clumps=[];
+  function parseClump(start,size){
+    var clump={frames:[],geometries:[],atomics:[],name:null};
+    chunks(start,start+size,function(type,ds,sz){
+      if(type===0x0e){
+        clump.frames=parseFrameList(ds,sz);
+        clump.name=clump.frames.length?clump.frames[0].name:null;
+      }else if(type===0x1a){ // geometry list
+        chunks(ds,ds+sz,function(gt,gd,gs){
+          if(gt===0x0f)clump.geometries.push(parseGeometry(gd,gs));
+        });
+      }else if(type===0x0f){
+        clump.geometries.push(parseGeometry(ds,sz));
+      }else if(type===0x14){ // atomic: frameIndex + geometryIndex
+        chunks(ds,ds+sz,function(at,ad,as){
+          if(at===0x01&&as>=8)clump.atomics.push({frameIndex:dv.getInt32(ad,true),geometryIndex:dv.getInt32(ad+4,true)});
+        });
+      }
+    });
+    clump.geometries.forEach(function(g,i){
+      g.clumpName=clump.name;g.clumpIndex=clumps.length;g.geometryIndex=i;
+    });
+    clumps.push(clump);
+    return clump;
+  }
+  chunks(0,buf.byteLength,function(type,ds,sz){
+    if(type===0x10)parseClump(ds,sz);
+    else if(type===0x1a||type===0x0f)parseClump(ds-12,sz+12);
+  });
+  if(!clumps.length)throw new Error("No clump found in DFF");
+  /* One display instance per atomic (a geometry instanced by two
+     atomics appears twice, each with its frame), else every geometry. */
+  var instances=[];
+  clumps.forEach(function(clump){
+    if(clump.atomics.length){
+      clump.atomics.forEach(function(atomic){
+        var g=clump.geometries[atomic.geometryIndex];
+        if(!g)return;
+        var inst={};
+        Object.keys(g).forEach(function(k){inst[k]=g[k];});
+        inst.frameIndex=atomic.frameIndex;
+        inst.frame=clump.frames[atomic.frameIndex]||null;
+        inst.frames=clump.frames;
+        instances.push(inst);
       });
-    });
-    return name;
+    }else{
+      clump.geometries.forEach(function(g){
+        g.frameIndex=-1;g.frame=null;g.frames=clump.frames;
+        instances.push(g);
+      });
+    }
+  });
+  instances=instances.filter(function(g){return g.rawPositions&&g.vertexCount>0;});
+  if(!instances.length)throw new Error("No geometry found in DFF");
+  /* Raw-space point of a vertex: non-skinned geometry sits in its
+     atomic frame's space, so the frame transform applies. Skinned
+     geometry is already in bind-pose clump space — applying bone
+     frames would double-transform it. */
+  function rawPoint(g,v){
+    var p=[g.rawPositions[v*3],g.rawPositions[v*3+1],g.rawPositions[v*3+2]];
+    if(g.frame&&!g.skinned){
+      var wp=applyRot(g.frame.worldRot,p);
+      return[wp[0]+g.frame.worldPos[0],wp[1]+g.frame.worldPos[1],wp[2]+g.frame.worldPos[2]];
+    }
+    return p;
   }
-  function walk(start,end){
-    chunks(start,end,function(type,ds,sz){
-      if(type===0x0e){var n=clumpName(ds,sz);if(n)pendingClumpName=n;}
-      else if(type===0x0f){var g=parseGeometry(ds,sz);g.clumpName=pendingClumpName;geometries.push(g);}
-      else if(type===0x10||type===0x1a)walk(ds,ds+sz);
-    });
+  function rawNormal(g,v){
+    var p=[g.rawNormals[v*3],g.rawNormals[v*3+1],g.rawNormals[v*3+2]];
+    if(g.frame&&!g.skinned)return applyRot(g.frame.worldRot,p);
+    return p;
   }
-  walk(0,buf.byteLength);
-  if(!geometries.length||!geometries[0].positions)throw new Error("No geometry found in DFF");
-  return{geometries:geometries};
+  /* ---- orientation ---- */
+  var AXIS_NAMES=["X","Y","Z"];
+  function axisVec(axis,sign){var v=[0,0,0];v[axis]=sign;return v;}
+  function snapAxis(vec,excludeAxis){
+    var len=Math.hypot(vec[0],vec[1],vec[2]);
+    if(!len)return null;
+    var order=[0,1,2].filter(function(a){return a!==excludeAxis;})
+      .sort(function(a,b){return Math.abs(vec[b])-Math.abs(vec[a]);});
+    var top=order[0],second=order.length>1?Math.abs(vec[order[1]]):0;
+    if(Math.abs(vec[top])<len*0.55||Math.abs(vec[top])<second*1.35)return null;
+    return{axis:top,sign:vec[top]<0?-1:1};
+  }
+  var up=null,front=null,orientationSource="";
+  if(opts.axes==="ped"){up={axis:0,sign:1};front={axis:1,sign:1};orientationSource="GTA ped axes";}
+  else if(opts.axes==="player"){up={axis:2,sign:1};front={axis:0,sign:1};orientationSource="CJ player-part axes";}
+  else{
+    /* Skeleton frames first: Head above Pelvis/Feet is unambiguous
+       even for T-poses whose arm span beats their height. */
+    var allFrames=[];
+    clumps.forEach(function(c){c.frames.forEach(function(f){allFrames.push(f);});});
+    function findFrames(re){
+      return allFrames.filter(function(f){return f.name&&re.test(f.name.trim().toLowerCase());});
+    }
+    function avgPos(list){
+      if(!list.length)return null;
+      var s=[0,0,0];
+      list.forEach(function(f){s[0]+=f.worldPos[0];s[1]+=f.worldPos[1];s[2]+=f.worldPos[2];});
+      return[s[0]/list.length,s[1]/list.length,s[2]/list.length];
+    }
+    var head=avgPos(findFrames(/^head$| head$/))||avgPos(findFrames(/neck/));
+    var pelvis=avgPos(findFrames(/pelvis|hips|hip$/));
+    var feet=avgPos(findFrames(/foot/));
+    var toes=avgPos(findFrames(/toe/));
+    var base=pelvis||feet;
+    if(head&&base){
+      up=snapAxis([head[0]-base[0],head[1]-base[1],head[2]-base[2]],-1);
+      if(up)orientationSource="skeleton frames (head position)";
+    }
+    if(up&&toes&&feet){
+      var fv=[toes[0]-feet[0],toes[1]-feet[1],toes[2]-feet[2]];
+      fv[up.axis]=0;
+      front=snapAxis(fv,up.axis);
+      if(front)orientationSource+=" + toe direction";
+    }
+    if(up&&!front){
+      var brow=avgPos(findFrames(/brow|jaw/));
+      if(brow&&head){
+        var bv=[brow[0]-head[0],brow[1]-head[1],brow[2]-head[2]];
+        bv[up.axis]=0;
+        front=snapAxis(bv,up.axis);
+      }
+    }
+    if(!up||!front){
+      /* Bounding box fallback over the raw model. */
+      var min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+      instances.forEach(function(g){
+        for(var v=0;v<g.vertexCount;v++){
+          var p=rawPoint(g,v);
+          for(var a=0;a<3;a++){if(p[a]<min[a])min[a]=p[a];if(p[a]>max[a])max[a]=p[a];}
+        }
+      });
+      var spans=[max[0]-min[0],max[1]-min[1],max[2]-min[2]];
+      if(!up){
+        var upAxis=spans.indexOf(Math.max(spans[0],spans[1],spans[2]));
+        var sign=1;
+        /* Head/face material vs shoe/foot material fixes the sign
+           when a model is exported head-down along its up axis. */
+        var headC=null,footC=null,headN=0,footN=0;
+        instances.forEach(function(g){
+          g.meshes.forEach(function(mesh){
+            var mat=g.materials[mesh.materialIndex]||{};
+            var n=(mat.textureName||"").toLowerCase();
+            var isHead=/face|rosto|hair|cabelo|head/.test(n);
+            var isFoot=/shoe|tenis|sneaker|boot|foot|perna/.test(n);
+            if(!isHead&&!isFoot)return;
+            for(var i=0;i<mesh.indices.length;i++){
+              var p2=rawPoint(g,mesh.indices[i]);
+              if(isHead){headC=(headC||0)+p2[upAxis];headN++;}
+              if(isFoot){footC=(footC||0)+p2[upAxis];footN++;}
+            }
+          });
+        });
+        if(headN&&footN&&(headC/headN)<(footC/footN))sign=-1;
+        up={axis:upAxis,sign:sign};
+        orientationSource="bounding box (longest span = up)";
+      }
+      if(!front){
+        var rest=[0,1,2].filter(function(a){return a!==up.axis;});
+        var frontAxis=spans[rest[0]]<=spans[rest[1]]?rest[0]:rest[1];
+        /* Export conventions: X-up ped faces +Y, Z-up faces -Y,
+           Y-up faces +Z. Anything else defaults to +. */
+        var frontSign=1;
+        if(up.axis===2&&frontAxis===1)frontSign=-1;
+        /* A face material sitting clearly on one side overrides the
+           convention guess (Z-up exports facing +Y exist too). */
+        var faceSum=0,faceN=0;
+        instances.forEach(function(g){
+          g.meshes.forEach(function(mesh){
+            var mat=g.materials[mesh.materialIndex]||{};
+            if(!/face|rosto|head/.test((mat.textureName||"").toLowerCase()))return;
+            for(var i=0;i<mesh.indices.length;i++){faceSum+=rawPoint(g,mesh.indices[i])[frontAxis];faceN++;}
+          });
+        });
+        if(faceN){
+          var faceOffset=(faceSum/faceN)-(min[frontAxis]+max[frontAxis])/2;
+          if(Math.abs(faceOffset)>spans[frontAxis]*0.09)frontSign=faceOffset<0?-1:1;
+        }
+        front={axis:frontAxis,sign:frontSign};
+        orientationSource+=" + bounding-box depth";
+      }
+    }
+  }
+  var upVec=axisVec(up.axis,up.sign),frontVec=axisVec(front.axis,front.sign);
+  var sideVec=[
+    upVec[1]*frontVec[2]-upVec[2]*frontVec[1],
+    upVec[2]*frontVec[0]-upVec[0]*frontVec[2],
+    upVec[0]*frontVec[1]-upVec[1]*frontVec[0]
+  ];
+  function toPreview(p){
+    return[
+      p[0]*sideVec[0]+p[1]*sideVec[1]+p[2]*sideVec[2],
+      p[0]*upVec[0]+p[1]*upVec[1]+p[2]*upVec[2],
+      p[0]*frontVec[0]+p[1]*frontVec[1]+p[2]*frontVec[2]
+    ];
+  }
+  instances.forEach(function(g){
+    g.positions=new Float32Array(g.vertexCount*3);
+    g.normals=new Float32Array(g.vertexCount*3);
+    for(var v=0;v<g.vertexCount;v++){
+      var pp=toPreview(rawPoint(g,v));
+      g.positions[v*3]=pp[0];g.positions[v*3+1]=pp[1];g.positions[v*3+2]=pp[2];
+      var nn=toPreview(rawNormal(g,v));
+      var ll=Math.hypot(nn[0],nn[1],nn[2])||1;
+      g.normals[v*3]=nn[0]/ll;g.normals[v*3+1]=nn[1]/ll;g.normals[v*3+2]=nn[2]/ll;
+    }
+    delete g.rawPositions;delete g.rawNormals;
+  });
+  var parsed={
+    geometries:instances,
+    clumps:clumps.map(function(c){return{name:c.name,frames:c.frames.map(function(f){return{name:f.name,worldPos:f.worldPos};})};}),
+    orientation:{
+      upAxis:AXIS_NAMES[up.axis],upSign:up.sign,
+      frontAxis:AXIS_NAMES[front.axis],frontSign:front.sign,
+      label:(up.sign<0?"-":"")+AXIS_NAMES[up.axis]+"-up",
+      source:orientationSource
+    }
+  };
+  parsed.displayGeometries=selectDisplayGeometries(instances);
+  return parsed;
 }
+function parseDFFPed(buf){return parseDFF(buf,{axes:"ped"});}
+function parseDFFPlayer(buf){return parseDFF(buf,{axes:"player"});}
 function decodeDXT(data,w,h,format){
   var out=new Uint8ClampedArray(w*h*4),blockSize=(format==="DXT1")?8:16,p=0;
   function col565(v){var r=(v>>11)&31,g=(v>>5)&63,b=v&31;return[(r<<3)|(r>>2),(g<<2)|(g>>4),(b<<3)|(b>>2)];}
@@ -2788,29 +3288,35 @@ var liveTex=null,liveTexDirty=true,texCanvas=document.createElement("canvas");
 var cam={yaw:0,pitch:4,dist:1,tYaw:0,tPitch:4,tDist:1,focus:"full",focusY:0,tFocusY:0,focusBaseDist:1};
 var glVerify=null;
 function markGlTextureDirty(){liveTexDirty=true;}
-var glAnisoExt=null,glAnisoMax=1;
+var glAnisoExt=null,glAnisoMax=1,glIsWebGL2=false;
 function applySharpTexParams(pot){
   /* Sharpest texture filtering the GPU offers: trilinear mipmaps plus
      anisotropic filtering (up to 16x), so the skin stays crisp at glancing
      angles — arms, sides and back — instead of smearing. */
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,pot?gl.REPEAT:gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,pot?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  /* Repeat wrapping matters: custom models tile textures with UVs far
+     outside 0..1 (Astralis uses -16..0). WebGL2 allows repeat+mipmaps
+     on non-power-of-two textures too. */
+  var wrap=(pot||glIsWebGL2)?gl.REPEAT:gl.CLAMP_TO_EDGE;
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,pot?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,(pot||glIsWebGL2)?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
   if(glAnisoExt&&glAnisoMax>1)gl.texParameterf(gl.TEXTURE_2D,glAnisoExt.TEXTURE_MAX_ANISOTROPY_EXT,glAnisoMax);
 }
 function initGl(){
   var canvas=$("glCanvas");
   var glOpts={alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"high-performance"};
-  gl=canvas.getContext("webgl2",glOpts)||canvas.getContext("webgl",glOpts)||canvas.getContext("experimental-webgl");
+  gl=canvas.getContext("webgl2",glOpts);
+  glIsWebGL2=!!gl;
+  if(!gl)gl=canvas.getContext("webgl",glOpts)||canvas.getContext("experimental-webgl");
   if(gl&&gl.getExtension){
     gl.getExtension("OES_element_index_uint");
     glAnisoExt=gl.getExtension("EXT_texture_filter_anisotropic")||gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic")||gl.getExtension("MOZ_EXT_texture_filter_anisotropic");
     if(glAnisoExt)glAnisoMax=Math.min(16,gl.getParameter(glAnisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
   }
   if(!gl){setGlOverlay("error","3D preview unavailable","This browser could not start WebGL, so the exact model cannot be shown here. Your flat texture editor still works — preview in-game with /stp.",false,false);return;}
-  var vs="attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUv;uniform mat4 uMvp;uniform mat4 uRot;varying vec3 vNorm;varying vec2 vUv;void main(){vUv=aUv;vNorm=normalize((uRot*vec4(aNorm,0.0)).xyz);gl_Position=uMvp*vec4(aPos,1.0);}";
-  var fs="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D uTex;uniform float uUseTex;uniform vec4 uColor;varying vec3 vNorm;varying vec2 vUv;void main(){vec4 base=uUseTex>0.5?texture2D(uTex,vUv):uColor;vec3 n=normalize(vNorm);if(!gl_FrontFacing)n=-n;float diff=max(dot(n,normalize(vec3(0.45,0.75,0.65))),0.0);float diff2=max(dot(n,normalize(vec3(-0.6,0.25,-0.5))),0.0);vec3 col=base.rgb*(0.52+0.62*diff+0.22*diff2);gl_FragColor=vec4(col,base.a);}";
+  var vs="attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUv;attribute vec4 aColor;uniform mat4 uMvp;uniform mat4 uRot;varying vec3 vNorm;varying vec2 vUv;varying vec4 vColor;void main(){vUv=aUv;vColor=aColor;vNorm=normalize((uRot*vec4(aNorm,0.0)).xyz);gl_Position=uMvp*vec4(aPos,1.0);}";
+  var fs="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D uTex;uniform float uUseTex;uniform vec4 uColor;varying vec3 vNorm;varying vec2 vUv;varying vec4 vColor;void main(){vec4 base=(uUseTex>0.5?texture2D(uTex,vUv):uColor)*vColor;if(base.a<0.03)discard;vec3 n=normalize(vNorm);if(!gl_FrontFacing)n=-n;float diff=max(dot(n,normalize(vec3(0.45,0.75,0.65))),0.0);float diff2=max(dot(n,normalize(vec3(-0.6,0.25,-0.5))),0.0);vec3 col=base.rgb*(0.52+0.62*diff+0.22*diff2);gl_FragColor=vec4(col,base.a);}";
   function shader(type,src){
     var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error("shader compile failed: "+gl.getShaderInfoLog(s));
@@ -2828,7 +3334,7 @@ function initGl(){
     return;
   }
   gl.useProgram(glProg);
-  ["aPos","aNorm","aUv"].forEach(function(n){glLoc[n]=gl.getAttribLocation(glProg,n);});
+  ["aPos","aNorm","aUv","aColor"].forEach(function(n){glLoc[n]=gl.getAttribLocation(glProg,n);});
   ["uMvp","uRot","uTex","uUseTex","uColor"].forEach(function(n){glLoc[n]=gl.getUniformLocation(glProg,n);});
   liveTex=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,liveTex);
@@ -2876,7 +3382,7 @@ function uploadLiveTexture(){
   var pot=(W&(W-1))===0&&(H&(H-1))===0;
   applySharpTexParams(pot);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texCanvas);
-  if(pot)gl.generateMipmap(gl.TEXTURE_2D);
+  if(pot||glIsWebGL2)gl.generateMipmap(gl.TEXTURE_2D);
   liveTexDirty=false;
 }
 function clearGlModel(){
@@ -2888,36 +3394,61 @@ function clearGlModel(){
   glModel=null;glParsedDff=null;glVerify=null;
   if(typeof invalidateZones==="function")invalidateZones();
 }
-function setGlModel(parsed,accessoryCanvases,mainTextureName){
+function setGlModel(parsed,accessoryCanvases,mainTextureName,opts){
+  opts=opts||{};
   if(!gl)initGl();
   if(!gl)return;
   clearGlModel();
   glParsedDff=parsed;lastAccessories=accessoryCanvases||{};
   if(typeof invalidateZones==="function")invalidateZones();
-  var pos=[],norm=[],uv=[],meshes=[],vertOffset=0;
+  var pos=[],norm=[],uv=[],col=[],meshes=[],vertOffset=0;
   var min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
-  var mainLower=(mainTextureName||"").toLowerCase(),anyLive=false,largest=null;
-  parsed.geometries.forEach(function(g){
+  var mainLower=(mainTextureName||"").trim().toLowerCase(),anyLive=false,largest=null;
+  var hasVertexColors=false;
+  dffDisplayGeometries(parsed).forEach(function(g){
     for(var i=0;i<g.positions.length;i++){pos.push(g.positions[i]);norm.push(g.normals[i]);}
     for(var j=0;j<g.uvs.length;j++)uv.push(g.uvs[j]);
+    if(g.vertexColors&&g.vertexColors.length>=g.vertexCount*4){
+      hasVertexColors=true;
+      for(var c=0;c<g.vertexCount*4;c++)col.push(g.vertexColors[c]/255);
+    }else{
+      for(var c2=0;c2<g.vertexCount;c2++)col.push(1,1,1,1);
+    }
     for(var v=0;v<g.vertexCount;v++)for(var a=0;a<3;a++){
       var val=g.positions[v*3+a];if(val<min[a])min[a]=val;if(val>max[a])max[a]=val;
     }
     g.meshes.forEach(function(mesh){
       var mat=g.materials[mesh.materialIndex]||{};
-      var texName=(mat.textureName||"").toLowerCase();
-      var entry={indices:new Uint32Array(mesh.indices.length),materialIndex:mesh.materialIndex,texName:texName,color:mat.color||[255,255,255,255],kind:"color",tex:null};
+      var texName=(mat.textureName||"").trim().toLowerCase();
+      var entry={indices:new Uint32Array(mesh.indices.length),materialIndex:mesh.materialIndex,
+        texName:texName,textureName:mat.textureName||"",color:mat.color||[255,255,255,255],
+        kind:"color",tex:null,transparent:false};
       for(var k=0;k<mesh.indices.length;k++)entry.indices[k]=mesh.indices[k]+vertOffset;
-      if(texName&&texName===mainLower){entry.kind="live";anyLive=true;}
+      if(texName&&mainLower&&texName===mainLower){entry.kind="live";anyLive=true;}
       else if(texName&&lastAccessories[texName])entry.kind="accessory";
+      else if(opts.placeholderColors){
+        /* No texture loaded for this material: real material colour if
+           it has one, otherwise a distinct placeholder by part, with
+           vertex colours multiplying in the shader. Never the previous
+           skin's canvas wrapped over a custom model. */
+        entry.color=placeholderColorForMaterial(mat.textureName,mesh.materialIndex,mat.color);
+        entry.placeholder=true;
+      }
+      if(entry.color[3]<250)entry.transparent=true;
+      if(entry.kind==="accessory")entry.transparent=true;
       meshes.push(entry);
       if(!largest||entry.indices.length>largest.indices.length)largest=entry;
     });
     vertOffset+=g.vertexCount;
   });
-  if(!anyLive&&largest)largest.kind="live";
+  /* Known skins: if the main texture name matched nothing (renamed
+     texture), the biggest mesh is the body and takes the live canvas.
+     Custom uploads pass forceLive:false — a mismatched canvas must
+     never be forced onto their model. */
+  if(!anyLive&&largest&&opts.forceLive!==false){largest.kind="live";largest.placeholder=false;anyLive=true;}
+  meshes.sort(function(a,b){return (a.transparent?1:0)-(b.transparent?1:0);});
   function makeBuf(data){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b;}
-  var posBuf=makeBuf(pos),normBuf=makeBuf(norm),uvBuf=makeBuf(uv);
+  var posBuf=makeBuf(pos),normBuf=makeBuf(norm),uvBuf=makeBuf(uv),colBuf=makeBuf(col);
   meshes.forEach(function(m){
     m.buf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.buf);
     if(vertOffset<=65535){m.indexType=gl.UNSIGNED_SHORT;gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(m.indices),gl.STATIC_DRAW);}
@@ -2929,12 +3460,13 @@ function setGlModel(parsed,accessoryCanvases,mainTextureName){
       var accPot=(accC.width&(accC.width-1))===0&&(accC.height&(accC.height-1))===0;
       applySharpTexParams(accPot);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,accC);
-      if(accPot)gl.generateMipmap(gl.TEXTURE_2D);
+      if(accPot||glIsWebGL2)gl.generateMipmap(gl.TEXTURE_2D);
     }
   });
   var center=[(min[0]+max[0])/2,(min[1]+max[1])/2,(min[2]+max[2])/2];
   var radius=Math.max(0.4,Math.hypot(max[0]-min[0],max[1]-min[1],max[2]-min[2])/2);
-  /* soft ground disc under the feet */
+  /* soft ground disc under the feet (min[1] is the feet now that the
+     model is upright in preview space) */
   var shadow=[],seg=40,sr=Math.max(0.42,(max[0]-min[0])*0.42);
   for(var s2=0;s2<seg;s2++){
     var a1=s2/seg*Math.PI*2,a2=(s2+1)/seg*Math.PI*2;
@@ -2942,10 +3474,14 @@ function setGlModel(parsed,accessoryCanvases,mainTextureName){
   }
   var shadowBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(shadow),gl.STATIC_DRAW);
-  glModel={buffers:[posBuf,normBuf,uvBuf].concat(meshes.map(function(m){return m.buf;})),posBuf:posBuf,normBuf:normBuf,uvBuf:uvBuf,meshes:meshes,center:center,radius:radius,half:[(max[0]-min[0])/2,(max[1]-min[1])/2,(max[2]-min[2])/2],shadowBuf:shadowBuf,shadowCount:shadow.length/3};
+  glModel={buffers:[posBuf,normBuf,uvBuf,colBuf].concat(meshes.map(function(m){return m.buf;})),
+    posBuf:posBuf,normBuf:normBuf,uvBuf:uvBuf,colBuf:colBuf,meshes:meshes,center:center,radius:radius,
+    half:[(max[0]-min[0])/2,(max[1]-min[1])/2,(max[2]-min[2])/2],min:min,max:max,
+    hasVertexColors:hasVertexColors,anyLive:anyLive,
+    shadowBuf:shadowBuf,shadowCount:shadow.length/3};
   resetGlView(true);
   liveTexDirty=true;
-  glVerify={frames:0,attempts:0,label:mainTextureName||""};
+  glVerify={frames:0,attempts:0,label:opts.label||mainTextureName||""};
 }
 /* Perspective focus: y is the body-part centre as a fraction of the model's
    half-height (-1 feet .. +1 crown); viewH/viewW are how much of the body
@@ -3051,18 +3587,22 @@ function glFrame(now){
   bindAttr(glModel.shadowBuf,glLoc.aPos,3);
   gl.disableVertexAttribArray(glLoc.aNorm);gl.vertexAttrib3f(glLoc.aNorm,0,1,0);
   gl.disableVertexAttribArray(glLoc.aUv);gl.vertexAttrib2f(glLoc.aUv,0,0);
+  gl.disableVertexAttribArray(glLoc.aColor);gl.vertexAttrib4f(glLoc.aColor,1,1,1,1);
   gl.uniform1f(glLoc.uUseTex,0);gl.uniform4f(glLoc.uColor,0,0,0,0.38);
   gl.drawArrays(gl.TRIANGLES,0,glModel.shadowCount);
   gl.depthMask(true);gl.disable(gl.BLEND);
   bindAttr(glModel.posBuf,glLoc.aPos,3);
   bindAttr(glModel.normBuf,glLoc.aNorm,3);
   bindAttr(glModel.uvBuf,glLoc.aUv,2);
+  if(glModel.colBuf)bindAttr(glModel.colBuf,glLoc.aColor,4);
   glModel.meshes.forEach(function(m){
+    if(m.transparent){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
     if(m.kind==="live"){gl.bindTexture(gl.TEXTURE_2D,liveTex);gl.uniform1f(glLoc.uUseTex,1);}
     else if(m.kind==="accessory"&&m.tex){gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.uniform1f(glLoc.uUseTex,1);}
-    else{gl.uniform1f(glLoc.uUseTex,0);gl.uniform4f(glLoc.uColor,m.color[0]/255,m.color[1]/255,m.color[2]/255,1);}
+    else{gl.uniform1f(glLoc.uUseTex,0);gl.uniform4f(glLoc.uColor,m.color[0]/255,m.color[1]/255,m.color[2]/255,(m.color[3]==null?255:m.color[3])/255);}
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.buf);
     gl.drawElements(gl.TRIANGLES,m.indices.length,m.indexType||gl.UNSIGNED_INT,0);
+    if(m.transparent){gl.depthMask(true);gl.disable(gl.BLEND);}
   });
   /* Diagnostic: a loaded model must actually draw pixels. Read the frame
      back once after each load; if it's empty, say so instead of claiming
@@ -3087,7 +3627,7 @@ function glFrame(now){
       if(modelState.status==="ready")modelState.status="error";
       setGlOverlay("error","Preview rendered empty",
         "The model file for "+(label||skin.model)+" loaded but nothing drew on screen (coverage "+(coverage*100).toFixed(2)+"%"+(err?", WebGL error "+err:"")+"). Tap Retry, or upload the .dff + .txd. No fake shape is shown.",true,true);
-      setGlStatus("<span class='bad'>Exact 3D failed to render for "+esc(skin.model)+"</span> — model loaded but the preview drew nothing. Retry or upload its .dff + .txd.");
+      setGlStatus("<span class='bad'>3D failed to render for "+esc(customModel&&customModel.dffName?customModel.dffName:skin.model)+"</span> — model loaded but the preview drew nothing. Retry or upload its .dff + .txd.");
       updateCheck();
     }else glVerify.frames=0;
   }
@@ -3128,7 +3668,10 @@ function glFrame(now){
   $("glZoomIn").onclick=function(){cam.tDist=Math.max(0.16,cam.tDist*0.82);};
   $("glZoomOut").onclick=function(){cam.tDist=Math.min(2.2,cam.tDist*1.22);};
   $("glReset").onclick=function(){resetGlView(false);};
-  $("glRetry").onclick=function(){if(skin)loadExactForSkin({template:templateFor!==skin.model});};
+  $("glRetry").onclick=function(){
+    if(customModel&&customModel.dffName){refreshCustomModel();return;}
+    if(skin)loadExactForSkin({template:templateFor!==skin.model});
+  };
   /* Full screen preview: native requestFullscreen on the whole preview
      panel, so canvas + Front/Back/Left/Right + zoom + auto-rotate all stay
      visible and usable. If the browser or embedding iframe blocks it
@@ -3217,11 +3760,15 @@ function pickMainTexture(textures,model){
   if(byName)return byName;
   return textures.slice().sort(function(a,b){return b.width*b.height-a.width*a.height;})[0];
 }
-function applyTxd(textures,sourceLabel,applyTemplate){
-  var main=pickMainTexture(textures,skin.model);
+function applyTxd(textures,sourceLabel,applyTemplate,opts){
+  opts=opts||{};
+  var main=opts.main||pickMainTexture(textures,skin.model);
   var accessories={},accNames=[];
   textures.forEach(function(t){
-    if(t!==main){accessories[t.name.toLowerCase()]=textureToCanvas(t);accNames.push(t.name+" "+t.width+"×"+t.height);}
+    if(t===main)return;
+    var key=t.name.trim().toLowerCase();
+    if(opts.accessoryKeys&&!opts.accessoryKeys[key])return;
+    accessories[key]=textureToCanvas(t);accNames.push(t.name+" "+t.width+"×"+t.height);
   });
   modelState.mainTexture=main.name;
   modelState.nativeSize=main.width+"×"+main.height;
@@ -3230,13 +3777,13 @@ function applyTxd(textures,sourceLabel,applyTemplate){
     if(baseSrcData)pushHistory(null,"Loaded skin template");
     var mainCanvas=textureToCanvas(main);
     baseSrc=mainCanvas;baseSrcData=mainCanvas.toDataURL("image/png");
-    templateLoaded=true;templateFor=skin.model;
-    templateName=skin.model+".txd · "+main.name+" "+main.width+"×"+main.height;
+    templateLoaded=true;templateFor=opts.templateFor||skin.model;
+    templateName=opts.templateName||(skin.model+".txd · "+main.name+" "+main.width+"×"+main.height);
     adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
     var scale=1024/Math.max(main.width,main.height);
     setCanvasSize(Math.max(64,Math.round(main.width*scale)),Math.max(64,Math.round(main.height*scale)),true);
     var st=$("templateStatus");st.className="status good";
-    st.innerHTML="<b>Exact template loaded</b> ("+esc(sourceLabel)+"): <b>"+esc(main.name)+"</b> "+main.width+"×"+main.height+", editing at "+W+"×"+H+"."+(accNames.length?" Accessories kept original in 3D: "+esc(accNames.join(", "))+".":"");
+    st.innerHTML=opts.statusHtml||("<b>Exact template loaded</b> ("+esc(sourceLabel)+"): <b>"+esc(main.name)+"</b> "+main.width+"×"+main.height+", editing at "+W+"×"+H+"."+(accNames.length?" Accessories kept original in 3D: "+esc(accNames.join(", "))+".":""));
   }
   return{main:main,accessories:accessories};
 }
@@ -3298,8 +3845,8 @@ function fetchModelFile(model,ext,parser){
    separate hair model is added: gtastuff's cesar.dff is Cesar Vialpando's
    full ped body (Root clump, "Cesar" texture), not a haircut.
    Player-part axes differ from ped axes: raw X = front, Y = side, Z = up.
-   parseDFF already permuted raw (x,y,z) to (z,x,y), so assembly permutes
-   again to preview space (side, up, front) = (parsed[2], parsed[0], parsed[1]).
+   parseDFFPlayer maps them straight to preview space (side, up, front)
+   = (rawY, rawZ, rawX), so assembly merges positions as parsed.
    Each part's texture is drawn into its own labelled section of one
    1024x1024 composite sheet and the part UVs are remapped into that section,
    so painting, presets, image-to-part, body-part zones and JPG export all
@@ -3375,17 +3922,13 @@ function buildCjComposite(parts){
         return (geo.clumpName||"").toLowerCase()==="normal";
       })[0]||p.parsed.geometries[2]||p.parsed.geometries[0];
     loaded.push(cfg.label+(cfg.shared?"":tex?" ("+tex.name+" "+tex.width+"×"+tex.height+")":" (no texture)"));
-    var pos=new Float32Array(g.positions.length),norm=new Float32Array(g.normals.length);
-    for(var v=0;v<g.vertexCount;v++){
-      pos[v*3]=g.positions[v*3+2];pos[v*3+1]=g.positions[v*3];pos[v*3+2]=g.positions[v*3+1];
-      norm[v*3]=g.normals[v*3+2];norm[v*3+1]=g.normals[v*3];norm[v*3+2]=g.normals[v*3+1];
-    }
+    var pos=new Float32Array(g.positions),norm=new Float32Array(g.normals);
     var uv=new Float32Array(g.uvs.length);
     for(var i=0;i<g.vertexCount;i++){
       var u=Math.min(1,Math.max(0,g.uvs[i*2])),vv=Math.min(1,Math.max(0,g.uvs[i*2+1]));
       uv[i*2]=(r.x+u*r.w)/1024;uv[i*2+1]=(r.y+vv*r.h)/1024;
     }
-    geometries.push({positions:pos,normals:norm,uvs:uv,vertexCount:g.vertexCount,
+    geometries.push({positions:pos,normals:norm,uvs:uv,vertexCount:g.vertexCount,vertexColors:g.vertexColors||null,
       materials:[{textureName:"cj-composite",color:[255,255,255,255]}],
       meshes:g.meshes.map(function(m){return{materialIndex:0,indices:m.indices};}),
       cjPart:cfg.part});
@@ -3422,7 +3965,7 @@ function applyCj(entry,opts,sourceLabel){
 function loadCjParts(opts,token){
   var jobs=CJ_PARTS.map(function(cfg){
     return Promise.all([
-      settle(cjFetchFirst(cfg.dff,"dff",parseDFF)),
+      settle(cjFetchFirst(cfg.dff,"dff",parseDFFPlayer)),
       cfg.shared?Promise.resolve({ok:true,value:{parsed:null}}):settle(cjFetchFirst(cfg.txd,"txd",parseTXD)),
       cfg.underlayTxd?settle(cjFetchFirst(cfg.underlayTxd,"txd",parseTXD)):Promise.resolve(null)
     ]).then(function(res){return{cfg:cfg,dff:res[0],txd:res[1],underlay:res[2]};});
@@ -3473,7 +4016,7 @@ function loadCjAssembled(opts,token){
   }
   /* Try the single player model first; use it only if it is a real body
      (today player.dff is a 6-vertex stub, so parts assembly takes over). */
-  settle(fetchModelFile("player","dff",parseDFF)).then(function(res){
+  settle(fetchModelFile("player","dff",parseDFFPlayer)).then(function(res){
     if(token!==loadToken)return;
     var verts=0;
     if(res.ok)res.value.parsed.geometries.forEach(function(g){verts+=g.vertexCount||0;});
@@ -3512,7 +4055,7 @@ function loadExactForSkin(opts){
   setGlOverlay("loading","Loading exact model…","Fetching "+model+".dff and "+model+".txd for skin ID "+skin.id+".",false,false);
   setGlStatus("Loading exact model <b>"+esc(model)+".dff</b>…");
   if(opts.template){var lst=$("templateStatus");lst.className="status";lst.innerHTML="Loading <b>"+esc(model)+".txd</b> — its original texture will become your canvas…";}
-  Promise.all([settle(fetchModelFile(model,"dff",parseDFF)),settle(fetchModelFile(model,"txd",parseTXD))]).then(function(res){
+  Promise.all([settle(fetchModelFile(model,"dff",parseDFFPed)),settle(fetchModelFile(model,"txd",parseTXD))]).then(function(res){
     if(token!==loadToken)return;
     var dffRes=res[0],txdRes=res[1],dff=null,textures=null,errors=[];
     if(dffRes.ok)dff=dffRes.value.parsed;
@@ -3558,54 +4101,311 @@ function readFileBuf(file){
     r.readAsArrayBuffer(file);
   });
 }
+/* ---------- Custom .dff / .txd upload ----------
+   A custom model replaces the selected skin's model in the preview
+   until the user goes back or picks another skin. Rules that fix the
+   Astralis test (sideways, pale, fam1 template/checklist):
+   - orientation is auto-detected in parseDFF (frames, then bbox);
+   - without a matching .txd the model renders in material / vertex /
+     placeholder colours by part — the previous skin's canvas is never
+     forced onto it, and the canvas stops claiming to be its template;
+   - with a .txd, textures match materials by name, the main texture
+     becomes the painting canvas, the rest stay original in 3D;
+   - status, template label and export checklist name the uploaded
+     files, not the previously selected skin. */
+function clearCustomState(){
+  customModel=null;uploadedDff=null;uploadedTxd=null;
+  /* Leaving a custom model must not leave its template labelled as the
+     selected skin's template if the skin reload then fails. */
+  if(templateFor&&String(templateFor).indexOf("custom:")===0){
+    templateLoaded=false;templateName="";templateFor=null;
+    baseSrc=null;baseSrcData=null;
+    if(typeof redrawBase==="function"){redrawBase();renderAll();}
+    var cl=$("canvasLabel");
+    if(cl)cl.textContent="Canvas "+W+" × "+H+" · blank guide";
+  }
+  var bar=$("customBar");if(bar)bar.hidden=true;
+  var pbar=$("customPreviewBar");if(pbar)pbar.hidden=true;
+}
+function customMaterialNames(parsed){
+  var info=dffMaterialUsage(parsed);
+  return info.order.filter(function(k){return k;}).map(function(k){return info.usage[k].name;});
+}
+function shortNameList(names,max){
+  max=max||8;
+  if(names.length<=max)return names.join(", ");
+  return names.slice(0,max).join(", ")+" +"+(names.length-max)+" more";
+}
+function syncCustomBar(){
+  var bar=$("customBar"),pbar=$("customPreviewBar");
+  if(!customModel){if(bar)bar.hidden=true;if(pbar)pbar.hidden=true;return;}
+  var backLabel="Back to "+(skin?skin.model:"skin")+" model";
+  $("customBackBtn").textContent=backLabel;
+  $("customPreviewBackBtn").textContent=backLabel;
+  var html="";
+  if(customModel.dffName&&customModel.txdName&&customModel.mainTexture){
+    html="<b>Custom model:</b> "+esc(customModel.dffName)+" + "+esc(customModel.txdName)+
+      " — "+customModel.textureCount+" texture"+(customModel.textureCount===1?"":"s")+" matched by material name, painting <b>"+
+      esc(customModel.mainTexture)+"</b>."+
+      (customModel.missingTextures.length?" Still missing: "+esc(shortNameList(customModel.missingTextures))+".":"");
+    $("customTxdBtn").textContent="Replace .txd";
+    $("customPreviewTxdBtn").textContent="Replace .txd";
+  }else if(customModel.dffName&&customModel.txdName){
+    html="<b>"+esc(customModel.txdName)+" does not match "+esc(customModel.dffName)+".</b> "+
+      "The model needs texture"+(customModel.materialNames.length===1?"":"s")+": <b>"+esc(shortNameList(customModel.materialNames))+
+      "</b>. Upload the matching .txd — the model stays upright in placeholder colours meanwhile.";
+    $("customTxdBtn").textContent="Upload matching .txd";
+    $("customPreviewTxdBtn").textContent="Upload matching .txd";
+  }else if(customModel.dffName){
+    html="<b>Custom model loaded:</b> "+esc(customModel.dffName)+" (auto-uprighted, "+esc(customModel.orientation||"")+
+      "). <b>Upload the matching .txd for its real textures</b> — expected: <b>"+esc(shortNameList(customModel.materialNames))+"</b>.";
+    $("customTxdBtn").textContent="Upload matching .txd";
+    $("customPreviewTxdBtn").textContent="Upload matching .txd";
+  }else if(customModel.txdName){
+    html="<b>"+esc(customModel.txdName)+" is waiting for its model.</b> Its textures do not match "+
+      (skin?esc(skin.model):"the selected skin")+" — upload the matching <b>.dff</b> and they will pair up by material name. Nothing was overwritten.";
+  }
+  $("customBarText").innerHTML=html;
+  $("customTxdBtn").hidden=!customModel.dffName;
+  $("customDffBtn").hidden=!!customModel.dffName;
+  $("customPreviewTxdBtn").hidden=!customModel.dffName;
+  var pdff=$("customPreviewDffBtn");if(pdff)pdff.hidden=!!customModel.dffName;
+  if(bar)bar.hidden=false;
+  if(pbar)pbar.hidden=false;
+}
+function exitCustomModel(){
+  clearCustomState();
+  if(skin)loadExactForSkin({template:true});
+  updateCheck();
+}
+function clearTemplateForCustom(){
+  if(templateLoaded||baseSrcData)pushHistory(null,"Custom model — template cleared");
+  baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";
+  templateFor=customModel&&customModel.dffName?"custom:"+customModel.dffName:null;
+  adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
+  setCanvasSize(1024,1024,true); /* paint layer is kept */
+}
+function renderCustomModel(){
+  if(!customModel||!customModel.parsed)return;
+  var parsed=customModel.parsed;
+  customModel.materialNames=customMaterialNames(parsed);
+  customModel.orientation=parsed.orientation?parsed.orientation.label:"";
+  var geomCount=dffDisplayGeometries(parsed).length;
+  var triCount=0;
+  dffDisplayGeometries(parsed).forEach(function(g){
+    g.meshes.forEach(function(m){triCount+=Math.floor(m.indices.length/3);});
+  });
+  var shapeNote=geomCount+" geometr"+(geomCount===1?"y":"ies")+", "+
+    customModel.materialNames.length+" material"+(customModel.materialNames.length===1?"":"s")+", "+
+    triCount.toLocaleString()+" triangles, auto-uprighted ("+esc(customModel.orientation)+
+    (parsed.orientation&&parsed.orientation.source?", "+esc(parsed.orientation.source):"")+")";
+  setGlOverlay("hide");
+  if(customModel.textures&&customModel.textures.length){
+    var match=matchTxdTextures(parsed,customModel.textures);
+    customModel.match=match;
+    customModel.missingTextures=match.missing;
+    customModel.textureCount=match.matched.length;
+    if(match.main){
+      customModel.mainTexture=match.main.material;
+      var alreadyTemplate=templateLoaded&&templateFor==="custom:"+customModel.dffName;
+      var accessoryKeys={};
+      match.matched.forEach(function(m){
+        if(m!==match.main)accessoryKeys[String(m.texture.name).trim().toLowerCase()]=1;
+      });
+      var customStatusHtml="<b>Custom template loaded</b> from <b>"+esc(customModel.txdName)+"</b>: painting <b>"+
+          esc(match.main.material)+"</b> ("+match.main.texture.width+"×"+match.main.texture.height+
+          "), the main texture of <b>"+esc(customModel.dffName)+"</b>."+
+          (match.matched.length>1?" Other matched textures stay original in 3D: "+
+            esc(shortNameList(match.matched.filter(function(m){return m!==match.main;}).map(function(m){return m.material;})))+".":"")+
+          (match.missing.length?" <b>Missing from the .txd:</b> "+esc(shortNameList(match.missing))+" — those parts stay in placeholder colours.":"")+
+          (match.renamed?" (Texture name differed from the material name; paired because the model has one material and the .txd one texture.)":"");
+      var txd=applyTxd(customModel.textures,customModel.txdName,!alreadyTemplate,{
+        main:match.main.texture,
+        templateName:customModel.txdName+" · "+match.main.texture.name+" "+match.main.texture.width+"×"+match.main.texture.height,
+        templateFor:"custom:"+customModel.dffName,
+        accessoryKeys:accessoryKeys,
+        statusHtml:customStatusHtml
+      });
+      if(alreadyTemplate){
+        var tst=$("templateStatus");tst.className="status good";tst.innerHTML=customStatusHtml;
+      }
+      setGlModel(parsed,txd.accessories,match.main.material,
+        {forceLive:false,placeholderColors:true,label:customModel.dffName});
+      modelState={status:"ready",model:"custom",source:"uploaded "+customModel.dffName+" + "+customModel.txdName,
+        mainTexture:match.main.material,nativeSize:match.main.texture.width+"×"+match.main.texture.height,
+        accessories:modelState.accessories};
+      setGlStatus("<span class='ok'>Custom model + textures loaded:</span> <b>"+esc(customModel.dffName)+"</b> + <b>"+
+        esc(customModel.txdName)+"</b> — "+shapeNote+". "+match.matched.length+" of "+
+        customModel.materialNames.length+" material textures matched by name; painting <b>"+esc(match.main.material)+"</b> live."+
+        (match.missing.length?" Missing: "+esc(shortNameList(match.missing))+".":"")+
+        " Perspective (Head / Torso / Arms / Legs / Shoes) and Front / Back work on this model.");
+      syncCustomBar();updateCheck();updateZoneSource();
+      return;
+    }
+    /* TXD present but nothing matches: keep the upright placeholder
+       model, name what is expected, do not touch the canvas template
+       claim. */
+    customModel.mainTexture=null;
+    if(templateFor!==("custom:"+customModel.dffName)||templateLoaded)clearTemplateForCustom();
+    setGlModel(parsed,{},null,{forceLive:false,placeholderColors:true,label:customModel.dffName});
+    modelState={status:"ready",model:"custom",source:"uploaded "+customModel.dffName,
+      mainTexture:null,nativeSize:null,accessories:[]};
+    setGlStatus("<span class='bad'>"+esc(customModel.txdName)+" does not match this model.</span> <b>"+
+      esc(customModel.dffName)+"</b> needs: <b>"+esc(shortNameList(customModel.materialNames))+
+      "</b>. The .txd contains: "+esc(shortNameList(customModel.textures.map(function(t){return t.name;})))+
+      ". Upload the matching .txd for the real textures.");
+    var st=$("templateStatus");st.className="status warn";
+    st.innerHTML="<b>That .txd does not match "+esc(customModel.dffName)+".</b> Expected texture names: <b>"+
+      esc(shortNameList(customModel.materialNames))+"</b>. Your canvas was not overwritten with the wrong template.";
+    syncCustomBar();updateCheck();updateZoneSource();
+    return;
+  }
+  /* DFF only. If the current canvas template is genuinely one of this
+     model's materials (e.g. fam1.dff while fam1 is selected), keep it
+     live; otherwise clear the old skin's template claim. */
+  customModel.missingTextures=customModel.materialNames.slice();
+  customModel.textureCount=0;
+  var currentMain=(modelState.mainTexture||"").trim().toLowerCase();
+  var templateMatches=templateLoaded&&templateFor===(skin&&skin.model)&&currentMain&&
+    customModel.materialNames.some(function(n){return n.trim().toLowerCase()===currentMain;});
+  if(templateMatches){
+    customModel.mainTexture=modelState.mainTexture;
+    var keepAccessories={};
+    Object.keys(lastAccessories).forEach(function(k){
+      if(customModel.materialNames.some(function(n){return n.trim().toLowerCase()===k;}))keepAccessories[k]=lastAccessories[k];
+    });
+    setGlModel(parsed,keepAccessories,modelState.mainTexture,
+      {forceLive:false,placeholderColors:true,label:customModel.dffName});
+    modelState={status:"ready",model:"custom",source:"uploaded "+customModel.dffName,
+      mainTexture:customModel.mainTexture,nativeSize:modelState.nativeSize,accessories:modelState.accessories};
+    setGlStatus("<span class='ok'>Custom model loaded:</span> <b>"+esc(customModel.dffName)+"</b> — "+shapeNote+
+      ". Its <b>"+esc(customModel.mainTexture)+"</b> texture is your current canvas, so painting wraps live. "+
+      "Upload the matching .txd if other parts look plain.");
+    var st2=$("templateStatus");st2.className="status good";
+    st2.innerHTML="<b>Custom model uploaded:</b> "+esc(customModel.dffName)+". Your current template ("+
+      esc(templateName)+") matches its <b>"+esc(customModel.mainTexture)+"</b> material, so it stays your canvas.";
+  }else{
+    customModel.mainTexture=null;
+    if(templateLoaded||templateFor!==("custom:"+customModel.dffName))clearTemplateForCustom();
+    setGlModel(parsed,{},null,{forceLive:false,placeholderColors:true,label:customModel.dffName});
+    modelState={status:"ready",model:"custom",source:"uploaded "+customModel.dffName,
+      mainTexture:null,nativeSize:null,accessories:[]};
+    var colourNote=glModel&&glModel.hasVertexColors
+      ?"material + vertex colours":"placeholder colours by part";
+    setGlStatus("<span class='ok'>Custom model loaded, upright:</span> <b>"+esc(customModel.dffName)+"</b> — "+shapeNote+
+      ". Shown in "+colourNote+" because no .txd is loaded yet. <b>Upload the matching .txd</b> for its real textures (expected: "+
+      esc(shortNameList(customModel.materialNames))+"). Perspective and Front / Back work now.");
+    var st3=$("templateStatus");st3.className="status warn";
+    st3.innerHTML="<b>Custom model uploaded:</b> "+esc(customModel.dffName)+
+      ". The old skin template no longer applies, so the canvas is a blank guide (your paint is kept). "+
+      "<b>Upload the matching .txd</b> — expected texture names: <b>"+esc(shortNameList(customModel.materialNames))+
+      "</b> — and its main texture becomes your exact canvas.";
+  }
+  syncCustomBar();updateCheck();updateZoneSource();
+}
+function refreshCustomModel(){
+  if(customModel&&customModel.parsed)renderCustomModel();
+}
 function loadUploadedDff(file){
-  if(!file)return;
-  if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .dff.";return;}
-  readFileBuf(file).then(function(buf){
-    var parsed=parseDFF(buf);
+  if(!file)return Promise.resolve();
+  if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .dff.";return Promise.resolve();}
+  loadToken++; /* an online skin load still in flight must not overwrite this */
+  return readFileBuf(file).then(function(buf){
+    var parsed=parseDFF(buf); /* auto axes for custom files */
+    var pendingTxd=customModel&&customModel.textures?customModel:null;
     uploadedDff={parsed:parsed,name:file.name};
-    var accessories=lastAccessories,mainName=modelState.mainTexture||skin.model;
-    if(uploadedTxd){
-      var txd=applyTxd(uploadedTxd.textures,file.name.replace(/\.dff$/i,".txd"),false);
-      accessories=txd.accessories;mainName=txd.main.name;
+    customModel={
+      dffName:file.name,parsed:parsed,
+      txdName:pendingTxd?pendingTxd.txdName:(uploadedTxd?uploadedTxd.name:null),
+      textures:pendingTxd?pendingTxd.textures:(uploadedTxd?uploadedTxd.textures:null),
+      mainTexture:null,missingTextures:[],materialNames:[],textureCount:0,orientation:""
+    };
+    /* A TXD uploaded earlier for the selected skin only pairs with this
+       DFF if it actually matches its materials; renderCustomModel
+       reports the mismatch instead of forcing it. But if it was the
+       skin's own TXD and does not match, drop the pairing claim. */
+    if(customModel.textures&&!pendingTxd){
+      var m=matchTxdTextures(parsed,customModel.textures);
+      if(!m.main){customModel.textures=null;customModel.txdName=null;uploadedTxd=null;}
     }
-    setGlModel(parsed,accessories,mainName);
-    modelState={status:"ready",model:skin.model,source:"uploaded "+file.name,mainTexture:mainName,nativeSize:modelState.nativeSize,accessories:modelState.accessories};
-    setGlOverlay("hide");
-    setGlStatus("<span class='ok'>Exact model loaded from your file:</span> <b>"+esc(file.name)+"</b> for skin ID "+skin.id+"."+(templateLoaded&&templateFor===skin.model?"":" Now upload its .txd so the template matches this model."));
-    if(!(templateLoaded&&templateFor===skin.model)){
-      var st=$("templateStatus");st.className="status warn";
-      st.innerHTML="<b>Model uploaded.</b> Now upload the matching <b>.txd</b> so your painting canvas is this model's exact texture.";
-    }
-    updateCheck();
+    renderCustomModel();
     document.getElementById("edit").scrollIntoView({behavior:"smooth"});
   }).catch(function(e){
-    setGlOverlay("error","That .dff could not be read",e.message+". Make sure it is a GTA SA ped .dff file, then try again.",false,true);
+    setGlOverlay("error","That .dff could not be read",e.message+". Make sure it is a GTA SA .dff file, then try again.",false,true);
     setGlStatus("<span class='bad'>Upload failed:</span> "+esc(e.message));
   });
 }
 function loadUploadedTxd(file){
-  if(!file)return;
-  if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .txd.";return;}
-  readFileBuf(file).then(function(buf){
+  if(!file)return Promise.resolve();
+  if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .txd.";return Promise.resolve();}
+  return readFileBuf(file).then(function(buf){
     var textures=parseTXD(buf);
     uploadedTxd={textures:textures,name:file.name};
-    var txd=applyTxd(textures,"uploaded "+file.name,true);
-    if(glParsedDff){
-      setGlModel(glParsedDff,txd.accessories,txd.main.name);
-      modelState.status="ready";modelState.model=skin.model;modelState.source="uploaded "+file.name;
-      setGlOverlay("hide");
-      setGlStatus("<span class='ok'>Exact model + your texture:</span> <b>"+esc(txd.main.name)+"</b> ("+txd.main.width+"×"+txd.main.height+") is now your canvas and wraps live on the model.");
-    }else{
-      setGlStatus("<span class='bad'>Template loaded, model still missing:</span> upload "+esc(skin.model)+".dff to see the exact shape.");
+    if(customModel&&customModel.dffName){
+      loadToken++;
+      customModel.txdName=file.name;customModel.textures=textures;
+      renderCustomModel();
+      document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+      return;
     }
-    updateCheck();
-    document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+    /* No custom DFF: pair with the current skin's model only if the
+       textures really match its materials. */
+    var match=glParsedDff?matchTxdTextures(glParsedDff,textures):null;
+    if(match&&match.main){
+      loadToken++;
+      var accessoryKeys={};
+      match.matched.forEach(function(m){
+        if(m!==match.main)accessoryKeys[String(m.texture.name).trim().toLowerCase()]=1;
+      });
+      var txd=applyTxd(textures,file.name,true,{
+        main:match.main.texture,
+        templateName:file.name+" · "+match.main.texture.name+" "+match.main.texture.width+"×"+match.main.texture.height,
+        templateFor:skin.model,accessoryKeys:accessoryKeys
+      });
+      setGlModel(glParsedDff,txd.accessories,match.main.material,
+        {forceLive:false,placeholderColors:true,label:file.name});
+      modelState.status="ready";modelState.model=skin.model;
+      modelState.source="uploaded "+file.name;modelState.mainTexture=match.main.material;
+      setGlOverlay("hide");
+      setGlStatus("<span class='ok'>Your texture on the exact model:</span> <b>"+esc(file.name)+"</b> — <b>"+
+        esc(match.main.material)+"</b> ("+match.main.texture.width+"×"+match.main.texture.height+
+        ") is now your canvas and wraps live on "+esc(skin.model)+".dff."+
+        (match.missing.length?" Missing: "+esc(shortNameList(match.missing))+".":""));
+      clearCustomState();
+      uploadedTxd={textures:textures,name:file.name}; /* keep for a later .dff pairing */
+      updateCheck();
+      document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+      return;
+    }
+    if(!glParsedDff&&textures.some(function(t){return t.name.trim().toLowerCase()===skin.model;})){
+      var txd2=applyTxd(textures,file.name,true,{
+        templateName:file.name+" · "+skin.model,templateFor:skin.model
+      });
+      setGlStatus("<span class='bad'>Template loaded, model still missing:</span> upload "+esc(skin.model)+".dff to see the exact shape.");
+      updateCheck();
+      return;
+    }
+    /* Does not match the selected skin: hold it as a pending custom
+       TXD instead of overwriting the template with the wrong texture. */
+    customModel={dffName:null,parsed:null,txdName:file.name,textures:textures,
+      mainTexture:null,missingTextures:[],materialNames:[],textureCount:0,orientation:""};
+    var expected=glParsedDff?customMaterialNames(glParsedDff):[];
+    setGlStatus("<span class='bad'>"+esc(file.name)+" does not match "+esc(skin.model)+".dff.</span> "+
+      (expected.length?"That model needs: <b>"+esc(shortNameList(expected))+"</b>. ":"")+
+      "Upload the matching <b>.dff</b> and this .txd will pair with it by material name. Your current template was not overwritten.");
+    var st=$("templateStatus");st.className="status warn";
+    st.innerHTML="<b>"+esc(file.name)+" held for its model.</b> It contains: "+
+      esc(shortNameList(textures.map(function(t){return t.name;})))+
+      ". Upload the matching <b>.dff</b> to pair them.";
+    syncCustomBar();updateCheck();
+    document.getElementById("template").scrollIntoView({behavior:"smooth"});
   }).catch(function(e){
     var st=$("templateStatus");st.className="status warn";
     st.innerHTML="<b>That .txd could not be read:</b> "+esc(e.message)+". Make sure it is a GTA SA .txd file.";
   });
 }
+$("customBackBtn").addEventListener("click",exitCustomModel);
+$("customPreviewBackBtn").addEventListener("click",exitCustomModel);
 
 
 /* ---------- Creator: outfit presets, instant designer, body-part paint ----------
@@ -3631,7 +4431,9 @@ function invalidateZones(){zoneCache={key:null,tris:null,bounds:null};updateZone
   if(typeof refreshImgGhost==="function")refreshImgGhost();}
 function updateZoneSource(){
   var el=$("zoneSource");
-  var txt=!skin?"— pick a skin first":glParsedDff
+  var txt=!skin?"— pick a skin first"
+    :(customModel&&customModel.dffName)?"— exact zones from your custom "+customModel.dffName
+    :glParsedDff
     ?(skin.model==="cj"?"— exact zones from CJ's clothing parts":"— exact zones from "+skin.model+".dff")
     :"— approximate (no 3D file for this skin; uses your pins / bands)";
   if(el)el.textContent=txt;
@@ -3650,21 +4452,28 @@ function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt
 /* exact-geometry triangles of the live (editable) texture only */
 function liveTriangles(){
   if(!glParsedDff||!skin)return null;
-  var key=skin.model+"|"+(modelState.mainTexture||"");
+  var key=(customModel&&customModel.dffName?"custom:"+customModel.dffName:skin.model)+"|"+(modelState.mainTexture||"");
   if(zoneCache.key===key&&zoneCache.tris)return zoneCache;
-  var mainLower=(modelState.mainTexture||"").toLowerCase(),anyLive=false,largest=null,perGeom=[];
-  glParsedDff.geometries.forEach(function(g){
+  var mainLower=(modelState.mainTexture||"").trim().toLowerCase(),anyLive=false,largest=null,perGeom=[];
+  dffDisplayGeometries(glParsedDff).forEach(function(g){
     var entries=g.meshes.map(function(mesh){
       var mat=g.materials[mesh.materialIndex]||{};
-      var e={mesh:mesh,texName:(mat.textureName||"").toLowerCase(),live:false};
+      var e={mesh:mesh,texName:(mat.textureName||"").trim().toLowerCase(),live:false};
       if(e.texName&&e.texName===mainLower){e.live=true;anyLive=true;}
       if(!largest||mesh.indices.length>largest.mesh.indices.length)largest=e;
       return e;
     });
     perGeom.push({g:g,entries:entries});
   });
-  if(!anyLive&&largest)largest.live=true;
+  if(!anyLive&&largest&&!(customModel&&customModel.dffName))largest.live=true;
+  if(!anyLive&&customModel&&customModel.dffName)return null;
   var tris=[],min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+  perGeom.forEach(function(pg){
+    var gg=pg.g;
+    for(var vv=0;vv<gg.vertexCount;vv++)for(var aa=0;aa<3;aa++){
+      var val=gg.positions[vv*3+aa];if(val<min[aa])min[aa]=val;if(val>max[aa])max[aa]=val;
+    }
+  });
   perGeom.forEach(function(pg){
     pg.entries.forEach(function(e){
       if(!e.live)return;
@@ -3676,7 +4485,6 @@ function liveTriangles(){
           tri.p.push([g.positions[vi*3],g.positions[vi*3+1],g.positions[vi*3+2]]);
           tri.n.push([g.normals[vi*3],g.normals[vi*3+1],g.normals[vi*3+2]]);
           tri.uv.push([g.uvs[vi*2],g.uvs[vi*2+1]]);
-          for(var a=0;a<3;a++){var v=tri.p[k][a];if(v<min[a])min[a]=v;if(v>max[a])max[a]=v;}
         }
         tri.part=pg.g.cjPart||null; /* CJ: which clothing part this triangle is */
         tris.push(tri);
