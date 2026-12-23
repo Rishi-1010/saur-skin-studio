@@ -546,6 +546,7 @@ footer a{font-weight:600}
           <input type="range" id="objRotate" min="-180" max="180" value="0">
           <label class="f" for="objOpacity">Visibility <output id="objOpacityOut"></output></label>
           <input type="range" id="objOpacity" min="10" max="100" value="100">
+          <label class="toggle"><input type="checkbox" id="objFlipX"> Mirror horizontally (on for back text — reads correctly from behind)</label>
           <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> Make white background transparent (logos)</label>
           <div class="row">
             <button class="btn" id="objDup" type="button">Duplicate</button>
@@ -861,7 +862,13 @@ function objBBox(o){
 function renderObjects(){
   octx.clearRect(0,0,W,H);
   objects.forEach(function(o){
-    octx.save();octx.translate(o.x,o.y);octx.rotate((o.rotation||0)*Math.PI/180);octx.globalAlpha=(o.opacity==null?100:o.opacity)/100;
+    octx.save();octx.translate(o.x,o.y);octx.rotate((o.rotation||0)*Math.PI/180);
+    /* Back-zone text: the torso-back UVs mirror left/right when viewed from
+       behind, so paint it flipped on the flat texture — it then reads
+       left-to-right on the 3D model's back (and in-game). Front text is
+       never flipped. */
+    if(o.flipX)octx.scale(-1,1);
+    octx.globalAlpha=(o.opacity==null?100:o.opacity)/100;
     if(o.type==="text"){
       octx.font="700 "+o.size+"px "+o.font;octx.textAlign="center";octx.textBaseline="middle";octx.lineJoin="round";
       if(o.outlineW>0){octx.strokeStyle=o.outline;octx.lineWidth=o.outlineW;octx.strokeText(o.text,0,0);}
@@ -1065,6 +1072,7 @@ function syncObjControls(){
   $("objOpacity").value=o.opacity==null?100:o.opacity;$("objOpacityOut").textContent=(o.opacity==null?100:o.opacity)+"%";
   $("whiteToggleWrap").style.display=o.type==="image"?"flex":"none";
   $("objWhite").checked=!!o.whiteTransparent;
+  $("objFlipX").checked=!!o.flipX;
 }
 function bindObj(id,fn){
   var el=$(id),pending=null;
@@ -1081,6 +1089,9 @@ bindObj("objOutline",function(o,el){o.outline=el.value;});
 bindObj("objOutlineW",function(o,el){o.outlineW=+el.value;});
 bindObj("objRotate",function(o,el){o.rotation=+el.value;});
 bindObj("objOpacity",function(o,el){o.opacity=+el.value;});
+$("objFlipX").addEventListener("change",function(e){
+  var o=selectedObj();if(!o)return;pushHistory();o.flipX=e.target.checked;renderAll();
+});
 $("objWhite").addEventListener("change",function(e){
   var o=selectedObj();if(!o||o.type!=="image")return;pushHistory();o.whiteTransparent=e.target.checked;
   applyWhiteTransparency(o);renderAll();
@@ -1111,7 +1122,7 @@ function startPlacing(kind,label){
   ensureStageVisible();
 }
 function setToolKeepPlacing(){document.querySelectorAll(".tool").forEach(function(x){x.classList.remove("on");});}
-$("addGangText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.11),text:"YOUR GANG"},"Tap the middle of the torso-BACK area on your template — your gang name will be placed there. Then type your real gang name in the Text box on the right.");};
+$("addGangText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.11),text:"YOUR GANG",flipX:true},"Tap the middle of the torso-BACK area on your template — your gang name will be placed there. It looks mirrored on the flat texture on purpose: that is what makes it read correctly on the model's back. Then type your real gang name in the Text box on the right.");};
 $("addChestText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.045),text:"CREW"},"Tap the chest area on your template to place small text there.");};
 $("addStripes").onclick=function(){startPlacing({type:"stripes"},"Tap where the stripes should cross (for example across the chest or back). They use your current colour.");};
 var PIN_LABELS=["Face","Torso front","Torso back","Arm","Legs","Shoes"];
@@ -1139,7 +1150,7 @@ function placeAt(p){
     pins.push({label:placing.label,x:p.x,y:p.y});
     selectedPin=placing.label;$("pinsToggle").checked=true;
   }else if(placing.type==="text"){
-    var o={id:uid++,type:"text",x:p.x,y:p.y,text:placing.text,size:placing.size,color:"#ffffff",outline:"#000000",outlineW:Math.max(3,Math.round(placing.size/14)),font:"'Arial Black',Arial,sans-serif",rotation:0,opacity:100};
+    var o={id:uid++,type:"text",x:p.x,y:p.y,text:placing.text,size:placing.size,color:"#ffffff",outline:"#000000",outlineW:Math.max(3,Math.round(placing.size/14)),font:"'Arial Black',Arial,sans-serif",rotation:0,opacity:100,flipX:!!placing.flipX};
     objects.push(o);selectedId=o.id;
     setTimeout(function(){try{$("objText").focus({preventScroll:true});}catch(e){}$("objText").select();},60);
   }else if(placing.type==="stripes"){
@@ -2261,14 +2272,14 @@ function patternColor(style,zone,t,nx){
       return c1;
     case "spider": /* c1 suit, c2 web/emblem, c3 accent */
       if(zone==="torsoFront"){
-        var ex=nx/0.19,ey=(t-0.715)/0.058;
+        var ex=nx/0.114,ey=(t-0.715)/0.035;
         if(ex*ex+ey*ey<1)return c2;                   /* emblem body */
-        var leg=Math.abs((t-0.715)-anx*0.55)<0.016&&anx>0.10&&anx<0.62&&t>0.60;
-        var leg2=Math.abs((t-0.715)+anx*0.45)<0.016&&anx>0.10&&anx<0.62&&t<0.83;
+        var leg=Math.abs((t-0.715)-anx*0.55)<0.010&&anx>0.06&&anx<0.37&&t>0.646;
+        var leg2=Math.abs((t-0.715)+anx*0.45)<0.010&&anx>0.06&&anx<0.37&&t<0.784;
         if(leg||leg2)return c2;                       /* emblem legs */
       }
       if(zone==="torsoBack"){
-        var bx=nx/0.24,by=(t-0.72)/0.075;
+        var bx=nx/0.144,by=(t-0.72)/0.045;
         if(bx*bx+by*by<1)return c3;
       }
       var uu=(nx+1)*7,vv=t*16;
@@ -2545,7 +2556,7 @@ function addPresetText(text){
   var o={id:uid++,type:"text",x:at.x,y:at.y,text:text.value,size:Math.max(20,size),
     color:text.color||"#ffffff",outline:text.outline||"#000000",
     outlineW:Math.max(3,Math.round(size/13)),font:"'Arial Black',Arial,sans-serif",
-    rotation:0,opacity:100,presetText:true};
+    rotation:0,opacity:100,presetText:true,flipX:zone==="torsoBack"};
   objects.push(o);selectedId=o.id;
 }
 
