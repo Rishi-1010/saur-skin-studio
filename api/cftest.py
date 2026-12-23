@@ -12,6 +12,7 @@ class handler(BaseHTTPRequestHandler):
     body+=(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"'+(f'; filename="{filename}"' if filename else '')+'\r\n'+(f'Content-Type: {ctype}\r\n' if ctype else '')+'\r\n').encode()
     body+=val if isinstance(val,bytes) else val.encode(); body+=b'\r\n'
    field('prompt',data['prompt']); field('input_image_0',img,'image/png','template.png')
+   if data.get('image2'): field('input_image_1',base64.b64decode(data['image2'].split(',')[-1]),'image/png','reference.png')
    field('width','512'); field('height','512')
    body+=f'--{boundary}--\r\n'.encode()
    url=f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/black-forest-labs/flux-2-klein-4b"
