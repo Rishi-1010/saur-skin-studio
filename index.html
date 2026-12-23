@@ -242,10 +242,13 @@ input[type=text],select{width:100%;min-height:44px;border-radius:10px;border:1px
 .check .ic{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(142,230,58,.18);color:var(--accent)}
 .check li.warn .ic{background:rgba(251,191,36,.18);color:var(--warn)}
 .check b{color:var(--text)}
-.modal-back{position:fixed;inset:0;background:rgba(4,6,10,.78);display:none;place-items:center;padding:16px;z-index:60}
+.modal-back{position:fixed;inset:0;background:rgba(4,6,10,.78);display:none;place-items:center;padding:16px;z-index:120}
 .modal-back.show{display:grid}
 .modal{max-width:560px;width:100%;max-height:90svh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px}
 .modal h3{font-family:"Barlow Condensed",sans-serif;font-size:28px;margin:0 0 6px;text-transform:uppercase}
+.modal .design-choices{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.modal .design-choices .btn{width:100%;min-height:50px;padding:11px 14px;font-size:15.5px;line-height:1.3;flex-direction:column;gap:2px}
+.modal .design-choices .btn small{display:block;font-weight:600;font-size:13px;opacity:.82;margin-top:2px}
 footer{margin-top:30px;color:var(--muted);line-height:1.55;font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 footer a{font-weight:600}
 @media (max-width:1240px){
@@ -982,6 +985,18 @@ body.flat-open .editor{position:static}
   </footer>
 </div>
 
+<div class="modal-back" id="designModal" role="alertdialog" aria-modal="true" aria-labelledby="designModalTitle" aria-describedby="designModalText">
+  <div class="modal">
+    <h3 id="designModalTitle">Start fresh or keep your design?</h3>
+    <p class="small" id="designModalText" style="font-size:15px"></p>
+    <div class="design-choices">
+      <button class="btn primary" id="designFreshBtn" type="button">Start fresh (recommended)<small>Clears paint, text, images, pins and history — clean new template</small></button>
+      <button class="btn" id="designKeepBtn" type="button">Keep design layers where possible<small>Carries your paint, text, images and pins onto the new template — they may not line up</small></button>
+      <button class="btn danger" id="designCancelBtn" type="button">Cancel change<small>Stay on your current skin and design</small></button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-back" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
   <div class="modal">
     <h3 id="exportTitle">Final check</h3>
@@ -1069,6 +1084,8 @@ body.flat-open .editor{position:static}
     if(typing)return;
     var modal=document.getElementById("exportModal");
     if(modal&&modal.classList.contains("show"))return;
+    var designModal=document.getElementById("designModal");
+    if(designModal&&designModal.classList.contains("show"))return;
     var key=(e.key||"").toLowerCase();
     if((e.ctrlKey||e.metaKey)&&key==="z"){
       e.preventDefault();
@@ -1204,7 +1221,135 @@ function renderSkins(){
     grid.appendChild(b);
   });
 }
+/* ---------- Design contamination guard (QA bug 1) ----------
+   Changing skin / template / custom model must never silently carry the
+   old design onto the new template (exporting a hybrid is the worst
+   outcome here). If the design is modified, the user chooses explicitly:
+   start fresh (paint/text/images/pins/history cleared), keep the layers
+   where possible, or cancel the change. Unmodified designs switch with
+   no prompt. A .dff+.txd pair asks once for the whole batch. */
+var designModalResolve=null,designModalReturnFocus=null;
+var designBatchChoice=null,designBatchDepth=0,pendingFreshTransition=false;
+function paintHasContent(){
+  try{
+    var d=pctx.getImageData(0,0,W,H).data;
+    for(var i=3;i<d.length;i+=4)if(d[i]>0)return true;
+    return false;
+  }catch(e){return true;}
+}
+function designModifiedParts(){
+  var parts=[];
+  if(paintHasContent())parts.push("paint");
+  if(objects.length)parts.push(objects.length+" text/image layer"+(objects.length===1?"":"s"));
+  if(typeof imgLayers!=="undefined"&&imgLayers.length)parts.push(imgLayers.length+" applied body-part image"+(imgLayers.length===1?"":"s"));
+  if(pins.length)parts.push(pins.length+" pin"+(pins.length===1?"":"s"));
+  if(adj.hue||adj.sat!==100||adj.bright!==100||adj.tintStrength>0)parts.push("recolour");
+  if(typeof activePreset!=="undefined"&&activePreset&&parts.indexOf("paint")<0)parts.push("outfit preset");
+  return parts;
+}
+function clearDesignForFreshStart(targetLabel){
+  pctx.clearRect(0,0,W,H);
+  objects=[];pins=[];selectedId=null;selectedPin=null;hoverPin=null;placing=null;
+  lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
+  adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
+  if(typeof activePreset!=="undefined")activePreset=null;
+  if(typeof renderPresets==="function")renderPresets();
+  if(typeof imgLayers!=="undefined")imgLayers=[];
+  if(typeof imgState!=="undefined"&&imgState){
+    imgState=null;
+    var th=$("imgThumb");if(th){th.hidden=true;th.removeAttribute("src");}
+    if($("imgDropText"))$("imgDropText").hidden=false;
+    if($("imgMeta"))$("imgMeta").hidden=true;
+    if($("imgFileLabel"))$("imgFileLabel").textContent="Upload image";
+    if($("imgRemove"))$("imgRemove").hidden=true;
+  }
+  if(typeof imgGhostCanvas!=="undefined")imgGhostCanvas=null;
+  if(typeof renderImgLayers==="function")renderImgLayers();
+  if(typeof updateImgApplyBtn==="function")updateImgApplyBtn();
+  undoStack=[];redoStack=[];
+  historyCurrentLabel="Start — "+targetLabel;historyCurrentTime=Date.now();
+  pendingFreshTransition=true;
+  redrawBase();renderAll();updateUndo();updateCheck();
+  creatorStatus("<b>Started fresh</b> on "+esc(targetLabel)+" — paint, text, images, pins and history cleared. The new template is clean.",true);
+}
+/* Resolves "none" (nothing to protect), "fresh", "keep" or "cancel".
+   Fresh clears the design here, before the new template arrives, so no
+   frame ever shows the old design on the new skin. */
+function confirmDesignTransition(targetLabel,freshLabel){
+  if(designBatchChoice)return Promise.resolve(designBatchChoice);
+  var parts=designModifiedParts();
+  if(!parts.length)return Promise.resolve("none");
+  if(designModalResolve)return new Promise(function(resolve){
+    var prev=designModalResolve;
+    designModalResolve=function(choice){prev(choice);resolve(choice);};
+  });
+  var current=(typeof customModel!=="undefined"&&customModel&&customModel.dffName)
+    ?"custom model "+customModel.dffName
+    :(skin?"ID "+skin.id+" — "+skin.name:"the current canvas");
+  $("designModalText").innerHTML="You have a design on <b>"+esc(current)+"</b> ("+esc(parts.join(", "))+
+    "). Switching to <b>"+esc(targetLabel)+"</b> would put that design on a different template, where it may not line up — and exporting it would give the wrong skin.";
+  $("designFreshBtn").firstChild.textContent="Start fresh on "+(freshLabel||targetLabel)+" (recommended)";
+  designModalReturnFocus=document.activeElement;
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+  var panel=document.querySelector(".preview-col .panel");
+  if(panel)panel.classList.remove("fs-expanded");
+  document.body.classList.remove("gl-expanded");
+  $("designModal").classList.add("show");
+  $("designFreshBtn").focus();
+  return new Promise(function(resolve){designModalResolve=resolve;});
+}
+function settleDesignModal(choice,targetLabel){
+  var modal=$("designModal");
+  if(!modal.classList.contains("show"))return;
+  modal.classList.remove("show");
+  if(choice==="fresh")clearDesignForFreshStart(targetLabel||"the new template");
+  if(choice==="keep")pendingFreshTransition=false;
+  var resolve=designModalResolve;designModalResolve=null;
+  if(designModalReturnFocus&&designModalReturnFocus.focus)designModalReturnFocus.focus();
+  designModalReturnFocus=null;
+  if(resolve)resolve(choice);
+}
+var designModalTarget="the new template";
+$("designFreshBtn").onclick=function(){settleDesignModal("fresh",designModalTarget);};
+$("designKeepBtn").onclick=function(){settleDesignModal("keep",designModalTarget);};
+$("designCancelBtn").onclick=function(){settleDesignModal("cancel",designModalTarget);};
+$("designModal").addEventListener("click",function(e){if(e.target===this)settleDesignModal("cancel",designModalTarget);});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("designModal").classList.contains("show"))settleDesignModal("cancel",designModalTarget);
+});
+/* Gate wrapper: sets the modal's target, remembers the choice for a
+   multi-file batch, and only runs apply() on fresh/keep/none. */
+/* Template-load history: after a fresh start the old design must not
+   come back through Undo, so the load adds no history step and the
+   stacks stay cleared. consume=true when the new template has landed. */
+function templateLoadHistory(label,consume){
+  if(pendingFreshTransition){
+    undoStack=[];redoStack=[];
+    if(consume)pendingFreshTransition=false;
+    updateUndo();
+    return;
+  }
+  if(baseSrcData||templateLoaded)pushHistory(null,label);
+}
+function gateDesignTransition(targetLabel,freshLabel,apply){
+  designModalTarget=targetLabel;
+  return confirmDesignTransition(targetLabel,freshLabel).then(function(choice){
+    if(designBatchDepth>0&&designBatchChoice===null&&choice!=="none")designBatchChoice=choice;
+    if(choice==="cancel")return "cancel";
+    return apply(choice);
+  });
+}
 function selectSkin(s,opts){
+  var changed=!skin||skin.id!==s.id;
+  if(changed&&opts&&opts.user){
+    var target="ID "+s.id+" — "+s.name;
+    return gateDesignTransition(target,"the new skin",function(){
+      applySelectSkin(s,opts);
+    });
+  }
+  applySelectSkin(s,opts);
+}
+function applySelectSkin(s,opts){
   var changed=!skin||skin.id!==s.id;
   skin=s;
   if(changed){lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;}
@@ -1304,26 +1449,33 @@ function redrawBase(){
   bctx.restore();
 }
 function loadTemplateFile(file){
-  if(!file)return;
-  var reader=new FileReader();
-  reader.onload=function(){
-    var img=new Image();
-    img.onload=function(){
-      pushHistory(null,"Loaded template");
-      baseSrc=img;baseSrcData=reader.result;templateLoaded=true;templateName=file.name;templateFor=skin?skin.model:null;
-      var scale=Math.min(1024/img.naturalWidth,1024/img.naturalHeight);
-      var w=Math.max(64,Math.round(img.naturalWidth*scale)),h=Math.max(64,Math.round(img.naturalHeight*scale));
-      /* keep exact aspect, max side 1024 */
-      if(img.naturalWidth>=img.naturalHeight){w=1024;h=Math.round(1024*img.naturalHeight/img.naturalWidth);}
-      else{h=1024;w=Math.round(1024*img.naturalWidth/img.naturalHeight);}
-      setCanvasSize(w,h,true);
-      var st=$("templateStatus");st.className="status good";
-      st.innerHTML="<b>Template loaded:</b> "+esc(file.name)+" ("+img.naturalWidth+"×"+img.naturalHeight+") → editing at "+W+"×"+H+". This is your skin's real layout — paint directly on it.";
-      document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+  if(!file)return Promise.resolve();
+  return new Promise(function(resolve){
+    var reader=new FileReader();
+    reader.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        gateDesignTransition("template "+file.name,"the new template",function(choice){
+          if(choice!=="fresh")pushHistory(null,"Loaded template");
+          else pendingFreshTransition=false;
+          baseSrc=img;baseSrcData=reader.result;templateLoaded=true;templateName=file.name;templateFor=skin?skin.model:null;
+          var w,h;
+          /* keep exact aspect, max side 1024 */
+          if(img.naturalWidth>=img.naturalHeight){w=1024;h=Math.round(1024*img.naturalHeight/img.naturalWidth);}
+          else{h=1024;w=Math.round(1024*img.naturalWidth/img.naturalHeight);}
+          setCanvasSize(Math.max(64,w),Math.max(64,h),true);
+          var st=$("templateStatus");st.className="status good";
+          st.innerHTML="<b>Template loaded:</b> "+esc(file.name)+" ("+img.naturalWidth+"×"+img.naturalHeight+") → editing at "+W+"×"+H+". This is your skin's real layout — paint directly on it."+
+            (choice==="keep"?" Your previous design layers were kept on it, as you chose.":"");
+          document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+        }).then(resolve,resolve);
+      };
+      img.onerror=function(){resolve();};
+      img.src=reader.result;
     };
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
+    reader.onerror=function(){resolve();};
+    reader.readAsDataURL(file);
+  });
 }
 $("templateFile").addEventListener("change",function(e){loadTemplateFile(e.target.files[0]);e.target.value="";});
 var dz=$("dropZone");
@@ -1334,19 +1486,22 @@ function handleDroppedFile(file){
   var n=file.name.toLowerCase();
   if(n.endsWith(".dff"))return loadUploadedDff(file);
   if(n.endsWith(".txd"))return loadUploadedTxd(file);
-  loadTemplateFile(file);return Promise.resolve();
+  return loadTemplateFile(file);
 }
 /* A .dff + .txd pair dropped/picked together loads model first, then its
-   textures, so matching by material name works in one go. */
+   textures, so matching by material name works in one go. The design
+   guard asks once for the whole batch, not once per file. */
 function handleDroppedFiles(files){
   var list=Array.prototype.slice.call(files||[]);
   list.sort(function(a,b){
     var rank=function(f){var n=f.name.toLowerCase();return n.endsWith(".dff")?0:n.endsWith(".txd")?1:2;};
     return rank(a)-rank(b);
   });
+  designBatchDepth++;designBatchChoice=null;
+  var done=function(){designBatchDepth--;if(designBatchDepth<=0){designBatchDepth=0;designBatchChoice=null;}};
   return list.reduce(function(chain,file){
     return chain.then(function(){return handleDroppedFile(file);});
-  },Promise.resolve());
+  },Promise.resolve()).then(done,done);
 }
 dz.addEventListener("drop",function(e){handleDroppedFiles(e.dataTransfer.files);});
 $("stageWrap").addEventListener("dragover",function(e){e.preventDefault();});
@@ -1357,10 +1512,15 @@ $("dffFile").addEventListener("change",function(e){handleDroppedFiles(e.target.f
 $("txdFile").addEventListener("change",function(e){handleDroppedFiles(e.target.files);e.target.value="";});
 $("pairFile").addEventListener("change",function(e){handleDroppedFiles(e.target.files);e.target.value="";});
 $("blankBtn").onclick=function(){
-  pushHistory(null,"Blank guide");baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
-  setCanvasSize(1024,1024,true);
-  var st=$("templateStatus");st.className="status warn";
-  st.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ.";
+  gateDesignTransition("the blank guide","the blank guide",function(choice){
+    if(choice!=="fresh")pushHistory(null,"Blank guide");
+    else pendingFreshTransition=false;
+    baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
+    setCanvasSize(1024,1024,true);
+    var st=$("templateStatus");st.className="status warn";
+    st.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ."+
+      (choice==="keep"?" Your previous design layers were kept on it, as you chose.":"");
+  });
 };
 
 /* ---------- Tools & colours ---------- */
@@ -3772,7 +3932,12 @@ function glFrame(now){
   $("glReset").onclick=function(){resetGlView(false);};
   $("glRetry").onclick=function(){
     if(customModel&&customModel.dffName){refreshCustomModel();return;}
-    if(skin)loadExactForSkin({template:templateFor!==skin.model});
+    if(!skin)return;
+    if(templateFor!==skin.model){
+      gateDesignTransition("ID "+skin.id+" — "+skin.name+" template","the skin template",function(){
+        loadExactForSkin({template:true});
+      });
+    }else loadExactForSkin({template:false});
   };
   /* Full screen preview: native requestFullscreen on the whole preview
      panel, so canvas + Front/Back/Left/Right + zoom + auto-rotate all stay
@@ -3876,7 +4041,7 @@ function applyTxd(textures,sourceLabel,applyTemplate,opts){
   modelState.nativeSize=main.width+"×"+main.height;
   modelState.accessories=accNames;
   if(applyTemplate){
-    if(baseSrcData)pushHistory(null,"Loaded skin template");
+    templateLoadHistory("Loaded skin template",true);
     var mainCanvas=textureToCanvas(main);
     baseSrc=mainCanvas;baseSrcData=mainCanvas.toDataURL("image/png");
     templateLoaded=true;templateFor=opts.templateFor||skin.model;
@@ -4047,7 +4212,7 @@ function applyCj(entry,opts,sourceLabel){
   var missing=(entry.missingOptional||[]).concat(entry.texMissing||[]);
   var missingNote=missing.length?" <b>Note:</b> "+esc(missing.join(", "))+" failed to load — CJ is shown without it; tap Retry in the preview to try again.":"";
   if(opts.template){
-    if(baseSrcData)pushHistory(null,"Loaded skin template");
+    templateLoadHistory("Loaded skin template",true);
     baseSrc=entry.atlas;baseSrcData=entry.atlas.toDataURL("image/png");
     templateLoaded=true;templateFor="cj";
     templateName="CJ composite · head + vest + hands + jeans + sneakers 1024×1024";
@@ -4276,12 +4441,15 @@ function syncCustomBar(){
   if(pbar)pbar.hidden=false;
 }
 function exitCustomModel(){
-  clearCustomState();
-  if(skin)loadExactForSkin({template:true});
-  updateCheck();
+  var target=skin?("ID "+skin.id+" — "+skin.name):"the skin model";
+  return gateDesignTransition(target,"the skin model",function(){
+    clearCustomState();
+    if(skin)loadExactForSkin({template:true});
+    updateCheck();
+  });
 }
 function clearTemplateForCustom(){
-  if(templateLoaded||baseSrcData)pushHistory(null,"Custom model — template cleared");
+  templateLoadHistory("Custom model — template cleared",false);
   baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";
   templateFor=customModel&&customModel.dffName?"custom:"+customModel.dffName:null;
   adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
@@ -4411,27 +4579,29 @@ function refreshCustomModel(){
 function loadUploadedDff(file){
   if(!file)return Promise.resolve();
   if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .dff.";return Promise.resolve();}
-  loadToken++; /* an online skin load still in flight must not overwrite this */
   return readFileBuf(file).then(function(buf){
-    var parsed=parseDFF(buf); /* auto axes for custom files */
-    var pendingTxd=customModel&&customModel.textures?customModel:null;
-    uploadedDff={parsed:parsed,name:file.name};
-    customModel={
-      dffName:file.name,parsed:parsed,
-      txdName:pendingTxd?pendingTxd.txdName:(uploadedTxd?uploadedTxd.name:null),
-      textures:pendingTxd?pendingTxd.textures:(uploadedTxd?uploadedTxd.textures:null),
-      mainTexture:null,missingTextures:[],materialNames:[],textureCount:0,orientation:""
-    };
-    /* A TXD uploaded earlier for the selected skin only pairs with this
-       DFF if it actually matches its materials; renderCustomModel
-       reports the mismatch instead of forcing it. But if it was the
-       skin's own TXD and does not match, drop the pairing claim. */
-    if(customModel.textures&&!pendingTxd){
-      var m=matchTxdTextures(parsed,customModel.textures);
-      if(!m.main){customModel.textures=null;customModel.txdName=null;uploadedTxd=null;}
-    }
-    renderCustomModel();
-    document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+    var parsed=parseDFF(buf); /* auto axes for custom files; parse before asking, so a bad file never prompts */
+    return gateDesignTransition("custom model "+file.name,"the custom model",function(){
+      loadToken++; /* an online skin load still in flight must not overwrite this */
+      var pendingTxd=customModel&&customModel.textures?customModel:null;
+      uploadedDff={parsed:parsed,name:file.name};
+      customModel={
+        dffName:file.name,parsed:parsed,
+        txdName:pendingTxd?pendingTxd.txdName:(uploadedTxd?uploadedTxd.name:null),
+        textures:pendingTxd?pendingTxd.textures:(uploadedTxd?uploadedTxd.textures:null),
+        mainTexture:null,missingTextures:[],materialNames:[],textureCount:0,orientation:""
+      };
+      /* A TXD uploaded earlier for the selected skin only pairs with this
+         DFF if it actually matches its materials; renderCustomModel
+         reports the mismatch instead of forcing it. But if it was the
+         skin's own TXD and does not match, drop the pairing claim. */
+      if(customModel.textures&&!pendingTxd){
+        var m=matchTxdTextures(parsed,customModel.textures);
+        if(!m.main){customModel.textures=null;customModel.txdName=null;uploadedTxd=null;}
+      }
+      renderCustomModel();
+      document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+    });
   }).catch(function(e){
     setGlOverlay("error","That .dff could not be read",e.message+". Make sure it is a GTA SA .dff file, then try again.",false,true);
     setGlStatus("<span class='bad'>Upload failed:</span> "+esc(e.message));
@@ -4442,18 +4612,28 @@ function loadUploadedTxd(file){
   if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .txd.";return Promise.resolve();}
   return readFileBuf(file).then(function(buf){
     var textures=parseTXD(buf);
-    uploadedTxd={textures:textures,name:file.name};
     if(customModel&&customModel.dffName){
-      loadToken++;
-      customModel.txdName=file.name;customModel.textures=textures;
-      renderCustomModel();
-      document.getElementById("edit").scrollIntoView({behavior:"smooth"});
-      return;
+      /* Ask only if this .txd will actually change the canvas: it
+         matches (new template) or it mismatches and clears the old
+         template claim. A repeat mismatch on an already-blank custom
+         canvas changes nothing, so it never prompts. */
+      var cmatch=matchTxdTextures(customModel.parsed,textures);
+      var willChangeCanvas=!!cmatch.main||templateLoaded||templateFor!==("custom:"+customModel.dffName);
+      var applyCustomTxd=function(){
+        loadToken++;
+        uploadedTxd={textures:textures,name:file.name};
+        customModel.txdName=file.name;customModel.textures=textures;
+        renderCustomModel();
+        document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+      };
+      if(!willChangeCanvas){applyCustomTxd();return;}
+      return gateDesignTransition(file.name+" on custom model "+customModel.dffName,"the custom template",applyCustomTxd);
     }
     /* No custom DFF: pair with the current skin's model only if the
        textures really match its materials. */
     var match=glParsedDff?matchTxdTextures(glParsedDff,textures):null;
     if(match&&match.main){
+      return gateDesignTransition("template "+file.name,"the new template",function(){
       loadToken++;
       var accessoryKeys={};
       match.matched.forEach(function(m){
@@ -4477,18 +4657,22 @@ function loadUploadedTxd(file){
       uploadedTxd={textures:textures,name:file.name}; /* keep for a later .dff pairing */
       updateCheck();
       document.getElementById("edit").scrollIntoView({behavior:"smooth"});
-      return;
+      });
     }
     if(!glParsedDff&&textures.some(function(t){return t.name.trim().toLowerCase()===skin.model;})){
-      var txd2=applyTxd(textures,file.name,true,{
-        templateName:file.name+" · "+skin.model,templateFor:skin.model
+      return gateDesignTransition("template "+file.name,"the new template",function(){
+        uploadedTxd={textures:textures,name:file.name};
+        applyTxd(textures,file.name,true,{
+          templateName:file.name+" · "+skin.model,templateFor:skin.model
+        });
+        setGlStatus("<span class='bad'>Template loaded, model still missing:</span> upload "+esc(skin.model)+".dff to see the exact shape.");
+        updateCheck();
       });
-      setGlStatus("<span class='bad'>Template loaded, model still missing:</span> upload "+esc(skin.model)+".dff to see the exact shape.");
-      updateCheck();
-      return;
     }
     /* Does not match the selected skin: hold it as a pending custom
-       TXD instead of overwriting the template with the wrong texture. */
+       TXD instead of overwriting the template with the wrong texture.
+       Canvas and design are untouched, so no design prompt here. */
+    uploadedTxd={textures:textures,name:file.name};
     customModel={dffName:null,parsed:null,txdName:file.name,textures:textures,
       mainTexture:null,missingTextures:[],materialNames:[],textureCount:0,orientation:""};
     var expected=glParsedDff?customMaterialNames(glParsedDff):[];
