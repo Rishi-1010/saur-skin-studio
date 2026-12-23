@@ -731,15 +731,34 @@ section{margin-top:14px}
 .sec-head p{display:none}
 .panel{padding:12px}
 .skin-grid{max-height:264px}
-.template-flex{display:block}
-.drop{padding:12px;gap:8px}
-.drop strong{font-size:17px}
-.texture-fit{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+/* Step 2: one compact toolbar row, never a tall stretched box */
+.template-flex{display:block;padding:8px}
+.drop{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;padding:9px 10px;text-align:left}
+.drop>strong{order:1;flex:0 0 auto;font-size:16px;white-space:nowrap}
+.drop>.row{order:2;flex:0 0 auto;flex-wrap:nowrap}
+.drop .row .btn{flex:0 0 auto;min-height:42px;padding:8px 16px}
+.drop .row .btn.texture-upload{flex:0 0 auto;min-height:42px;font-size:16px}
+.texture-fit{order:3;display:flex;flex:0 0 auto;align-items:center;gap:8px;justify-content:flex-start;flex-wrap:nowrap;text-align:left}
 .texture-fit label{color:var(--muted);font-size:13px;font-weight:600}
-.texture-fit select{width:auto;min-height:40px}
-.adv-details{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left}
-.adv-details summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.texture-fit select{width:auto;min-height:42px;padding:8px 10px}
+.adv-details{order:4;flex:0 0 auto;border:1px solid var(--line);border-radius:10px;padding:0 12px;text-align:left}
+.adv-details summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:40px;display:flex;align-items:center;white-space:nowrap}
+.adv-details[open]{flex:1 1 100%;padding:6px 10px 10px}
 .adv-details .row{margin-top:8px}
+.adv-details .row .btn{flex:0 1 auto}
+.drop>.status{order:5;flex:0 1 auto;max-width:340px;margin:0 0 0 auto;padding:7px 11px;font-size:13.5px;line-height:1.35}
+@media (max-width:640px){
+  .drop{gap:7px;padding:9px}
+  .drop>strong{font-size:15px}
+  .drop>.status{order:2;max-width:54%;padding:6px 9px;font-size:12.5px}
+  .drop>.row{order:3;flex:1 1 100%}
+  .drop .row .btn{flex:1 1 0;padding:8px 10px}
+  .texture-fit{order:4;flex:1 1 38%}
+  .texture-fit select{flex:1 1 auto;min-width:0}
+  .adv-details{order:5;flex:1 1 54%;padding:0 10px}
+  .adv-details summary{font-size:14px}
+  .adv-long{display:none}
+}
 .status{padding:8px 11px;font-size:14px}
 .creator{margin-bottom:8px}
 .creator-status:empty{display:none}
@@ -844,6 +863,32 @@ body.zen.show-colour .toolbox>.colour-panel{display:block!important}
   body.zen .stage-col{flex:1.5 1 0;width:auto}
   body.zen .preview-col{flex:1 1 0;width:auto}
 }
+/* ---------- Adjustable canvas / preview split ----------
+   Drag the divider between the texture canvas and the 3D preview to
+   give either side more horizontal room. The chosen share is kept as a
+   ratio, so it carries between the normal editor and full screen and
+   survives window resizes. Double-click the divider to reset. */
+.editor{--preview-w:330px;grid-template-columns:208px minmax(0,1fr) 14px var(--preview-w);grid-template-areas:"tools stage split preview";column-gap:6px}
+body.zen .editor{--preview-w:clamp(300px,32vw,460px);grid-template-columns:minmax(0,1fr) 14px var(--preview-w);grid-template-areas:"stage split preview";column-gap:6px}
+.splitter{grid-area:split;align-self:stretch;display:grid;place-items:center;border-radius:8px;cursor:col-resize;touch-action:none;-webkit-tap-highlight-color:transparent}
+.splitter:hover,.splitter:focus-visible{background:rgba(142,230,58,.09)}
+.split-grip{width:6px;height:64px;border-radius:99px;background:#3d4f6b;position:relative;transition:background .15s ease}
+.split-grip::before,.split-grip::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:2px;height:34px;border-radius:2px;background:rgba(238,242,247,.55)}
+.split-grip::before{top:8px}
+.split-grip::after{bottom:8px}
+.splitter:hover .split-grip,.splitter:focus-visible .split-grip,body.split-dragging .split-grip{background:var(--accent)}
+body.split-dragging{cursor:col-resize;user-select:none;-webkit-user-select:none}
+body.split-dragging .splitter{background:rgba(142,230,58,.12)}
+@media (max-width:1240px){.editor{--preview-w:304px;grid-template-columns:196px minmax(0,1fr) 14px var(--preview-w)}}
+@media (max-width:900px){
+  .splitter{display:none}
+  body.zen .editor{--preview-w:min(330px,42vw)}
+}
+@media (max-width:900px) and (orientation:landscape){
+  body.zen .splitter{display:grid;order:2;flex:0 0 14px}
+  body.zen .preview-col{order:3;flex:0 0 var(--preview-w);width:auto;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.split-grip{transition:none}}
 </style>
 </head>
 <body>
@@ -905,7 +950,7 @@ body.zen.show-colour .toolbox>.colour-panel{display:block!important}
             <option value="crop">Crop</option>
           </select>
         </div>
-        <details class="adv-details"><summary>Advanced · custom model (.dff / .txd)</summary>
+        <details class="adv-details"><summary>Advanced<span class="adv-long">&nbsp;· custom model (.dff / .txd)</span></summary>
           <div class="row">
             <label class="btn" for="pairFile">.dff + .txd / JPG</label>
             <label class="btn" for="dffFile">.dff only</label>
@@ -1194,6 +1239,8 @@ body.zen.show-colour .toolbox>.colour-panel{display:block!important}
           </div>
         </div>
       </div>
+
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Canvas and preview width. Drag to resize, arrow keys to adjust, double-click to reset." aria-valuemin="15" aria-valuemax="70" aria-valuenow="30" title="Drag to resize canvas / preview · double-click to reset"><span class="split-grip" aria-hidden="true"></span></div>
 
       <div class="preview-col">
         <div class="panel" id="previewPanel">
@@ -8375,7 +8422,7 @@ loadExactForSkin({template:true});
       b.innerHTML=zen?"&#10005; <span class=\"mini-txt\">Exit</span>":"&#9974; <span class=\"mini-txt\">Full screen</span>";
       if(id==="zenCornerBtn")b.innerHTML=zen?"&#10005; Exit":"&#9974; Full screen";
     });
-    setTimeout(function(){window.dispatchEvent(new Event("resize"));},60);
+    setTimeout(function(){applySplit();window.dispatchEvent(new Event("resize"));},60);
   }
   function setZen(on){
     zen=!!on;if(!zen)document.body.classList.remove("show-colour");syncZen();
@@ -8399,6 +8446,103 @@ loadExactForSkin({template:true});
   });
   var mc=document.getElementById("miniColour");
   if(mc)mc.addEventListener("click",function(){if(zen)document.body.classList.toggle("show-colour");});
+  /* Adjustable canvas / preview split: drag the divider (or arrow keys
+     when it is focused) to trade horizontal room between the texture
+     canvas and the 3D preview. The share is stored as a ratio of the
+     stage+preview width, so the same balance applies in the normal
+     editor and in full screen and after window resizes. The stage and
+     GL ResizeObservers refit both panes live while dragging.
+     Double-click resets to the default widths. Session only. */
+  var editorEl=document.querySelector(".editor");
+  var splitter=document.getElementById("splitter");
+  var splitRatio=null,splitDrag=null;
+  function splitAvailable(){
+    if(!editorEl)return 0;
+    var toolboxW=0;
+    if(!document.body.classList.contains("zen")&&window.innerWidth>900){
+      var tb=editorEl.querySelector(".toolbox");
+      if(tb)toolboxW=tb.offsetWidth;
+    }
+    var gaps=toolboxW?18:12; /* 6px column gaps around the 14px divider */
+    return Math.max(0,editorEl.clientWidth-toolboxW-14-gaps);
+  }
+  function clampSplitPx(px,avail){
+    var small=window.innerWidth<=900;
+    var minPreview=small?200:248,minStage=small?240:320;
+    var maxPreview=Math.max(minPreview,avail-minStage);
+    return Math.min(maxPreview,Math.max(Math.min(minPreview,avail),px));
+  }
+  function syncSplitAria(){
+    if(!splitter||!editorEl)return;
+    var avail=splitAvailable(),pv=editorEl.querySelector(".preview-col");
+    if(avail>0&&pv)splitter.setAttribute("aria-valuenow",String(Math.round(pv.offsetWidth/avail*100)));
+  }
+  function applySplit(){
+    if(splitRatio==null||!editorEl)return;
+    var avail=splitAvailable();
+    if(avail<200)return;
+    var px=clampSplitPx(avail*splitRatio,avail);
+    editorEl.style.setProperty("--preview-w",Math.round(px)+"px");
+    if(splitter)splitter.setAttribute("aria-valuenow",String(Math.round(px/avail*100)));
+  }
+  function setSplitFromClientX(x){
+    if(!editorEl)return;
+    var avail=splitAvailable();
+    if(avail<200)return;
+    var rect=editorEl.getBoundingClientRect();
+    var px=clampSplitPx(rect.right-x-7-6,avail);
+    splitRatio=px/avail;
+    applySplit();
+  }
+  function resetSplit(){
+    splitRatio=null;
+    if(editorEl)editorEl.style.removeProperty("--preview-w");
+    requestAnimationFrame(syncSplitAria);
+  }
+  if(splitter){
+    splitter.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      splitDrag=e.pointerId;
+      try{splitter.setPointerCapture(e.pointerId);}catch(err){}
+      document.body.classList.add("split-dragging");
+      setSplitFromClientX(e.clientX);
+      e.preventDefault();
+    });
+    splitter.addEventListener("pointermove",function(e){
+      if(splitDrag===e.pointerId)setSplitFromClientX(e.clientX);
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      splitter.addEventListener(ev,function(e){
+        if(splitDrag!==e.pointerId)return;
+        splitDrag=null;
+        document.body.classList.remove("split-dragging");
+      });
+    });
+    splitter.addEventListener("dblclick",function(e){e.preventDefault();resetSplit();});
+    splitter.addEventListener("keydown",function(e){
+      var step=e.shiftKey?0.05:0.02,handled=true;
+      if(splitRatio==null){
+        var avail=splitAvailable(),pv=editorEl?editorEl.querySelector(".preview-col"):null;
+        splitRatio=(avail>0&&pv)?pv.offsetWidth/avail:0.3;
+      }
+      if(e.key==="ArrowRight")splitRatio-=step;      /* divider right: canvas wider */
+      else if(e.key==="ArrowLeft")splitRatio+=step;  /* divider left: preview wider */
+      else if(e.key==="Home")splitRatio=0.7;
+      else if(e.key==="End")splitRatio=0.15;
+      else handled=false;
+      if(handled){
+        e.preventDefault();
+        splitRatio=Math.min(0.7,Math.max(0.15,splitRatio));
+        applySplit();
+      }
+    });
+  }
+  window.addEventListener("resize",function(){applySplit();if(splitRatio==null)syncSplitAria();});
+  if(window.ResizeObserver&&editorEl){
+    new ResizeObserver(function(){applySplit();if(splitRatio==null)syncSplitAria();}).observe(editorEl);
+  }
+  requestAnimationFrame(syncSplitAria);
+  window.SaurSplit={apply:applySplit,reset:resetSplit,ratio:function(){return splitRatio;}};
   window.SaurZen={toggle:function(){setZen(!zen);},set:setZen,isOn:function(){return zen;}};
 })();
 </script>
