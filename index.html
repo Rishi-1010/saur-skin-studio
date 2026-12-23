@@ -2136,6 +2136,14 @@ function fetchModelFile(model,ext,parser){
    CJ is thin — white tank, blue jeans, black tennis shoes, cesar hair, light
    facial hair — so the "Normal" morph is merged, never geometry 0: that is
    "Ripped", the muscular gym build.
+   The head texture must be player_face.txd's "face", NOT head.txd's
+   "head8bit": rendered on head.dff (verified offline 2026-12-23, front/side/
+   back), head8bit gives black ears, dark eye sockets and teeth showing at
+   the mouth — the wrong face the user flagged — while "face" gives OG CJ:
+   short cesar hair, brown eyes, light goatee/stubble. The cesar hair is
+   painted into that face texture and shaped by head.dff itself, so no
+   separate hair model is added: gtastuff's cesar.dff is Cesar Vialpando's
+   full ped body (Root clump, "Cesar" texture), not a haircut.
    Player-part axes differ from ped axes: raw X = front, Y = side, Z = up.
    parseDFF already permuted raw (x,y,z) to (z,x,y), so assembly permutes
    again to preview space (side, up, front) = (parsed[2], parsed[0], parsed[1]).
@@ -2144,7 +2152,7 @@ function fetchModelFile(model,ext,parser){
    so painting, presets, image-to-part, body-part zones and JPG export all
    work exactly like a normal skin — the export is the whole composite. */
 var CJ_PARTS=[
-  {part:"head",label:"Head",dff:["head"],txd:["head"],texName:"head8bit",required:true,
+  {part:"head",label:"Head · face + cesar hair",dff:["head"],txd:["player_face","head"],texName:"face",required:true,
    rect:{x:544,y:48,w:464,h:464}},
   {part:"torso",label:"Torso · vest + arms",dff:["vest","torso"],txd:["vest","torso"],texName:"vest",required:true,
    /* the vest texture is transparent over arms/neck — in-game CJ's bare
