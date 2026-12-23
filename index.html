@@ -580,7 +580,9 @@ body.auth-locked{overflow:hidden}
 .auth-card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:clamp(18px,3vw,28px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .auth-card h2{font-family:"Barlow Condensed",sans-serif;font-size:32px;text-transform:uppercase;margin:0;line-height:1}
 .auth-card .auth-sub{color:var(--muted);line-height:1.5;margin:8px 0 0;font-size:15px}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:18px 0 4px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#0b0f16}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:18px 0 4px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#0b0f16}
+.auth-tabs.has-admin{grid-template-columns:1fr 1fr 1fr}
+.auth-tabs button[hidden]{display:none}
 .auth-tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:800;font-size:14.5px;padding:7px 4px}
 .auth-tabs button[aria-selected="true"]{background:var(--accent);color:#10160a}
 .auth-tabs button[data-auth-tab="admin"][aria-selected="true"]{background:var(--accent2);color:#06202a}
@@ -1225,10 +1227,12 @@ body.auth-locked{overflow:hidden}
       <h2 id="authTitle">Designer sign in</h2>
       <p class="auth-sub" id="authSub">Sign in with your approved designer account.</p>
 
-      <div class="auth-tabs" role="tablist" aria-label="Account">
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Account">
         <button type="button" role="tab" data-auth-tab="login" aria-selected="true">Sign in</button>
         <button type="button" role="tab" data-auth-tab="register" aria-selected="false">Request access</button>
-        <button type="button" role="tab" data-auth-tab="admin" aria-selected="false">Admin</button>
+        <!-- Admin tab stays hidden from designers; it is only revealed
+             when the page is opened via the owner's private admin URL. -->
+        <button type="button" role="tab" data-auth-tab="admin" aria-selected="false" hidden>Admin</button>
       </div>
 
       <div class="auth-checking" id="authChecking" hidden>
@@ -1284,6 +1288,7 @@ body.auth-locked{overflow:hidden}
         </div>
         <button class="btn cyan auth-submit" id="adminSubmit" type="submit">Open admin dashboard</button>
         <p class="auth-hint" style="text-align:center">Admin sign-in also unlocks the editor.</p>
+        <p class="auth-switch">Not the admin? <button type="button" data-goto-tab="login">Designer sign in</button></p>
       </form>
 
       <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
@@ -7281,9 +7286,35 @@ loadExactForSkin({template:true});
   function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function storeSet(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
 
+  /* The admin login is not shown on the public gate. It only appears
+     when the owner opens his private admin URL (#rishi-admin, or the
+     ?admin=rishi alias) — or in a browser that already holds an admin
+     session. Hiding it is tidiness, not security: the server still
+     requires the real admin username and password. */
+  var ADMIN_HASH="#rishi-admin";
+  function isAdminRoute(){
+    if(location.hash===ADMIN_HASH)return true;
+    try{return new URLSearchParams(location.search).get("admin")==="rishi";}
+    catch(e){return false;}
+  }
+  function clearAdminRoute(){
+    var params;
+    try{params=new URLSearchParams(location.search);params.delete("admin");}
+    catch(e){params=null;}
+    var q=params?params.toString():"";
+    history.replaceState(null,"",location.pathname+(q?"?"+q:""));
+  }
+  function revealAdminTab(){
+    state.adminRevealed=true;
+    var btn=document.querySelector('[data-auth-tab="admin"]');
+    if(btn)btn.hidden=false;
+    var tabs=$("authTabs");if(tabs)tabs.classList.add("has-admin");
+  }
+
   var state={
     user:null,          /* {username, role} when editor is unlocked */
     tab:"login",
+    adminRevealed:false,
     adminConfigured:null,
     users:[], stats:null, filter:"all", search:"", sort:"pending-new",
     detailUser:null, confirm:null, dashTimer:null, recheckTimer:null
@@ -7426,6 +7457,15 @@ loadExactForSkin({template:true});
     admin:{title:"Admin sign in",sub:"Approve, reject and revoke designer access from the dashboard."}
   };
   function setTab(tab){
+    if(tab==="admin"){
+      /* Only the private admin URL (or an already-revealed admin
+         session in this tab) may open the admin login. */
+      if(!isAdminRoute()&&!state.adminRevealed&&!storeGet(ADMIN_TOKEN_KEY))tab="login";
+      else{
+        revealAdminTab();
+        if(location.hash!==ADMIN_HASH)history.replaceState(null,"",ADMIN_HASH);
+      }
+    }
     state.tab=tab;
     document.querySelectorAll("[data-auth-tab]").forEach(function(b){
       b.setAttribute("aria-selected",b.getAttribute("data-auth-tab")===tab?"true":"false");
@@ -7441,7 +7481,14 @@ loadExactForSkin({template:true});
     b.addEventListener("click",function(){authMsg("");setTab(b.getAttribute("data-auth-tab"));});
   });
   document.querySelectorAll("[data-goto-tab]").forEach(function(b){
-    b.addEventListener("click",function(){authMsg("");setTab(b.getAttribute("data-goto-tab"));});
+    b.addEventListener("click",function(){
+      authMsg("");
+      var tab=b.getAttribute("data-goto-tab");
+      /* Already signed in this visit (e.g. opened the admin URL from
+         the editor): "Designer sign in" just returns to the editor. */
+      if(tab==="login"&&state.user){clearAdminRoute();unlock(state.user);return;}
+      setTab(tab);
+    });
   });
   document.querySelectorAll("[data-eye]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -7549,9 +7596,16 @@ loadExactForSkin({template:true});
   function checkSession(){
     var adminToken=storeGet(ADMIN_TOKEN_KEY);
     var token=storeGet(TOKEN_KEY);
-    var wantAdmin=location.hash==="#admin";
+    var wantAdmin=isAdminRoute();
+    if(wantAdmin)revealAdminTab();
+    if(wantAdmin&&!adminToken){
+      /* Private admin URL with no admin session: go straight to the
+         admin login, even if a designer session is saved here. */
+      showGate("admin");
+      return;
+    }
     if(!adminToken&&!token){
-      showGate(wantAdmin?"admin":"login");
+      showGate("login");
       return;
     }
     $("authChecking").hidden=false;
@@ -7601,10 +7655,12 @@ loadExactForSkin({template:true});
     storeSet(TOKEN_KEY,null);
     if(wasAdmin)storeSet(ADMIN_TOKEN_KEY,null);
     state.user=null;updateUserChip();
-    if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search);
+    if(isAdminRoute())clearAdminRoute();
     showGate("login","You are signed out. Sign in again to keep designing.","good");
   });
   $("userChipAdmin").addEventListener("click",function(){
+    /* This button only exists for the admin, so revealing is safe. */
+    revealAdminTab();
     if(storeGet(ADMIN_TOKEN_KEY)){openDashboard();}
     else showGate("admin");
   });
@@ -7614,7 +7670,7 @@ loadExactForSkin({template:true});
     $("authGate").hidden=true;
     $("adminDash").hidden=false;
     setInert(true);
-    if(location.hash!=="#admin")history.replaceState(null,"","#admin");
+    if(location.hash!==ADMIN_HASH)history.replaceState(null,"",ADMIN_HASH);
     loadUsers();
     stopDashTimer();
     state.dashTimer=setInterval(function(){
@@ -7625,7 +7681,7 @@ loadExactForSkin({template:true});
   function closeDashboard(toEditor){
     $("adminDash").hidden=true;
     stopDashTimer();
-    if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search);
+    if(isAdminRoute())clearAdminRoute();
     if(toEditor&&state.user){
       setInert(false);
     }else if(!state.user){
@@ -7917,6 +7973,16 @@ loadExactForSkin({template:true});
       setBusy(btn,false);
       toast("Connection problem",netError(),true);
     });
+  });
+
+  /* Pasting the private admin URL into an already-open tab (no reload)
+     opens the admin login / dashboard the same way. */
+  window.addEventListener("hashchange",function(){
+    if(!isAdminRoute())return;
+    revealAdminTab();
+    if(storeGet(ADMIN_TOKEN_KEY)&&state.user&&state.user.role==="admin"){openDashboard();return;}
+    if(storeGet(ADMIN_TOKEN_KEY)&&!state.user){checkSession();return;}
+    showGate("admin");
   });
 
   /* ---------- init ---------- */
