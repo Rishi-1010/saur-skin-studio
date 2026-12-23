@@ -297,7 +297,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
   <div class="hero">
     <div>
       <h1>Design your <span>skin texture</span> without Photoshop</h1>
-      <p>Pick any skin — <b>309 of 310</b> (Catalina included) load their real model + template automatically as <b>“Exact 3D”</b>. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
+      <p>Pick any skin — <b>all 310 of 310</b> (CJ and Catalina included) load their real model + template automatically as <b>“Exact 3D”</b>. CJ is assembled from his real clothing parts (head, vest, jeans, sneakers) onto one labelled design sheet. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
     </div>
     <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
   </div>
@@ -329,13 +329,13 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
   </section>
 
   <section id="template">
-    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>309 of 310 skins load automatically. Only CJ (built from separate clothing parts) needs an uploaded .dff + .txd — we never fake the shape.</p></div>
+    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>All 310 skins load automatically. CJ is assembled from his real clothing parts — head + vest + jeans + sneakers — on one labelled composite sheet.</p></div>
     <div class="panel template-flex">
       <div class="how">
         <ol class="flow">
           <li>Pick an <b>“Exact 3D”</b> skin — real model in the preview, original texture as your canvas.</li>
           <li>Paint the flat texture; the 3D man updates instantly, exactly as in-game.</li>
-          <li>CJ only: upload a <b>.dff + .txd</b> pair, or a Prineside PNG template — he has no single model file.</li>
+          <li>CJ (ID 0): his head, vest, jeans and sneakers load as separate parts and merge into one exact preview; paint each labelled section of his composite sheet.</li>
         </ol>
         <div class="status" id="templateStatus">Loading your skin's exact model and template…</div>
       </div>
@@ -665,7 +665,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 
   <footer>
     Skin IDs &amp; model names from the <a href="https://wiki.multitheftauto.com/wiki/All_Skins_Page" target="_blank" rel="noopener">MTA Wiki — All Skins Page</a>.
-    Exact model &amp; texture files for 309 of 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins; only CJ has no single .dff/.txd pair. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
+    Exact model &amp; texture files for all 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins. CJ has no single .dff/.txd pair, so he is assembled from the real player clothing parts (head, vest, jeans, sneaker) and their textures. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
     PNG templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
     Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
     Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Anonymous usage counts are recorded so we can see how many people visit the studio. Your design stays in your browser until you upload it yourself.
@@ -689,7 +689,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 /* ---------- Skin data: MTA Wiki All Skins Page (IDs 0-312) ---------- */
 var MODELS=["cj","truth","maccer","cdeput","sfpdm1","bb","wfycrp","male01","wmycd2","bfori","bfost","vbfycrp","bfyri","bfyst","bmori","bmost","bmyap","bmybu","bmybe","bmydj","bmyri","bmycr","bmyst","wmybmx","wbdyg1","wbdyg2","wmybp","wmycon","bmydrug","wmydrug","hmydrug","dwfolc","dwmolc1","dwmolc2","dwmylc1","hmogar","wmygol1","wmygol2","hfori","hfost","hfyri","hfyst","suzie","hmori","hmost","hmybe","hmyri","hmycr","hmyst","omokung","wmymech","bmymoun","wmymoun","ofori","ofost","ofyri","ofyst","omori","omost","omyri","omyst","wmyplt","wmopj","bfypro","hfypro","vwmyap","bmypol1","bmypol2","wmoprea","sbfyst","wmosci","wmysgrd","swmyhp1","swmyhp2","","swfopro","wfystew","swmotr1","wmotr1","bmotr1","vbmybox","vwmybox","vhmyelv","vbmyelv","vimyelv","vwfypro","vhfyst","vwfyst1","wfori","wfost","wfyjg","wfyri","wfyro","wfyst","wmori","wmost","wmyjg","wmylg","wmyri","wmyro","wmycr","wmyst","ballas1","ballas2","ballas3","fam1","fam2","fam3","lsv1","lsv2","lsv3","maffa","maffb","mafboss","vla1","vla2","vla3","triada","triadb","lvpdm1","triboss","dnb1","dnb2","dnb3","vmaff1","vmaff2","vmaff3","vmaff4","dnmylc","dnfolc1","dnfolc2","dnfylc","dnmolc1","dnmolc2","sbmotr2","swmotr2","sbmytr3","swmotr3","wfybe","bfybe","hfybe","sofybu","sbmyst","sbmycr","bmycg","wfycrk","hmycm","wmybu","bfybu","","wfybu","dwfylc1","wfypro","wmyconb","wmybe","wmypizz","bmobar","cwfyhb","cwmofr","cwmohb1","cwmohb2","cwmyfr","cwmyhb1","bmyboun","wmyboun","wmomib","bmymib","wmybell","bmochil","sofyri","somyst","vwmybjd","vwfycrp","sfr1","sfr2","sfr3","bmybar","wmybar","wfysex","wmyammo","bmytatt","vwmycr","vbmocd","vbmycr","vhmycr","sbmyri","somyri","somybu","swmyst","wmyva","copgrl3","gungrl3","mecgrl3","nurgrl3","crogrl3","gangrl3","cwfofr","cwfohb","cwfyfr1","cwfyfr2","cwmyhb2","dwfylc2","dwmylc2","omykara","wmykara","wfyburg","vwmycd","vhfypro","","omonood","omoboat","wfyclot","vwmotr1","vwmotr2","vwfywai","sbfori","swfyri","wmyclot","sbfost","sbfyri","sbmocd","sbmori","sbmost","shmycr","sofori","sofost","sofyst","somobu","somori","somost","swmotr5","swfori","swfost","swfyst","swmocd","swmori","swmost","shfypro","sbfypro","swmotr4","swmyri","smyst","smyst2","sfypro","vbfyst2","vbfypro","vhfyst3","bikera","bikerb","bmypimp","swmycr","wfylg","wmyva2","bmosec","bikdrug","wmych","sbfystr","swfystr","heck1","heck2","bmycon","wmycd1","bmocd","vwfywa2","wmoice","tenpen","pulaski","hern","dwayne","smoke","sweet","ryder","forelli","mediatr","laemt1","lvemt1","sfemt1","lafd1","lvfd1","sffd1","lapd1","sfpd1","lvpd1","csher","lapdm1","swat","fbi","army","dsher","somyap","rose","paul","cesar","ogloc","wuzimu","torino","jizzy","maddogg","cat","claude","ryder2","ryder3","emmet","andre","kendl","jethro","zero","tbone","sindaco","janitor","bbthin","smokev","psycho"];
 var FRIENDLY={0:"CJ",1:"The Truth",2:"Maccer",7:"Casual guy",42:"Suzie",102:"Ballas 1",103:"Ballas 2",104:"Ballas 3",105:"Grove Street 1",106:"Grove Street 2",107:"Grove Street 3",108:"Vagos 1",109:"Vagos 2",110:"Vagos 3",111:"Mafia 1",112:"Mafia 2",113:"Mafia Boss",114:"Aztecas 1",115:"Aztecas 2",116:"Aztecas 3",117:"Triad 1",118:"Triad 2",120:"Triad Boss",121:"Da Nang Boy 1",122:"Da Nang Boy 2",123:"Da Nang Boy 3",124:"Mafia (LV) 1",125:"Mafia (LV) 2",126:"Mafia (LV) 3",127:"Mafia (LV) 4",173:"SF Rifa 1",174:"SF Rifa 2",175:"SF Rifa 3",247:"Biker 1",248:"Biker 2",265:"Officer Tenpenny",266:"Officer Pulaski",267:"Officer Hernandez",269:"Big Smoke",270:"Sweet",271:"Ryder",274:"Medic (LS)",275:"Medic (LV)",276:"Medic (SF)",277:"Firefighter (LS)",278:"Firefighter (LV)",279:"Firefighter (SF)",280:"Cop (LS)",281:"Cop (SF)",282:"Cop (LV)",283:"County Sheriff",284:"Cop on bike (LS)",285:"SWAT",286:"FBI",287:"Army",288:"Desert Sheriff",290:"Rose",291:"Paul",292:"Cesar Vialpando",293:"OG Loc",294:"Wu Zi Mu",295:"Mike Toreno",296:"Jizzy",297:"Madd Dogg",298:"Catalina",299:"Claude",300:"Ryder (alt)",304:"Kendl",305:"Jethro",306:"Zero",307:"T-Bone Mendez",312:"Psycho"};
-var POPULAR=[298,105,106,107,102,103,104,108,109,110,114,115,116,280,285,286,287,270,271,269,292,293,297,299,7,47,21,124,173,247,265,306];
+var POPULAR=[0,298,105,106,107,102,103,104,108,109,110,114,115,116,280,285,286,287,270,271,269,292,293,297,299,7,47,21,124,173,247,265,306];
 var SPECIAL={1:1,2:1,3:1,4:1,5:1,6:1,8:1,42:1,65:1,86:1,119:1,265:1,266:1,267:1,268:1,269:1,270:1,272:1,273:1,289:1,290:1,291:1,292:1,293:1,294:1,295:1,296:1,297:1,298:1,299:1,300:1,301:1,302:1,303:1,304:1,305:1,306:1,307:1,308:1,309:1,310:1,311:1,312:1};
 function category(id,model){
   if(POPULAR.indexOf(id)>=0)return"Popular";
@@ -708,11 +708,14 @@ var CATS=["Popular","Gangs","Police & services","Story characters","Civilians","
      Its fam1.dff is byte-identical to the Kronavarb copy, i.e. the same originals.
    - Kronavarb backup repo (raw.githubusercontent.com): 116 models, kept as the
      per-file fallback if GTA Stuff is unreachable.
-   - Only "cj" (ID 0) has no pair anywhere: CJ is assembled from separate clothing
-     parts (head/vest/jeans...), so there is no single cj.dff/cj.txd to load.
-     He stays upload-only; the preview never substitutes a fake shape. */
+   - Only "cj" (ID 0) has no pair anywhere: CJ is assembled in-game from separate
+     clothing parts, so there is no single cj.dff/cj.txd. player.dff exists but is
+     a 6-vertex stub (verified 2026-12-23), not a body — so CJ loads by assembling
+     the real player parts instead: head.dff/head.txd, vest.dff/vest.txd,
+     jeans.dff + jeansdenim.txd, sneaker.dff + sneakerbincblk.txd (all 200 with
+     CORS). That makes coverage 310 of 310, with no fake shape anywhere. */
 var MODEL_KRON={};("maccer,male01,bfori,bfost,bfyri,bfyst,bmori,bmost,bmyap,bmybu,bmybe,bmydj,bmyri,bmycr,bmyst,bmydrug,hmydrug,dwfolc,dwmolc1,dwmolc2,dwmylc1,hmogar,hfori,hfost,hfyri,hfyst,hmori,hmost,hmybe,hmyri,hmycr,hmyst,omokung,bmymoun,ofori,ofost,ofyri,ofyst,bfypro,hfypro,bmypol1,bmotr1,ballas1,ballas2,ballas3,fam1,fam2,fam3,lsv1,lsv2,lsv3,maffa,maffb,mafboss,dnb1,dnb2,dnb3,dnmylc,dnfolc1,dnfolc2,dnfylc,dnmolc1,dnmolc2,bfybe,hfybe,bmycg,hmycm,bfybu,dwfylc1,bmobar,cwfyhb,cwmofr,cwmohb1,bmyboun,bmymib,bmochil,bmybar,bmytatt,copgrl3,gungrl3,mecgrl3,nurgrl3,crogrl3,gangrl3,cwfofr,cwfohb,cwfyfr1,cwfyfr2,dwfylc2,dwmylc2,omonood,omoboat,bikera,bikerb,bmypimp,bmosec,bikdrug,heck1,heck2,bmycon,bmocd,dwayne,laemt1,lvemt1,lafd1,lvfd1,lapd1,lvpd1,csher,lapdm1,fbi,army,dsher,cesar,ogloc,claude").split(",").forEach(function(m){MODEL_KRON[m]=1;});
-var MODEL3D={};SKINS.forEach(function(s){if(s.model!=="cj")MODEL3D[s.model]=1;});
+var MODEL3D={};SKINS.forEach(function(s){MODEL3D[s.model]=1;}); /* CJ included: assembled from parts */
 var MODEL_SOURCES=[
   {label:"GTA Stuff",url:function(model,ext){return "https://gtastuff.com/api/file/?name="+encodeURIComponent(model+"."+ext);}},
   {label:"Kronavarb backup",only:function(model){return !!MODEL_KRON[model];},
@@ -752,7 +755,7 @@ function renderSkins(){
   if(!list.length){grid.innerHTML='<p class="small">No skin matches that. Try an ID number like 105, or a model like fam1.</p>';return;}
   list.slice(0,400).forEach(function(s){
     var b=document.createElement("button");b.type="button";b.className="skin-card"+(skin&&s.id===skin.id?" on":"");
-    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>'+(MODEL3D[s.model]?'<span class="s3d">● Exact 3D + template</span>':'<span class="s3d no">○ CJ clothing parts — upload .dff/.txd</span>');
+    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>'+(s.model==="cj"?'<span class="s3d">● Exact 3D · assembled parts</span>':'<span class="s3d">● Exact 3D + template</span>');
     b.querySelector(".sname").textContent=s.name;
     var isSel=skin&&s.id===skin.id;
     b.setAttribute("aria-pressed",isSel?"true":"false");
@@ -773,7 +776,7 @@ function selectSkin(s,opts){
   if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas){imgGhostCanvas=null;renderOverlay();markGlTextureDirty();}
   $("selLabel").textContent="ID "+s.id+" — "+s.name;
   $("stepsSkin").textContent="ID "+s.id+" · "+s.name;
-  $("selSub").textContent="(model: "+s.model+(MODEL3D[s.model]?" · exact 3D loads automatically":" · clothing parts, upload .dff/.txd")+")";
+  $("selSub").textContent="(model: "+s.model+(s.model==="cj"?" · exact 3D assembled from head + vest + jeans + sneakers":" · exact 3D loads automatically")+")";
   $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
   renderSkins();updateCheck();
   if(changed&&!(opts&&opts.auto===false)){
@@ -1514,8 +1517,10 @@ function checkItems(){
     ?{ok:true,html:"<b>Real template loaded</b> ("+esc(templateName)+") for skin ID "+skin.id+" · "+skin.model+"."}
     :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the exact .txd or Prineside PNG first for an accurate design."});
   items.push(modelState.status==="ready"&&modelState.model===skin.model
-    ?{ok:true,html:"<b>Exact 3D checked</b> — preview is skin ID "+skin.id+"'s real model ("+skin.model+".dff). Turn it around: face, chest, back, arms."}
-    :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified. Upload its .dff + .txd above, or preview in-game with /stp before submitting."});
+    ?{ok:true,html:skin.model==="cj"
+      ?"<b>Exact 3D checked</b> — CJ assembled from his real clothing parts (head, vest, jeans, sneakers). Turn him around: face, chest, back, arms. The export is the whole labelled composite sheet."
+      :"<b>Exact 3D checked</b> — preview is skin ID "+skin.id+"'s real model ("+skin.model+".dff). Turn it around: face, chest, back, arms."}
+    :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified. Tap Retry in the preview, upload its .dff + .txd above, or preview in-game with /stp before submitting."});
   items.push(a.unchanged
     ?{ok:false,html:"<b>Design looks unchanged.</b> You haven't painted, recoloured, or added text/logo yet."}
     :{ok:true,html:"<b>Your design is on the texture</b> (paint, recolour, text or logo detected)."});
@@ -2104,24 +2109,205 @@ function fetchModelFile(model,ext,parser){
   }
   return attempt(0);
 }
+/* ---------- CJ (ID 0): assembled from real player clothing parts ----------
+   CJ has no single model: in-game he is head + torso clothing + legs clothing
+   + shoes, each its own .dff with its own texture. player.dff/player.txd do
+   exist on GTA Stuff, but player.dff is a 6-vertex stub (verified 2026-12-23),
+   so we try it first and only use it if it ever becomes a real body; otherwise
+   CJ is assembled from the default outfit parts below.
+   Part files carry 3 geometries (body morphs); geometry 0 is the normal build
+   (the others are the fat / slim morphs), so only geometry 0 is merged.
+   Player-part axes differ from ped axes: raw X = front, Y = side, Z = up.
+   parseDFF already permuted raw (x,y,z) to (z,x,y), so assembly permutes
+   again to preview space (side, up, front) = (parsed[2], parsed[0], parsed[1]).
+   Each part's texture is drawn into its own labelled section of one
+   1024x1024 composite sheet and the part UVs are remapped into that section,
+   so painting, presets, image-to-part, body-part zones and JPG export all
+   work exactly like a normal skin — the export is the whole composite. */
+var CJ_PARTS=[
+  {part:"head",label:"Head",dff:["head"],txd:["head"],texName:"head8bit",required:true,
+   rect:{x:544,y:48,w:464,h:464}},
+  {part:"torso",label:"Torso · vest + arms",dff:["vest","torso"],txd:["vest","torso"],texName:"vest",required:true,
+   /* the vest texture is transparent over arms/neck — in-game CJ's bare
+      torso skin (player.txd torso8bit) shows through, so it goes underneath */
+   underlayTxd:["player","torso"],underlayTexName:"torso8bit",
+   rect:{x:16,y:48,w:496,h:496}},
+  {part:"legs",label:"Legs · jeans",dff:["jeans","legs"],txd:["jeansdenim","legs"],texName:"legs",required:true,
+   rect:{x:16,y:592,w:208,h:416}},
+  {part:"shoes",label:"Shoes · sneakers",dff:["sneaker"],txd:["sneakerbincblk","sneakerbincblu"],texName:"sneakerbincblk",required:false,
+   rect:{x:256,y:592,w:256,h:256}}
+];
+function cjFetchFirst(names,ext,parser){
+  var errors=[];
+  function attempt(i){
+    if(i>=names.length)throw new Error(errors.join("; ")||"no source");
+    return fetchModelFile(names[i],ext,parser).then(function(r){
+      r.name=names[i];return r;
+    }).catch(function(e){
+      errors.push(names[i]+"."+ext+": "+(e&&e.message||"network"));
+      return attempt(i+1);
+    });
+  }
+  return attempt(0);
+}
+function cjPickTexture(textures,wantName){
+  if(!textures||!textures.length)return null;
+  var byName=textures.filter(function(t){return t.name.toLowerCase()===wantName;})[0];
+  return byName||textures.slice().sort(function(a,b){return b.width*b.height-a.width*a.height;})[0];
+}
+function buildCjComposite(parts){
+  var atlas=document.createElement("canvas");atlas.width=1024;atlas.height=1024;
+  var x=atlas.getContext("2d");
+  x.fillStyle="#0e141f";x.fillRect(0,0,1024,1024);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  var geometries=[],loaded=[];
+  parts.forEach(function(p){
+    var cfg=p.cfg,r=cfg.rect;
+    /* labelled section on the composite sheet (label sits in the gutter,
+       outside the UV rect, so it never wraps onto CJ) */
+    x.fillStyle="#d9f99d";x.font="700 27px 'Barlow Condensed',Barlow,sans-serif";
+    x.textAlign="left";x.textBaseline="alphabetic";
+    x.fillText(cfg.label.toUpperCase(),r.x,r.y-13);
+    x.strokeStyle="rgba(142,230,58,.55)";x.lineWidth=2;
+    x.strokeRect(r.x-1,r.y-1,r.w+2,r.h+2);
+    var tex=cjPickTexture(p.textures,cfg.texName);
+    var under=cjPickTexture(p.underlayTextures,cfg.underlayTexName);
+    if(under)x.drawImage(textureToCanvas(under),r.x,r.y,r.w,r.h);
+    if(tex)x.drawImage(textureToCanvas(tex),r.x,r.y,r.w,r.h);
+    else if(!under){
+      x.fillStyle="#3a4658";x.fillRect(r.x,r.y,r.w,r.h);
+      x.fillStyle="#fde68a";x.font="600 20px Barlow,sans-serif";x.textAlign="center";
+      x.fillText("texture failed to load",r.x+r.w/2,r.y+r.h/2);
+      x.textAlign="left";
+    }
+    loaded.push(cfg.label+(tex?" ("+tex.name+" "+tex.width+"×"+tex.height+")":" (no texture)"));
+    /* merge geometry 0 (normal build), permuted to preview space,
+       UVs remapped into this part's atlas section */
+    var g=p.parsed.geometries[0];
+    var pos=new Float32Array(g.positions.length),norm=new Float32Array(g.normals.length);
+    for(var v=0;v<g.vertexCount;v++){
+      pos[v*3]=g.positions[v*3+2];pos[v*3+1]=g.positions[v*3];pos[v*3+2]=g.positions[v*3+1];
+      norm[v*3]=g.normals[v*3+2];norm[v*3+1]=g.normals[v*3];norm[v*3+2]=g.normals[v*3+1];
+    }
+    var uv=new Float32Array(g.uvs.length);
+    for(var i=0;i<g.vertexCount;i++){
+      var u=Math.min(1,Math.max(0,g.uvs[i*2])),vv=Math.min(1,Math.max(0,g.uvs[i*2+1]));
+      uv[i*2]=(r.x+u*r.w)/1024;uv[i*2+1]=(r.y+vv*r.h)/1024;
+    }
+    geometries.push({positions:pos,normals:norm,uvs:uv,vertexCount:g.vertexCount,
+      materials:[{textureName:"cj-composite",color:[255,255,255,255]}],
+      meshes:g.meshes.map(function(m){return{materialIndex:0,indices:m.indices};}),
+      cjPart:cfg.part});
+  });
+  /* legend in the spare corner of the sheet */
+  x.fillStyle="#d9f99d";x.font="700 27px 'Barlow Condensed',Barlow,sans-serif";
+  x.fillText("CJ COMPOSITE SHEET",544,579);
+  x.fillStyle="#a9bccd";x.font="500 21px Barlow,sans-serif";
+  ["Paint each labelled section —","head, vest + arms, jeans, sneakers.","","Export saves this whole","1024 × 1024 sheet as JPG.","","In-game CJ is clothing parts,","so preview with /stp before","submitting anywhere."]
+    .forEach(function(line,i){x.fillText(line,544,622+i*30);});
+  return{parsed:{geometries:geometries},atlas:atlas,loaded:loaded};
+}
+function applyCj(entry,opts,sourceLabel){
+  var missing=(entry.missingOptional||[]).concat(entry.texMissing||[]);
+  var missingNote=missing.length?" <b>Note:</b> "+esc(missing.join(", "))+" failed to load — CJ is shown without it; tap Retry in the preview to try again.":"";
+  if(opts.template){
+    if(baseSrcData)pushHistory();
+    baseSrc=entry.atlas;baseSrcData=entry.atlas.toDataURL("image/png");
+    templateLoaded=true;templateFor="cj";
+    templateName="CJ composite · head + vest + jeans + sneakers 1024×1024";
+    adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
+    setCanvasSize(1024,1024,true);
+    var st=$("templateStatus");st.className="status good";
+    st.innerHTML="<b>CJ assembled</b> ("+esc(sourceLabel)+"): "+esc(entry.loaded.join(" · "))+
+      " on one labelled 1024×1024 composite sheet. Paint each section — presets, image-to-part and body-part paint use the real part geometry. Export downloads the whole composite JPG; in-game CJ is clothing parts, so preview with <b>/stp</b> before submitting."+missingNote;
+  }
+  setGlModel(entry.parsed,{},"cj-composite");
+  modelState={status:"ready",model:"cj",source:sourceLabel,mainTexture:"cj-composite",
+    nativeSize:"1024×1024 composite",accessories:[]};
+  setGlOverlay("hide");
+  setGlStatus("<span class='ok'>CJ assembled:</span> <b>head + vest + jeans + sneakers</b> · composite template 1024×1024 · skin ID 0."+missingNote);
+  updateCheck();
+}
+function loadCjParts(opts,token){
+  var jobs=CJ_PARTS.map(function(cfg){
+    return Promise.all([
+      settle(cjFetchFirst(cfg.dff,"dff",parseDFF)),
+      settle(cjFetchFirst(cfg.txd,"txd",parseTXD)),
+      cfg.underlayTxd?settle(cjFetchFirst(cfg.underlayTxd,"txd",parseTXD)):Promise.resolve(null)
+    ]).then(function(res){return{cfg:cfg,dff:res[0],txd:res[1],underlay:res[2]};});
+  });
+  Promise.all(jobs).then(function(results){
+    if(token!==loadToken)return;
+    var parts=[],missingRequired=[],missingOptional=[],texMissing=[];
+    results.forEach(function(r){
+      if(r.dff.ok){
+        parts.push({cfg:r.cfg,parsed:r.dff.value.parsed,
+          textures:r.txd.ok?r.txd.value.parsed:null,
+          underlayTextures:r.underlay&&r.underlay.ok?r.underlay.value.parsed:null});
+        if(!r.txd.ok)texMissing.push(r.cfg.label+" texture");
+      }else if(r.cfg.required){
+        missingRequired.push(r.cfg.label+" ("+(r.dff.error&&r.dff.error.message||"network")+")");
+      }else missingOptional.push(r.cfg.label);
+    });
+    if(missingRequired.length){
+      clearGlModel();
+      modelState={status:"error",model:"cj",source:null,mainTexture:null,nativeSize:null,accessories:[]};
+      setGlOverlay("error","CJ parts failed to load",
+        "Could not load CJ's "+missingRequired.join(", ")+". Check your connection and retry, or upload a .dff + .txd pair yourself. No fake shape is shown.",true,true);
+      setGlStatus("<span class='bad'>CJ assembly failed</span> — "+esc(missingRequired.join(", "))+".");
+      if(opts.template){
+        var st=$("templateStatus");st.className="status warn";
+        st.innerHTML="<b>CJ's clothing parts failed to load</b> ("+esc(missingRequired.join(", "))+"). Check your connection and tap <b>Retry</b> in the preview.";
+      }
+      updateCheck();
+      return;
+    }
+    var entry=buildCjComposite(parts);
+    entry.missingOptional=missingOptional;entry.texMissing=texMissing;
+    modelCache.cj=entry;
+    applyCj(entry,opts,"GTA Stuff player parts");
+  });
+}
+function loadCjAssembled(opts,token){
+  if(modelCache.cj&&modelCache.cj.parsed&&modelCache.cj.atlas){
+    applyCj(modelCache.cj,opts,"cached player parts");return;
+  }
+  modelState={status:"loading",model:"cj",source:null,mainTexture:null,nativeSize:null,accessories:[]};
+  setGlOverlay("loading","Assembling CJ…",
+    "CJ is built from separate clothing parts, so his head, vest, jeans and sneakers are loading and merging into one exact preview.",false,false);
+  setGlStatus("Assembling CJ from his clothing parts…");
+  if(opts.template){
+    var lst=$("templateStatus");lst.className="status";
+    lst.innerHTML="Loading CJ's parts — <b>head + vest + jeans + sneakers</b> will become one labelled composite canvas…";
+  }
+  /* Try the single player model first; use it only if it is a real body
+     (today player.dff is a 6-vertex stub, so parts assembly takes over). */
+  settle(fetchModelFile("player","dff",parseDFF)).then(function(res){
+    if(token!==loadToken)return;
+    var verts=0;
+    if(res.ok)res.value.parsed.geometries.forEach(function(g){verts+=g.vertexCount||0;});
+    if(verts>=500){
+      settle(fetchModelFile("player","txd",parseTXD)).then(function(tx){
+        if(token!==loadToken)return;
+        if(tx.ok){
+          var applied=applyTxd(tx.value.parsed,"GTA Stuff player",!!opts.template);
+          setGlModel(res.value.parsed,applied.accessories,applied.main.name);
+          modelState={status:"ready",model:"cj",source:"GTA Stuff player",
+            mainTexture:applied.main.name,nativeSize:applied.main.width+"×"+applied.main.height,
+            accessories:modelState.accessories};
+          setGlOverlay("hide");
+          setGlStatus("<span class='ok'>Exact model loaded:</span> <b>player.dff</b> · skin ID 0 (CJ).");
+          updateCheck();
+        }else loadCjParts(opts,token);
+      });
+    }else loadCjParts(opts,token);
+  });
+}
 function loadExactForSkin(opts){
   if(!skin)return;
   opts=opts||{};
   var token=++loadToken,model=skin.model;
-  if(!MODEL3D[model]){
-    clearGlModel();
-    modelState={status:"missing",model:model,source:null,mainTexture:null,nativeSize:null,accessories:[]};
-    setGlOverlay("error","CJ has no single model file",
-      "CJ is built in-game from separate clothing parts (head, torso, legs, shoes), so there is no single cj.dff + cj.txd to load — and we won't fake his shape. Upload any ped .dff + .txd pair and the exact preview appears instantly, or design on a Prineside PNG template and check with /stp in-game. Every other skin (309 of 310) loads automatically.",false,true);
-    setGlStatus("<span class='bad'>Exact 3D unavailable for CJ</span> — he is clothing parts, not one model file. Upload a .dff + .txd pair to preview a shape; all 309 other skins load automatically.");
-    if(opts.template&&templateFor!==model){
-      templateLoaded=false;
-      var st=$("templateStatus");st.className="status warn";
-      st.innerHTML="<b>No auto template for CJ.</b> His texture is separate clothing pieces, not one template. Upload a <b>.txd</b> for an exact template + 3D, or load a Prineside PNG. Anything already on the canvas belongs to the previous skin.";
-    }
-    updateCheck();
-    return;
-  }
+  if(model==="cj"){loadCjAssembled(opts,token);return;}
   function applyAll(entry,sourceLabel){
     var txd=applyTxd(entry.textures,sourceLabel,!!opts.template);
     setGlModel(entry.dff,txd.accessories,txd.main.name);
@@ -2255,7 +2441,7 @@ function invalidateZones(){zoneCache={key:null,tris:null,bounds:null};updateZone
 function updateZoneSource(){
   var el=$("zoneSource");
   var txt=!skin?"— pick a skin first":glParsedDff
-    ?"— exact zones from "+skin.model+".dff"
+    ?(skin.model==="cj"?"— exact zones from CJ's clothing parts":"— exact zones from "+skin.model+".dff")
     :"— approximate (no 3D file for this skin; uses your pins / bands)";
   if(el)el.textContent=txt;
   var ie=$("imgZoneSource");if(ie)ie.textContent=txt;
@@ -2301,6 +2487,7 @@ function liveTriangles(){
           tri.uv.push([g.uvs[vi*2],g.uvs[vi*2+1]]);
           for(var a=0;a<3;a++){var v=tri.p[k][a];if(v<min[a])min[a]=v;if(v>max[a])max[a]=v;}
         }
+        tri.part=pg.g.cjPart||null; /* CJ: which clothing part this triangle is */
         tris.push(tri);
       }
     });
@@ -2312,7 +2499,7 @@ function liveTriangles(){
     minY:min[1],height:Math.max(0.01,max[1]-min[1])};
   var zoneTris={};
   tris.forEach(function(tri){
-    var cls=classifyPoint(triCentroid(tri),triNormalAvg(tri),bounds);
+    var cls=classifyPoint(triCentroid(tri),triNormalAvg(tri),bounds,tri.part);
     tri.zone=cls.zone;tri.face=cls.face;
     (zoneTris[cls.zone]=zoneTris[cls.zone]||[]).push(tri);
   });
@@ -2322,10 +2509,21 @@ function liveTriangles(){
 function bodyCoords(pt,b){
   return{t:(pt[1]-b.minY)/b.height,nx:(pt[0]-b.cx)/b.halfW,nz:(pt[2]-b.cz)/b.halfD};
 }
-function classifyPoint(pt,norm,b){
+function classifyPoint(pt,norm,b,part){
   var c=bodyCoords(pt,b),t=c.t,anx=Math.abs(c.nx);
   var zone;
-  if(t>=0.845)zone="head";
+  if(part){
+    /* CJ: the clothing part decides the zone, so Head paint never lands on
+       his shoulders and Jeans paint never lands on the vest. The vest part
+       also carries his arms and hands, split by how far out they reach. */
+    if(part==="head")zone="head";
+    else if(part==="shoes")zone="shoes";
+    else if(part==="legs")zone="legs";
+    else if(anx>0.84&&t<0.66)zone="hands"; /* keep skin hands unpainted */
+    else if(anx>0.40&&t>0.40)zone="arms";
+    else zone=c.nz>=0?"torsoFront":"torsoBack";
+  }
+  else if(t>=0.845)zone="head";
   else if(anx>0.70&&t<0.49&&t>0.38)zone="hands"; /* keep skin hands unpainted */
   else if(anx>0.40&&t>0.40)zone="arms";
   else if(t<0.082)zone="shoes";
@@ -2667,8 +2865,8 @@ function zoneAnchor(zone){
     var b=data.bounds,best=null,bestScore=1e18;
     var wantT=zone==="torsoBack"?0.70:0.72;
     data.tris.forEach(function(tri){
-      var cen=triCentroid(tri),cls=classifyPoint(cen,triNormalAvg(tri),b);
-      if(cls.zone!==zone)return;
+      var cen=triCentroid(tri),cls=bodyCoords(cen,b);
+      if(tri.zone!==zone)return;
       var score=Math.abs(cls.nx)*2+Math.abs(cls.t-wantT)*3;
       if(score<bestScore){
         bestScore=score;
@@ -3381,7 +3579,7 @@ function pickZoneAt(clientX,clientY){
     if(tt>0&&tt<bestT){
       bestT=tt;
       var pt=[near[0]+dir[0]*tt,near[1]+dir[1]*tt,near[2]+dir[2]*tt];
-      best=classifyPoint(pt,triNormalAvg(tri),data.bounds);
+      best=classifyPoint(pt,triNormalAvg(tri),data.bounds,tri.part);
     }
   });
   return best;
@@ -3397,7 +3595,7 @@ function pickZoneAt(clientX,clientY){
     if(moved>7||!quick)return;
     var hit=pickZoneAt(e.clientX,e.clientY);
     if(!hit)return;
-    selectedZone=hit.zone;
+    selectedZone=hit.zone==="hands"?"arms":hit.zone;
     renderZoneUI();
     if(!$("paneImage").hidden){
       var iz=hit.zone==="hands"?"arms":hit.zone;
