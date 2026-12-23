@@ -86,6 +86,11 @@ input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
 .drop.over{border-color:var(--accent);background:rgba(142,230,58,.08)}
 .drop p{color:var(--muted);margin:0;line-height:1.4}
 .drop .row .btn{flex:1 1 150px}
+.drop .row .btn.texture-upload{flex:1 1 100%;min-height:54px;font-size:17px}
+.texture-fit{display:flex;flex-direction:column;gap:5px;text-align:left}
+.texture-fit label{font-size:13px;font-weight:700;color:var(--muted)}
+.texture-fit select{min-height:46px}
+.drop .accept-note{font-size:13px}
 .custom-bar .row .btn{flex:1 1 170px}
 ol.flow{margin:0;padding-left:20px;line-height:1.5;color:var(--muted)}
 ol.flow b{color:var(--text)}
@@ -558,35 +563,46 @@ body.flat-open .editor{position:static}
   </section>
 
   <section id="template">
-    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>Your skin's real model + template load automatically. Custom .dff/.txd? Drop them here.</p></div>
+    <div class="sec-head"><h2><b>2.</b> Exact model, template &amp; skin JPG</h2><p>Your skin's real model + template load automatically. Already have a ready skin texture JPG? Upload it here — it goes straight on the exact model.</p></div>
     <div class="panel template-flex">
       <div class="how">
         <ol class="flow">
           <li>Pick an <b>“Exact 3D”</b> skin — real model in the preview, original texture as your canvas.</li>
-          <li>Paint the flat texture; the 3D man updates instantly, exactly as in-game.</li>
+          <li>Have a <b>ready-made skin texture</b> (a JPG/PNG sheet with the face, top, arms and legs laid out)? Upload it below: it replaces the canvas, wraps live on the exact 3D model, and you can still paint, add text and export it.</li>
+          <li>Paint the flat texture; the 3D model updates instantly, exactly as in-game.</li>
           <li>CJ (ID 0): his head, vest, hands, jeans and sneakers load as separate parts and merge into one exact preview; paint each labelled section of his composite sheet.</li>
         </ol>
         <div class="status" id="templateStatus">Loading your skin's exact model and template…</div>
       </div>
       <div class="drop" id="dropZone">
-        <strong>Drop .dff / .txd / template PNG here</strong>
-        <p>Custom model? Drop its <b>.dff + .txd together</b> — the model is auto-uprighted and each texture is matched to its material by name.</p>
+        <strong>Upload skin JPG / texture — or drop files here</strong>
+        <p>Drop a ready <b>skin texture JPG/PNG/WebP</b>, a template image, or a custom model. Custom model? Drop its <b>.dff + .txd together</b>, or its <b>.dff + skin JPG together</b> — the model is auto-uprighted and your texture wraps on it live.</p>
         <div class="row" style="justify-content:center">
-          <label class="btn primary" for="pairFile">Upload .dff + .txd together</label>
+          <label class="btn primary texture-upload" for="templateFile">Upload skin JPG / texture</label>
+          <label class="btn" for="pairFile">Upload .dff + .txd / JPG together</label>
           <label class="btn" for="dffFile">Upload .dff only</label>
           <label class="btn" for="txdFile">Upload .txd only</label>
-          <label class="btn" for="templateFile">Template PNG</label>
           <button class="btn" id="blankBtn" type="button">Blank guide</button>
         </div>
-        <input type="file" id="pairFile" accept=".dff,.txd" multiple hidden>
-        <input type="file" id="dffFile" accept=".dff,.txd" hidden>
-        <input type="file" id="txdFile" accept=".txd,.dff" hidden>
-        <input type="file" id="templateFile" accept="image/*" hidden>
+        <div class="texture-fit">
+          <label for="textureFitMode">If your texture's shape differs from the skin canvas</label>
+          <select id="textureFitMode">
+            <option value="stretch" selected>Stretch to skin — best for ready skin textures</option>
+            <option value="fit">Fit whole image — bars may show on the model</option>
+            <option value="crop">Crop to fill — edges may be cut off</option>
+          </select>
+        </div>
+        <p class="accept-note">Accepts <b>.jpg, .jpeg, .png and .webp</b> at any size — resized to the skin canvas (never over 1024×1024), model kept. Drag &amp; drop works here, on the canvas and on the 3D preview.</p>
+        <input type="file" id="pairFile" accept=".dff,.txd,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+        <input type="file" id="dffFile" accept=".dff,.txd,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+        <input type="file" id="txdFile" accept=".txd,.dff,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+        <input type="file" id="templateFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
       </div>
       <div class="custom-bar" id="customBar" hidden>
         <div id="customBarText" aria-live="polite"></div>
         <div class="row">
-          <label class="btn primary" for="txdFile" id="customTxdBtn">Upload matching .txd</label>
+          <label class="btn primary" for="templateFile" id="customTextureBtn">Upload skin JPG / texture</label>
+          <label class="btn" for="txdFile" id="customTxdBtn">Upload matching .txd</label>
           <label class="btn" for="dffFile" id="customDffBtn" hidden>Upload matching .dff</label>
           <button class="btn" id="customBackBtn" type="button">Back to skin model</button>
         </div>
@@ -905,6 +921,7 @@ body.flat-open .editor{position:static}
                 <button class="btn primary" id="glRetry" type="button" hidden>Retry</button>
                 <label class="btn" for="dffFile" id="glUploadDff" hidden>Upload .dff</label>
                 <label class="btn" for="txdFile" id="glUploadTxd" hidden>Upload .txd</label>
+                <label class="btn" for="templateFile" id="glUploadTexture" hidden>Upload skin JPG / texture</label>
               </div>
             </div></div>
           </div>
@@ -931,7 +948,8 @@ body.flat-open .editor{position:static}
           <p class="small" style="margin:0">Drag to turn · pinch to zoom · tap a part to paint it.</p>
           <div class="gl-status" id="glStatus">Preparing exact preview…</div>
           <div class="custom-preview-bar" id="customPreviewBar" hidden>
-            <label class="btn primary" for="txdFile" id="customPreviewTxdBtn">Upload matching .txd</label>
+            <label class="btn primary" for="templateFile" id="customPreviewTextureBtn">Upload skin JPG / texture</label>
+            <label class="btn" for="txdFile" id="customPreviewTxdBtn">Upload matching .txd</label>
             <label class="btn primary" for="dffFile" id="customPreviewDffBtn" hidden>Upload matching .dff</label>
             <button class="btn" id="customPreviewBackBtn" type="button">Back to skin model</button>
           </div>
@@ -1191,6 +1209,11 @@ var MODEL_SOURCES=[
 var W=1024,H=1024,skin=SKINS.filter(function(s){return s.id===105;})[0];
 var tool="brush",color="#8ee63a",placing=null,selectedId=null,zoom=1,atFit=true;
 var baseSrc=null,baseSrcData=null,templateLoaded=false,templateName="",templateFor=null;
+/* A ready skin texture (JPG/PNG/WebP sheet) uploaded by the user as the
+   canvas base. Tracked separately from the skin's own .txd template so
+   autosave never drops it as "reloadable", the export check counts it as
+   a design, and a late exact-model load never overwrites it. */
+var uploadedTextureName=null,uploadedTextureFit=null;
 var modelState={status:"idle",model:null,source:null,mainTexture:null,nativeSize:null,accessories:[]};
 var loadToken=0,modelCache={},uploadedDff=null,uploadedTxd=null,customModel=null;
 var objects=[],pins=[],uid=1,selectedPin=null,hoverPin=null,flashPin=null,flashUntil=0;
@@ -1273,6 +1296,7 @@ function designModifiedParts(){
   if(typeof imgLayers!=="undefined"&&imgLayers.length)parts.push(imgLayers.length+" applied body-part image"+(imgLayers.length===1?"":"s"));
   if(pins.length)parts.push(pins.length+" pin"+(pins.length===1?"":"s"));
   if(adj.hue||adj.sat!==100||adj.bright!==100||adj.tintStrength>0)parts.push("recolour");
+  if(uploadedTextureName)parts.push("uploaded skin texture "+uploadedTextureName);
   if(typeof activePreset!=="undefined"&&activePreset&&parts.indexOf("paint")<0)parts.push("outfit preset");
   return parts;
 }
@@ -1281,6 +1305,7 @@ function clearDesignForFreshStart(targetLabel){
   objects=[];pins=[];selectedId=null;selectedPin=null;hoverPin=null;placing=null;
   lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
   adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
+  uploadedTextureName=null;uploadedTextureFit=null; /* fresh start drops the uploaded texture claim; the incoming template replaces the base */
   if(typeof activePreset!=="undefined")activePreset=null;
   if(typeof renderPresets==="function")renderPresets();
   if(typeof imgLayers!=="undefined")imgLayers=[];
@@ -1402,6 +1427,7 @@ function applySelectSkin(s,opts){
   }
   if(changed&&!(opts&&opts.auto===false)){
     clearCustomState();
+    uploadedTextureName=null;uploadedTextureFit=null; /* new skin's own template replaces the base (kept layers stay) */
     loadExactForSkin({template:true});
   }
   if(opts&&opts.user){
@@ -1422,6 +1448,7 @@ function deselectSkin(){
   $("noSkinPrompt").hidden=false;
   clearCustomState();
   baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
+  uploadedTextureName=null;uploadedTextureFit=null;
   objects=[];pins=[];lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;selectedId=null;selectedPin=null;hoverPin=null;placing=null;
   adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
   if(typeof imgLayers!=="undefined")imgLayers=[];
@@ -1492,32 +1519,208 @@ function redrawBase(){
   if(adj.tintStrength>0){bctx.globalCompositeOperation="overlay";bctx.globalAlpha=adj.tintStrength/100;bctx.fillStyle=adj.tint;bctx.fillRect(0,0,W,H);}
   bctx.restore();
 }
+/* ---------- Upload a ready skin texture (JPG/PNG/WebP sheet) ----------
+   Works in both places a user expects it:
+   1) Exact model selected: the sheet replaces the canvas texture at the
+      skin's exact canvas shape, wraps live on the 3D model, and stays
+      editable/exportable. The model is never replaced.
+   2) Template option / custom model: with no exact canvas yet (blank
+      guide, template-only, or a custom .dff with no .txd) the canvas
+      adopts the sheet's shape (max 1024) and, for a custom .dff, the
+      sheet is activated live on its main material.
+   Any size/aspect is accepted; Stretch (default, correct for a ready
+   texture sheet), Fit and Crop are offered for shape mismatches. */
+function isTextureImageFile(file){
+  if(!file)return false;
+  var n=(file.name||"").toLowerCase();
+  if(/\.(jpe?g|png|webp|gif|bmp|avif)$/.test(n))return true;
+  return !!(file.type&&file.type.indexOf("image/")===0);
+}
+function textureFitMode(){
+  var el=$("textureFitMode");
+  var v=el?el.value:"stretch";
+  return (v==="fit"||v==="crop")?v:"stretch";
+}
+function textureEdgeColor(img){
+  try{
+    var c=document.createElement("canvas");c.width=8;c.height=8;
+    var x=c.getContext("2d");x.drawImage(img,0,0,8,8);
+    var d=x.getImageData(0,0,8,8).data,pts=[0,7,56,63],r=0,g=0,b=0,n=0;
+    pts.forEach(function(p){var i=p*4;if(d[i+3]>200){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}});
+    if(n)return "rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")";
+  }catch(e){}
+  return "#ffffff";
+}
+function fitTextureToCanvas(img,tw,th,mode){
+  var c=document.createElement("canvas");c.width=tw;c.height=th;
+  var x=c.getContext("2d");
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  var iw=img.naturalWidth,ih=img.naturalHeight;
+  if(mode==="fit"){
+    x.fillStyle=textureEdgeColor(img);x.fillRect(0,0,tw,th);
+    var s=Math.min(tw/iw,th/ih),dw=Math.round(iw*s),dh=Math.round(ih*s);
+    x.drawImage(img,Math.round((tw-dw)/2),Math.round((th-dh)/2),dw,dh);
+  }else if(mode==="crop"){
+    var cs=Math.max(tw/iw,th/ih),sw=tw/cs,sh=th/cs;
+    x.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,tw,th);
+  }else{
+    x.drawImage(img,0,0,tw,th); /* stretch: full sheet onto full UV space */
+  }
+  return c;
+}
+function canvasHasAlpha(c){
+  try{
+    var d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+    for(var i=3;i<d.length;i+=16)if(d[i]<250)return true;
+  }catch(e){return true;}
+  return false;
+}
+function textureTargetSize(img){
+  var custom=customModel&&customModel.dffName;
+  var contextFor=custom?("custom:"+customModel.dffName):(skin?skin.model:null);
+  var native=null;
+  if(modelState.nativeSize&&(custom?modelState.model==="custom":skin&&modelState.model===skin.model)){
+    var m=/^(\d+)×(\d+)/.exec(modelState.nativeSize);
+    if(m)native={w:+m[1],h:+m[2]};
+  }
+  /* Exact canvas already established for THIS skin/model: keep its shape
+     so UV placement and export size stay exact. */
+  if(templateLoaded&&templateFor===contextFor)return{w:W,h:H,exact:true};
+  if(native&&(modelState.mainTexture||custom)){
+    var sc=1024/Math.max(native.w,native.h);
+    return{w:Math.max(64,Math.round(native.w*sc)),h:Math.max(64,Math.round(native.h*sc)),exact:true};
+  }
+  /* Template/base mode (or custom .dff awaiting a texture): adopt the
+     sheet's own shape, long side 1024, inside SAUR's limit. */
+  var s=1024/Math.max(img.naturalWidth,img.naturalHeight);
+  return{w:Math.max(64,Math.round(img.naturalWidth*s)),h:Math.max(64,Math.round(img.naturalHeight*s)),exact:false};
+}
+function pickCustomMainMaterial(parsed){
+  var info=dffMaterialUsage(parsed),best=null,bestScore=-1;
+  info.order.forEach(function(key){
+    if(!key)return;
+    var u=info.usage[key],n=u.name.toLowerCase(),factor=1;
+    if(/hair|cabelo|face|rosto|eye|teeth|brow|lash/.test(n))factor=0.35;
+    else if(/cloth|roupa|shirt|jacket|coat|body|corpo|torso|pants|jeans|leg|perna|skin/.test(n))factor=1.25;
+    var score=Math.sqrt(Math.max(1,u.tris))*(0.3+Math.min(u.uvArea,2))*factor;
+    if(score>bestScore){bestScore=score;best=u.name;}
+  });
+  return best;
+}
+/* Put the uploaded sheet live on a custom .dff's main material (the case
+   that used to stay in placeholder colours until a .txd arrived). Other
+   matched .txd textures stay original; unmatched parts stay placeholder. */
+function activateUploadedTextureOnCustom(accessories){
+  if(!customModel||!customModel.parsed||!uploadedTextureName)return null;
+  var main=customModel.mainTexture||pickCustomMainMaterial(customModel.parsed);
+  if(!main)return null;
+  var materials=customMaterialNames(customModel.parsed);
+  var acc={};
+  var source=accessories||lastAccessories||{};
+  Object.keys(source).forEach(function(k){
+    if(k!==main.trim().toLowerCase()&&materials.some(function(n){return n.trim().toLowerCase()===k;}))acc[k]=source[k];
+  });
+  customModel.mainTexture=main;
+  customModel.materialNames=materials;
+  customModel.missingTextures=materials.filter(function(n){
+    var k=n.trim().toLowerCase();
+    return k!==main.trim().toLowerCase()&&!acc[k];
+  });
+  customModel.textureCount=1+Object.keys(acc).length;
+  setGlModel(customModel.parsed,acc,main,
+    {forceLive:false,placeholderColors:true,label:customModel.dffName});
+  modelState={status:"ready",model:"custom",
+    source:"uploaded "+customModel.dffName+" + texture "+uploadedTextureName,
+    mainTexture:main,nativeSize:modelState.nativeSize||(W+"×"+H),
+    accessories:modelState.accessories||[]};
+  setGlOverlay("hide");
+  if(typeof syncCustomBar==="function")syncCustomBar();
+  return main;
+}
 function loadTemplateFile(file){
   if(!file)return Promise.resolve();
+  var st0=$("templateStatus");
+  if(!skin){
+    st0.className="status warn";
+    st0.innerHTML="<b>Pick a skin first</b>, then upload its skin JPG / texture — it will wrap on that skin's exact model.";
+    return Promise.resolve();
+  }
+  if(!isTextureImageFile(file)){
+    st0.className="status warn";
+    st0.innerHTML="<b>"+esc(file.name)+" isn't a skin texture image.</b> Upload a <b>.jpg, .jpeg, .png or .webp</b> texture sheet, or a .dff / .txd model file.";
+    return Promise.resolve();
+  }
   return new Promise(function(resolve){
     var reader=new FileReader();
     reader.onload=function(){
       var img=new Image();
       img.onload=function(){
-        gateDesignTransition("template "+file.name,"the new template",function(choice){
-          if(choice!=="fresh")pushHistory(null,"Loaded template");
+        var applyTexture=function(choice){
+          if(choice!=="fresh")pushHistory(null,"Uploaded skin texture "+file.name);
           else pendingFreshTransition=false;
-          baseSrc=img;baseSrcData=reader.result;templateLoaded=true;templateName=file.name;templateFor=skin?skin.model:null;
-          var w,h;
-          /* keep exact aspect, max side 1024 */
-          if(img.naturalWidth>=img.naturalHeight){w=1024;h=Math.round(1024*img.naturalHeight/img.naturalWidth);}
-          else{h=1024;w=Math.round(1024*img.naturalWidth/img.naturalHeight);}
-          setCanvasSize(Math.max(64,w),Math.max(64,h),true);
-          var st=$("templateStatus");st.className="status good";
-          st.innerHTML="<b>Template loaded:</b> "+esc(file.name)+" ("+img.naturalWidth+"×"+img.naturalHeight+") → editing at "+W+"×"+H+". This is your skin's real layout — paint directly on it."+
+          var mode=textureFitMode();
+          var target=textureTargetSize(img);
+          var fitted=fitTextureToCanvas(img,target.w,target.h,mode);
+          baseSrc=fitted;
+          baseSrcData=canvasHasAlpha(fitted)?fitted.toDataURL("image/png"):fitted.toDataURL("image/jpeg",0.94);
+          templateLoaded=true;templateName=file.name;
+          templateFor=(customModel&&customModel.dffName)?("custom:"+customModel.dffName):skin.model;
+          uploadedTextureName=file.name;uploadedTextureFit=mode;
+          setCanvasSize(target.w,target.h,true);
+          var customMain=null;
+          if(customModel&&customModel.parsed)customMain=activateUploadedTextureOnCustom();
+          markGlTextureDirty();updateCheck();
+          var iw=img.naturalWidth,ih=img.naturalHeight;
+          var mismatch=Math.abs(iw/ih-target.w/target.h)/(target.w/target.h)>0.02;
+          var modePast=mode==="fit"?"fitted whole inside the canvas (bars may show on the model)"
+            :mode==="crop"?"cropped to fill the canvas (edges may be cut off)"
+            :"stretched to the skin canvas (the whole sheet maps onto the model)";
+          var context=customMain
+            ?"It is now the <b>"+esc(customMain)+"</b> texture of your custom model <b>"+esc(customModel.dffName)+"</b> and wraps live in the preview — paint, add text, then export JPG."+
+              (customModel.missingTextures.length?" Other parts ("+esc(shortNameList(customModel.missingTextures))+") stay in placeholder colours until their .txd is uploaded.":"")
+            :(customModel&&customModel.dffName)
+            ?"It is your canvas for custom model <b>"+esc(customModel.dffName)+"</b> — re-upload the .dff if the preview does not show it live."
+            :modelState.status==="ready"&&modelState.model===skin.model
+            ?"It replaced the canvas texture on <b>ID "+skin.id+" — "+esc(skin.name)+"</b> ("+esc(skin.model)+".dff kept) and wraps live in the exact 3D preview — paint, add text, then export JPG."
+            :"It is loaded as your template/base for <b>ID "+skin.id+" — "+esc(skin.name)+"</b>; the exact model keeps loading and will wear it in the preview.";
+          if(skin.model==="cj"&&!customModel)
+            context+=" CJ uses a labelled composite sheet, so a normal skin sheet will not line up section by section — check each part in the preview.";
+          var st=$("templateStatus");
+          st.className=mismatch?"status warn":"status good";
+          st.innerHTML="<b>Skin texture loaded:</b> "+esc(file.name)+" ("+iw+"×"+ih+") → canvas "+W+"×"+H+". "+context+
+            (mismatch?" <b>Shape differs</b> from this skin's canvas, so it was "+modePast+". Check face, chest, back and arms; change the fit option above and re-upload if parts look squashed or cut."
+                      :" Shape matches the canvas.")+
+            (iw<W||ih<H?" Your image was smaller than the canvas, so it was scaled up and may look soft."
+                        :iw>W||ih>H?" Resized to fit SAUR's 1024×1024 limit.":"")+
             (choice==="keep"?" Your previous design layers were kept on it, as you chose.":"");
+          if(customMain||(modelState.status==="ready"&&modelState.model===skin.model))
+            setGlStatus("<span class='ok'>Your skin texture on the exact model:</span> <b>"+esc(file.name)+"</b> ("+iw+"×"+ih+" → "+W+"×"+H+") wraps live"+
+              (customMain?" on <b>"+esc(customModel.dffName)+"</b> as its <b>"+esc(customMain)+"</b> texture.":" on <b>"+esc(skin.model)+".dff</b>.")+
+              " Turn the preview — check front, back and arms — then export JPG.");
+          creatorStatus("<b>"+esc(file.name)+"</b> is on the model — turn the 3D preview to check front and back, paint or add text if you like, then export JPG.",true);
           document.getElementById("edit").scrollIntoView({behavior:"smooth"});
-        }).then(resolve,resolve);
+        };
+        /* Replacing one uploaded sheet with another needs no modal when
+           nothing else would be lost — Undo still brings the old sheet back. */
+        var parts=designModifiedParts();
+        if(parts.length===1&&uploadedTextureName&&designBatchDepth===0){
+          applyTexture("keep");resolve();
+        }else{
+          gateDesignTransition("skin texture "+file.name,"the new texture",applyTexture).then(resolve,resolve);
+        }
       };
-      img.onerror=function(){resolve();};
+      img.onerror=function(){
+        var st=$("templateStatus");st.className="status warn";
+        st.innerHTML="<b>Could not read "+esc(file.name)+".</b> Make sure it is a real <b>.jpg, .jpeg, .png or .webp</b> image (not a renamed .txd/.dff), then try again. Your current canvas was not changed.";
+        resolve();
+      };
       img.src=reader.result;
     };
-    reader.onerror=function(){resolve();};
+    reader.onerror=function(){
+      var st=$("templateStatus");st.className="status warn";
+      st.innerHTML="<b>Could not read "+esc(file.name)+".</b> Try the .jpg/.png/.webp file again — your current canvas was not changed.";
+      resolve();
+    };
     reader.readAsDataURL(file);
   });
 }
@@ -1530,7 +1733,10 @@ function handleDroppedFile(file){
   var n=file.name.toLowerCase();
   if(n.endsWith(".dff"))return loadUploadedDff(file);
   if(n.endsWith(".txd"))return loadUploadedTxd(file);
-  return loadTemplateFile(file);
+  if(isTextureImageFile(file))return loadTemplateFile(file);
+  var st=$("templateStatus");st.className="status warn";
+  st.innerHTML="<b>"+esc(file.name)+" isn't supported here.</b> Drop a <b>skin texture .jpg/.jpeg/.png/.webp</b>, a template image, or a .dff / .txd model file.";
+  return Promise.resolve();
 }
 /* A .dff + .txd pair dropped/picked together loads model first, then its
    textures, so matching by material name works in one go. The design
@@ -1560,6 +1766,7 @@ $("blankBtn").onclick=function(){
     if(choice!=="fresh")pushHistory(null,"Blank guide");
     else pendingFreshTransition=false;
     baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
+    uploadedTextureName=null;uploadedTextureFit=null;
     setCanvasSize(1024,1024,true);
     var st=$("templateStatus");st.className="status warn";
     st.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ."+
@@ -1639,6 +1846,7 @@ function makeThumb(){
 }
 function snapshot(){
   return{w:W,h:H,skinId:skin?skin.id:null,templateLoaded:templateLoaded,templateName:templateName,templateFor:templateFor,baseSrcData:baseSrcData,
+    uploadedTextureName:uploadedTextureName,uploadedTextureFit:uploadedTextureFit,
     paint:paintC.toDataURL(),objects:objects.map(serializeObj),pins:JSON.parse(JSON.stringify(pins)),selectedPin:selectedPin,
     adj:JSON.parse(JSON.stringify(adj)),selectedId:selectedId,
     lasso:lassoPts?JSON.parse(JSON.stringify(lassoPts)):null,lassoFeather:lassoFeather,lassoMode:lassoMode,
@@ -1733,11 +1941,15 @@ function restore(snap,opts){
     $("selLabel").textContent="None — pick a skin";$("selSub").textContent="";$("stepsSkin").textContent="No skin selected";
     $("prinesideLink").hidden=true;setPickerOpen(true);renderSkins();}
   if(!opts.keepCustom)clearCustomState();
-  templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";templateFor=snap.templateFor||null;baseSrcData=snap.baseSrcData;adj=snap.adj;syncAdjUI();
+  templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";templateFor=snap.templateFor||null;baseSrcData=snap.baseSrcData;
+  uploadedTextureName=snap.uploadedTextureName||null;uploadedTextureFit=snap.uploadedTextureFit||null;
+  adj=snap.adj;syncAdjUI();
   /* status must describe the restored state, never the previous one */
   var tst=$("templateStatus");
   if(snap.skinId==null){tst.className="status";tst.innerHTML="<b>No skin selected.</b> Pick a skin above first — its exact model and template load automatically for \u201cExact 3D\u201d skins.";}
-  else if(templateLoaded){tst.className="status good";tst.innerHTML="<b>Template restored:</b> "+esc(templateName)+" — your design is back on it.";}
+  else if(templateLoaded){tst.className="status good";tst.innerHTML=uploadedTextureName
+    ?"<b>Skin texture restored:</b> "+esc(uploadedTextureName)+" — it is back on the canvas and wraps on the exact model."
+    :"<b>Template restored:</b> "+esc(templateName)+" — your design is back on it.";}
   else{tst.className="status warn";tst.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ.";}
   /* reload the exact 3D shape for the restored skin, but keep the restored template/design
      (unless the autosave had to drop the base template to fit: then reload it exactly) */
@@ -2829,7 +3041,7 @@ function analyse(){
   var pd=px.getImageData(0,0,64,64).data,painted=0;
   for(var j=3;j<pd.length;j+=4)if(pd[j]>10)painted++;
   var recoloured=adj.hue!==0||adj.sat!==100||adj.bright!==100||adj.tintStrength>0;
-  return{distinct:Object.keys(counts).length,dominant:dom/total,painted:painted>4,unchanged:painted<=4&&!objects.length&&!recoloured};
+  return{distinct:Object.keys(counts).length,dominant:dom/total,painted:painted>4,unchanged:painted<=4&&!objects.length&&!recoloured&&!uploadedTextureName};
 }
 function checkItems(){
   if(!skin)return[{ok:false,html:"<b>No skin selected.</b> Pick a skin above to open the designer and export."}];
@@ -2838,14 +3050,16 @@ function checkItems(){
   if(customModel&&customModel.dffName){
     /* Custom .dff (+ maybe .txd): the checklist names the uploaded files,
        never the previously selected skin's model/template. */
-    items.push(customModel.txdName&&customModel.mainTexture
+    items.push(uploadedTextureName&&customModel.mainTexture
+      ?{ok:true,html:"<b>Your skin texture is on the custom model</b> ("+esc(uploadedTextureName)+") — this canvas is the <b>"+esc(customModel.mainTexture)+"</b> texture of <b>"+esc(customModel.dffName)+"</b>, wrapping live in the preview. The exported JPG is this texture."}
+      :customModel.txdName&&customModel.mainTexture
       ?{ok:true,html:"<b>Custom template loaded</b> ("+esc(templateName)+") from <b>"+esc(customModel.txdName)+"</b> — this canvas is the <b>"+esc(customModel.mainTexture)+"</b> texture of <b>"+esc(customModel.dffName)+"</b>."}
-      :{ok:false,html:"<b>No matching .txd yet for "+esc(customModel.dffName)+".</b> The preview is upright in placeholder colours by part — upload the matching <b>.txd</b> so the real textures load and this canvas becomes its exact template. Exporting now would not match the custom model."});
-    if(customModel.missingTextures&&customModel.missingTextures.length&&customModel.txdName){
-      items.push({ok:false,html:"<b>Some textures are missing from "+esc(customModel.txdName)+":</b> "+esc(customModel.missingTextures.join(", "))+" — those parts stay in placeholder colours in the preview."});
+      :{ok:false,html:"<b>No texture yet for "+esc(customModel.dffName)+".</b> The preview is upright in placeholder colours by part — upload the matching <b>.txd</b>, or a ready <b>skin JPG / texture</b>, so it wraps live and this canvas becomes its exact template. Exporting now would not match the custom model."});
+    if(customModel.missingTextures&&customModel.missingTextures.length&&(customModel.txdName||uploadedTextureName)){
+      items.push({ok:false,html:"<b>Some parts have no texture yet:</b> "+esc(customModel.missingTextures.join(", "))+" — those parts stay in placeholder colours in the preview; the exported JPG covers the main texture only."});
     }
     items.push({ok:true,html:"<b>Custom 3D checked</b> — preview is your uploaded <b>"+esc(customModel.dffName)+"</b>"+(customModel.orientation?" (auto-uprighted, "+esc(customModel.orientation)+")":"")+", not skin ID "+skin.id+" ("+skin.model+"). Turn it around and use Perspective (Head / Torso / Arms / Legs / Shoes) to check each part."});
-    if(customModel.textureCount>1){
+    if(customModel.textureCount>1&&customModel.txdName){
       items.push({ok:true,html:"<b>Multi-texture model:</b> "+customModel.textureCount+" material textures matched by name. You paint the main one (<b>"+esc(customModel.mainTexture||"")+"</b>) on this canvas; the others stay original in the preview, so the exported JPG is that main texture only."});
     }
   }else if(customModel&&customModel.txdName&&!customModel.dffName){
@@ -2854,9 +3068,11 @@ function checkItems(){
       ?{ok:true,html:"<b>Exact 3D checked</b> — preview is still skin ID "+skin.id+"'s real model ("+skin.model+".dff)."}
       :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified."});
   }else{
-    items.push(templateLoaded
+    items.push(uploadedTextureName&&templateLoaded
+      ?{ok:true,html:"<b>Your skin texture is loaded</b> ("+esc(uploadedTextureName)+") on skin ID "+skin.id+" · "+skin.model+" at "+W+"×"+H+" — the export is this texture, with any paint/text you added."}
+      :templateLoaded
       ?{ok:true,html:"<b>Real template loaded</b> ("+esc(templateName)+") for skin ID "+skin.id+" · "+skin.model+"."}
-      :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the exact .txd or Prineside PNG first for an accurate design."});
+      :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the exact .txd, a Prineside template, or a ready skin JPG first for an accurate design."});
     items.push(modelState.status==="ready"&&modelState.model===skin.model
       ?{ok:true,html:skin.model==="cj"
         ?"<b>Exact 3D checked</b> — CJ assembled from his real clothing parts (head, vest, hands, jeans, sneakers). Turn him around: face, chest, back, arms, hands. The export is the whole labelled composite sheet."
@@ -2864,8 +3080,10 @@ function checkItems(){
       :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified. Tap Retry in the preview, upload its .dff + .txd above, or preview in-game with /stp before submitting."});
   }
   items.push(a.unchanged
-    ?{ok:false,html:"<b>Design looks unchanged.</b> You haven't painted, recoloured, or added text/logo yet."}
-    :{ok:true,html:"<b>Your design is on the texture</b> (paint, recolour, text or logo detected)."});
+    ?{ok:false,html:"<b>Design looks unchanged.</b> You haven't painted, recoloured, uploaded a skin texture, or added text/logo yet."}
+    :{ok:true,html:uploadedTextureName
+      ?"<b>Your uploaded texture is the design</b> ("+esc(uploadedTextureName)+") — export it as-is, or paint/add text on top first."
+      :"<b>Your design is on the texture</b> (paint, recolour, text or logo detected)."});
   items.push((a.dominant>0.92&&a.distinct<10)
     ?{ok:false,html:"<b>Almost single-colour.</b> SAUR rejects whole-model single-colour textures — add detail, shading or a second colour."}
     :{ok:true,html:"<b>Not single-colour</b> — enough colour variety for the realism rule."});
@@ -2906,7 +3124,7 @@ function openExportCheck(mode){
   var ext=mode==="png"?".png":".jpg";
   $("downloadJpg").textContent=mode==="png"?"Download PNG":"Download JPG";
   $("exportSub").textContent=(customModel&&customModel.dffName)
-    ?exportFileBase()+ext+" · "+W+"×"+H+" · main texture "+(customModel.mainTexture||"(no .txd yet)")+" of custom model "+customModel.dffName+(customModel.txdName?" + "+customModel.txdName:" — no matching .txd uploaded yet")
+    ?exportFileBase()+ext+" · "+W+"×"+H+" · main texture "+(customModel.mainTexture||"(no texture yet)")+" of custom model "+customModel.dffName+(uploadedTextureName?" · your texture "+uploadedTextureName:customModel.txdName?" + "+customModel.txdName:" — no matching .txd or skin JPG uploaded yet")
     :exportFileBase()+ext+" · "+W+"×"+H+" · for skin ID "+skin.id+" ("+skin.name+", model "+skin.model+")";
   $("exportModal").classList.add("show");
 }
@@ -4151,6 +4369,7 @@ function setGlOverlay(mode,title,text,showRetry,showUpload){
   $("glRetry").hidden=!showRetry;
   $("glUploadDff").hidden=!showUpload;
   $("glUploadTxd").hidden=!showUpload;
+  var gt=$("glUploadTexture");if(gt)gt.hidden=!showUpload;
 }
 function setGlStatus(html){$("glStatus").innerHTML=html;}
 function textureToCanvas(tex){
@@ -4178,6 +4397,7 @@ function applyTxd(textures,sourceLabel,applyTemplate,opts){
   modelState.accessories=accNames;
   if(applyTemplate){
     templateLoadHistory("Loaded skin template",true);
+    uploadedTextureName=null;uploadedTextureFit=null; /* .txd base replaces any uploaded sheet */
     var mainCanvas=textureToCanvas(main);
     baseSrc=mainCanvas;baseSrcData=mainCanvas.toDataURL("image/png");
     templateLoaded=true;templateFor=opts.templateFor||skin.model;
@@ -4347,8 +4567,10 @@ function buildCjComposite(parts){
 function applyCj(entry,opts,sourceLabel){
   var missing=(entry.missingOptional||[]).concat(entry.texMissing||[]);
   var missingNote=missing.length?" <b>Note:</b> "+esc(missing.join(", "))+" failed to load — CJ is shown without it; tap Retry in the preview to try again.":"";
-  if(opts.template){
+  var keepUploaded=!!(uploadedTextureName&&templateLoaded&&templateFor==="cj");
+  if(opts.template&&!keepUploaded){
     templateLoadHistory("Loaded skin template",true);
+    uploadedTextureName=null;uploadedTextureFit=null;
     baseSrc=entry.atlas;baseSrcData=entry.atlas.toDataURL("image/png");
     templateLoaded=true;templateFor="cj";
     templateName="CJ composite · head + vest + hands + jeans + sneakers 1024×1024";
@@ -4426,7 +4648,7 @@ function loadCjAssembled(opts,token){
       settle(fetchModelFile("player","txd",parseTXD)).then(function(tx){
         if(token!==loadToken)return;
         if(tx.ok){
-          var applied=applyTxd(tx.value.parsed,"GTA Stuff player",!!opts.template);
+          var applied=applyTxd(tx.value.parsed,"GTA Stuff player",!!opts.template&&!(uploadedTextureName&&templateFor==="cj"));
           setGlModel(res.value.parsed,applied.accessories,applied.main.name);
           modelState={status:"ready",model:"cj",source:"GTA Stuff player",
             mainTexture:applied.main.name,nativeSize:applied.main.width+"×"+applied.main.height,
@@ -4445,11 +4667,16 @@ function loadExactForSkin(opts){
   var token=++loadToken,model=skin.model;
   if(model==="cj"){loadCjAssembled(opts,token);return;}
   function applyAll(entry,sourceLabel){
-    var txd=applyTxd(entry.textures,sourceLabel,!!opts.template);
+    /* A skin JPG uploaded while this model was loading stays the canvas;
+       the model arrives wearing it instead of overwriting it. */
+    var keepUploaded=!!(uploadedTextureName&&templateLoaded&&templateFor===model);
+    var txd=applyTxd(entry.textures,sourceLabel,!!opts.template&&!keepUploaded);
     setGlModel(entry.dff,txd.accessories,txd.main.name);
     modelState={status:"ready",model:model,source:sourceLabel,mainTexture:txd.main.name,nativeSize:txd.main.width+"×"+txd.main.height,accessories:modelState.accessories};
     setGlOverlay("hide");
-    setGlStatus("<span class='ok'>Exact model loaded:</span> <b>"+esc(model)+".dff</b> · texture <b>"+esc(txd.main.name)+"</b> "+txd.main.width+"×"+txd.main.height+" · skin ID "+skin.id+".");
+    setGlStatus(keepUploaded
+      ?"<span class='ok'>Exact model loaded wearing your texture:</span> <b>"+esc(model)+".dff</b> · your <b>"+esc(uploadedTextureName)+"</b> wraps live · skin ID "+skin.id+"."
+      :"<span class='ok'>Exact model loaded:</span> <b>"+esc(model)+".dff</b> · texture <b>"+esc(txd.main.name)+"</b> "+txd.main.width+"×"+txd.main.height+" · skin ID "+skin.id+".");
     updateCheck();
   }
   if(modelCache[model]){applyAll(modelCache[model],"cached");return;}
@@ -4476,16 +4703,16 @@ function loadExactForSkin(opts){
       setGlModel(dff,{},model);
       modelState={status:"ready",model:model,source:"online (model only)",mainTexture:model,nativeSize:null,accessories:[]};
       setGlOverlay("hide");
-      setGlStatus("<span class='bad'>Exact model loaded, texture failed:</span> "+esc(errors.join("; "))+". Upload "+esc(model)+".txd or a Prineside PNG for the exact template.");
-      if(opts.template||!templateLoaded){
+      setGlStatus("<span class='bad'>Exact model loaded, texture failed:</span> "+esc(errors.join("; "))+". Upload "+esc(model)+".txd, a Prineside template, or a ready skin JPG / texture — it wraps on this model live.");
+      if((opts.template||!templateLoaded)&&!uploadedTextureName){
         var tst=$("templateStatus");tst.className="status warn";
-        tst.innerHTML="<b>Template download failed</b> ("+esc(errors.join("; "))+"). The exact model is loaded — upload <b>"+esc(model)+".txd</b> or a Prineside PNG, or tap Retry in the preview.";
+        tst.innerHTML="<b>Template download failed</b> ("+esc(errors.join("; "))+"). The exact model is loaded — upload <b>"+esc(model)+".txd</b>, a Prineside template, or a <b>skin JPG / texture</b>, or tap Retry in the preview.";
       }
       updateCheck();
     }else{
       clearGlModel();
       modelState={status:"error",model:model,source:null,mainTexture:null,nativeSize:null,accessories:[]};
-      if(textures)applyTxd(textures,"online",!!opts.template);
+      if(textures)applyTxd(textures,"online",!!opts.template&&!(uploadedTextureName&&templateFor===model));
       setGlOverlay("error","Exact model failed to load",
         "Could not load "+model+".dff ("+errors.join("; ")+"). Check your connection and retry, or upload the .dff + .txd yourself. No fake shape is shown.",true,true);
       setGlStatus("<span class='bad'>Exact 3D failed for "+esc(model)+"</span> — "+esc(errors.join("; "))+".");
@@ -4523,6 +4750,7 @@ function clearCustomState(){
      selected skin's template if the skin reload then fails. */
   if(templateFor&&String(templateFor).indexOf("custom:")===0){
     templateLoaded=false;templateName="";templateFor=null;
+    uploadedTextureName=null;uploadedTextureFit=null;
     baseSrc=null;baseSrcData=null;
     if(typeof redrawBase==="function"){redrawBase();renderAll();}
     var cl=$("canvasLabel");
@@ -4547,7 +4775,13 @@ function syncCustomBar(){
   $("customBackBtn").textContent=backLabel;
   $("customPreviewBackBtn").textContent=backLabel;
   var html="";
-  if(customModel.dffName&&customModel.txdName&&customModel.mainTexture){
+  if(customModel.dffName&&uploadedTextureName&&customModel.mainTexture){
+    html="<b>Custom model:</b> "+esc(customModel.dffName)+" wearing your skin texture <b>"+esc(uploadedTextureName)+
+      "</b> as its <b>"+esc(customModel.mainTexture)+"</b> texture — it wraps live in the preview, and the exported JPG is this texture."+
+      (customModel.missingTextures.length?" Other parts still need their .txd: "+esc(shortNameList(customModel.missingTextures))+".":"");
+    $("customTxdBtn").textContent=customModel.txdName?"Replace .txd":"Upload matching .txd";
+    $("customPreviewTxdBtn").textContent=customModel.txdName?"Replace .txd":"Upload matching .txd";
+  }else if(customModel.dffName&&customModel.txdName&&customModel.mainTexture){
     html="<b>Custom model:</b> "+esc(customModel.dffName)+" + "+esc(customModel.txdName)+
       " — "+customModel.textureCount+" texture"+(customModel.textureCount===1?"":"s")+" matched by material name, painting <b>"+
       esc(customModel.mainTexture)+"</b>."+
@@ -4557,12 +4791,12 @@ function syncCustomBar(){
   }else if(customModel.dffName&&customModel.txdName){
     html="<b>"+esc(customModel.txdName)+" does not match "+esc(customModel.dffName)+".</b> "+
       "The model needs texture"+(customModel.materialNames.length===1?"":"s")+": <b>"+esc(shortNameList(customModel.materialNames))+
-      "</b>. Upload the matching .txd — the model stays upright in placeholder colours meanwhile.";
+      "</b>. Upload the matching .txd, or a ready <b>skin JPG / texture</b> to wrap on it live — the model stays upright in placeholder colours meanwhile.";
     $("customTxdBtn").textContent="Upload matching .txd";
     $("customPreviewTxdBtn").textContent="Upload matching .txd";
   }else if(customModel.dffName){
     html="<b>Custom model loaded:</b> "+esc(customModel.dffName)+" (auto-uprighted, "+esc(customModel.orientation||"")+
-      "). <b>Upload the matching .txd for its real textures</b> — expected: <b>"+esc(shortNameList(customModel.materialNames))+"</b>.";
+      "). <b>Upload a skin JPG / texture</b> to wrap on it live, or the matching .txd for its real textures — expected: <b>"+esc(shortNameList(customModel.materialNames))+"</b>.";
     $("customTxdBtn").textContent="Upload matching .txd";
     $("customPreviewTxdBtn").textContent="Upload matching .txd";
   }else if(customModel.txdName){
@@ -4570,6 +4804,10 @@ function syncCustomBar(){
       (skin?esc(skin.model):"the selected skin")+" — upload the matching <b>.dff</b> and they will pair up by material name. Nothing was overwritten.";
   }
   $("customBarText").innerHTML=html;
+  var texBtn=$("customTextureBtn"),ptexBtn=$("customPreviewTextureBtn");
+  var texLabel=uploadedTextureName?"Replace skin JPG / texture":"Upload skin JPG / texture";
+  if(texBtn){texBtn.hidden=!customModel.dffName;texBtn.textContent=texLabel;}
+  if(ptexBtn){ptexBtn.hidden=!customModel.dffName;ptexBtn.textContent=texLabel;}
   $("customTxdBtn").hidden=!customModel.dffName;
   $("customDffBtn").hidden=!!customModel.dffName;
   $("customPreviewTxdBtn").hidden=!customModel.dffName;
@@ -4588,6 +4826,7 @@ function exitCustomModel(){
 }
 function clearTemplateForCustom(){
   templateLoadHistory("Custom model — template cleared",false);
+  uploadedTextureName=null;uploadedTextureFit=null;
   baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";
   templateFor=customModel&&customModel.dffName?"custom:"+customModel.dffName:null;
   setCanvasSize(1024,1024,true); /* paint layer is kept */
@@ -4607,6 +4846,35 @@ function renderCustomModel(){
     triCount.toLocaleString()+" triangles, auto-uprighted ("+esc(customModel.orientation)+
     (parsed.orientation&&parsed.orientation.source?", "+esc(parsed.orientation.source):"")+")";
   setGlOverlay("hide");
+  /* An uploaded skin JPG stays live on this model: uploaded after the
+     .dff, carried over from the exact skin (Keep choice), or re-rendered
+     via Retry. Matched .txd accessories stay original around it. */
+  if(uploadedTextureName&&templateLoaded&&
+     (templateFor==="custom:"+customModel.dffName||templateFor===(skin&&skin.model))){
+    templateFor="custom:"+customModel.dffName;
+    var uploadedAcc={};
+    if(customModel.textures&&customModel.textures.length){
+      var umatch=matchTxdTextures(parsed,customModel.textures);
+      if(umatch.main){
+        customModel.mainTexture=umatch.main.material;
+        umatch.matched.forEach(function(m){
+          if(m!==umatch.main)uploadedAcc[String(m.texture.name).trim().toLowerCase()]=textureToCanvas(m.texture);
+        });
+      }
+    }
+    var uploadedMain=activateUploadedTextureOnCustom(uploadedAcc);
+    if(uploadedMain){
+      setGlStatus("<span class='ok'>Custom model wearing your texture:</span> <b>"+esc(customModel.dffName)+"</b> — "+shapeNote+
+        ". Your <b>"+esc(uploadedTextureName)+"</b> wraps live as its <b>"+esc(uploadedMain)+"</b> texture."+
+        (customModel.missingTextures.length?" Still placeholder: "+esc(shortNameList(customModel.missingTextures))+" (upload the matching .txd for those parts).":"")+
+        " Perspective and Front / Back work on this model.");
+      var ust=$("templateStatus");ust.className="status good";
+      ust.innerHTML="<b>Custom model + your skin texture:</b> "+esc(customModel.dffName)+" wearing <b>"+esc(uploadedTextureName)+
+        "</b> ("+W+"×"+H+") as its <b>"+esc(uploadedMain)+"</b> texture. Paint or add text, then export JPG.";
+      syncCustomBar();updateCheck();updateZoneSource();
+      return;
+    }
+  }
   if(customModel.textures&&customModel.textures.length){
     var match=matchTxdTextures(parsed,customModel.textures);
     customModel.match=match;
@@ -4700,12 +4968,12 @@ function renderCustomModel(){
     var colourNote=glModel&&glModel.hasVertexColors
       ?"material + vertex colours":"placeholder colours by part";
     setGlStatus("<span class='ok'>Custom model loaded, upright:</span> <b>"+esc(customModel.dffName)+"</b> — "+shapeNote+
-      ". Shown in "+colourNote+" because no .txd is loaded yet. <b>Upload the matching .txd</b> for its real textures (expected: "+
+      ". Shown in "+colourNote+" because no texture is loaded yet. <b>Upload a skin JPG / texture</b> to wrap on it live, or the matching .txd for its real textures (expected: "+
       esc(shortNameList(customModel.materialNames))+"). Perspective and Front / Back work now.");
     var st3=$("templateStatus");st3.className="status warn";
     st3.innerHTML="<b>Custom model uploaded:</b> "+esc(customModel.dffName)+
       ". The old skin template no longer applies, so the canvas is a blank guide (your paint is kept). "+
-      "<b>Upload the matching .txd</b> — expected texture names: <b>"+esc(shortNameList(customModel.materialNames))+
+      "<b>Upload a skin JPG / texture</b> and it wraps live on this model, or upload the matching .txd — expected texture names: <b>"+esc(shortNameList(customModel.materialNames))+
       "</b> — and its main texture becomes your exact canvas.";
   }
   syncCustomBar();updateCheck();updateZoneSource();
@@ -6116,7 +6384,7 @@ function buildAutosavePayload(level,parts){
   /* A normal skin's exact template reloads from its .txd, so under quota
      pressure it is the first thing dropped; an uploaded/custom template
      exists nowhere else, so it is compressed instead of dropped. */
-  var reloadableBase=templateLoaded&&!customModel&&templateFor&&templateFor!=="custom"&&
+  var reloadableBase=templateLoaded&&!uploadedTextureName&&!customModel&&templateFor&&templateFor!=="custom"&&
     String(templateFor).indexOf("custom:")!==0;
   var baseData=null,baseMissing=false;
   if(level===0)baseData=baseSrcData;
@@ -6126,6 +6394,7 @@ function buildAutosavePayload(level,parts){
   var state={
     w:W,h:H,skinId:skin?skin.id:null,
     templateLoaded:templateLoaded,templateName:templateName,templateFor:templateFor,
+    uploadedTextureName:uploadedTextureName,uploadedTextureFit:uploadedTextureFit,
     baseSrcData:baseData,baseMissing:baseMissing,
     paint:paint,
     objects:objects.map(function(o){return compressObjectForSave(o,level);}),
