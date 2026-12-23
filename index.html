@@ -265,6 +265,27 @@ footer a{font-weight:600}
   .creator-tabs .creator-note{margin-left:0;flex-basis:100%}
 }
 @media (max-width:430px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Add image to body part ---------- */
+.creator-tabs .ctab.img-tab{border-color:rgba(142,230,58,.65);color:#d9f99d}
+.creator-tabs .ctab.img-tab.on{background:var(--accent);color:#10160a}
+.img-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+.img-drop{border:2px dashed rgba(142,230,58,.55);border-radius:12px;padding:14px;text-align:center;background:#0b0f16;display:flex;flex-direction:column;align-items:center;gap:9px;justify-content:center}
+.img-drop.over{border-color:var(--accent);background:rgba(142,230,58,.09)}
+.img-drop p{color:var(--muted);margin:0;line-height:1.4}
+.img-thumb{max-width:100%;max-height:190px;border-radius:10px;border:1px solid var(--line);object-fit:contain;background:repeating-conic-gradient(#1a2230 0 25%,#121926 0 50%) 0 0/20px 20px}
+.img-meta{font-weight:700;word-break:break-all}
+.img-frame{width:min(100%,300px);aspect-ratio:4/3;border-radius:10px;border:1px solid var(--line);background:repeating-conic-gradient(#1a2230 0 25%,#121926 0 50%) 0 0/20px 20px;display:block}
+.img-sliders{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.img-layers{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.img-layer{display:flex;gap:9px;align-items:center;border:1px solid var(--line);background:#0b0f16;border-radius:10px;padding:7px 9px}
+.img-layer img{width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid var(--line);flex:0 0 auto}
+.img-layer .grow{flex:1;min-width:0}
+.img-layer .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
+.no-skin-prompt{margin-top:10px;padding:12px;border:1px dashed rgba(142,230,58,.55);border-radius:12px;background:rgba(142,230,58,.07);line-height:1.45}
+.skin-card.on{cursor:pointer}
+@media (max-width:900px){.img-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.img-sliders{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -272,7 +293,7 @@ footer a{font-weight:600}
   <div class="hero">
     <div>
       <h1>Design your <span>skin texture</span> without Photoshop</h1>
-      <p>Pick a skin marked <b>“Exact 3D”</b> — its real model loads automatically. Then tap an <b>outfit preset</b>, describe one in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
+      <p>Pick a skin marked <b>“Exact 3D”</b> — its real model loads automatically. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
     </div>
   </div>
   <nav class="steps-bar" aria-label="Steps">
@@ -298,6 +319,7 @@ footer a{font-weight:600}
         <button class="btn" id="togglePicker" type="button" aria-expanded="true">Hide skins</button>
         <a class="btn cyan" id="prinesideLink" target="_blank" rel="noopener" href="https://dev.prineside.com/en/gtasa_samp_game_texture/">Prineside template ↗</a>
       </div>
+      <div class="no-skin-prompt" id="noSkinPrompt" hidden><b>No skin selected.</b> Pick a skin above to open the template, designer and exact 3D preview. Tip: tapping the selected skin again deselects it.</div>
     </div>
   </section>
 
@@ -328,10 +350,11 @@ footer a{font-weight:600}
   </section>
 
   <section id="edit">
-    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Start with a preset or a prompt — or paint the texture yourself. Watch the exact 3D preview.</p></div>
+    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Start with a preset, your own uploaded image, or a prompt — or paint the texture yourself. Watch the exact 3D preview.</p></div>
     <div class="panel creator" id="creatorPanel">
       <div class="creator-tabs" role="tablist" aria-label="Easy designer">
         <button class="ctab on" type="button" data-pane="panePresets" role="tab" aria-selected="true">Outfit presets</button>
+        <button class="ctab img-tab" type="button" data-pane="paneImage" role="tab" aria-selected="false">Add image to body part</button>
         <button class="ctab" type="button" data-pane="panePrompt" role="tab" aria-selected="false">Instant designer — no AI, runs in browser</button>
         <button class="ctab" type="button" data-pane="paneZones" role="tab" aria-selected="false">Paint by body part</button>
         <span class="creator-note">No UV knowledge needed — pick a look, watch the 3D preview.</span>
@@ -340,6 +363,65 @@ footer a{font-weight:600}
       <div class="creator-pane" id="panePresets">
         <div class="preset-grid" id="presetGrid"></div>
         <p class="small" style="margin:9px 2px 0">One tap dresses the whole skin. The shape stays your skin's real shape — coats, hoods and emblems are painted on. Preset text (gang name etc.) is editable below in <b>Text &amp; logos</b>, and <b>Undo</b> brings the old look back.</p>
+      </div>
+
+
+      <div class="creator-pane" id="paneImage" hidden>
+        <div class="img-cols">
+          <div>
+            <label class="f" style="margin-top:0">1 · Your image <span class="small">— stays on your device, no AI</span></label>
+            <div class="img-drop" id="imgDrop">
+              <img class="img-thumb" id="imgThumb" alt="Your uploaded image" hidden>
+              <p id="imgDropText"><b>Drop an image here</b> — a designer's outfit photo, a print, a logo, anything.<br>Then choose which body parts it goes on.</p>
+              <div class="img-meta" id="imgMeta" hidden></div>
+              <div class="row" style="justify-content:center">
+                <label class="btn primary" for="imgFile" id="imgFileLabel">Upload image</label>
+                <button class="btn danger" id="imgRemove" type="button" hidden>Remove image</button>
+              </div>
+              <input type="file" id="imgFile" accept="image/*" hidden>
+            </div>
+            <label class="f">Placement preview <span class="small">(each selected part gets this framing)</span></label>
+            <canvas class="img-frame" id="imgFrame" width="400" height="300" aria-label="Preview of how your image is framed on a body part"></canvas>
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="imgPreviewOn" checked> Live preview on texture &amp; 3D</label>
+            </div>
+            <p class="small" style="margin:4px 2px 0">Preview is not baked in until you tap <b>Apply image</b>. Torso-back images are auto-mirrored so they read correctly from behind.</p>
+          </div>
+          <div>
+            <label class="f" style="margin-top:0">2 · Put it on <span class="small" id="imgZoneSource"></span> <span class="small">— tap as many as you like</span></label>
+            <div class="zone-row" id="imgZoneRow"></div>
+            <label class="f">3 · How it fits each part</label>
+            <div class="pattern-chips" id="imgFitRow">
+              <button type="button" data-fit="cover" class="on" aria-pressed="true">Fill zone (crop)</button>
+              <button type="button" data-fit="contain" aria-pressed="false">Fit inside (whole image)</button>
+              <button type="button" data-fit="stretch" aria-pressed="false">Stretch to zone</button>
+            </div>
+            <div class="img-sliders">
+              <div><label class="f" for="imgZoom">Zoom <output id="imgZoomOut">100%</output></label>
+              <input type="range" id="imgZoom" min="40" max="300" value="100"></div>
+              <div><label class="f" for="imgOpacity">Opacity <output id="imgOpacityOut">100%</output></label>
+              <input type="range" id="imgOpacity" min="10" max="100" value="100"></div>
+              <div><label class="f" for="imgMoveX">Move left / right <output id="imgMoveXOut">0</output></label>
+              <input type="range" id="imgMoveX" min="-80" max="80" value="0"></div>
+              <div><label class="f" for="imgMoveY">Move up / down <output id="imgMoveYOut">0</output></label>
+              <input type="range" id="imgMoveY" min="-80" max="80" value="0"></div>
+              <div><label class="f" for="imgRotate">Rotate <output id="imgRotateOut">0°</output></label>
+              <input type="range" id="imgRotate" min="-180" max="180" value="0"></div>
+              <div style="display:flex;align-items:end;padding-bottom:6px"><button class="btn" id="imgResetPos" type="button" style="width:100%">Reset position</button></div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="imgKeepFace"> Keep the face (Head)</label>
+              <label class="toggle"><input type="checkbox" id="imgShading"> Keep folds &amp; shading</label>
+              <label class="toggle"><input type="checkbox" id="imgMirror"> Mirror image</label>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn primary" id="imgApply" type="button" disabled>Apply image to selected parts</button>
+              <button class="btn" id="imgUndoLayer" type="button" disabled>Remove last applied image</button>
+            </div>
+            <p class="small" style="margin:8px 2px 0">Apply as many images as you like, one after another — e.g. a print on <b>Torso front + Arms</b>, then different shoes. <b>Undo</b> (in Tools) also reverses an apply.</p>
+            <div class="img-layers" id="imgLayers"></div>
+          </div>
+        </div>
       </div>
 
       <div class="creator-pane" id="panePrompt" hidden>
@@ -386,7 +468,7 @@ footer a{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="status creator-status" id="creatorStatus" aria-live="polite">Pick an outfit preset, describe one in words, or paint body part by body part.</div>
+      <div class="status creator-status" id="creatorStatus" aria-live="polite">Pick an outfit preset, add your own image to body parts, describe one in words, or paint body part by body part.</div>
     </div>
 
     <div class="editor">
@@ -481,7 +563,8 @@ footer a{font-weight:600}
     <div class="panel quick-panel">
       <h3>Quick add</h3>
       <div class="stack">
-        <button class="btn primary" id="addGangText" type="button">Gang name (back)</button>
+        <button class="btn primary" id="quickImg" type="button">Image on body part</button>
+        <button class="btn" id="addGangText" type="button">Gang name (back)</button>
         <button class="btn" id="addChestText" type="button">Chest text</button>
         <label class="btn" for="logoFile">Logo / image</label>
         <input type="file" id="logoFile" accept="image/*" hidden>
@@ -653,13 +736,23 @@ function renderSkins(){
     var b=document.createElement("button");b.type="button";b.className="skin-card"+(skin&&s.id===skin.id?" on":"");
     b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>'+(MODEL3D[s.model]?'<span class="s3d">● Exact 3D + template</span>':'<span class="s3d no">○ No 3D file — upload .dff/.txd</span>');
     b.querySelector(".sname").textContent=s.name;
-    b.onclick=function(){selectSkin(s,{user:true});};
+    var isSel=skin&&s.id===skin.id;
+    b.setAttribute("aria-pressed",isSel?"true":"false");
+    if(isSel)b.title="Selected — tap again to deselect";
+    b.onclick=function(){
+      if(skin&&skin.id===s.id)deselectSkin();
+      else selectSkin(s,{user:true});
+    };
     grid.appendChild(b);
   });
 }
 function selectSkin(s,opts){
   var changed=!skin||skin.id!==s.id;
   skin=s;
+  document.body.classList.remove("no-skin");
+  $("noSkinPrompt").hidden=true;
+  $("prinesideLink").hidden=false;
+  if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas){imgGhostCanvas=null;renderOverlay();markGlTextureDirty();}
   $("selLabel").textContent="ID "+s.id+" — "+s.name;
   $("stepsSkin").textContent="ID "+s.id+" · "+s.name;
   $("selSub").textContent="(model: "+s.model+(MODEL3D[s.model]?" · exact 3D loads automatically":" · no online 3D file")+")";
@@ -673,6 +766,38 @@ function selectSkin(s,opts){
     setPickerOpen(false);
     document.getElementById("edit").scrollIntoView({behavior:"smooth"});
   }
+}
+function deselectSkin(){
+  if(!skin)return;
+  pushHistory(); /* design is in Undo history if this was a mis-tap */
+  loadToken++;   /* cancel any model/template load still in flight */
+  skin=null;
+  document.body.classList.add("no-skin");
+  $("selLabel").textContent="None — pick a skin";
+  $("selSub").textContent="";
+  $("stepsSkin").textContent="No skin selected";
+  $("prinesideLink").hidden=true;
+  $("noSkinPrompt").hidden=false;
+  uploadedDff=null;uploadedTxd=null;
+  baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
+  objects=[];pins=[];selectedId=null;selectedPin=null;hoverPin=null;placing=null;
+  adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
+  if(typeof imgLayers!=="undefined")imgLayers=[];
+  if(typeof imgGhostCanvas!=="undefined")imgGhostCanvas=null;
+  activePreset=null;
+  clearGlModel();
+  modelState={status:"idle",model:null,source:null,mainTexture:null,nativeSize:null,accessories:[]};
+  setCanvasSize(1024,1024,false); /* blank canvas, paint cleared */
+  pctx.clearRect(0,0,W,H);renderAll();
+  setGlOverlay("error","No skin selected","Pick a skin above and its exact model, template and designer will open here.",false,false);
+  setGlStatus("No skin selected — pick a skin above to load its exact 3D preview.");
+  var st=$("templateStatus");st.className="status";
+  st.innerHTML="<b>No skin selected.</b> Pick a skin above first — its exact model and template load automatically for “Exact 3D” skins.";
+  creatorStatus("No skin selected — pick a skin above to open the designer.");
+  if(typeof renderImgLayers==="function")renderImgLayers();
+  setPickerOpen(true);
+  renderSkins();updateCheck();
+  document.getElementById("pick").scrollIntoView({behavior:"smooth"});
 }
 function setPickerOpen(open){
   $("pickerBody").hidden=!open;
@@ -697,6 +822,7 @@ function setCanvasSize(w,h,keepPaint){
   objects.forEach(function(o){o.x*=W/oldW;o.y*=H/oldH;if(o.w)o.w*=W/oldW;if(o.h)o.h*=H/oldH;if(o.size)o.size*=W/oldW;});
   pins.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
   redrawBase();renderAll();fitZoom();
+  if(typeof refreshImgGhost==="function")refreshImgGhost();
 }
 function redrawBase(){
   bctx.save();bctx.globalCompositeOperation="source-over";bctx.globalAlpha=1;
@@ -721,7 +847,7 @@ function loadTemplateFile(file){
     var img=new Image();
     img.onload=function(){
       pushHistory();
-      baseSrc=img;baseSrcData=reader.result;templateLoaded=true;templateName=file.name;templateFor=skin.model;
+      baseSrc=img;baseSrcData=reader.result;templateLoaded=true;templateName=file.name;templateFor=skin?skin.model:null;
       var scale=Math.min(1024/img.naturalWidth,1024/img.naturalHeight);
       var w=Math.max(64,Math.round(img.naturalWidth*scale)),h=Math.max(64,Math.round(img.naturalHeight*scale));
       /* keep exact aspect, max side 1024 */
@@ -791,7 +917,7 @@ $("pinsToggle").addEventListener("change",function(){if(!this.checked)hoverPin=n
 
 /* ---------- History ---------- */
 function snapshot(){
-  return{w:W,h:H,skinId:skin.id,templateLoaded:templateLoaded,templateName:templateName,templateFor:templateFor,baseSrcData:baseSrcData,
+  return{w:W,h:H,skinId:skin?skin.id:null,templateLoaded:templateLoaded,templateName:templateName,templateFor:templateFor,baseSrcData:baseSrcData,
     paint:paintC.toDataURL(),objects:objects.map(serializeObj),pins:JSON.parse(JSON.stringify(pins)),selectedPin:selectedPin,
     adj:JSON.parse(JSON.stringify(adj)),selectedId:selectedId};
 }
@@ -799,7 +925,11 @@ function serializeObj(o){var c={};for(var k in o){if(k!=="img")c[k]=o[k];}return
 function pushHistory(snap){undoStack.push(snap||snapshot());if(undoStack.length>24)undoStack.shift();redoStack=[];updateUndo();}
 function updateUndo(){$("undoBtn").disabled=!undoStack.length;$("redoBtn").disabled=!redoStack.length;}
 function restore(snap){
-  var found=SKINS.filter(function(s){return s.id===snap.skinId;})[0];if(found)selectSkin(found,{auto:false});
+  var found=SKINS.filter(function(s){return s.id===snap.skinId;})[0];
+  if(found)selectSkin(found,{auto:false});
+  else if(snap.skinId==null){skin=null;document.body.classList.add("no-skin");$("noSkinPrompt").hidden=false;
+    $("selLabel").textContent="None — pick a skin";$("selSub").textContent="";$("stepsSkin").textContent="No skin selected";
+    $("prinesideLink").hidden=true;setPickerOpen(true);renderSkins();}
   templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";templateFor=snap.templateFor||null;baseSrcData=snap.baseSrcData;adj=snap.adj;syncAdjUI();
   /* reload the exact 3D shape for the restored skin, but keep the restored template/design */
   loadExactForSkin({template:false});
@@ -811,7 +941,7 @@ function restore(snap){
     $("stage").style.aspectRatio=W+"/"+H;
     $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
     fitZoom();
-    var pimg=new Image();pimg.onload=function(){pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0);redrawBase();renderAll();};
+    var pimg=new Image();pimg.onload=function(){pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0);redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
     pimg.src=snap.paint;
   };
   if(baseSrcData){var bi=new Image();bi.onload=function(){baseSrc=bi;finish();};bi.src=baseSrcData;}
@@ -954,6 +1084,8 @@ function syncPinUI(){
 }
 function renderOverlay(){
   vctx.clearRect(0,0,W,H);
+  if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas&&imgGhostCanvas.width===W&&imgGhostCanvas.height===H)
+    vctx.drawImage(imgGhostCanvas,0,0);
   if($("gridToggle").checked){
     vctx.save();vctx.strokeStyle="rgba(34,211,238,.35)";vctx.lineWidth=Math.max(1,W/512);
     for(var i=1;i<8;i++){vctx.beginPath();vctx.moveTo(W*i/8,0);vctx.lineTo(W*i/8,H);vctx.stroke();vctx.beginPath();vctx.moveTo(0,H*i/8);vctx.lineTo(W,H*i/8);vctx.stroke();}
@@ -1357,6 +1489,7 @@ function analyse(){
   return{distinct:Object.keys(counts).length,dominant:dom/total,painted:painted>4,unchanged:painted<=4&&!objects.length&&!recoloured};
 }
 function checkItems(){
+  if(!skin)return[{ok:false,html:"<b>No skin selected.</b> Pick a skin above to open the designer and export."}];
   var a=analyse(),items=[];
   items.push({ok:W<=1024&&H<=1024,html:"<b>Size "+W+"×"+H+" JPG</b> — inside SAUR's 1024×1024 limit, shape matches your template."});
   items.push(templateLoaded
@@ -1391,19 +1524,19 @@ function download(canvas,type,name){
     setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
   },type,0.92);
 }
-$("exportBtn").onclick=function(){
+$("exportBtn").onclick=function(){if(!skin)return;
   renderCheck($("modalCheck"));
   $("exportSub").textContent="saur-skin-"+skin.id+".jpg · "+W+"×"+H+" · for skin ID "+skin.id+" ("+skin.name+", model "+skin.model+")";
   $("exportModal").classList.add("show");
 };
 $("closeModal").onclick=function(){$("exportModal").classList.remove("show");};
 $("exportModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
-$("downloadJpg").onclick=function(){download(composite(),"image/jpeg","saur-skin-"+skin.id+".jpg");$("exportModal").classList.remove("show");};
-$("pngBtn").onclick=function(){download(composite(),"image/png","saur-skin-"+skin.id+".png");};
+$("downloadJpg").onclick=function(){if(!skin)return;download(composite(),"image/jpeg","saur-skin-"+skin.id+".jpg");$("exportModal").classList.remove("show");};
+$("pngBtn").onclick=function(){if(!skin)return;download(composite(),"image/png","saur-skin-"+skin.id+".png");};
 $("saveProject").onclick=function(){
   var data=JSON.stringify({app:"saur-skin-studio",version:1,savedAt:new Date().toISOString(),state:snapshot()});
   var blob=new Blob([data],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saur-skin-"+skin.id+"-project.json";
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saur-skin-"+(skin?skin.id:"none")+"-project.json";
   document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
 };
 $("loadProjectFile").addEventListener("change",function(e){
@@ -1670,6 +1803,7 @@ function uploadLiveTexture(){
   var x=texCanvas.getContext("2d");
   x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
   x.drawImage(baseC,0,0);x.drawImage(paintC,0,0);x.drawImage(objC,0,0);
+  if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas&&imgGhostCanvas.width===W&&imgGhostCanvas.height===H)x.drawImage(imgGhostCanvas,0,0);
   gl.bindTexture(gl.TEXTURE_2D,liveTex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); /* RW UV v=0 is texture top */
   var pot=(W&(W-1))===0&&(H&(H-1))===0;
@@ -1874,7 +2008,7 @@ function glFrame(now){
   $("glZoomIn").onclick=function(){cam.tDist=Math.max(0.5,cam.tDist*0.82);};
   $("glZoomOut").onclick=function(){cam.tDist=Math.min(2.2,cam.tDist*1.22);};
   $("glReset").onclick=function(){resetGlView(false);};
-  $("glRetry").onclick=function(){loadExactForSkin({template:templateFor!==skin.model});};
+  $("glRetry").onclick=function(){if(skin)loadExactForSkin({template:templateFor!==skin.model});};
 })();
 
 /* ---------- Exact model / template loading ---------- */
@@ -1934,6 +2068,7 @@ function fetchBuf(url){
 }
 function settle(p){return p.then(function(v){return{ok:true,value:v};},function(e){return{ok:false,error:e};});}
 function loadExactForSkin(opts){
+  if(!skin)return;
   opts=opts||{};
   var token=++loadToken,model=skin.model;
   if(!MODEL3D[model]){
@@ -2008,6 +2143,7 @@ function readFileBuf(file){
 }
 function loadUploadedDff(file){
   if(!file)return;
+  if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .dff.";return;}
   readFileBuf(file).then(function(buf){
     var parsed=parseDFF(buf);
     uploadedDff={parsed:parsed,name:file.name};
@@ -2033,6 +2169,7 @@ function loadUploadedDff(file){
 }
 function loadUploadedTxd(file){
   if(!file)return;
+  if(!skin){var st0=$("templateStatus");st0.className="status warn";st0.innerHTML="<b>Pick a skin first</b>, then upload its .txd.";return;}
   readFileBuf(file).then(function(buf){
     var textures=parseTXD(buf);
     uploadedTxd={textures:textures,name:file.name};
@@ -2073,12 +2210,15 @@ var zoneCache={key:null,tris:null,bounds:null};
 function creatorStatus(html,good){
   var el=$("creatorStatus");el.className="status creator-status"+(good?" good":"");el.innerHTML=html;
 }
-function invalidateZones(){zoneCache={key:null,tris:null,bounds:null};updateZoneSource();}
+function invalidateZones(){zoneCache={key:null,tris:null,bounds:null};updateZoneSource();
+  if(typeof refreshImgGhost==="function")refreshImgGhost();}
 function updateZoneSource(){
-  var el=$("zoneSource");if(!el)return;
-  el.textContent=glParsedDff
+  var el=$("zoneSource");
+  var txt=!skin?"— pick a skin first":glParsedDff
     ?"— exact zones from "+skin.model+".dff"
     :"— approximate (no 3D file for this skin; uses your pins / bands)";
+  if(el)el.textContent=txt;
+  var ie=$("imgZoneSource");if(ie)ie.textContent=txt;
 }
 /* colour helpers */
 function hexToRgb(h){h=String(h||"#888888");if(h[0]!=="#")h="#"+h;var n=parseInt(h.slice(1),16);if(isNaN(n))n=0x888888;return[(n>>16)&255,(n>>8)&255,n&255];}
@@ -2092,7 +2232,7 @@ function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt
 
 /* exact-geometry triangles of the live (editable) texture only */
 function liveTriangles(){
-  if(!glParsedDff)return null;
+  if(!glParsedDff||!skin)return null;
   var key=skin.model+"|"+(modelState.mainTexture||"");
   if(zoneCache.key===key&&zoneCache.tris)return zoneCache;
   var mainLower=(modelState.mainTexture||"").toLowerCase(),anyLive=false,largest=null,perGeom=[];
@@ -2473,7 +2613,7 @@ function applyOutfitNow(spec,label){
   if(spec.text&&spec.text.value)addPresetText(spec.text);
   renderAll();
   creatorStatus("<b>"+esc(label)+"</b> applied"+(exact
-    ?" on skin ID "+skin.id+"'s exact body parts. Turn the preview — check front and back."
+    ?" on skin ID "+(skin?skin.id:"?")+"'s exact body parts. Turn the preview — check front and back."
     :" approximately (no 3D file for this skin — pin the regions for better placement, and check with /stp).")
     +" Undo brings the old look back.",true);
   if(window.innerWidth<900){
@@ -2785,11 +2925,350 @@ function applyZonePaint(){
 $("zoneApply").onclick=applyZonePaint;
 $("clearPaint").onclick=function(){
   pushHistory();pctx.clearRect(0,0,W,H);
+  if(typeof imgLayers!=="undefined"){imgLayers=[];renderImgLayers();}
   objects=objects.filter(function(o){return !o.presetText;});
   activePreset=null;renderPresets();renderAll();
   creatorStatus("Paint layer cleared — back to the original template. Your text and logos are untouched.",true);
 };
 $("zoneColor1").addEventListener("input",function(e){setColor(e.target.value);});
+
+/* ---------- Add image to body part (manual, no AI) ----------
+   The uploaded image is framed once (fit/zoom/move/rotate), then drawn into
+   each selected zone's UV bounding box and clipped by that zone's exact
+   triangle mask from the .dff geometry — so it can only land on the body
+   parts ticked. Arms/legs/shoes are split left/right so each side gets the
+   full image. No-3D skins fall back to the pin/band masks, labelled
+   approximate. Applied images bake into the paint layer (Undo works). */
+var imgState=null;               /* {img,name,w,h} */
+var imgZones={torsoFront:true};  /* multi-select */
+var imgFit="cover";
+var imgLayers=[];                /* applied: {name,zonesLabel,thumb,beforePaint} */
+var imgGhostCanvas=null,imgGhostQueued=false;
+var IMG_ZONE_KEYS=["head","torsoFront","torsoBack","arms","legs","shoes"];
+function imgSelectedZones(){return IMG_ZONE_KEYS.filter(function(z){return imgZones[z];});}
+function imgOpts(){
+  return{fit:imgFit,zoom:+$("imgZoom").value/100,moveX:+$("imgMoveX").value,
+    moveY:+$("imgMoveY").value,opacity:+$("imgOpacity").value/100,
+    rotate:+$("imgRotate").value,keepFace:$("imgKeepFace").checked,
+    shading:$("imgShading").checked,mirror:$("imgMirror").checked};
+}
+function renderImgZones(){
+  var row=$("imgZoneRow");row.innerHTML="";
+  var sel=imgSelectedZones(),all=sel.length===IMG_ZONE_KEYS.length;
+  IMG_ZONE_KEYS.concat(["outfit"]).forEach(function(z){
+    var on=z==="outfit"?all:!!imgZones[z];
+    var b=document.createElement("button");b.type="button";
+    b.className="zone-btn"+(on?" on":"");b.textContent=ZONE_LABEL[z];
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.onclick=function(){toggleImgZone(z);};
+    row.appendChild(b);
+  });
+  updateImgApplyBtn();
+}
+function toggleImgZone(z){
+  if(z==="outfit"){
+    var all=imgSelectedZones().length===IMG_ZONE_KEYS.length;
+    imgZones={};
+    if(!all)IMG_ZONE_KEYS.forEach(function(k){imgZones[k]=true;});
+  }else{
+    if(imgZones[z])delete imgZones[z];else imgZones[z]=true;
+  }
+  renderImgZones();refreshImgGhost();
+}
+function updateImgApplyBtn(){
+  var n=imgSelectedZones().length;
+  $("imgApply").disabled=!imgState||!n||!skin;
+  $("imgApply").textContent=!imgState?"Apply image to selected parts"
+    :!n?"Pick at least one body part"
+    :"Apply image to "+imgSelectedZones().map(function(z){return ZONE_LABEL[z];}).join(" + ");
+  $("imgUndoLayer").disabled=!imgLayers.length;
+}
+function maskBBox(mask){
+  var x=mask.getContext("2d"),d=x.getImageData(0,0,W,H).data;
+  var minX=W,minY=H,maxX=-1,maxY=-1;
+  for(var yy=0;yy<H;yy+=2)for(var xx=0;xx<W;xx+=2){
+    if(d[(yy*W+xx)*4+3]>10){
+      if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;
+    }
+  }
+  if(maxX<0)return null;
+  return{x:Math.max(0,minX-2),y:Math.max(0,minY-2),
+    w:Math.min(W,maxX+3)-Math.max(0,minX-2),h:Math.min(H,maxY+3)-Math.max(0,minY-2)};
+}
+/* one entry per drawable piece: {mask,bbox,flip} */
+function imgZoneGroups(zone,opts){
+  var data=liveTriangles(),groups=[];
+  if(data){
+    var tris=data.zoneTris[zone]||[];
+    var split=(zone==="arms"||zone==="legs"||zone==="shoes");
+    var buckets=split?{left:[],right:[]}:{all:tris};
+    if(split)tris.forEach(function(tri){
+      var nx=bodyCoords(triCentroid(tri),data.bounds).nx;
+      buckets[nx<0?"left":"right"].push(tri);
+    });
+    Object.keys(buckets).forEach(function(key){
+      var list=buckets[key];if(!list.length)return;
+      var mask=document.createElement("canvas");mask.width=W;mask.height=H;
+      var mx=mask.getContext("2d");mx.fillStyle="#fff";mx.strokeStyle="#fff";
+      mx.lineWidth=2;mx.lineJoin="round";
+      var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9,drew=false;
+      list.forEach(function(tri){
+        if(zone==="head"&&opts.keepFace&&tri.face)return;
+        var cu=(tri.uv[0][0]+tri.uv[1][0]+tri.uv[2][0])/3;
+        var cv=(tri.uv[0][1]+tri.uv[1][1]+tri.uv[2][1])/3;
+        var su=-Math.floor(cu),sv=-Math.floor(cv),pts=[];
+        for(var k=0;k<3;k++){
+          var px=(tri.uv[k][0]+su)*W,py=(tri.uv[k][1]+sv)*H;
+          pts.push([px,py]);
+          if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py;
+        }
+        mx.beginPath();mx.moveTo(pts[0][0],pts[0][1]);
+        mx.lineTo(pts[1][0],pts[1][1]);mx.lineTo(pts[2][0],pts[2][1]);
+        mx.closePath();mx.fill();mx.stroke(); /* stroke dilates, closes UV seams */
+        drew=true;
+      });
+      if(!drew)return;
+      var bx=Math.max(0,Math.floor(minX)),by=Math.max(0,Math.floor(minY));
+      var bw=Math.min(W,Math.ceil(maxX))-bx,bh=Math.min(H,Math.ceil(maxY))-by;
+      if(bw<4||bh<4)return;
+      groups.push({mask:mask,bbox:{x:bx,y:by,w:bw,h:bh},flip:zone==="torsoBack"});
+    });
+    return{groups:groups,exact:true};
+  }
+  /* fallback: pin ellipse / proportional band, labelled approximate */
+  var full=fallbackMask(zone);
+  if(zone==="arms"){
+    [0,W/2].forEach(function(x0){
+      var m=document.createElement("canvas");m.width=W;m.height=H;
+      var cx2=m.getContext("2d");
+      cx2.beginPath();cx2.rect(x0,0,W/2,H);cx2.clip();cx2.drawImage(full,0,0);
+      var bb=maskBBox(m);if(bb)groups.push({mask:m,bbox:bb,flip:false});
+    });
+  }else{
+    var bb2=maskBBox(full);
+    if(bb2)groups.push({mask:full,bbox:bb2,flip:zone==="torsoBack"});
+  }
+  return{groups:groups,exact:false};
+}
+function drawImgFramed(ctx,bbox,opts,flip){
+  var iw=imgState.w,ih=imgState.h,dw,dh;
+  if(opts.fit==="stretch"){dw=bbox.w;dh=bbox.h;}
+  else{
+    var sc=opts.fit==="cover"?Math.max(bbox.w/iw,bbox.h/ih):Math.min(bbox.w/iw,bbox.h/ih);
+    dw=iw*sc;dh=ih*sc;
+  }
+  dw*=opts.zoom;dh*=opts.zoom;
+  var rad=opts.rotate*Math.PI/180;
+  if(opts.fit==="cover"&&opts.rotate){
+    var boost=Math.abs(Math.cos(rad))+Math.abs(Math.sin(rad));
+    dw*=boost;dh*=boost; /* rotated cover must still fill the corners */
+  }
+  ctx.save();
+  ctx.translate(bbox.x+bbox.w/2+opts.moveX/100*bbox.w,
+                bbox.y+bbox.h/2+opts.moveY/100*bbox.h);
+  ctx.rotate(rad);
+  if(flip!==opts.mirror)ctx.scale(-1,1); /* back panel / manual mirror */
+  ctx.globalAlpha=opts.opacity;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(imgState.img,-dw/2,-dh/2,dw,dh);
+  ctx.restore();
+}
+function buildImgLayer(){
+  if(!imgState||!skin)return null;
+  var opts=imgOpts(),zones=imgSelectedZones();
+  if(!zones.length)return null;
+  var layer=document.createElement("canvas");layer.width=W;layer.height=H;
+  var lx=layer.getContext("2d"),exact=true,pieces=0;
+  zones.forEach(function(zone){
+    var res=imgZoneGroups(zone,opts);
+    if(!res.exact)exact=false;
+    res.groups.forEach(function(g){
+      var tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+      var tx=tmp.getContext("2d");
+      drawImgFramed(tx,g.bbox,opts,g.flip);
+      tx.globalCompositeOperation="destination-in";
+      tx.drawImage(g.mask,0,0);
+      if(opts.shading){
+        var bb=g.bbox;
+        var id=tx.getImageData(bb.x,bb.y,bb.w,bb.h);
+        var bd=bctx.getImageData(bb.x,bb.y,bb.w,bb.h).data;
+        for(var i=0;i<id.data.length;i+=4){
+          if(id.data[i+3]<4)continue;
+          var lum=0.2126*bd[i]+0.7152*bd[i+1]+0.0722*bd[i+2];
+          var f=0.62+0.55*(lum/255);
+          id.data[i]*=f;id.data[i+1]*=f;id.data[i+2]*=f;
+        }
+        tx.putImageData(id,bb.x,bb.y);
+      }
+      lx.drawImage(tmp,0,0);pieces++;
+    });
+  });
+  return{canvas:layer,exact:exact,pieces:pieces,zones:zones};
+}
+function drawImgFramePreview(){
+  var c=$("imgFrame"),x=c.getContext("2d");
+  x.clearRect(0,0,c.width,c.height);
+  if(!imgState){
+    x.fillStyle="rgba(169,188,205,.9)";x.font="600 17px Barlow,sans-serif";
+    x.textAlign="center";x.fillText("Upload an image to frame it here",c.width/2,c.height/2);
+    return;
+  }
+  drawImgFramed(x,{x:0,y:0,w:c.width,h:c.height},imgOpts(),false);
+}
+function refreshImgGhost(){
+  if(typeof imgState==="undefined")return;
+  drawImgFramePreview();
+  if(imgGhostQueued)return;
+  imgGhostQueued=true;
+  requestAnimationFrame(function(){
+    imgGhostQueued=false;
+    var show=imgState&&skin&&$("imgPreviewOn").checked&&!$("paneImage").hidden;
+    imgGhostCanvas=show?(buildImgLayer()||{}).canvas||null:null;
+    renderOverlay();markGlTextureDirty();
+  });
+}
+function imgControlChanged(){
+  $("imgZoomOut").textContent=$("imgZoom").value+"%";
+  $("imgOpacityOut").textContent=$("imgOpacity").value+"%";
+  $("imgMoveXOut").textContent=$("imgMoveX").value;
+  $("imgMoveYOut").textContent=$("imgMoveY").value;
+  $("imgRotateOut").textContent=$("imgRotate").value+"°";
+  if(imgState)$("imgPreviewOn").checked=true;
+  refreshImgGhost();
+}
+["imgZoom","imgOpacity","imgMoveX","imgMoveY","imgRotate"].forEach(function(id){
+  $(id).addEventListener("input",imgControlChanged);
+});
+["imgKeepFace","imgShading","imgMirror","imgPreviewOn"].forEach(function(id){
+  $(id).addEventListener("change",function(){
+    if(id!=="imgPreviewOn"&&imgState)$("imgPreviewOn").checked=true;
+    refreshImgGhost();
+  });
+});
+document.querySelectorAll("#imgFitRow button").forEach(function(b){
+  b.onclick=function(){
+    imgFit=b.dataset.fit;
+    document.querySelectorAll("#imgFitRow button").forEach(function(x){
+      var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false");
+    });
+    if(imgState)$("imgPreviewOn").checked=true;
+    refreshImgGhost();
+  };
+});
+$("imgResetPos").onclick=function(){
+  $("imgZoom").value=100;$("imgMoveX").value=0;$("imgMoveY").value=0;
+  $("imgRotate").value=0;$("imgOpacity").value=100;imgControlChanged();
+};
+function setImgFile(file){
+  if(!file)return;
+  if(file.type&&file.type.indexOf("image/")!==0){
+    creatorStatus("<b>That isn't an image file.</b> Drop a JPG/PNG/WebP photo or print.");return;
+  }
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      imgState={img:img,name:file.name,w:img.naturalWidth,h:img.naturalHeight};
+      var th=$("imgThumb");th.src=reader.result;th.hidden=false;
+      $("imgDropText").hidden=true;
+      var meta=$("imgMeta");meta.hidden=false;
+      meta.textContent=file.name+" · "+img.naturalWidth+"×"+img.naturalHeight;
+      $("imgFileLabel").textContent="Replace image";
+      $("imgRemove").hidden=false;
+      $("imgPreviewOn").checked=true;
+      updateImgApplyBtn();refreshImgGhost();
+      creatorStatus("<b>"+esc(file.name)+"</b> loaded — previewing on <b>"+
+        imgSelectedZones().map(function(z){return ZONE_LABEL[z];}).join(" + ")+
+        "</b>. Tap more body parts (or tap them on the 3D preview), frame it, then <b>Apply</b>.",true);
+    };
+    img.onerror=function(){creatorStatus("<b>Could not read that image.</b> Try a JPG or PNG.");};
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+$("imgFile").addEventListener("change",function(e){setImgFile(e.target.files[0]);e.target.value="";});
+var imgDrop=$("imgDrop");
+["dragover","dragenter"].forEach(function(ev){imgDrop.addEventListener(ev,function(e){e.preventDefault();imgDrop.classList.add("over");});});
+["dragleave","drop"].forEach(function(ev){imgDrop.addEventListener(ev,function(e){e.preventDefault();imgDrop.classList.remove("over");});});
+imgDrop.addEventListener("drop",function(e){setImgFile(e.dataTransfer.files[0]);});
+$("imgRemove").onclick=function(){
+  imgState=null;imgGhostCanvas=null;
+  $("imgThumb").hidden=true;$("imgThumb").removeAttribute("src");
+  $("imgDropText").hidden=false;$("imgMeta").hidden=true;
+  $("imgFileLabel").textContent="Upload image";$("imgRemove").hidden=true;
+  updateImgApplyBtn();refreshImgGhost();renderOverlay();markGlTextureDirty();
+  creatorStatus("Image removed. Upload another, or use a preset / paint by body part.");
+};
+function renderImgLayers(){
+  var box=$("imgLayers");if(!box)return;
+  box.innerHTML="";
+  if(typeof imgLayers==="undefined"||!imgLayers.length){updateImgApplyBtn();return;}
+  imgLayers.forEach(function(l,i){
+    var row=document.createElement("div");row.className="img-layer";
+    var im=document.createElement("img");im.src=l.thumb;im.alt="";
+    var grow=document.createElement("div");grow.className="grow";
+    var b=document.createElement("b");b.textContent=l.name;
+    var sp=document.createElement("span");sp.className="small";sp.textContent="on "+l.zonesLabel;
+    grow.appendChild(b);grow.appendChild(sp);
+    row.appendChild(im);row.appendChild(grow);
+    if(i===imgLayers.length-1){
+      var rm=document.createElement("button");rm.type="button";rm.className="btn danger";
+      rm.textContent="Remove";rm.onclick=removeLastImgLayer;
+      row.appendChild(rm);
+    }
+    box.appendChild(row);
+  });
+  updateImgApplyBtn();
+}
+$("imgApply").onclick=function(){
+  if(!imgState||!skin)return;
+  var built=buildImgLayer();
+  if(!built||!built.pieces){
+    creatorStatus("<b>Nothing to apply</b> — pick at least one body part with a visible zone on this skin.");return;
+  }
+  pushHistory();
+  var thumbC=document.createElement("canvas");
+  var ts=Math.min(96/imgState.w,96/imgState.h,1);
+  thumbC.width=Math.max(1,Math.round(imgState.w*ts));
+  thumbC.height=Math.max(1,Math.round(imgState.h*ts));
+  thumbC.getContext("2d").drawImage(imgState.img,0,0,thumbC.width,thumbC.height);
+  var zonesLabel=built.zones.map(function(z){return ZONE_LABEL[z];}).join(" + ");
+  imgLayers.push({name:imgState.name,zonesLabel:zonesLabel,
+    thumb:thumbC.toDataURL("image/png"),beforePaint:paintC.toDataURL()});
+  pctx.drawImage(built.canvas,0,0);
+  activePreset=null;renderPresets();
+  $("imgPreviewOn").checked=false; /* baked in — don't double-draw the ghost */
+  imgGhostCanvas=null;
+  renderAll();renderImgLayers();refreshImgGhost();
+  creatorStatus("<b>"+esc(imgState.name)+"</b> applied to <b>"+esc(zonesLabel)+"</b>"+
+    (built.exact?" on skin ID "+skin.id+"'s exact body parts — only those parts changed. Turn the 3D preview to check."
+      :" approximately (no 3D file for this skin — pin the regions for better placement, check with /stp).")+
+    " Add another image, or Undo / Remove last applied image to take it off.",true);
+  if(window.innerWidth<900){
+    var pv=document.querySelector(".preview-col");
+    if(pv)pv.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+};
+function removeLastImgLayer(){
+  if(!imgLayers.length)return;
+  var l=imgLayers.pop();
+  pushHistory();
+  var im=new Image();
+  im.onload=function(){
+    pctx.clearRect(0,0,W,H);pctx.drawImage(im,0,0,W,H);
+    renderAll();renderImgLayers();refreshImgGhost();
+  };
+  im.src=l.beforePaint;
+  creatorStatus("<b>"+esc(l.name)+"</b> removed from "+esc(l.zonesLabel)+
+    ". (Paint added after it on the paint layer rolled back too — Undo brings everything back.)",true);
+}
+$("imgUndoLayer").onclick=removeLastImgLayer;
+$("quickImg").onclick=function(){
+  showCreatorPane("paneImage");
+  document.getElementById("creatorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+};
+function renderImgUI(){renderImgZones();renderImgLayers();updateZoneSource();drawImgFramePreview();}
+
 /* creator tabs */
 document.querySelectorAll(".ctab").forEach(function(tab){
   tab.onclick=function(){
@@ -2797,6 +3276,7 @@ document.querySelectorAll(".ctab").forEach(function(tab){
       var on=t===tab;t.classList.toggle("on",on);t.setAttribute("aria-selected",on?"true":"false");
       $(t.dataset.pane).hidden=!on;
     });
+    if(typeof refreshImgGhost==="function")refreshImgGhost();
   };
 });
 function showCreatorPane(paneId){
@@ -2879,6 +3359,12 @@ function pickZoneAt(clientX,clientY){
     if(!hit)return;
     selectedZone=hit.zone;
     renderZoneUI();
+    if(!$("paneImage").hidden){
+      var iz=hit.zone==="hands"?"arms":hit.zone;
+      if(ZONE_LABEL[iz]&&iz!=="outfit"){toggleImgZone(iz);
+        creatorStatus("<b>"+ZONE_LABEL[iz]+"</b> "+(imgZones[iz]?"added to":"removed from")+" your image parts. Tap more parts, then Apply.",true);}
+      return;
+    }
     if($("tapPaint").checked){
       applyZonePaint();
     }else{
@@ -2889,6 +3375,7 @@ function pickZoneAt(clientX,clientY){
 })();
 renderPresets();
 renderZoneUI();
+renderImgUI();
 
 
 /* ---------- Init ---------- */
