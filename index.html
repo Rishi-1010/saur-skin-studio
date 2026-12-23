@@ -778,16 +778,26 @@ section{margin-top:14px}
 .gl-controls-foot .gl-status{flex:1 1 180px}
 footer{font-size:12.5px;line-height:1.5;margin-top:22px}
 .grid2{gap:10px}
-/* Zen: canvas + toolbar only */
+/* Zen: canvas + live 3D preview side by side, minimal toolbar */
 body.zen{overflow:hidden}
 body.zen .hero,body.zen .steps-bar,body.zen #pick,body.zen #template,body.zen #export,
 body.zen footer,body.zen #edit>.sec-head,body.zen .creator,body.zen .below-editor,
-body.zen .toolbox,body.zen .preview-col,body.zen .stage-tip{display:none!important}
-body.zen .wrap{max-width:none;padding:8px}
-body.zen #edit{margin:0;padding:0}
-body.zen .editor{display:block;height:auto;min-height:0}
-body.zen .stage-col{height:calc(100dvh - 76px)}
+body.zen .toolbox,body.zen .stage-tip,body.zen .creator-status{display:none!important}
+body.zen .wrap{max-width:none;height:100dvh;display:flex;flex-direction:column;padding:8px 8px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),8px)}
+body.zen #edit{margin:0;padding:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body.zen .mini-bar{flex:0 0 auto}
+body.zen .editor{flex:1 1 auto;min-height:0;height:auto;display:grid;gap:10px;
+  grid-template-columns:minmax(0,1fr) clamp(300px,32vw,460px);
+  grid-template-rows:minmax(0,1fr);grid-template-areas:"stage preview"}
+body.zen .stage-col{height:auto;min-height:0;min-width:0}
 body.zen .stage-wrap{flex:1 1 auto}
+body.zen .preview-col{display:block;min-height:0;min-width:0}
+body.zen .preview-col .panel{height:100%;overflow:hidden}
+body.zen .preview-col .gl-wrap{flex:1 1 auto;min-height:0}
+/* Minimal preview chrome in zen: no Share / 3D-full-screen / status text,
+   just the model with Front/Back, body-part focus and auto-rotate. */
+body.zen .share-btn,body.zen .gl-fs-btn,body.zen .gl-status{display:none!important}
+body.zen .preview-head{margin-bottom:6px}
 body.zen .mini-bar{position:sticky;top:0;bottom:auto;transform:none}
 @media (max-width:1240px){.editor{grid-template-columns:196px minmax(0,1fr) 304px}}
 @media (max-width:900px){
@@ -796,7 +806,6 @@ body.zen .mini-bar{position:sticky;top:0;bottom:auto;transform:none}
   .mini-bar::-webkit-scrollbar{display:none}
   .mini-btn{flex:0 0 auto}
   .mini-zen{margin-left:0}
-  body.zen .stage-col{height:calc(100dvh - 70px)}
   .advanced-panel{order:10}
   .options-panel{order:5}
 }
@@ -811,11 +820,30 @@ body.zen.show-colour .toolbox>.colour-panel{display:block!important}
   .mini-bar{flex-wrap:wrap;overflow:visible}
   .mini-btn{flex:1 1 17%}
   body.zen .mini-bar{position:sticky}
-  body.zen .stage-col{height:calc(100dvh - 118px)}
 }
 .view-row{grid-template-columns:1fr 1fr 44px}
 .focus-row{grid-template-columns:repeat(6,minmax(0,1fr))}
 .view-row #glReset{grid-column:auto}
+/* Zen on narrow screens: canvas on top, live preview below it (both fully
+   visible, no sideways squeeze); landscape keeps them side by side. */
+@media (max-width:900px){
+  body.zen .editor{display:flex;flex-direction:column}
+  body.zen .stage-col{order:1;flex:1.35 1 0;min-height:0;width:100%}
+  body.zen .preview-col{order:2;flex:1 1 0;min-height:0;width:100%}
+  body.zen .preview-col .panel{padding:8px 10px}
+  body.zen .preview-col .gl-wrap{flex:1 1 auto;height:auto;min-height:0}
+  body.zen .preview-head{margin-bottom:4px}
+  body.zen .preview-head h3{font-size:16px}
+  body.zen .focus-row{display:none}
+  body.zen .view-row{margin-top:6px}
+  body.zen .view-row .btn{min-height:36px}
+  body.zen .gl-controls-foot .toggle{min-height:32px;font-size:13.5px}
+}
+@media (max-width:900px) and (orientation:landscape){
+  body.zen .editor{flex-direction:row}
+  body.zen .stage-col{flex:1.5 1 0;width:auto}
+  body.zen .preview-col{flex:1 1 0;width:auto}
+}
 </style>
 </head>
 <body>
@@ -8335,7 +8363,9 @@ loadExactForSkin({template:true});
   if(bp)bp.addEventListener("click",function(){setImgMode(true);});
   window.SaurImgMode=setImgMode;
 
-  /* Zen full-screen design: canvas + toolbar, panels hidden */
+  /* Zen full-screen design: canvas + live 3D preview side by side,
+     minimal toolbar; other panels hidden. The preview keeps updating
+     live (same WebGL canvas, ResizeObserver refits it to its new pane). */
   var zen=false;
   function syncZen(){
     document.body.classList.toggle("zen",zen);
