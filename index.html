@@ -1211,6 +1211,7 @@ function parseTXD(buf){
 var gl=null,glProg=null,glLoc={},glModel=null,glParsedDff=null,lastAccessories={};
 var liveTex=null,liveTexDirty=true,texCanvas=document.createElement("canvas");
 var cam={yaw:0,pitch:4,dist:1,tYaw:0,tPitch:4,tDist:1};
+var glVerify=null;
 function markGlTextureDirty(){liveTexDirty=true;}
 function initGl(){
   var canvas=$("glCanvas");
@@ -1219,11 +1220,23 @@ function initGl(){
   if(!gl){setGlOverlay("error","3D preview unavailable","This browser could not start WebGL, so the exact model cannot be shown here. Your flat texture editor still works — preview in-game with /stp.",false,false);return;}
   var vs="attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUv;uniform mat4 uMvp;uniform mat4 uRot;varying vec3 vNorm;varying vec2 vUv;void main(){vUv=aUv;vNorm=normalize((uRot*vec4(aNorm,0.0)).xyz);gl_Position=uMvp*vec4(aPos,1.0);}";
   var fs="precision mediump float;uniform sampler2D uTex;uniform float uUseTex;uniform vec4 uColor;varying vec3 vNorm;varying vec2 vUv;void main(){vec4 base=uUseTex>0.5?texture2D(uTex,vUv):uColor;vec3 n=normalize(vNorm);if(!gl_FrontFacing)n=-n;float diff=max(dot(n,normalize(vec3(0.45,0.75,0.65))),0.0);float diff2=max(dot(n,normalize(vec3(-0.6,0.25,-0.5))),0.0);vec3 col=base.rgb*(0.52+0.62*diff+0.22*diff2);gl_FragColor=vec4(col,base.a);}";
-  function shader(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
-  glProg=gl.createProgram();
-  gl.attachShader(glProg,shader(gl.VERTEX_SHADER,vs));
-  gl.attachShader(glProg,shader(gl.FRAGMENT_SHADER,fs));
-  gl.linkProgram(glProg);gl.useProgram(glProg);
+  function shader(type,src){
+    var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error("shader compile failed: "+gl.getShaderInfoLog(s));
+    return s;
+  }
+  try{
+    glProg=gl.createProgram();
+    gl.attachShader(glProg,shader(gl.VERTEX_SHADER,vs));
+    gl.attachShader(glProg,shader(gl.FRAGMENT_SHADER,fs));
+    gl.linkProgram(glProg);
+    if(!gl.getProgramParameter(glProg,gl.LINK_STATUS))throw new Error("shader link failed: "+gl.getProgramInfoLog(glProg));
+  }catch(e){
+    gl=null;
+    setGlOverlay("error","3D preview unavailable","The preview shader failed on this browser ("+e.message+"). Your flat texture editor still works — preview in-game with /stp.",false,false);
+    return;
+  }
+  gl.useProgram(glProg);
   ["aPos","aNorm","aUv"].forEach(function(n){glLoc[n]=gl.getAttribLocation(glProg,n);});
   ["uMvp","uRot","uTex","uUseTex","uColor"].forEach(function(n){glLoc[n]=gl.getUniformLocation(glProg,n);});
   liveTex=gl.createTexture();
@@ -1233,6 +1246,8 @@ function initGl(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.disable(gl.CULL_FACE); /* DFF winding varies; never cull the ped away */
   resizeGl();
   requestAnimationFrame(glFrame);
 }
@@ -1245,7 +1260,7 @@ function resizeGl(){
   }
 }
 function matMul(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
-function matPersp(fov,asp,near,far){var f=1/Math.tan(fov/2),o=new Float32Array(16);o[0]=f/asp;o[5]=f;o[10]=(far+near)/(near-f);o[11]=-1;o[14]=2*far*near/(near-f);return o;}
+function matPersp(fov,asp,near,far){var f=1/Math.tan(fov/2),o=new Float32Array(16);o[0]=f/asp;o[5]=f;o[10]=(far+near)/(near-far);o[11]=-1;o[14]=2*far*near/(near-far);return o;}
 function matTrans(x,y,z){var o=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]);return o;}
 function matRotX(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
 function matRotY(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);}
@@ -1271,7 +1286,7 @@ function clearGlModel(){
     glModel.meshes.forEach(function(m){if(m.tex&&m.tex!==liveTex)gl.deleteTexture(m.tex);});
     if(glModel.shadowBuf)gl.deleteBuffer(glModel.shadowBuf);
   }
-  glModel=null;glParsedDff=null;
+  glModel=null;glParsedDff=null;glVerify=null;
 }
 function setGlModel(parsed,accessoryCanvases,mainTextureName){
   if(!gl)initGl();
@@ -1327,8 +1342,9 @@ function setGlModel(parsed,accessoryCanvases,mainTextureName){
   }
   var shadowBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(shadow),gl.STATIC_DRAW);
-  glModel={buffers:[posBuf,normBuf,uvBuf].concat(meshes.map(function(m){return m.buf;})),posBuf:posBuf,normBuf:normBuf,uvBuf:uvBuf,meshes:meshes,center:center,radius:radius,shadowBuf:shadowBuf,shadowCount:shadow.length/3};
+  glModel={buffers:[posBuf,normBuf,uvBuf].concat(meshes.map(function(m){return m.buf;})),posBuf:posBuf,normBuf:normBuf,uvBuf:uvBuf,meshes:meshes,center:center,radius:radius,half:[(max[0]-min[0])/2,(max[1]-min[1])/2,(max[2]-min[2])/2],shadowBuf:shadowBuf,shadowCount:shadow.length/3};
   liveTexDirty=true;
+  glVerify={frames:0,attempts:0,label:mainTextureName||""};
 }
 var lastGlTime=0;
 function glFrame(now){
@@ -1345,7 +1361,12 @@ function glFrame(now){
   if(!glModel)return;
   if(liveTexDirty)uploadLiveTexture();
   var asp=canvas.width/canvas.height;
-  var fitDist=glModel.radius/Math.tan(17.5*Math.PI/180)*1.04;
+  /* Auto-frame from the model's real bounding box: whole ped fits at any
+     canvas aspect, whatever the model's scale or origin. */
+  var tanV=Math.tan(17.5*Math.PI/180);
+  var halfW=Math.max(glModel.half[0],glModel.half[2]);
+  var fitDist=Math.max(glModel.half[1]/tanV,halfW/(tanV*asp))+glModel.half[2];
+  fitDist=Math.max(fitDist,glModel.radius*0.9)*1.12;
   var dist=fitDist*cam.dist;
   var yaw=cam.yaw*Math.PI/180,pitch=cam.pitch*Math.PI/180;
   var rot=matMul(matRotX(pitch),matRotY(yaw));
@@ -1374,6 +1395,26 @@ function glFrame(now){
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.buf);
     gl.drawElements(gl.TRIANGLES,m.indices.length,m.indexType||gl.UNSIGNED_INT,0);
   });
+  /* Diagnostic: a loaded model must actually draw pixels. Read the frame
+     back once after each load; if it's empty, say so instead of claiming
+     the exact preview is ready. */
+  if(glVerify&&++glVerify.frames>=3){
+    var vw=canvas.width,vh=canvas.height,px=new Uint8Array(vw*vh*4);
+    gl.readPixels(0,0,vw,vh,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    var drawn=0,sampled=0,step=4*7;
+    for(var i=3;i<px.length;i+=step){sampled++;if(px[i]>200)drawn++;}
+    var coverage=sampled?drawn/sampled:0,err=gl.getError();
+    window.__saurGlDiag={label:glVerify.label,coverage:coverage,drawnSamples:drawn,samples:sampled,glError:err,canvas:[vw,vh]};
+    if(coverage>0.003&&!err){glVerify=null;}
+    else if(++glVerify.attempts>=3){
+      var label=glVerify.label;glVerify=null;
+      if(modelState.status==="ready")modelState.status="error";
+      setGlOverlay("error","Preview rendered empty",
+        "The model file for "+(label||skin.model)+" loaded but nothing drew on screen (coverage "+(coverage*100).toFixed(2)+"%"+(err?", WebGL error "+err:"")+"). Tap Retry, or upload the .dff + .txd. No fake shape is shown.",true,true);
+      setGlStatus("<span class='bad'>Exact 3D failed to render for "+esc(skin.model)+"</span> — model loaded but the preview drew nothing. Retry or upload its .dff + .txd.");
+      updateCheck();
+    }else glVerify.frames=0;
+  }
 }
 /* preview controls */
 (function(){
