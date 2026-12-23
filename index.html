@@ -555,6 +555,167 @@ body.flat-open .editor{position:static}
   .sel-actions{grid-template-columns:1fr 1fr}
   .first-hint .btn{margin-left:0}
 }
+/* ---------- Designer auth gate + admin dashboard ---------- */
+body.auth-locked{overflow:hidden}
+.user-chip{display:flex;flex-wrap:wrap;gap:7px;align-items:center;align-self:flex-start;margin-top:4px}
+.user-chip .who{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid rgba(142,230,58,.55);border-radius:999px;background:rgba(142,230,58,.1);font-weight:700;font-size:14.5px}
+.user-chip .who .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.user-chip .btn{min-height:38px;padding:6px 13px;border-radius:999px;font-size:14px}
+@media (max-width:640px){.user-chip{order:-1;margin:0 0 2px auto}}
+.auth-gate{position:fixed;inset:0;z-index:300;overflow-y:auto;background:radial-gradient(900px 460px at 88% -90px,rgba(142,230,58,.16),transparent 60%),radial-gradient(720px 420px at -12% 260px,rgba(34,211,238,.13),transparent 60%),var(--bg);padding:clamp(14px,4vw,44px) clamp(12px,3vw,32px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),20px)}
+.auth-gate[hidden]{display:none!important}
+.auth-shell{max-width:1120px;margin:0 auto;min-height:calc(100svh - 70px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,460px);gap:clamp(20px,4vw,56px);align-items:center}
+.auth-brand .auth-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid rgba(34,211,238,.55);border-radius:999px;background:rgba(34,211,238,.09);color:#a5f3fc;font-weight:700;font-size:13.5px;letter-spacing:.03em}
+.auth-brand h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,6vw,76px);line-height:.94;text-transform:uppercase;margin:18px 0 12px}
+.auth-brand h1 span{color:var(--accent)}
+.auth-brand .auth-lede{color:var(--muted);font-size:17px;line-height:1.55;max-width:540px;margin:0}
+.auth-steps{display:grid;gap:10px;margin:26px 0 0;max-width:540px}
+.auth-step{display:flex;gap:13px;align-items:flex-start;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:rgba(21,27,36,.78);line-height:1.45}
+.auth-step .n{display:grid;place-items:center;width:30px;height:30px;flex:0 0 auto;border-radius:50%;background:var(--accent);color:#10160a;font-weight:800}
+.auth-step:nth-child(2) .n{background:var(--accent2);color:#06202a}
+.auth-step:nth-child(3) .n{background:var(--purple);color:#1c1030}
+.auth-step b{display:block}
+.auth-step span{color:var(--muted);font-size:14.5px}
+.auth-brand .auth-note{margin:18px 0 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:540px}
+.auth-card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:clamp(18px,3vw,28px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.auth-card h2{font-family:"Barlow Condensed",sans-serif;font-size:32px;text-transform:uppercase;margin:0;line-height:1}
+.auth-card .auth-sub{color:var(--muted);line-height:1.5;margin:8px 0 0;font-size:15px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:18px 0 4px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#0b0f16}
+.auth-tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:800;font-size:14.5px;padding:7px 4px}
+.auth-tabs button[aria-selected="true"]{background:var(--accent);color:#10160a}
+.auth-tabs button[data-auth-tab="admin"][aria-selected="true"]{background:var(--accent2);color:#06202a}
+.auth-form{margin-top:8px}
+.auth-form label.f{margin-top:14px;font-size:14px}
+.auth-input{position:relative}
+.auth-input input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0b0f16;padding:11px 48px 11px 14px;font-size:16px}
+.auth-input input:focus{border-color:var(--accent2);outline:2px solid rgba(34,211,238,.35);outline-offset:1px}
+.auth-input .auth-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);min-height:40px;min-width:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+.auth-input .auth-eye:hover{color:var(--text);background:var(--panel2)}
+.auth-hint{color:var(--muted);font-size:13px;line-height:1.45;margin:6px 2px 0}
+.auth-submit{width:100%;min-height:54px;margin-top:18px;font-size:16.5px;border-radius:13px}
+.auth-submit .auth-spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(16,22,10,.3);border-top-color:#10160a;animation:spin .8s linear infinite;flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){.auth-submit .auth-spin{animation:none}}
+.auth-msg{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0f16;line-height:1.5;font-size:15px}
+.auth-msg:empty{display:none}
+.auth-msg.good{border-color:rgba(142,230,58,.6);color:#d9f99d;background:rgba(142,230,58,.07)}
+.auth-msg.bad{border-color:rgba(251,113,133,.65);color:#fecdd3;background:rgba(251,113,133,.07)}
+.auth-msg.warn{border-color:rgba(251,191,36,.6);color:#fde68a;background:rgba(251,191,36,.07)}
+.auth-msg b{color:inherit}
+.auth-setup{margin-top:14px;padding:13px 15px;border:1px dashed rgba(251,191,36,.65);border-radius:13px;background:rgba(251,191,36,.06);line-height:1.55;font-size:14.5px;color:#fde68a}
+.auth-setup b{color:#fff7db}
+.auth-setup code{background:#0b0f16;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;color:#a5f3fc;overflow-wrap:anywhere}
+.auth-setup ol{margin:8px 0 0;padding-left:20px}
+.auth-switch{margin:14px 0 0;text-align:center;color:var(--muted);font-size:14.5px}
+.auth-switch button{border:0;background:none;color:var(--accent2);font-weight:800;min-height:40px;padding:4px 6px;font-size:14.5px}
+.auth-privacy{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.55}
+.auth-checking{display:flex;gap:12px;align-items:center;margin-top:16px;color:var(--muted);line-height:1.45}
+.auth-checking .spinner{width:26px;height:26px;margin:0;flex:0 0 auto}
+/* Admin dashboard */
+.adm{position:fixed;inset:0;z-index:290;overflow-y:auto;background:radial-gradient(900px 420px at 90% -90px,rgba(34,211,238,.14),transparent 60%),radial-gradient(700px 380px at -10% 240px,rgba(142,230,58,.1),transparent 60%),var(--bg);padding:clamp(14px,3vw,34px) clamp(12px,3vw,34px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),28px)}
+.adm[hidden]{display:none!important}
+.adm-shell{max-width:1180px;margin:0 auto}
+.adm-head{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.adm-head h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,4.5vw,50px);line-height:.95;text-transform:uppercase;margin:0}
+.adm-head h1 span{color:var(--accent2)}
+.adm-head p{margin:7px 0 0;color:var(--muted);line-height:1.45;max-width:620px}
+.adm-head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adm-head-actions .btn{min-height:44px;border-radius:11px}
+.adm-pending-badge{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(251,191,36,.65);background:rgba(251,191,36,.1);color:#fde68a;font-weight:800}
+.adm-pending-badge .pulse{width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.adm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.adm-stat{text-align:left;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:15px 16px;min-height:96px;display:flex;flex-direction:column;gap:2px}
+.adm-stat:hover{border-color:var(--accent2)}
+.adm-stat.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(142,230,58,.3) inset}
+.adm-stat .num{font-family:"Barlow Condensed",sans-serif;font-size:42px;line-height:1}
+.adm-stat .lab{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+.adm-stat .sub{color:var(--muted);font-size:13px;line-height:1.35}
+.adm-stat[data-filter="pending"] .num{color:var(--warn)}
+.adm-stat[data-filter="approved"] .num{color:var(--accent)}
+.adm-stat[data-filter="rejected"] .num{color:var(--bad)}
+.adm-stat[data-filter="revoked"] .num{color:var(--purple)}
+.adm-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(21,27,36,.85);margin-bottom:12px}
+.adm-search{flex:1 1 240px;position:relative}
+.adm-search input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0b0f16;padding:10px 14px 10px 42px;font-size:16px}
+.adm-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round}
+.adm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.adm-chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#0b0f16;font-weight:700}
+.adm-chip.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
+.adm-toolbar select{flex:0 1 190px;min-height:48px}
+.adm-updated{flex:1 1 100%;margin:0;color:var(--muted);font-size:13px}
+.adm-list{display:grid;gap:10px}
+.adm-user{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:15px 16px}
+.adm-user.is-pending{border-color:rgba(251,191,36,.55)}
+.adm-avatar{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;color:#0b0f16;flex:0 0 auto}
+.adm-user-main{min-width:0}
+.adm-user-top{display:flex;flex-wrap:wrap;gap:7px 10px;align-items:center}
+.adm-username{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.adm-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line)}
+.adm-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.adm-pill.pending{color:#fde68a;border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.08)}
+.adm-pill.approved{color:#d9f99d;border-color:rgba(142,230,58,.6);background:rgba(142,230,58,.08)}
+.adm-pill.rejected{color:#fecdd3;border-color:rgba(251,113,133,.6);background:rgba(251,113,133,.08)}
+.adm-pill.revoked{color:#ddd6fe;border-color:rgba(183,156,255,.6);background:rgba(183,156,255,.09)}
+.adm-meta{margin-top:5px;color:var(--muted);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.adm-meta b{color:var(--text);font-weight:700}
+.adm-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.adm-actions .btn{min-height:44px;border-radius:11px;padding:8px 15px}
+.adm-empty{border:1px dashed var(--line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--muted);line-height:1.55;background:rgba(21,27,36,.6)}
+.adm-empty b{display:block;color:var(--text);font-size:19px;margin-bottom:5px}
+.adm-skel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel);color:var(--muted);display:flex;gap:12px;align-items:center}
+.adm-skel .spinner{width:26px;height:26px;margin:0;flex:0 0 auto}
+.adm-modal-back{position:fixed;inset:0;z-index:320;background:rgba(4,6,10,.8);display:none;place-items:center;padding:14px}
+.adm-modal-back.show{display:grid}
+.adm-modal{width:100%;max-width:620px;max-height:92svh;overflow-y:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel2);padding:22px}
+.adm-modal h3{font-family:"Barlow Condensed",sans-serif;font-size:30px;text-transform:uppercase;margin:0;line-height:1.05;overflow-wrap:anywhere}
+.adm-modal .adm-modal-sub{color:var(--muted);line-height:1.55;margin:9px 0 0}
+.adm-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.adm-detail-box{border:1px solid var(--line);border-radius:14px;background:#0b0f16;padding:14px}
+.adm-detail-box h4{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent2)}
+.adm-detail-box dl{margin:0;display:grid;gap:8px}
+.adm-detail-box .kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.4}
+.adm-detail-box dt{color:var(--muted);font-weight:700}
+.adm-detail-box dd{margin:0;overflow-wrap:anywhere}
+.adm-detail-box dd code{font-size:12.5px;color:#a5f3fc;overflow-wrap:anywhere}
+.adm-history{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:#0b0f16;padding:14px}
+.adm-history h4{margin:0 0 9px;font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent2)}
+.adm-history ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;color:var(--muted);font-size:14px;line-height:1.45}
+.adm-history b{color:var(--text);text-transform:capitalize}
+.adm-modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.adm-modal-actions .btn{flex:1 1 140px;min-height:50px;border-radius:12px;font-size:15.5px}
+.adm-confirm-icon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.55);margin-bottom:14px}
+.adm-confirm-icon svg{width:26px;height:26px;stroke:var(--warn);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.adm-confirm-icon.good{background:rgba(142,230,58,.1);border-color:rgba(142,230,58,.55)}
+.adm-confirm-icon.good svg{stroke:var(--accent)}
+.adm-confirm-icon.bad{background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.55)}
+.adm-confirm-icon.bad svg{stroke:var(--bad)}
+.auth-toasts{position:fixed;right:16px;bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),16px);z-index:340;display:grid;gap:9px;max-width:min(400px,calc(100vw - 32px))}
+.auth-toast{border:1px solid rgba(142,230,58,.6);background:#131c10;color:#ecfccb;border-radius:14px;padding:13px 16px;line-height:1.45;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.auth-toast.bad{border-color:rgba(251,113,133,.65);background:#241118;color:#ffe4e6}
+.auth-toast b{display:block}
+@media (max-width:960px){
+  .auth-shell{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}
+  .auth-brand h1{font-size:clamp(38px,10vw,54px)}
+  .auth-steps{display:none}
+  .auth-brand .auth-note{display:none}
+  .auth-card{width:100%}
+  .adm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adm-user{grid-template-columns:auto minmax(0,1fr)}
+  .adm-actions{grid-column:1/-1;justify-content:stretch}
+  .adm-actions .btn{flex:1 1 120px}
+  .adm-detail-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .auth-tabs button{font-size:13.5px}
+  .adm-stat{min-height:84px;padding:12px}
+  .adm-stat .num{font-size:34px}
+  .adm-toolbar select{flex:1 1 100%}
+  .adm-chips{flex:1 1 100%}
+  .adm-chip{flex:1 1 auto;padding:8px 8px;font-size:13.5px}
+  .adm-user{padding:13px}
+  .adm-avatar{width:44px;height:44px;border-radius:12px;font-size:20px}
+  .adm-modal{padding:18px}
+  .auth-toasts{left:16px;right:16px;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -565,6 +726,11 @@ body.flat-open .editor{position:static}
       <p>Pick a skin, design it with presets, images or paint, check the exact 3D preview, export the JPG.</p>
     </div>
     <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
+    <div class="user-chip" id="userChip" hidden>
+      <span class="who"><span class="dot" aria-hidden="true"></span><span id="userChipName"></span></span>
+      <button class="btn cyan" id="userChipAdmin" type="button" hidden>Admin dashboard</button>
+      <button class="btn" id="userChipLogout" type="button">Sign out</button>
+    </div>
   </div>
   <nav class="steps-bar" aria-label="Steps">
     <a href="#pick"><b>1</b> Skin</a>
@@ -1035,9 +1201,167 @@ body.flat-open .editor{position:static}
     Exact model &amp; texture files for all 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins. CJ has no single .dff/.txd pair, so he is assembled from the real player clothing parts (head, vest, hands, jeans, sneaker) and their textures. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
     PNG templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
     Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
-    Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Anonymous usage counts are recorded so we can see how many people visit the studio. Your design stays in your browser until you upload it yourself.
+    Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Designer accounts are approval-based: passwords are stored only as secure hashes, and the admin sees each designer's username, country/city, device, browser and sign-in times (IP kept only as a one-way hash, no GPS). Anonymous usage counts are recorded so we can see how many people visit the studio. Your design stays in your browser until you share or upload it yourself.
   </footer>
 </div>
+
+<!-- Designer auth gate: editor stays locked until an approved designer
+     (or the admin) signs in. Share-preview viewer links stay public. -->
+<div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-shell">
+    <div class="auth-brand">
+      <span class="auth-eyebrow">SAUR Skin Studio · Designers only</span>
+      <h1>Design skins.<br><span>Approved</span> designers only.</h1>
+      <p class="auth-lede">The studio is invite-by-approval: register with a username and password, the admin reviews your request, and only then can you sign in and design.</p>
+      <div class="auth-steps">
+        <div class="auth-step"><span class="n">1</span><div><b>Request access</b><span>Pick a username and password. Your request goes to the admin.</span></div></div>
+        <div class="auth-step"><span class="n">2</span><div><b>Wait for approval</b><span>The admin approves or rejects each designer from the dashboard.</span></div></div>
+        <div class="auth-step"><span class="n">3</span><div><b>Sign in &amp; design</b><span>Approved designers get the full editor, exact 3D preview and share links.</span></div></div>
+      </div>
+      <p class="auth-note">Got a share-preview link from a designer? Those still open without an account — the viewer only shows the 3D preview.</p>
+    </div>
+
+    <div class="auth-card">
+      <h2 id="authTitle">Designer sign in</h2>
+      <p class="auth-sub" id="authSub">Sign in with your approved designer account.</p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" data-auth-tab="login" aria-selected="true">Sign in</button>
+        <button type="button" role="tab" data-auth-tab="register" aria-selected="false">Request access</button>
+        <button type="button" role="tab" data-auth-tab="admin" aria-selected="false">Admin</button>
+      </div>
+
+      <div class="auth-checking" id="authChecking" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Checking your saved sign-in…</span>
+      </div>
+
+      <form class="auth-form" id="authLoginForm" autocomplete="on">
+        <label class="f" for="loginUsername">Username</label>
+        <div class="auth-input"><input type="text" id="loginUsername" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="your username"></div>
+        <label class="f" for="loginPassword">Password</label>
+        <div class="auth-input">
+          <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="your password">
+          <button class="auth-eye" type="button" data-eye="loginPassword" aria-label="Show password">Show</button>
+        </div>
+        <button class="btn primary auth-submit" id="loginSubmit" type="submit">Sign in</button>
+        <p class="auth-switch">No account yet? <button type="button" data-goto-tab="register">Request access</button></p>
+      </form>
+
+      <form class="auth-form" id="authRegisterForm" autocomplete="on" hidden>
+        <label class="f" for="regUsername">Choose a username</label>
+        <div class="auth-input"><input type="text" id="regUsername" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="24" placeholder="e.g. kaunji.designs"></div>
+        <p class="auth-hint">3–24 characters: letters, numbers, dot, dash or underscore. This is the name the admin will see.</p>
+        <label class="f" for="regPassword">Choose a password</label>
+        <div class="auth-input">
+          <input type="password" id="regPassword" autocomplete="new-password" required minlength="8" placeholder="at least 8 characters">
+          <button class="auth-eye" type="button" data-eye="regPassword" aria-label="Show password">Show</button>
+        </div>
+        <label class="f" for="regPassword2">Repeat password</label>
+        <div class="auth-input">
+          <input type="password" id="regPassword2" autocomplete="new-password" required minlength="8" placeholder="same password again">
+          <button class="auth-eye" type="button" data-eye="regPassword2" aria-label="Show password">Show</button>
+        </div>
+        <button class="btn primary auth-submit" id="regSubmit" type="submit">Send access request</button>
+        <p class="auth-switch">Already approved? <button type="button" data-goto-tab="login">Sign in</button></p>
+      </form>
+
+      <form class="auth-form" id="authAdminForm" autocomplete="on" hidden>
+        <label class="f" for="adminUsername">Admin username</label>
+        <div class="auth-input"><input type="text" id="adminUsername" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="admin username"></div>
+        <label class="f" for="adminPassword">Admin password</label>
+        <div class="auth-input">
+          <input type="password" id="adminPassword" autocomplete="current-password" required placeholder="admin password">
+          <button class="auth-eye" type="button" data-eye="adminPassword" aria-label="Show password">Show</button>
+        </div>
+        <div class="auth-setup" id="adminSetup" hidden>
+          <b>Admin access is not set up yet.</b> One-time setup in Vercel:
+          <ol>
+            <li>Open the <b>saur-radio-output</b> project → Settings → Environment Variables.</li>
+            <li>Add <code>SKIN_ADMIN_USERNAME</code> (your admin name) and <code>SKIN_ADMIN_PASSWORD</code> (a long password only you know).</li>
+            <li>Redeploy the project, then sign in here with those details.</li>
+          </ol>
+        </div>
+        <button class="btn cyan auth-submit" id="adminSubmit" type="submit">Open admin dashboard</button>
+        <p class="auth-hint" style="text-align:center">Admin sign-in also unlocks the editor.</p>
+      </form>
+
+      <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
+
+      <p class="auth-privacy">Your password is stored only as a secure hash — never in plain text. To review requests, the admin sees your username, country/city, device and browser, and sign-in times. Your IP address is kept only as a one-way hash, never shown raw, and no GPS location is collected.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Admin dashboard -->
+<div class="adm" id="adminDash" hidden role="dialog" aria-modal="true" aria-labelledby="admTitle">
+  <div class="adm-shell">
+    <div class="adm-head">
+      <div>
+        <h1 id="admTitle">Designer <span>access</span></h1>
+        <p>Approve new designers, revoke access instantly, and see where each request came from. Pending requests are listed first.</p>
+      </div>
+      <div class="adm-head-actions">
+        <span class="adm-pending-badge" id="admPendingBadge" hidden><span class="pulse"></span><span id="admPendingText"></span></span>
+        <button class="btn" id="admRefresh" type="button">Refresh</button>
+        <button class="btn cyan" id="admToEditor" type="button">Open editor</button>
+        <button class="btn danger" id="admLogout" type="button">Admin sign out</button>
+      </div>
+    </div>
+
+    <div class="adm-stats" id="admStats" role="group" aria-label="Filter by status">
+      <button class="adm-stat" type="button" data-filter="pending"><span class="num" id="statPending">–</span><span class="lab">Pending</span><span class="sub">Waiting for your decision</span></button>
+      <button class="adm-stat" type="button" data-filter="approved"><span class="num" id="statApproved">–</span><span class="lab">Approved</span><span class="sub">Can sign in &amp; design</span></button>
+      <button class="adm-stat" type="button" data-filter="rejected"><span class="num" id="statRejected">–</span><span class="lab">Rejected</span><span class="sub">Requests you turned down</span></button>
+      <button class="adm-stat" type="button" data-filter="revoked"><span class="num" id="statRevoked">–</span><span class="lab">Revoked</span><span class="sub">Access removed by you</span></button>
+    </div>
+
+    <div class="adm-toolbar">
+      <div class="adm-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="search" id="admSearch" placeholder="Search username, city, country, device…" aria-label="Search designers">
+      </div>
+      <div class="adm-chips" id="admChips" role="group" aria-label="Status filter">
+        <button class="adm-chip on" type="button" data-filter="all">All</button>
+        <button class="adm-chip" type="button" data-filter="pending">Pending</button>
+        <button class="adm-chip" type="button" data-filter="approved">Approved</button>
+        <button class="adm-chip" type="button" data-filter="rejected">Rejected</button>
+        <button class="adm-chip" type="button" data-filter="revoked">Revoked</button>
+      </div>
+      <select id="admSort" aria-label="Sort designers">
+        <option value="pending-new" selected>Pending first · newest</option>
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+        <option value="name">Username A–Z</option>
+        <option value="login">Last sign-in</option>
+      </select>
+      <p class="adm-updated" id="admUpdated" aria-live="polite"></p>
+    </div>
+
+    <div class="adm-list" id="admList"></div>
+  </div>
+</div>
+
+<!-- Designer details -->
+<div class="adm-modal-back" id="admDetailBack" role="dialog" aria-modal="true" aria-labelledby="admDetailTitle">
+  <div class="adm-modal" id="admDetailModal"></div>
+</div>
+
+<!-- Confirm action -->
+<div class="adm-modal-back" id="admConfirmBack" role="alertdialog" aria-modal="true" aria-labelledby="admConfirmTitle" aria-describedby="admConfirmText">
+  <div class="adm-modal" style="max-width:480px">
+    <div class="adm-confirm-icon" id="admConfirmIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5v.5"/><path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+    <h3 id="admConfirmTitle">Are you sure?</h3>
+    <p class="adm-modal-sub" id="admConfirmText"></p>
+    <div class="adm-modal-actions">
+      <button class="btn" id="admConfirmCancel" type="button">Cancel</button>
+      <button class="btn primary" id="admConfirmOk" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="auth-toasts" id="authToasts" aria-live="polite"></div>
+
 
 <div class="modal-back" id="designModal" role="alertdialog" aria-modal="true" aria-labelledby="designModalTitle" aria-describedby="designModalText">
   <div class="modal">
@@ -1078,7 +1402,7 @@ body.flat-open .editor{position:static}
 <div class="modal-back" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
   <div class="modal share-modal">
     <h3 id="shareTitle">Share preview</h3>
-    <p class="small" style="font-size:15px">The viewer sees <b>only the full-screen 3D preview</b> — rotate, front/back and zoom. No site name, no logo, no editor, no download, and no login needed to view. Creating a link uploads this preview (texture + model info) so the link can open it.</p>
+    <p class="small" style="font-size:15px">The viewer sees <b>only the full-screen 3D preview</b> — rotate, front/back and zoom. No site name, no logo, no editor, no download, and no login needed to view. Creating a link needs your approved designer sign-in and uploads this preview (texture + model info) so the link can open it.</p>
     <div class="share-what" id="shareWhat"></div>
     <fieldset class="share-fieldset">
       <legend>Who can open it?</legend>
@@ -1105,7 +1429,7 @@ body.flat-open .editor{position:static}
       <label for="shareResultUrl">Your secret preview link</label>
       <div class="share-link-row">
         <input type="text" id="shareResultUrl" readonly>
-        <button class="btn cyan" id="shareCopyBtn" type="button">Copy link</button>
+        <button class="btn cyan" id="shareCopyBtn" type="button">Copy preview URL</button>
       </div>
       <p class="small" style="margin:8px 0 0">Send this link to whoever should see the skin. They get the preview only — nothing about this site.</p>
     </div>
@@ -6727,7 +7051,7 @@ function shareRenderList(){
       "<b>"+esc(l.label||"Shared preview")+(expired?" · expired":"")+"</b>"+
       '<a class="share-url" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.url)+"</a>"+
       '<div class="share-meta">Created '+esc(shareFmtWhen(l.createdAt))+" · Expires "+esc(l.expiresAt?shareFmtWhen(l.expiresAt):"never")+"</div>"+
-      '<div class="row"><button class="btn" type="button" data-share-copy="'+esc(l.id)+'">Copy link</button>'+
+      '<div class="row"><button class="btn" type="button" data-share-copy="'+esc(l.id)+'">Copy preview URL</button>'+
       '<button class="btn danger" type="button" data-share-revoke="'+esc(l.id)+'">Revoke</button></div></div>';
   }).join("");
 }
@@ -6827,11 +7151,13 @@ function shareCreate(){
   shareSetStatus("Uploading this preview and creating your secret link…");
   fetch(SHARE_API,{
     method:"POST",
-    headers:{"Content-Type":"application/json"},
+    headers:Object.assign({"Content-Type":"application/json"},
+      window.SaurAuth?window.SaurAuth.headers():{}),
     body:JSON.stringify(payload)
   }).then(function(res){
     return res.json().catch(function(){return {};}).then(function(data){
-      if(!res.ok)throw new Error(data.error||data.message||("Share service error ("+res.status+"). Try again."));
+      if(!res.ok){var err=new Error(data.error||data.message||("Share service error ("+res.status+"). Try again."));
+        err.authRequired=!!data.authRequired;throw err;}
       return data;
     });
   }).then(function(data){
@@ -6853,6 +7179,8 @@ function shareCreate(){
     $("shareResultUrl").select();
   }).catch(function(e){
     shareSetStatus("Could not create the link: "+(e&&e.message?e.message:"network error")+" Your design is unchanged — try again.","bad");
+    if(e&&e.authRequired&&window.SaurAuth)window.SaurAuth.lock(
+      "<b>Sign-in required.</b> Creating share links needs an approved designer account. Sign in to continue — your design is unchanged.");
   }).then(function(){
     btn.disabled=false;
     btn.textContent=oldLabel;
@@ -6931,6 +7259,671 @@ loadExactForSkin({template:true});
       keepalive:true
     }).catch(function(){});
   }catch(e){/* fire-and-forget: never block the studio */}
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Designer auth + admin dashboard ----------
+   Real backend auth on the SAUR RADIO service (same host as the share
+   API): registration stays pending until the admin approves it, only
+   approved designers can sign in, and revoking kills live sessions.
+   The browser only keeps the session token it was issued — accounts,
+   statuses and password hashes live on the server. Share-preview
+   viewer links stay public / code-protected with no login. */
+(function(){
+  var API="https://saur-radio-output.vercel.app/api/auth";
+  var TOKEN_KEY="saur-skin-auth-token";
+  var ADMIN_TOKEN_KEY="saur-skin-admin-token";
+  var USER_KEY="saur-skin-auth-user";
+  function $(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function storeSet(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+
+  var state={
+    user:null,          /* {username, role} when editor is unlocked */
+    tab:"login",
+    adminConfigured:null,
+    users:[], stats:null, filter:"all", search:"", sort:"pending-new",
+    detailUser:null, confirm:null, dashTimer:null, recheckTimer:null
+  };
+
+  /* ---------- small helpers ---------- */
+  function toast(title,body,bad){
+    var box=$("authToasts");if(!box)return;
+    var el=document.createElement("div");
+    el.className="auth-toast"+(bad?" bad":"");
+    el.innerHTML="<b>"+esc(title)+"</b>"+(body?esc(body):"");
+    box.appendChild(el);
+    setTimeout(function(){el.remove();},5200);
+  }
+  function fmtDate(ts){
+    if(!ts)return "—";
+    var d=new Date(ts*1000);if(isNaN(d.getTime()))return "—";
+    return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+
+      ", "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  }
+  function fmtRel(ts){
+    if(!ts)return "never";
+    var s=Math.max(0,Math.floor(Date.now()/1000)-ts);
+    if(s<90)return "just now";
+    var m=Math.floor(s/60);if(m<60)return m+" min ago";
+    var h=Math.floor(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");
+    var d=Math.floor(h/24);if(d<30)return d+(d===1?" day ago":" days ago");
+    var mo=Math.floor(d/30);if(mo<12)return mo+(mo===1?" month ago":" months ago");
+    return Math.floor(mo/12)+" yr ago";
+  }
+  function countryName(code){
+    if(!code)return null;
+    try{
+      var dn=new Intl.DisplayNames([navigator.language||"en"],{type:"region"});
+      return dn.of(String(code).toUpperCase())||code;
+    }catch(e){return code;}
+  }
+  function placeLine(meta){
+    meta=meta||{};
+    var parts=[];
+    if(meta.city)parts.push(meta.city);
+    if(meta.region)parts.push(meta.region);
+    var c=countryName(meta.country);
+    if(c)parts.push(c+(meta.country?" ("+meta.country+")":""));
+    return parts.length?parts.join(", "):"Location unknown";
+  }
+  function deviceLine(meta){
+    meta=meta||{};
+    var parts=[];
+    if(meta.device)parts.push(meta.device);
+    if(meta.browser)parts.push(meta.browser);
+    return parts.length?parts.join(" · "):"Device unknown";
+  }
+  function avatarHue(name){
+    var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))%360;
+    return h;
+  }
+  function api(path,opts){
+    opts=opts||{};
+    var headers={"Content-Type":"application/json"};
+    if(opts.token)headers["Authorization"]="Bearer "+opts.token;
+    return fetch(API+path,{
+      method:opts.method||"GET",headers:headers,
+      body:opts.body?JSON.stringify(opts.body):undefined
+    }).then(function(res){
+      return res.json().catch(function(){return {};}).then(function(data){
+        data=data||{};data._status=res.status;data._ok=res.ok;return data;
+      });
+    });
+  }
+  function netError(){
+    return "Could not reach the sign-in service. Check your connection and try again.";
+  }
+  function setBusy(btn,busy,label){
+    if(!btn)return;
+    if(busy){
+      btn.dataset.label=btn.textContent;btn.disabled=true;
+      btn.innerHTML='<span class="auth-spin" aria-hidden="true"></span>'+esc(label||"Working…");
+    }else{
+      btn.disabled=false;
+      if(btn.dataset.label)btn.textContent=btn.dataset.label;
+    }
+  }
+  function authMsg(msg,kind){
+    var el=$("authMsg");
+    el.className="auth-msg"+(kind?" "+kind:"");
+    el.innerHTML=msg||"";
+  }
+
+  /* ---------- gate / unlock ---------- */
+  function setInert(locked){
+    var wrap=document.querySelector(".wrap");
+    if(wrap&&"inert" in wrap)wrap.inert=locked;
+    document.body.classList.toggle("auth-locked",locked);
+  }
+  function showGate(tab,msg,kind){
+    $("adminDash").hidden=true;
+    stopDashTimer();
+    $("authGate").hidden=false;
+    setInert(true);
+    if(tab)setTab(tab);
+    if(msg)authMsg(msg,kind||"warn");
+  }
+  function updateUserChip(){
+    var chip=$("userChip");if(!chip)return;
+    if(!state.user){chip.hidden=true;return;}
+    chip.hidden=false;
+    $("userChipName").textContent=state.user.username+
+      (state.user.role==="admin"?" · admin":"");
+    $("userChipAdmin").hidden=state.user.role!=="admin"&&!storeGet(ADMIN_TOKEN_KEY);
+  }
+  function unlock(user,opts){
+    opts=opts||{};
+    state.user=user;
+    $("authGate").hidden=true;
+    if(!opts.keepDash)$("adminDash").hidden=true;
+    setInert(false);
+    updateUserChip();
+    authMsg("");
+    startRecheck();
+  }
+  function lock(msg,kind){
+    state.user=null;
+    storeSet(TOKEN_KEY,null);
+    updateUserChip();
+    showGate("login",msg,kind||"warn");
+  }
+  window.SaurAuth={
+    headers:function(){
+      var t=storeGet(ADMIN_TOKEN_KEY)||storeGet(TOKEN_KEY);
+      return t?{"Authorization":"Bearer "+t}:{};
+    },
+    lock:function(msg){lock(msg||"Your session ended. Sign in again to keep designing.");}
+  };
+
+  /* ---------- tabs ---------- */
+  var TAB_COPY={
+    login:{title:"Designer sign in",sub:"Sign in with your approved designer account."},
+    register:{title:"Request access",sub:"Register once — the admin approves each designer before they can sign in."},
+    admin:{title:"Admin sign in",sub:"Approve, reject and revoke designer access from the dashboard."}
+  };
+  function setTab(tab){
+    state.tab=tab;
+    document.querySelectorAll("[data-auth-tab]").forEach(function(b){
+      b.setAttribute("aria-selected",b.getAttribute("data-auth-tab")===tab?"true":"false");
+    });
+    $("authLoginForm").hidden=tab!=="login";
+    $("authRegisterForm").hidden=tab!=="register";
+    $("authAdminForm").hidden=tab!=="admin";
+    $("authTitle").textContent=TAB_COPY[tab].title;
+    $("authSub").textContent=TAB_COPY[tab].sub;
+    if(tab==="admin")checkAdminSetup();
+  }
+  document.querySelectorAll("[data-auth-tab]").forEach(function(b){
+    b.addEventListener("click",function(){authMsg("");setTab(b.getAttribute("data-auth-tab"));});
+  });
+  document.querySelectorAll("[data-goto-tab]").forEach(function(b){
+    b.addEventListener("click",function(){authMsg("");setTab(b.getAttribute("data-goto-tab"));});
+  });
+  document.querySelectorAll("[data-eye]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var input=$(b.getAttribute("data-eye"));
+      var show=input.type==="password";
+      input.type=show?"text":"password";
+      b.textContent=show?"Hide":"Show";
+      b.setAttribute("aria-label",show?"Hide password":"Show password");
+      input.focus();
+    });
+  });
+
+  function checkAdminSetup(){
+    if(state.adminConfigured!==null){
+      $("adminSetup").hidden=state.adminConfigured;
+      return;
+    }
+    api("/admin/status").then(function(data){
+      state.adminConfigured=!!data.configured;
+      $("adminSetup").hidden=state.adminConfigured;
+      if(data.username&&!$("adminUsername").value)$("adminUsername").value=data.username;
+    }).catch(function(){/* leave setup box hidden; login will explain */});
+  }
+
+  /* ---------- designer login / register ---------- */
+  $("authLoginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var username=$("loginUsername").value.trim().toLowerCase();
+    var password=$("loginPassword").value;
+    if(!username||!password){authMsg("Enter your username and password.","bad");return;}
+    var btn=$("loginSubmit");setBusy(btn,true,"Signing in…");authMsg("");
+    api("/login",{method:"POST",body:{username:username,password:password}}).then(function(data){
+      setBusy(btn,false);
+      if(data._ok&&data.token){
+        storeSet(TOKEN_KEY,data.token);storeSet(USER_KEY,username);
+        $("loginPassword").value="";
+        unlock({username:data.username,role:data.role||"designer"});
+        toast("Welcome back, "+data.username,"You are signed in as an approved designer.");
+        return;
+      }
+      if(data.status==="pending"){
+        authMsg("<b>Still waiting for approval.</b> "+esc(data.error||""),"warn");
+      }else if(data.status==="rejected"||data.status==="revoked"){
+        authMsg("<b>Access "+esc(data.status)+".</b> "+esc(data.error||""),"bad");
+      }else{
+        authMsg(esc(data.error||"Sign-in failed. Try again."),"bad");
+      }
+    }).catch(function(){setBusy(btn,false);authMsg(netError(),"bad");});
+  });
+
+  $("authRegisterForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var username=$("regUsername").value.trim().toLowerCase();
+    var p1=$("regPassword").value,p2=$("regPassword2").value;
+    if(!/^[a-z0-9][a-z0-9_.\-]{2,23}$/.test(username)){
+      authMsg("Username must be 3–24 characters: letters, numbers, dot, dash or underscore, starting with a letter or number.","bad");
+      $("regUsername").focus();return;
+    }
+    if(p1.length<8){authMsg("Password must be at least 8 characters.","bad");$("regPassword").focus();return;}
+    if(p1!==p2){authMsg("The two passwords do not match. Type the same password twice.","bad");$("regPassword2").focus();return;}
+    var btn=$("regSubmit");setBusy(btn,true,"Sending request…");authMsg("");
+    api("/register",{method:"POST",body:{username:username,password:p1}}).then(function(data){
+      setBusy(btn,false);
+      if(data._ok){
+        $("regPassword").value="";$("regPassword2").value="";
+        $("loginUsername").value=username;storeSet(USER_KEY,username);
+        setTab("login");
+        authMsg("<b>Request sent, "+esc(username)+".</b> The admin now reviews it. "+
+          "Once approved, sign in here with the password you just chose — "+
+          "trying earlier will tell you it is still pending.","good");
+        toast("Access requested","The admin can now approve "+username+" from the dashboard.");
+        return;
+      }
+      authMsg(esc(data.error||"Registration failed. Try again."),"bad");
+    }).catch(function(){setBusy(btn,false);authMsg(netError(),"bad");});
+  });
+
+  /* ---------- admin login ---------- */
+  $("authAdminForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var username=$("adminUsername").value.trim().toLowerCase();
+    var password=$("adminPassword").value;
+    if(!username||!password){authMsg("Enter the admin username and password.","bad");return;}
+    var btn=$("adminSubmit");setBusy(btn,true,"Opening dashboard…");authMsg("");
+    api("/admin/login",{method:"POST",body:{username:username,password:password}}).then(function(data){
+      setBusy(btn,false);
+      if(data._ok&&data.token){
+        storeSet(ADMIN_TOKEN_KEY,data.token);
+        $("adminPassword").value="";
+        state.adminConfigured=true;$("adminSetup").hidden=true;
+        unlock({username:data.username,role:"admin"},{keepDash:true});
+        openDashboard();
+        return;
+      }
+      if(data.setupRequired){
+        state.adminConfigured=false;$("adminSetup").hidden=false;
+        authMsg("<b>Admin access is not set up yet.</b> Follow the one-time Vercel setup above, redeploy, then sign in here.","warn");
+        return;
+      }
+      authMsg(esc(data.error||"Admin sign-in failed. Try again."),"bad");
+    }).catch(function(){setBusy(btn,false);authMsg(netError(),"bad");});
+  });
+
+  /* ---------- session check / recheck (revoke takes effect) ---------- */
+  function checkSession(){
+    var adminToken=storeGet(ADMIN_TOKEN_KEY);
+    var token=storeGet(TOKEN_KEY);
+    var wantAdmin=location.hash==="#admin";
+    if(!adminToken&&!token){
+      showGate(wantAdmin?"admin":"login");
+      return;
+    }
+    $("authChecking").hidden=false;
+    var useAdmin=!!adminToken&&(wantAdmin||!token);
+    api("/me",{token:useAdmin?adminToken:token}).then(function(data){
+      $("authChecking").hidden=true;
+      if(data._ok){
+        unlock({username:data.username,role:data.role});
+        if(wantAdmin&&data.role==="admin")openDashboard();
+        return;
+      }
+      if(useAdmin)storeSet(ADMIN_TOKEN_KEY,null);else storeSet(TOKEN_KEY,null);
+      /* Fall back to the other saved session if there is one. */
+      if(useAdmin&&token){checkSession();return;}
+      showGate(wantAdmin?"admin":"login",
+        "Your saved sign-in is no longer valid — access may have been revoked. Sign in again.","warn");
+    }).catch(function(){
+      $("authChecking").hidden=true;
+      showGate(wantAdmin?"admin":"login",
+        "Could not reach the sign-in service to check your session. "+netError(),"bad");
+    });
+  }
+  function startRecheck(){
+    if(state.recheckTimer)return;
+    state.recheckTimer=setInterval(recheck,5*60*1000);
+    document.addEventListener("visibilitychange",function(){
+      if(!document.hidden)recheck();
+    });
+  }
+  function recheck(){
+    if(!state.user||state.user.role==="admin")return;
+    var token=storeGet(TOKEN_KEY);if(!token)return;
+    api("/me",{token:token}).then(function(data){
+      if(!data._ok&&data._status===401){
+        lock("<b>Your access was revoked.</b> The admin removed your designer access, so the studio is locked again. Your autosaved design stays in this browser.");
+        toast("Access revoked","You have been signed out by the admin.",true);
+      }
+    }).catch(function(){/* flaky network: keep working, retry next check */});
+  }
+
+  /* ---------- user chip actions ---------- */
+  $("userChipLogout").addEventListener("click",function(){
+    var token=storeGet(TOKEN_KEY),adminToken=storeGet(ADMIN_TOKEN_KEY);
+    var wasAdmin=state.user&&state.user.role==="admin";
+    if(token)api("/logout",{method:"POST",token:token}).catch(function(){});
+    if(wasAdmin&&adminToken)api("/logout",{method:"POST",token:adminToken}).catch(function(){});
+    storeSet(TOKEN_KEY,null);
+    if(wasAdmin)storeSet(ADMIN_TOKEN_KEY,null);
+    state.user=null;updateUserChip();
+    if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search);
+    showGate("login","You are signed out. Sign in again to keep designing.","good");
+  });
+  $("userChipAdmin").addEventListener("click",function(){
+    if(storeGet(ADMIN_TOKEN_KEY)){openDashboard();}
+    else showGate("admin");
+  });
+
+  /* ---------- admin dashboard ---------- */
+  function openDashboard(){
+    $("authGate").hidden=true;
+    $("adminDash").hidden=false;
+    setInert(true);
+    if(location.hash!=="#admin")history.replaceState(null,"","#admin");
+    loadUsers();
+    stopDashTimer();
+    state.dashTimer=setInterval(function(){
+      if(!$("adminDash").hidden)loadUsers(true);
+    },60000);
+    $("admSearch").focus();
+  }
+  function closeDashboard(toEditor){
+    $("adminDash").hidden=true;
+    stopDashTimer();
+    if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search);
+    if(toEditor&&state.user){
+      setInert(false);
+    }else if(!state.user){
+      showGate("admin");
+    }else{
+      setInert(false);
+    }
+  }
+  function stopDashTimer(){
+    if(state.dashTimer){clearInterval(state.dashTimer);state.dashTimer=null;}
+  }
+  $("admToEditor").addEventListener("click",function(){closeDashboard(true);});
+  $("admRefresh").addEventListener("click",function(){loadUsers();});
+  $("admLogout").addEventListener("click",function(){
+    var t=storeGet(ADMIN_TOKEN_KEY);
+    if(t)api("/logout",{method:"POST",token:t}).catch(function(){});
+    storeSet(ADMIN_TOKEN_KEY,null);
+    if(state.user&&state.user.role==="admin")state.user=null;
+    updateUserChip();
+    closeDashboard(false);
+    showGate("admin","Admin signed out.","good");
+  });
+
+  function loadUsers(quiet){
+    var token=storeGet(ADMIN_TOKEN_KEY);
+    if(!token){showGate("admin","Admin sign-in required.");return;}
+    if(!quiet&&!state.users.length){
+      $("admList").innerHTML='<div class="adm-skel"><div class="spinner"></div><span>Loading designers…</span></div>';
+    }
+    var btn=$("admRefresh");if(!quiet)setBusy(btn,true,"Refreshing…");
+    api("/admin/users",{token:token}).then(function(data){
+      setBusy(btn,false);
+      if(data._status===401){
+        storeSet(ADMIN_TOKEN_KEY,null);
+        if(state.user&&state.user.role==="admin")state.user=null;
+        updateUserChip();
+        showGate("admin","Your admin session ended. Sign in again.","warn");
+        return;
+      }
+      if(!data._ok){
+        $("admList").innerHTML='<div class="adm-empty"><b>Could not load designers</b>'+
+          esc(data.error||"Try Refresh in a moment.")+'</div>';
+        return;
+      }
+      state.users=data.users||[];state.stats=data.stats||null;
+      renderDashboard();
+      $("admUpdated").textContent="Updated "+new Date().toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",second:"2-digit"})+
+        " · auto-refreshes every minute · "+state.users.length+" designer"+(state.users.length===1?"":"s")+" total";
+    }).catch(function(){
+      setBusy(btn,false);
+      if(!quiet)$("admList").innerHTML='<div class="adm-empty"><b>Connection problem</b>'+esc(netError())+'</div>';
+    });
+  }
+
+  function setFilter(f){
+    state.filter=f;
+    document.querySelectorAll("#admChips .adm-chip").forEach(function(c){
+      c.classList.toggle("on",c.getAttribute("data-filter")===f);
+    });
+    document.querySelectorAll(".adm-stat").forEach(function(c){
+      c.classList.toggle("on",c.getAttribute("data-filter")===f);
+    });
+    renderList();
+  }
+  document.querySelectorAll("#admChips .adm-chip").forEach(function(c){
+    c.addEventListener("click",function(){setFilter(c.getAttribute("data-filter"));});
+  });
+  document.querySelectorAll(".adm-stat").forEach(function(c){
+    c.addEventListener("click",function(){
+      var f=c.getAttribute("data-filter");
+      setFilter(state.filter===f?"all":f);
+    });
+  });
+  $("admSearch").addEventListener("input",function(){
+    state.search=this.value.trim().toLowerCase();renderList();
+  });
+  $("admSort").addEventListener("change",function(){
+    state.sort=this.value;renderList();
+  });
+
+  function renderDashboard(){
+    var s=state.stats||{pending:0,approved:0,rejected:0,revoked:0};
+    $("statPending").textContent=s.pending||0;
+    $("statApproved").textContent=s.approved||0;
+    $("statRejected").textContent=s.rejected||0;
+    $("statRevoked").textContent=s.revoked||0;
+    var badge=$("admPendingBadge");
+    badge.hidden=!(s.pending>0);
+    if(s.pending>0)$("admPendingText").textContent=
+      s.pending+" pending request"+(s.pending===1?"":"s");
+    renderList();
+  }
+  function visibleUsers(){
+    var list=state.users.filter(function(u){
+      if(state.filter!=="all"&&u.status!==state.filter)return false;
+      if(!state.search)return true;
+      var hay=[u.username,u.status,placeLine(u.registration),deviceLine(u.registration),
+               placeLine(u.lastLogin),deviceLine(u.lastLogin)].join(" ").toLowerCase();
+      return hay.indexOf(state.search)!==-1;
+    });
+    var by={
+      "pending-new":function(a,b){
+        var pa=a.status==="pending"?0:1,pb=b.status==="pending"?0:1;
+        return pa-pb||(b.createdAt||0)-(a.createdAt||0);},
+      "new":function(a,b){return (b.createdAt||0)-(a.createdAt||0);},
+      "old":function(a,b){return (a.createdAt||0)-(b.createdAt||0);},
+      "name":function(a,b){return a.username.localeCompare(b.username);},
+      "login":function(a,b){return (b.lastLoginAt||0)-(a.lastLoginAt||0);}
+    };
+    return list.sort(by[state.sort]||by["pending-new"]);
+  }
+  function actionButtons(u){
+    var name=esc(u.username);
+    var details='<button class="btn" type="button" data-adm-details="'+name+'">Details</button>';
+    if(u.status==="pending")return details+
+      '<button class="btn danger" type="button" data-adm-action="reject" data-adm-user="'+name+'">Reject</button>'+
+      '<button class="btn primary" type="button" data-adm-action="approve" data-adm-user="'+name+'">Approve</button>';
+    if(u.status==="approved")return details+
+      '<button class="btn danger" type="button" data-adm-action="revoke" data-adm-user="'+name+'">Revoke access</button>';
+    if(u.status==="rejected")return details+
+      '<button class="btn danger" type="button" data-adm-action="delete" data-adm-user="'+name+'">Delete</button>'+
+      '<button class="btn primary" type="button" data-adm-action="approve" data-adm-user="'+name+'">Approve</button>';
+    if(u.status==="revoked")return details+
+      '<button class="btn danger" type="button" data-adm-action="delete" data-adm-user="'+name+'">Delete</button>'+
+      '<button class="btn primary" type="button" data-adm-action="restore" data-adm-user="'+name+'">Restore access</button>';
+    return details;
+  }
+  function renderList(){
+    var box=$("admList");
+    var list=visibleUsers();
+    if(!state.users.length){
+      box.innerHTML='<div class="adm-empty"><b>No designer requests yet</b>'+
+        'When someone registers from the sign-in screen, their request appears here for your approval.</div>';
+      return;
+    }
+    if(!list.length){
+      box.innerHTML='<div class="adm-empty"><b>No designers match</b>'+
+        'Try a different search or status filter.</div>';
+      return;
+    }
+    box.innerHTML=list.map(function(u){
+      var hue=avatarHue(u.username);
+      var meta="<b>"+esc(placeLine(u.registration))+"</b> · "+esc(deviceLine(u.registration))+
+        "<br>Registered "+esc(fmtRel(u.createdAt))+" ("+esc(fmtDate(u.createdAt))+")"+
+        (u.lastLoginAt?" · Last sign-in "+esc(fmtRel(u.lastLoginAt)):" · Never signed in")+
+        (u.activeSessions?" · "+u.activeSessions+" active session"+(u.activeSessions===1?"":"s"):"");
+      return '<article class="adm-user'+(u.status==="pending"?" is-pending":"")+'">'+
+        '<div class="adm-avatar" style="background:hsl('+hue+',72%,62%)" aria-hidden="true">'+
+          esc(u.username.slice(0,2).toUpperCase())+'</div>'+
+        '<div class="adm-user-main"><div class="adm-user-top">'+
+          '<span class="adm-username">'+esc(u.username)+'</span>'+
+          '<span class="adm-pill '+esc(u.status)+'">'+esc(u.status)+'</span>'+
+        '</div><div class="adm-meta">'+meta+'</div></div>'+
+        '<div class="adm-actions">'+actionButtons(u)+'</div>'+
+      '</article>';
+    }).join("");
+  }
+  $("admList").addEventListener("click",function(e){
+    var det=e.target.closest("[data-adm-details]");
+    if(det){openDetail(det.getAttribute("data-adm-details"));return;}
+    var act=e.target.closest("[data-adm-action]");
+    if(act)confirmAction(act.getAttribute("data-adm-user"),act.getAttribute("data-adm-action"));
+  });
+
+  /* ---------- details ---------- */
+  function metaBox(title,meta,when,label){
+    meta=meta||{};
+    return '<div class="adm-detail-box"><h4>'+esc(title)+'</h4><dl>'+
+      '<div class="kv"><dt>'+esc(label)+'</dt><dd>'+esc(when?fmtDate(when)+" ("+fmtRel(when)+")":"—")+'</dd></div>'+
+      '<div class="kv"><dt>Place</dt><dd>'+esc(placeLine(meta))+'</dd></div>'+
+      '<div class="kv"><dt>Device</dt><dd>'+esc(deviceLine(meta))+'</dd></div>'+
+      '<div class="kv"><dt>IP (hashed)</dt><dd><code>'+esc(meta.ipHash||"—")+'</code></dd></div>'+
+    '</dl></div>';
+  }
+  function openDetail(username){
+    var u=state.users.filter(function(x){return x.username===username;})[0];
+    if(!u)return;
+    state.detailUser=username;
+    var history=(u.history||[]).slice().reverse().map(function(h){
+      return "<li><b>"+esc(h.event)+"</b> · "+esc(fmtDate(h.t))+
+        (h.by?" · by "+esc(h.by):"")+"</li>";
+    }).join("")||"<li>No history yet.</li>";
+    $("admDetailModal").innerHTML=
+      '<div class="adm-user-top"><h3>'+esc(u.username)+'</h3>'+
+      '<span class="adm-pill '+esc(u.status)+'">'+esc(u.status)+'</span></div>'+
+      '<p class="adm-modal-sub">Registered '+esc(fmtDate(u.createdAt))+
+      (u.approvedAt?" · Approved "+esc(fmtDate(u.approvedAt)):"")+
+      " · "+(u.loginCount||0)+" sign-in"+(u.loginCount===1?"":"s")+
+      " · "+(u.activeSessions||0)+" active session"+(u.activeSessions===1?"":"s")+"</p>"+
+      '<div class="adm-detail-grid">'+
+        metaBox("Registration",u.registration,u.createdAt,"Registered")+
+        metaBox("Last sign-in",u.lastLogin,u.lastLoginAt,"Signed in")+
+      '</div>'+
+      '<div class="adm-history"><h4>Access history</h4><ul>'+history+'</ul></div>'+
+      '<div class="adm-modal-actions">'+actionButtons(u)+
+      '<button class="btn" type="button" id="admDetailClose">Close</button></div>';
+    $("admDetailBack").classList.add("show");
+    $("admDetailClose").addEventListener("click",closeDetail);
+    $("admDetailModal").querySelectorAll("[data-adm-action]").forEach(function(b){
+      b.addEventListener("click",function(){
+        confirmAction(b.getAttribute("data-adm-user"),b.getAttribute("data-adm-action"));
+      });
+    });
+    var detBtn=$("admDetailModal").querySelector("[data-adm-details]");
+    if(detBtn)detBtn.remove();
+    $("admDetailClose").focus();
+  }
+  function closeDetail(){
+    $("admDetailBack").classList.remove("show");
+    state.detailUser=null;
+  }
+  $("admDetailBack").addEventListener("click",function(e){
+    if(e.target===this)closeDetail();
+  });
+
+  /* ---------- confirm + perform actions ---------- */
+  var CONFIRM_COPY={
+    approve:{title:"Approve designer?",ok:"Approve",cls:"primary",icon:"good",
+      text:function(u){return u+" will be able to sign in and use the full studio right away.";},
+      done:function(u){return u+" approved — they can sign in now.";}},
+    reject:{title:"Reject this request?",ok:"Reject request",cls:"danger",icon:"bad",
+      text:function(u){return u+" will not be able to sign in. You can approve them later from the Rejected filter if you change your mind.";},
+      done:function(u){return u+" rejected.";}},
+    revoke:{title:"Revoke access?",ok:"Revoke access",cls:"danger",icon:"bad",
+      text:function(u){return u+" will be signed out immediately and locked out of the studio until you restore access. Their autosaved design stays in their browser.";},
+      done:function(u){return u+" revoked and signed out.";}},
+    restore:{title:"Restore access?",ok:"Restore access",cls:"primary",icon:"good",
+      text:function(u){return u+" will be able to sign in and design again right away.";},
+      done:function(u){return u+" restored — they can sign in again.";}},
+    delete:{title:"Delete this designer?",ok:"Delete permanently",cls:"danger",icon:"bad",
+      text:function(u){return "The account "+u+" and its history will be permanently deleted. They would have to register again as a new request.";},
+      done:function(u){return u+" deleted.";}}
+  };
+  function confirmAction(username,action){
+    var copy=CONFIRM_COPY[action];if(!copy)return;
+    state.confirm={username:username,action:action};
+    $("admConfirmTitle").textContent=copy.title;
+    $("admConfirmText").textContent=copy.text(username);
+    var ok=$("admConfirmOk");
+    ok.textContent=copy.ok;
+    ok.className="btn "+copy.cls;
+    ok.disabled=false;
+    $("admConfirmIcon").className="adm-confirm-icon "+copy.icon;
+    $("admConfirmBack").classList.add("show");
+    ok.focus();
+  }
+  function closeConfirm(){
+    $("admConfirmBack").classList.remove("show");
+    state.confirm=null;
+  }
+  $("admConfirmCancel").addEventListener("click",closeConfirm);
+  $("admConfirmBack").addEventListener("click",function(e){
+    if(e.target===this)closeConfirm();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Escape")return;
+    if($("admConfirmBack").classList.contains("show"))closeConfirm();
+    else if($("admDetailBack").classList.contains("show"))closeDetail();
+  });
+  $("admConfirmOk").addEventListener("click",function(){
+    if(!state.confirm)return;
+    var username=state.confirm.username,action=state.confirm.action;
+    var copy=CONFIRM_COPY[action];
+    var btn=this;setBusy(btn,true,"Working…");
+    api("/admin/users/"+encodeURIComponent(username)+"/action",{
+      method:"POST",token:storeGet(ADMIN_TOKEN_KEY),body:{action:action}
+    }).then(function(data){
+      setBusy(btn,false);
+      if(!data._ok){
+        toast("Could not "+action+" "+username,data.error||"Try again.",true);
+        closeConfirm();
+        loadUsers(true);
+        return;
+      }
+      closeConfirm();
+      if(action==="delete"){
+        state.users=state.users.filter(function(u){return u.username!==username;});
+        if(state.detailUser===username)closeDetail();
+      }else if(data.user){
+        state.users=state.users.map(function(u){
+          return u.username===username?data.user:u;});
+        if(state.detailUser===username)openDetail(username);
+      }
+      if(data.stats)state.stats=data.stats;
+      renderDashboard();
+      toast(copy.done(username),"");
+      loadUsers(true);
+    }).catch(function(){
+      setBusy(btn,false);
+      toast("Connection problem",netError(),true);
+    });
+  });
+
+  /* ---------- init ---------- */
+  var savedUser=storeGet(USER_KEY);
+  if(savedUser)$("loginUsername").value=savedUser;
+  setInert(true);
+  checkSession();
 })();
 </script>
 </body>
