@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>SAUR Skin Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117; --panel:#151b24; --panel2:#1b2330; --line:#2a3547;
+  --text:#eef2f7; --muted:#9fb0c3; --accent:#8ee63a; --accent2:#22d3ee;
+  --purple:#a78bfa; --warn:#fbbf24; --bad:#fb7185; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(142,230,58,.14),transparent 60%),radial-gradient(700px 380px at -10% 240px,rgba(167,139,250,.12),transparent 60%),var(--bg);color:var(--text);font-family:Barlow,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--accent2)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 16px 56px}
+.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;margin:6px 0 16px}
+.hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,5vw,54px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:8px 0 0;color:var(--muted);max-width:640px;font-size:16px;line-height:1.45}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.steps a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);text-decoration:none;font-weight:600}
+.steps a b{color:var(--accent);margin-right:7px}
+section{margin-top:22px}
+.sec-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.sec-head h2{font-family:"Barlow Condensed",sans-serif;font-size:30px;margin:0;text-transform:uppercase;letter-spacing:.03em}
+.sec-head h2 b{color:var(--accent)}
+.sec-head p{margin:0;color:var(--muted);max-width:680px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.searchrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.searchrow input[type=search]{flex:1 1 260px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;padding:10px 14px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#0b0f16;font-weight:600}
+.chip.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:420px;overflow:auto;padding-right:4px}
+.skin-card{text-align:left;border:1px solid var(--line);background:#0f141d;border-radius:12px;padding:12px;min-height:92px;display:flex;flex-direction:column;gap:2px}
+.skin-card:hover{border-color:var(--accent2)}
+.skin-card.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(142,230,58,.35) inset}
+.skin-card .sid{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1;color:var(--accent)}
+.skin-card .sname{font-weight:700;line-height:1.15}
+.skin-card .smodel{color:var(--muted);font-size:13px;word-break:break-all}
+.skin-card .stag{margin-top:auto;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--purple);font-weight:700}
+.selected-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 14px;border:1px dashed rgba(142,230,58,.5);border-radius:12px;background:rgba(142,230,58,.06)}
+.selected-bar strong{font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;text-decoration:none;color:var(--text)}
+.btn.primary{background:var(--accent);color:#10160a;border-color:var(--accent)}
+.btn.cyan{background:var(--accent2);color:#06202a;border-color:var(--accent2)}
+.btn.danger{border-color:rgba(251,113,133,.6);color:#fda4af}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;background:#0b0f16}
+.drop.over{border-color:var(--accent);background:rgba(142,230,58,.08)}
+.drop p{color:var(--muted);margin:6px 0 12px;line-height:1.45}
+ol.flow{margin:0;padding-left:22px;line-height:1.55;color:var(--muted)}
+ol.flow b{color:var(--text)}
+.status{margin-top:10px;padding:10px 12px;border-radius:10px;background:#0b0f16;border:1px solid var(--line);color:var(--muted);line-height:1.45}
+.status.good{border-color:rgba(142,230,58,.55);color:#d9f99d}
+.status.warn{border-color:rgba(251,191,36,.55);color:#fde68a}
+/* Editor */
+.editor{display:grid;grid-template-columns:210px minmax(0,1fr) 300px;gap:14px;align-items:start}
+.toolbox,.side{display:flex;flex-direction:column;gap:14px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{min-height:52px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
+.tool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
+.panel h3{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.04em}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}
+.swatch{height:34px;min-height:34px;border-radius:8px;border:2px solid rgba(255,255,255,.18);padding:0}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+label.f output{color:var(--text);float:right}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:#0b0f16;padding:4px}
+input[type=text],select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;padding:9px 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .btn{flex:1 1 auto}
+.toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer;line-height:1.3;flex-wrap:wrap}
+.toggle input{flex:0 0 auto}
+.toggle input{width:22px;height:22px;accent-color:var(--accent)}
+.stage-wrap{background:#070a0f;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;max-height:82vh;padding:14px}
+.stage-inner{margin:0 auto;position:relative}
+.stage{position:relative;width:100%;aspect-ratio:1/1;background:repeating-conic-gradient(#1a2230 0 25%,#121926 0 50%) 0 0/28px 28px;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hit{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+#hit.placing{cursor:copy}
+.stage-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hint{padding:10px 12px;border-radius:10px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;line-height:1.45;margin-bottom:10px;display:none}
+.hint.show{display:block}
+.obj-list{display:flex;flex-direction:column;gap:8px}
+.obj-item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:#0b0f16;border-radius:10px;padding:8px}
+.obj-item.on{border-color:var(--accent)}
+.obj-item button{min-height:38px}
+.obj-item .grow{flex:1;text-align:left;background:none;border:none;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.preview-canvas{width:100%;border-radius:10px;border:1px solid var(--line);background:#0b0f16;display:block}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.check li{display:flex;gap:10px;line-height:1.45;color:var(--muted)}
+.check .ic{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(142,230,58,.18);color:var(--accent)}
+.check li.warn .ic{background:rgba(251,191,36,.18);color:var(--warn)}
+.check b{color:var(--text)}
+.modal-back{position:fixed;inset:0;background:rgba(4,6,10,.78);display:none;place-items:center;padding:16px;z-index:50}
+.modal-back.show{display:grid}
+.modal{max-width:560px;width:100%;max-height:90vh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px}
+.modal h3{font-family:"Barlow Condensed",sans-serif;font-size:28px;margin:0 0 6px;text-transform:uppercase}
+footer{margin-top:34px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+footer a{font-weight:600}
+@media (max-width:1080px){.editor{grid-template-columns:180px minmax(0,1fr) 260px}}
+@media (max-width:860px){
+  .editor{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .tool-grid{grid-template-columns:repeat(4,1fr)}
+  .stage-wrap{max-height:none;padding:8px}
+  .skin-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));max-height:340px}
+}
+@media (max-width:430px){.tool-grid{grid-template-columns:repeat(3,1fr)}.swatches{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Design your <span>skin texture</span><br>without Photoshop</h1>
+      <p>Pick your skin ID, load its real template, paint and add your gang name or logo right in the browser, then export the JPG SAUR needs. No account, nothing uploads to a server.</p>
+    </div>
+    <nav class="steps" aria-label="Steps">
+      <a href="#pick"><b>1</b> Pick skin</a>
+      <a href="#template"><b>2</b> Template</a>
+      <a href="#edit"><b>3</b> Design</a>
+      <a href="#export"><b>4</b> Export</a>
+    </nav>
+  </div>
+
+  <section id="pick">
+    <div class="sec-head"><h2><b>1.</b> Pick your skin</h2><p>Search by the skin ID you use in SAUR, the model name, or a character name like Catalina or Ballas.</p></div>
+    <div class="panel">
+      <div class="searchrow">
+        <input type="search" id="skinSearch" placeholder="Search ID, model or name… e.g. 298, ballas, catalina" aria-label="Search skins">
+        <div class="chips" id="catChips" role="group" aria-label="Skin categories"></div>
+      </div>
+      <div class="skin-grid" id="skinGrid"></div>
+      <div class="selected-bar">
+        <div>Selected: <strong id="selLabel">—</strong> <span class="small" id="selSub"></span></div>
+        <a class="btn cyan" id="prinesideLink" target="_blank" rel="noopener" href="https://dev.prineside.com/en/gtasa_samp_game_texture/">Get this template on Prineside ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="template">
+    <div class="sec-head"><h2><b>2.</b> Load the real template</h2><p>Every skin wraps its texture differently, so the exact template is what makes your design land in the right place.</p></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>How to get it (30 seconds)</h3>
+        <ol class="flow">
+          <li>Tap <b>“Get this template on Prineside”</b> above — it opens your exact skin model.</li>
+          <li>Download the <b>PNG texture</b> shown on that page.</li>
+          <li>Drop that PNG in the box here. It becomes your canvas at the correct shape.</li>
+        </ol>
+        <div class="status" id="templateStatus">No template loaded yet — the editor is showing a plain blank guide, which is <b>not</b> your skin's real layout.</div>
+      </div>
+      <div class="panel">
+        <div class="drop" id="dropZone">
+          <strong>Drop template PNG here</strong>
+          <p>or choose the file you downloaded from Prineside.<br>Its shape (square or tall) is kept, so text won't stretch in-game.</p>
+          <label class="btn primary" for="templateFile">Choose template PNG</label>
+          <input type="file" id="templateFile" accept="image/*" hidden>
+          <div style="margin-top:10px"><button class="btn" id="blankBtn" type="button">Start from blank guide instead</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="edit">
+    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Paint, recolour, add gang text and logos. Tap a tool, then draw on the texture. Pinch-zoom your browser or use Zoom for detail.</p></div>
+    <div class="editor">
+      <div class="toolbox">
+        <div class="panel">
+          <h3>Tools</h3>
+          <div class="tool-grid" id="toolGrid"></div>
+          <label class="toggle"><input type="checkbox" id="mirrorToggle"> Mirror brush (both sides)</label>
+          <label class="toggle"><input type="checkbox" id="gridToggle"> Show grid</label>
+          <label class="toggle"><input type="checkbox" id="pinsToggle" checked> Show my region pins</label>
+          <div class="row">
+            <button class="btn" id="undoBtn" type="button">↩ Undo</button>
+            <button class="btn" id="redoBtn" type="button">Redo ↪</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Colour</h3>
+          <div class="swatches" id="swatches"></div>
+          <label class="f" for="customColor">Custom colour</label>
+          <input type="color" id="customColor" value="#8ee63a">
+          <label class="f" for="brushSize">Brush size <output id="brushSizeOut">36</output></label>
+          <input type="range" id="brushSize" min="2" max="160" value="36">
+          <label class="f" for="brushOpacity">Brush strength <output id="brushOpacityOut">100%</output></label>
+          <input type="range" id="brushOpacity" min="5" max="100" value="100">
+        </div>
+        <div class="panel">
+          <h3>Quick add</h3>
+          <div class="row" style="flex-direction:column">
+            <button class="btn primary" id="addGangText" type="button">Add gang name (back design)</button>
+            <button class="btn" id="addChestText" type="button">Add small chest text</button>
+            <label class="btn" for="logoFile">Add logo / image</label>
+            <input type="file" id="logoFile" accept="image/*" hidden>
+            <button class="btn" id="addStripes" type="button">Add stripes</button>
+          </div>
+          <p class="small">After tapping, tap on the texture where it should go — for a back design, tap the middle of the torso-back area you can see on your template.</p>
+        </div>
+        <div class="panel">
+          <h3>Mark regions</h3>
+          <p class="small">Layouts differ per skin, so mark them yourself once: tap a region, then tap it on your template. Pins are guides only — they never export.</p>
+          <div class="row" id="pinRow"></div>
+          <div class="row" style="margin-top:8px"><button class="btn danger" id="clearPins" type="button">Clear pins</button></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="hint" id="placeHint"></div>
+        <div class="stage-bar">
+          <strong id="canvasLabel">Canvas 1024 × 1024</strong>
+          <div class="row" style="flex:0 1 auto">
+            <button class="btn" id="zoomOut" type="button" aria-label="Zoom out">− Zoom</button>
+            <button class="btn" id="zoomFit" type="button">Fit</button>
+            <button class="btn" id="zoomIn" type="button" aria-label="Zoom in">+ Zoom</button>
+          </div>
+        </div>
+        <div class="stage-wrap" id="stageWrap">
+          <div class="stage-inner" id="stageInner">
+            <div class="stage" id="stage">
+              <canvas id="baseCanvas" width="1024" height="1024"></canvas>
+              <canvas id="paintCanvas" width="1024" height="1024"></canvas>
+              <canvas id="objCanvas" width="1024" height="1024"></canvas>
+              <canvas id="overCanvas" width="1024" height="1024"></canvas>
+              <div id="hit" aria-label="Skin texture canvas"></div>
+            </div>
+          </div>
+        </div>
+        <p class="small">Tip: use the <b>Move</b> tool to drag text/logos, drag the corner handle to resize, and the sliders on the right to rotate. The eraser only removes your paint — the template underneath stays safe.</p>
+      </div>
+
+      <div class="side">
+        <div class="panel">
+          <h3>Live preview</h3>
+          <canvas class="preview-canvas" id="mannequinCanvas" width="512" height="340"></canvas>
+          <p class="small"><b>Front / back mannequin — rough approximation only.</b> It samples your texture around your Torso front / Torso back pins (mark them in “Mark regions” to make it closer). It is not the real model.</p>
+          <canvas class="preview-canvas" id="previewCanvas" width="512" height="512" style="margin-top:10px"></canvas>
+          <p class="small">Your full flat texture, updating as you design. Always confirm on the real model in-game with <b>/stp</b> (texture preview) before you submit, because each skin wraps it differently.</p>
+        </div>
+        <div class="panel" id="objPanel">
+          <h3>Text &amp; logos</h3>
+          <div class="obj-list" id="objList"><p class="small">Nothing added yet. Use “Add gang name” or “Add logo”.</p></div>
+          <div id="objControls" hidden>
+            <label class="f" for="objText">Text</label>
+            <input type="text" id="objText" maxlength="40">
+            <label class="f" for="objFont">Font style</label>
+            <select id="objFont">
+              <option value="'Arial Black',Arial,sans-serif">Bold block</option>
+              <option value="Impact,'Arial Black',sans-serif">Tall impact</option>
+              <option value="Georgia,serif">Classic serif</option>
+              <option value="'Courier New',monospace">Typewriter</option>
+              <option value="Verdana,sans-serif">Clean</option>
+            </select>
+            <label class="f" for="objSize">Size <output id="objSizeOut"></output></label>
+            <input type="range" id="objSize" min="14" max="340" value="90">
+            <label class="f" for="objColor">Text / tint colour</label>
+            <input type="color" id="objColor" value="#ffffff">
+            <label class="f" for="objOutline">Outline colour</label>
+            <input type="color" id="objOutline" value="#000000">
+            <label class="f" for="objOutlineW">Outline thickness <output id="objOutlineWOut"></output></label>
+            <input type="range" id="objOutlineW" min="0" max="24" value="6">
+            <label class="f" for="objRotate">Rotate <output id="objRotateOut"></output></label>
+            <input type="range" id="objRotate" min="-180" max="180" value="0">
+            <label class="f" for="objOpacity">Visibility <output id="objOpacityOut"></output></label>
+            <input type="range" id="objOpacity" min="10" max="100" value="100">
+            <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> Make white background transparent (logos)</label>
+            <div class="row">
+              <button class="btn" id="objDup" type="button">Duplicate</button>
+              <button class="btn danger" id="objDel" type="button">Delete</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Recolour whole skin</h3>
+          <p class="small">Easy outfit recolour without repainting everything. Works on your loaded template.</p>
+          <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
+          <input type="range" id="adjHue" min="-180" max="180" value="0">
+          <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
+          <input type="range" id="adjSat" min="0" max="220" value="100">
+          <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
+          <input type="range" id="adjBright" min="40" max="170" value="100">
+          <label class="f" for="tintColor">Gang tint colour</label>
+          <input type="color" id="tintColor" value="#7c3aed">
+          <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
+          <input type="range" id="tintStrength" min="0" max="85" value="0">
+          <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="export">
+    <div class="sec-head"><h2><b>4.</b> Check &amp; export</h2><p>SAUR accepts a JPG up to 1024×1024. We export at your template's exact shape, never bigger than 1024.</p></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Before you download</h3>
+        <ul class="check" id="liveCheck"></ul>
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="exportBtn" type="button">Check &amp; download JPG</button>
+          <button class="btn" id="pngBtn" type="button">Download PNG copy</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="saveProject" type="button">Save project file</button>
+          <label class="btn" for="loadProjectFile">Open project file</label>
+          <input type="file" id="loadProjectFile" accept="application/json,.json" hidden>
+        </div>
+        <p class="small">Project files save everything (template, paint, text, logos) so you can continue later or send the design to a friend. Keep the file — designs are not stored on any server.</p>
+      </div>
+      <div class="panel">
+        <h3>Use it in SAUR</h3>
+        <ol class="flow">
+          <li>Download the JPG here.</li>
+          <li>Upload it to <a href="https://imgur.com/upload" target="_blank" rel="noopener">Imgur</a> and copy the <b>direct image link</b> (ends in .jpg).</li>
+          <li>In-game, preview first with <b>/stp</b> / texture preview and walk around your character — check front, back and arms.</li>
+          <li>Happy? Paste the link in the <b>donation panel</b> for your skin texture.</li>
+        </ol>
+        <div class="status warn"><b>Change-once warning:</b> SAUR lets you change a personal skin texture only once, and single-colour / offensive / unrealistic textures get rejected. Preview carefully before submitting — a wrong design is expensive to fix.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Skin IDs &amp; model names from the <a href="https://wiki.multitheftauto.com/wiki/All_Skins_Page" target="_blank" rel="noopener">MTA Wiki — All Skins Page</a>.
+    Original templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
+    Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
+    Everything runs in your browser — your design never leaves your device until you upload it yourself.
+  </footer>
+</div>
+
+<div class="modal-back" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="modal">
+    <h3 id="exportTitle">Final check</h3>
+    <p class="small" id="exportSub"></p>
+    <ul class="check" id="modalCheck"></ul>
+    <div class="row" style="margin-top:16px">
+      <button class="btn primary" id="downloadJpg" type="button">Download JPG</button>
+      <button class="btn" id="closeModal" type="button">Keep editing</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Skin data: MTA Wiki All Skins Page (IDs 0-312) ---------- */
+var MODELS=["cj","truth","maccer","cdeput","sfpdm1","bb","wfycrp","male01","wmycd2","bfori","bfost","vbfycrp","bfyri","bfyst","bmori","bmost","bmyap","bmybu","bmybe","bmydj","bmyri","bmycr","bmyst","wmybmx","wbdyg1","wbdyg2","wmybp","wmycon","bmydrug","wmydrug","hmydrug","dwfolc","dwmolc1","dwmolc2","dwmylc1","hmogar","wmygol1","wmygol2","hfori","hfost","hfyri","hfyst","suzie","hmori","hmost","hmybe","hmyri","hmycr","hmyst","omokung","wmymech","bmymoun","wmymoun","ofori","ofost","ofyri","ofyst","omori","omost","omyri","omyst","wmyplt","wmopj","bfypro","hfypro","vwmyap","bmypol1","bmypol2","wmoprea","sbfyst","wmosci","wmysgrd","swmyhp1","swmyhp2","","swfopro","wfystew","swmotr1","wmotr1","bmotr1","vbmybox","vwmybox","vhmyelv","vbmyelv","vimyelv","vwfypro","vhfyst","vwfyst1","wfori","wfost","wfyjg","wfyri","wfyro","wfyst","wmori","wmost","wmyjg","wmylg","wmyri","wmyro","wmycr","wmyst","ballas1","ballas2","ballas3","fam1","fam2","fam3","lsv1","lsv2","lsv3","maffa","maffb","mafboss","vla1","vla2","vla3","triada","triadb","lvpdm1","triboss","dnb1","dnb2","dnb3","vmaff1","vmaff2","vmaff3","vmaff4","dnmylc","dnfolc1","dnfolc2","dnfylc","dnmolc1","dnmolc2","sbmotr2","swmotr2","sbmytr3","swmotr3","wfybe","bfybe","hfybe","sofybu","sbmyst","sbmycr","bmycg","wfycrk","hmycm","wmybu","bfybu","","wfybu","dwfylc1","wfypro","wmyconb","wmybe","wmypizz","bmobar","cwfyhb","cwmofr","cwmohb1","cwmohb2","cwmyfr","cwmyhb1","bmyboun","wmyboun","wmomib","bmymib","wmybell","bmochil","sofyri","somyst","vwmybjd","vwfycrp","sfr1","sfr2","sfr3","bmybar","wmybar","wfysex","wmyammo","bmytatt","vwmycr","vbmocd","vbmycr","vhmycr","sbmyri","somyri","somybu","swmyst","wmyva","copgrl3","gungrl3","mecgrl3","nurgrl3","crogrl3","gangrl3","cwfofr","cwfohb","cwfyfr1","cwfyfr2","cwmyhb2","dwfylc2","dwmylc2","omykara","wmykara","wfyburg","vwmycd","vhfypro","","omonood","omoboat","wfyclot","vwmotr1","vwmotr2","vwfywai","sbfori","swfyri","wmyclot","sbfost","sbfyri","sbmocd","sbmori","sbmost","shmycr","sofori","sofost","sofyst","somobu","somori","somost","swmotr5","swfori","swfost","swfyst","swmocd","swmori","swmost","shfypro","sbfypro","swmotr4","swmyri","smyst","smyst2","sfypro","vbfyst2","vbfypro","vhfyst3","bikera","bikerb","bmypimp","swmycr","wfylg","wmyva2","bmosec","bikdrug","wmych","sbfystr","swfystr","heck1","heck2","bmycon","wmycd1","bmocd","vwfywa2","wmoice","tenpen","pulaski","hern","dwayne","smoke","sweet","ryder","forelli","mediatr","laemt1","lvemt1","sfemt1","lafd1","lvfd1","sffd1","lapd1","sfpd1","lvpd1","csher","lapdm1","swat","fbi","army","dsher","somyap","rose","paul","cesar","ogloc","wuzimu","torino","jizzy","maddogg","cat","claude","ryder2","ryder3","emmet","andre","kendl","jethro","zero","tbone","sindaco","janitor","bbthin","smokev","psycho"];
+var FRIENDLY={0:"CJ",1:"The Truth",2:"Maccer",7:"Casual guy",42:"Suzie",102:"Ballas 1",103:"Ballas 2",104:"Ballas 3",105:"Grove Street 1",106:"Grove Street 2",107:"Grove Street 3",108:"Vagos 1",109:"Vagos 2",110:"Vagos 3",111:"Mafia 1",112:"Mafia 2",113:"Mafia Boss",114:"Aztecas 1",115:"Aztecas 2",116:"Aztecas 3",117:"Triad 1",118:"Triad 2",120:"Triad Boss",121:"Da Nang Boy 1",122:"Da Nang Boy 2",123:"Da Nang Boy 3",124:"Mafia (LV) 1",125:"Mafia (LV) 2",126:"Mafia (LV) 3",127:"Mafia (LV) 4",173:"SF Rifa 1",174:"SF Rifa 2",175:"SF Rifa 3",247:"Biker 1",248:"Biker 2",265:"Officer Tenpenny",266:"Officer Pulaski",267:"Officer Hernandez",269:"Big Smoke",270:"Sweet",271:"Ryder",274:"Medic (LS)",275:"Medic (LV)",276:"Medic (SF)",277:"Firefighter (LS)",278:"Firefighter (LV)",279:"Firefighter (SF)",280:"Cop (LS)",281:"Cop (SF)",282:"Cop (LV)",283:"County Sheriff",284:"Cop on bike (LS)",285:"SWAT",286:"FBI",287:"Army",288:"Desert Sheriff",290:"Rose",291:"Paul",292:"Cesar Vialpando",293:"OG Loc",294:"Wu Zi Mu",295:"Mike Toreno",296:"Jizzy",297:"Madd Dogg",298:"Catalina",299:"Claude",300:"Ryder (alt)",304:"Kendl",305:"Jethro",306:"Zero",307:"T-Bone Mendez",312:"Psycho"};
+var POPULAR=[298,105,106,107,102,103,104,108,109,110,114,115,116,280,285,286,287,270,271,269,292,293,297,299,7,47,21,124,173,247,265,306];
+var SPECIAL={1:1,2:1,3:1,4:1,5:1,6:1,8:1,42:1,65:1,86:1,119:1,265:1,266:1,267:1,268:1,269:1,270:1,272:1,273:1,289:1,290:1,291:1,292:1,293:1,294:1,295:1,296:1,297:1,298:1,299:1,300:1,301:1,302:1,303:1,304:1,305:1,306:1,307:1,308:1,309:1,310:1,311:1,312:1};
+function category(id,model){
+  if(POPULAR.indexOf(id)>=0)return"Popular";
+  if(/^(ballas|fam|lsv|vla|triad|maff|dnb|vmaff|sfr|biker)/.test(model))return"Gangs";
+  if(/(pd1|pdm1|swat|fbi|army|sher|cdeput|emt1|fd1)/.test(model))return"Police & services";
+  if(SPECIAL[id])return"Story characters";
+  return"Civilians";
+}
+var SKINS=MODELS.map(function(m,id){return{id:id,model:m,name:FRIENDLY[id]||m,cat:m?category(id,m):""};}).filter(function(s){return s.model;});
+var CATS=["Popular","Gangs","Police & services","Story characters","Civilians","All skins"];
+
+/* ---------- State ---------- */
+var W=1024,H=1024,skin=SKINS.filter(function(s){return s.id===105;})[0];
+var tool="brush",color="#8ee63a",placing=null,selectedId=null,zoom=1;
+var baseSrc=null,baseSrcData=null,templateLoaded=false,templateName="";
+var objects=[],pins=[],uid=1;
+var adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};
+var undoStack=[],redoStack=[];
+var $=function(id){return document.getElementById(id);};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var baseC=$("baseCanvas"),paintC=$("paintCanvas"),objC=$("objCanvas"),overC=$("overCanvas");
+var bctx=baseC.getContext("2d"),pctx=paintC.getContext("2d"),octx=objC.getContext("2d"),vctx=overC.getContext("2d");
+
+/* ---------- Skin picker ---------- */
+var activeCat="Popular";
+CATS.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="chip"+(c===activeCat?" on":"");b.textContent=c;
+  b.onclick=function(){activeCat=c;document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("on",x.textContent===c);});renderSkins();};
+  $("catChips").appendChild(b);
+});
+function renderSkins(){
+  var q=$("skinSearch").value.trim().toLowerCase(),grid=$("skinGrid");grid.innerHTML="";
+  var list=SKINS.filter(function(s){
+    if(q)return String(s.id)===q||s.model.indexOf(q)>=0||s.name.toLowerCase().indexOf(q)>=0;
+    if(activeCat==="All skins")return true;
+    if(activeCat==="Popular")return POPULAR.indexOf(s.id)>=0;
+    return s.cat===activeCat||(activeCat==="Gangs"&&/^(ballas|fam|lsv|vla|triad|maff|dnb|vmaff|sfr|biker)/.test(s.model));
+  });
+  if(activeCat==="Popular"&&!q)list.sort(function(a,b){return POPULAR.indexOf(a.id)-POPULAR.indexOf(b.id);});
+  if(!list.length){grid.innerHTML='<p class="small">No skin matches that. Try an ID number like 105, or a model like fam1.</p>';return;}
+  list.slice(0,400).forEach(function(s){
+    var b=document.createElement("button");b.type="button";b.className="skin-card"+(skin&&s.id===skin.id?" on":"");
+    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>';
+    b.querySelector(".sname").textContent=s.name;
+    b.onclick=function(){selectSkin(s);};
+    grid.appendChild(b);
+  });
+}
+function selectSkin(s){
+  skin=s;
+  $("selLabel").textContent="ID "+s.id+" — "+s.name;
+  $("selSub").textContent="(model: "+s.model+")";
+  $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
+  renderSkins();updateCheck();
+}
+$("skinSearch").addEventListener("input",renderSkins);
+
+/* ---------- Canvas sizing / base ---------- */
+function setCanvasSize(w,h,keepPaint){
+  var oldPaint=null,oldW=W,oldH=H;
+  if(keepPaint){oldPaint=document.createElement("canvas");oldPaint.width=W;oldPaint.height=H;oldPaint.getContext("2d").drawImage(paintC,0,0);}
+  W=w;H=h;
+  [baseC,paintC,objC,overC].forEach(function(c){c.width=W;c.height=H;});
+  $("stage").style.aspectRatio=W+"/"+H;
+  $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
+  if(oldPaint)pctx.drawImage(oldPaint,0,0,oldW,oldH,0,0,W,H);
+  objects.forEach(function(o){o.x*=W/oldW;o.y*=H/oldH;if(o.w)o.w*=W/oldW;if(o.h)o.h*=H/oldH;if(o.size)o.size*=W/oldW;});
+  pins.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
+  redrawBase();renderAll();
+}
+function redrawBase(){
+  bctx.save();bctx.globalCompositeOperation="source-over";bctx.globalAlpha=1;
+  if(baseSrc){
+    bctx.filter="hue-rotate("+adj.hue+"deg) saturate("+adj.sat+"%) brightness("+adj.bright+"%)";
+    bctx.drawImage(baseSrc,0,0,W,H);bctx.filter="none";
+  }else{
+    bctx.fillStyle="#c9d1d9";bctx.fillRect(0,0,W,H);
+    bctx.fillStyle="rgba(255,255,255,.35)";bctx.fillRect(0,0,W,H/2);
+    bctx.fillStyle="rgba(90,105,125,.55)";bctx.font="700 "+Math.round(W*0.045)+"px Barlow,sans-serif";bctx.textAlign="center";
+    bctx.fillText("BLANK GUIDE",W/2,H/2-10);
+    bctx.font="500 "+Math.round(W*0.026)+"px Barlow,sans-serif";
+    bctx.fillText("Not your skin's real layout — load the template above",W/2,H/2+W*0.045);
+  }
+  if(adj.tintStrength>0){bctx.globalCompositeOperation="overlay";bctx.globalAlpha=adj.tintStrength/100;bctx.fillStyle=adj.tint;bctx.fillRect(0,0,W,H);}
+  bctx.restore();
+}
+function loadTemplateFile(file){
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      pushHistory();
+      baseSrc=img;baseSrcData=reader.result;templateLoaded=true;templateName=file.name;
+      var scale=Math.min(1024/img.naturalWidth,1024/img.naturalHeight);
+      var w=Math.max(64,Math.round(img.naturalWidth*scale)),h=Math.max(64,Math.round(img.naturalHeight*scale));
+      /* keep exact aspect, max side 1024 */
+      if(img.naturalWidth>=img.naturalHeight){w=1024;h=Math.round(1024*img.naturalHeight/img.naturalWidth);}
+      else{h=1024;w=Math.round(1024*img.naturalWidth/img.naturalHeight);}
+      setCanvasSize(w,h,true);
+      var st=$("templateStatus");st.className="status good";
+      st.innerHTML="<b>Template loaded:</b> "+esc(file.name)+" ("+img.naturalWidth+"×"+img.naturalHeight+") → editing at "+W+"×"+H+". This is your skin's real layout — paint directly on it.";
+      document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+$("templateFile").addEventListener("change",function(e){loadTemplateFile(e.target.files[0]);e.target.value="";});
+var dz=$("dropZone");
+["dragover","dragenter"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("over");});});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("over");});});
+dz.addEventListener("drop",function(e){loadTemplateFile(e.dataTransfer.files[0]);});
+$("stageWrap").addEventListener("dragover",function(e){e.preventDefault();});
+$("stageWrap").addEventListener("drop",function(e){e.preventDefault();loadTemplateFile(e.dataTransfer.files[0]);});
+$("blankBtn").onclick=function(){
+  pushHistory();baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";
+  setCanvasSize(1024,1024,true);
+  var st=$("templateStatus");st.className="status warn";
+  st.innerHTML="Blank guide active. Fine for practising colours and text, but load your real template before a final design — placement will differ.";
+};
+
+/* ---------- Tools & colours ---------- */
+var TOOLS=[
+ ["brush","Brush",'<path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/>'],
+ ["eraser","Eraser",'<path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/>'],
+ ["fill","Fill area",'<path d="M5 11l6-6 7 7-6 6z"/><path d="M5 21h14"/><path d="M19 15c1 1.4 1 2.6 0 3.4C18 17.6 18 16.4 19 15z"/>'],
+ ["picker","Pick colour",'<path d="M14 4l6 6-8 8H6v-6z"/><path d="M12 6l6 6"/>'],
+ ["move","Move text/logo",'<path d="M12 3v18M3 12h18"/><path d="M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3M3 12l3 3M21 12l-3-3m3 3-3 3"/>'],
+ ["hand","Scroll / pan",'<path d="M8 12V6a1.5 1.5 0 013 0v5V5a1.5 1.5 0 013 0v6V6a1.5 1.5 0 013 0v7c0 4-3 7-7 7s-6-2-8-6l-1-3c-.3-1.4 1.6-2.2 2.5-1L8 12z"/>']
+];
+TOOLS.forEach(function(t){
+  var b=document.createElement("button");b.type="button";b.className="tool"+(t[0]===tool?" on":"");b.dataset.tool=t[0];
+  b.innerHTML='<svg viewBox="0 0 24 24">'+t[2]+'</svg>'+t[1];
+  b.onclick=function(){setTool(t[0]);};
+  $("toolGrid").appendChild(b);
+});
+function setTool(t){tool=t;placing=null;$("placeHint").className="hint";document.querySelectorAll(".tool").forEach(function(x){x.classList.toggle("on",x.dataset.tool===t);});$("hit").style.cursor=t==="hand"?"grab":(t==="move"?"move":"crosshair");}
+var PALETTE=["#ffffff","#111111","#8ee63a","#16a34a","#7c3aed","#a78bfa","#facc15","#f59e0b","#ef4444","#991b1b","#2563eb","#22d3ee","#ec4899","#92400e","#d6a05a","#6b7280"];
+PALETTE.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="swatch"+(c===color?" on":"");b.style.background=c;b.title=c;b.setAttribute("aria-label","Colour "+c);
+  b.onclick=function(){setColor(c);};$("swatches").appendChild(b);
+});
+function setColor(c){color=c;$("customColor").value=c;document.querySelectorAll(".swatch").forEach(function(x){x.classList.toggle("on",x.title.toLowerCase()===c.toLowerCase());});}
+$("customColor").addEventListener("input",function(e){setColor(e.target.value);});
+$("brushSize").addEventListener("input",function(e){$("brushSizeOut").textContent=e.target.value;});
+$("brushOpacity").addEventListener("input",function(e){$("brushOpacityOut").textContent=e.target.value+"%";});
+$("gridToggle").addEventListener("change",renderOverlay);
+$("pinsToggle").addEventListener("change",renderOverlay);
+
+/* ---------- History ---------- */
+function snapshot(){
+  return{w:W,h:H,skinId:skin.id,templateLoaded:templateLoaded,templateName:templateName,baseSrcData:baseSrcData,
+    paint:paintC.toDataURL(),objects:objects.map(serializeObj),pins:JSON.parse(JSON.stringify(pins)),
+    adj:JSON.parse(JSON.stringify(adj)),selectedId:selectedId};
+}
+function serializeObj(o){var c={};for(var k in o){if(k!=="img")c[k]=o[k];}return c;}
+function pushHistory(snap){undoStack.push(snap||snapshot());if(undoStack.length>24)undoStack.shift();redoStack=[];updateUndo();}
+function updateUndo(){$("undoBtn").disabled=!undoStack.length;$("redoBtn").disabled=!redoStack.length;}
+function restore(snap){
+  var found=SKINS.filter(function(s){return s.id===snap.skinId;})[0];if(found)selectSkin(found);
+  templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";baseSrcData=snap.baseSrcData;adj=snap.adj;syncAdjUI();
+  pins=snap.pins||[];selectedId=snap.selectedId||null;
+  objects=(snap.objects||[]).map(function(o){var c=Object.assign({},o);if(c.type==="image"&&c.src){c.img=new Image();c.img.onload=renderAll;c.img.src=c.src;}return c;});
+  uid=objects.reduce(function(m,o){return Math.max(m,o.id+1);},1);
+  var finish=function(){
+    W=snap.w;H=snap.h;[baseC,paintC,objC,overC].forEach(function(c){c.width=W;c.height=H;});
+    $("stage").style.aspectRatio=W+"/"+H;
+    $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
+    var pimg=new Image();pimg.onload=function(){pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0);redrawBase();renderAll();};
+    pimg.src=snap.paint;
+  };
+  if(baseSrcData){var bi=new Image();bi.onload=function(){baseSrc=bi;finish();};bi.src=baseSrcData;}
+  else{baseSrc=null;finish();}
+}
+$("undoBtn").onclick=function(){if(!undoStack.length)return;redoStack.push(snapshot());restore(undoStack.pop());updateUndo();};
+$("redoBtn").onclick=function(){if(!redoStack.length)return;undoStack.push(snapshot());restore(redoStack.pop());updateUndo();};
+
+/* ---------- Objects ---------- */
+function objBBox(o){
+  if(o.type==="text"){
+    octx.save();octx.font="700 "+o.size+"px "+o.font;var w=octx.measureText(o.text||" ").width;octx.restore();
+    return{w:Math.max(w,20),h:o.size*1.15};
+  }
+  return{w:o.w,h:o.h};
+}
+function renderObjects(){
+  octx.clearRect(0,0,W,H);
+  objects.forEach(function(o){
+    octx.save();octx.translate(o.x,o.y);octx.rotate((o.rotation||0)*Math.PI/180);octx.globalAlpha=(o.opacity==null?100:o.opacity)/100;
+    if(o.type==="text"){
+      octx.font="700 "+o.size+"px "+o.font;octx.textAlign="center";octx.textBaseline="middle";octx.lineJoin="round";
+      if(o.outlineW>0){octx.strokeStyle=o.outline;octx.lineWidth=o.outlineW;octx.strokeText(o.text,0,0);}
+      octx.fillStyle=o.color;octx.fillText(o.text,0,0);
+    }else if(o.img&&o.img.complete){
+      octx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);
+    }
+    octx.restore();
+  });
+}
+function renderOverlay(){
+  vctx.clearRect(0,0,W,H);
+  if($("gridToggle").checked){
+    vctx.save();vctx.strokeStyle="rgba(34,211,238,.35)";vctx.lineWidth=Math.max(1,W/512);
+    for(var i=1;i<8;i++){vctx.beginPath();vctx.moveTo(W*i/8,0);vctx.lineTo(W*i/8,H);vctx.stroke();vctx.beginPath();vctx.moveTo(0,H*i/8);vctx.lineTo(W,H*i/8);vctx.stroke();}
+    vctx.restore();
+  }
+  if($("pinsToggle").checked){
+    pins.forEach(function(p){
+      vctx.save();vctx.translate(p.x,p.y);
+      vctx.fillStyle="#22d3ee";vctx.strokeStyle="#06202a";vctx.lineWidth=2;
+      vctx.beginPath();vctx.arc(0,0,Math.max(9,W*0.012),0,7);vctx.fill();vctx.stroke();
+      vctx.font="700 "+Math.max(15,W*0.022)+"px Barlow,sans-serif";vctx.textAlign="center";
+      var tw=vctx.measureText(p.label).width+16;
+      vctx.fillStyle="rgba(6,32,42,.88)";vctx.fillRect(-tw/2,-Math.max(34,W*0.045),tw,Math.max(24,W*0.032));
+      vctx.fillStyle="#a5f3fc";vctx.fillText(p.label,0,-Math.max(17,W*0.02));
+      vctx.restore();
+    });
+  }
+  var sel=objects.filter(function(o){return o.id===selectedId;})[0];
+  if(sel){
+    var bb=objBBox(sel);
+    vctx.save();vctx.translate(sel.x,sel.y);vctx.rotate((sel.rotation||0)*Math.PI/180);
+    vctx.strokeStyle="#8ee63a";vctx.lineWidth=Math.max(2,W/400);vctx.setLineDash([10,7]);
+    vctx.strokeRect(-bb.w/2-8,-bb.h/2-8,bb.w+16,bb.h+16);vctx.setLineDash([]);
+    vctx.fillStyle="#8ee63a";var hs=Math.max(18,W*0.026);
+    vctx.fillRect(bb.w/2+8-hs/2,bb.h/2+8-hs/2,hs,hs);
+    vctx.restore();
+  }
+}
+var previewQueued=false;
+function renderAll(){
+  renderObjects();renderOverlay();renderObjList();syncObjControls();
+  if(!previewQueued){previewQueued=true;requestAnimationFrame(function(){
+    previewQueued=false;
+    var pc=$("previewCanvas");pc.width=512;pc.height=Math.round(512*H/W);
+    var px=pc.getContext("2d");px.fillStyle="#fff";px.fillRect(0,0,pc.width,pc.height);
+    px.drawImage(baseC,0,0,pc.width,pc.height);px.drawImage(paintC,0,0,pc.width,pc.height);px.drawImage(objC,0,0,pc.width,pc.height);
+    drawMannequin();
+    updateCheck();
+  });}
+}
+function drawMannequin(){
+  var mc=$("mannequinCanvas");if(!mc)return;
+  var x=mc.getContext("2d"),mw=mc.width,mh=mc.height;
+  x.clearRect(0,0,mw,mh);
+  var comp=composite();
+  function figure(cx,label,pinLabel,flip){
+    var fw=150,fh=290,top=18;
+    x.save();
+    x.beginPath();
+    x.arc(cx,top+26,24,0,7); /* head */
+    x.moveTo(cx-34,top+58);x.lineTo(cx+34,top+58); /* shoulders */
+    x.lineTo(cx+58,top+128);x.lineTo(cx+40,top+138);x.lineTo(cx+32,top+104); /* right arm */
+    x.lineTo(cx+30,top+168);x.lineTo(cx+24,top+168);x.lineTo(cx+20,fh-16);x.lineTo(cx+4,fh-16);x.lineTo(cx,top+196); /* right leg */
+    x.lineTo(cx-4,fh-16);x.lineTo(cx-20,fh-16);x.lineTo(cx-24,top+168);x.lineTo(cx-30,top+168);
+    x.lineTo(cx-32,top+104);x.lineTo(cx-40,top+138);x.lineTo(cx-58,top+128);x.closePath();
+    x.clip();
+    var pin=pins.filter(function(p){return p.label===pinLabel;})[0];
+    var cropW=W*0.62,cropH=H*0.92;
+    var sx=pin?Math.max(0,Math.min(W-cropW,pin.x-cropW/2)):(W-cropW)/2;
+    var sy=pin?Math.max(0,Math.min(H-cropH,pin.y-cropH*0.42)):(H-cropH)/2;
+    if(flip){x.translate(cx*2,0);x.scale(-1,1);}
+    x.drawImage(comp,sx,sy,cropW,cropH,cx-fw/2,top,fw,fh-24);
+    if(flip){x.setTransform(1,0,0,1,0,0);}
+    var grad=x.createLinearGradient(cx-fw/2,0,cx+fw/2,0);
+    grad.addColorStop(0,"rgba(0,0,0,.38)");grad.addColorStop(.5,"rgba(255,255,255,.06)");grad.addColorStop(1,"rgba(0,0,0,.38)");
+    x.fillStyle=grad;x.fillRect(cx-fw/2,top,fw,fh);
+    x.restore();
+    x.fillStyle="#9fb0c3";x.font="700 15px Barlow,sans-serif";x.textAlign="center";
+    x.fillText(label,cx,mh-2);
+  }
+  figure(mw*0.27,"FRONT (approx.)","Torso front",false);
+  figure(mw*0.73,"BACK (approx.)","Torso back",true);
+}
+function renderObjList(){
+  var list=$("objList");list.innerHTML="";
+  if(!objects.length){list.innerHTML='<p class="small">Nothing added yet. Use “Add gang name” or “Add logo”.</p>';return;}
+  objects.slice().reverse().forEach(function(o){
+    var row=document.createElement("div");row.className="obj-item"+(o.id===selectedId?" on":"");
+    var name=document.createElement("button");name.type="button";name.className="grow";
+    name.textContent=(o.type==="text"?"Text: "+o.text:"Logo image");
+    name.onclick=function(){selectedId=o.id;setTool("move");renderAll();};
+    var up=document.createElement("button");up.type="button";up.className="btn";up.textContent="↑";up.title="Bring forward";
+    up.onclick=function(){pushHistory();var i=objects.indexOf(o);if(i<objects.length-1){objects.splice(i,1);objects.splice(i+1,0,o);}renderAll();};
+    var del=document.createElement("button");del.type="button";del.className="btn danger";del.textContent="✕";del.title="Delete";
+    del.onclick=function(){pushHistory();objects=objects.filter(function(x){return x.id!==o.id;});if(selectedId===o.id)selectedId=null;renderAll();};
+    row.appendChild(name);row.appendChild(up);row.appendChild(del);list.appendChild(row);
+  });
+}
+function selectedObj(){return objects.filter(function(o){return o.id===selectedId;})[0]||null;}
+function syncObjControls(){
+  var o=selectedObj();$("objControls").hidden=!o;if(!o)return;
+  $("objText").value=o.type==="text"?o.text:"";$("objText").disabled=o.type!=="text";
+  $("objFont").value=o.font||"'Arial Black',Arial,sans-serif";$("objFont").disabled=o.type!=="text";
+  var size=o.type==="text"?o.size:o.w;
+  $("objSize").value=Math.min(340,Math.max(14,size));$("objSizeOut").textContent=Math.round(size)+"px";
+  $("objColor").value=o.color||"#ffffff";$("objOutline").value=o.outline||"#000000";
+  $("objOutlineW").value=o.outlineW||0;$("objOutlineWOut").textContent=(o.outlineW||0)+"px";
+  $("objRotate").value=o.rotation||0;$("objRotateOut").textContent=(o.rotation||0)+"°";
+  $("objOpacity").value=o.opacity==null?100:o.opacity;$("objOpacityOut").textContent=(o.opacity==null?100:o.opacity)+"%";
+  $("whiteToggleWrap").style.display=o.type==="image"?"flex":"none";
+  $("objWhite").checked=!!o.whiteTransparent;
+}
+function bindObj(id,fn){
+  var el=$(id),pending=null;
+  el.addEventListener("focus",function(){pending=snapshot();});
+  el.addEventListener("pointerdown",function(){pending=snapshot();});
+  el.addEventListener("input",function(){var o=selectedObj();if(!o)return;fn(o,el);renderAll();});
+  el.addEventListener("change",function(){if(pending){pushHistory(pending);pending=null;}});
+}
+bindObj("objText",function(o,el){o.text=el.value||" ";});
+bindObj("objFont",function(o,el){o.font=el.value;});
+bindObj("objSize",function(o,el){var v=+el.value;if(o.type==="text")o.size=v;else{var r=v/o.w;o.w=v;o.h*=r;}});
+bindObj("objColor",function(o,el){o.color=el.value;});
+bindObj("objOutline",function(o,el){o.outline=el.value;});
+bindObj("objOutlineW",function(o,el){o.outlineW=+el.value;});
+bindObj("objRotate",function(o,el){o.rotation=+el.value;});
+bindObj("objOpacity",function(o,el){o.opacity=+el.value;});
+$("objWhite").addEventListener("change",function(e){
+  var o=selectedObj();if(!o||o.type!=="image")return;pushHistory();o.whiteTransparent=e.target.checked;
+  applyWhiteTransparency(o);renderAll();
+});
+function applyWhiteTransparency(o){
+  if(!o.origSrc)o.origSrc=o.src;
+  var img=new Image();
+  img.onload=function(){
+    if(!o.whiteTransparent){o.src=o.origSrc;o.img=img;renderAll();return;}
+    var c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+    var x=c.getContext("2d");x.drawImage(img,0,0);
+    var d=x.getImageData(0,0,c.width,c.height),px=d.data;
+    for(var i=0;i<px.length;i+=4){var m=Math.min(px[i],px[i+1],px[i+2]);if(m>235)px[i+3]=0;else if(m>200)px[i+3]=Math.round(px[i+3]*(235-m)/35);}
+    x.putImageData(d,0,0);o.src=c.toDataURL();o.img=new Image();o.img.onload=renderAll;o.img.src=o.src;
+  };
+  img.src=o.origSrc;
+}
+$("objDup").onclick=function(){var o=selectedObj();if(!o)return;pushHistory();var c=serializeObj(o);c.id=uid++;c.x+=30;c.y+=30;if(o.img)c.img=o.img;objects.push(c);selectedId=c.id;renderAll();};
+$("objDel").onclick=function(){var o=selectedObj();if(!o)return;pushHistory();objects=objects.filter(function(x){return x.id!==o.id;});selectedId=null;renderAll();};
+
+/* ---------- Placement (text / stripes / pins) ---------- */
+function startPlacing(kind,label){
+  placing=kind;setToolKeepPlacing();
+  var hint=$("placeHint");hint.textContent=label;hint.className="hint show";
+  $("hit").classList.add("placing");
+  document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+}
+function setToolKeepPlacing(){document.querySelectorAll(".tool").forEach(function(x){x.classList.remove("on");});}
+$("addGangText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.11),text:"YOUR GANG"},"Tap the middle of the torso-BACK area on your template — your gang name will be placed there. Then type your real gang name in the Text box on the right.");};
+$("addChestText").onclick=function(){startPlacing({type:"text",size:Math.round(W*0.045),text:"CREW"},"Tap the chest area on your template to place small text there.");};
+$("addStripes").onclick=function(){startPlacing({type:"stripes"},"Tap where the stripes should cross (for example across the chest or back). They use your current colour.");};
+var PIN_LABELS=["Face","Torso front","Torso back","Arm","Legs","Shoes"];
+PIN_LABELS.forEach(function(l){
+  var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=l;
+  b.onclick=function(){startPlacing({type:"pin",label:l},"Tap the "+l.toLowerCase()+" area on your template to pin it. Pins are guides only and never export.");};
+  $("pinRow").appendChild(b);
+});
+$("clearPins").onclick=function(){pushHistory();pins=[];renderAll();};
+$("logoFile").addEventListener("change",function(e){
+  var file=e.target.files[0];e.target.value="";if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      pushHistory();
+      var w=Math.min(W*0.45,img.naturalWidth*2),h=w*img.naturalHeight/img.naturalWidth;
+      var o={id:uid++,type:"image",x:W/2,y:H/2,w:w,h:h,rotation:0,opacity:100,src:reader.result,origSrc:reader.result,img:img,color:"#ffffff",outline:"#000000",outlineW:0};
+      objects.push(o);selectedId=o.id;setTool("move");renderAll();
+      var hint=$("placeHint");hint.textContent="Logo added in the centre — drag it onto the chest or back, and resize with the corner handle or Size slider.";hint.className="hint show";
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+function placeAt(p){
+  pushHistory();
+  if(placing.type==="pin"){
+    pins=pins.filter(function(x){return x.label!==placing.label;});
+    pins.push({label:placing.label,x:p.x,y:p.y});
+  }else if(placing.type==="text"){
+    var o={id:uid++,type:"text",x:p.x,y:p.y,text:placing.text,size:placing.size,color:"#ffffff",outline:"#000000",outlineW:Math.max(3,Math.round(placing.size/14)),font:"'Arial Black',Arial,sans-serif",rotation:0,opacity:100};
+    objects.push(o);selectedId=o.id;
+    setTimeout(function(){$("objText").focus();$("objText").select();},60);
+  }else if(placing.type==="stripes"){
+    pctx.save();pctx.globalAlpha=1;pctx.fillStyle=color;
+    var sw=W*0.62,sh=Math.max(10,H*0.022);
+    pctx.fillRect(p.x-sw/2,p.y-sh,sw,sh);pctx.fillRect(p.x-sw/2,p.y+sh*0.7,sw,sh*0.55);
+    pctx.restore();
+  }
+  placing=null;$("hit").classList.remove("placing");$("placeHint").className="hint";
+  setTool("move");renderAll();
+}
+
+/* ---------- Pointer interaction ---------- */
+var drag=null;
+function pos(e){var r=$("hit").getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+function hitObject(p){
+  for(var i=objects.length-1;i>=0;i--){
+    var o=objects[i],bb=objBBox(o);
+    var dx=p.x-o.x,dy=p.y-o.y,a=-(o.rotation||0)*Math.PI/180;
+    var lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
+    if(Math.abs(lx)<=bb.w/2+14&&Math.abs(ly)<=bb.h/2+14)return{o:o,lx:lx,ly:ly,bb:bb};
+  }
+  return null;
+}
+function strokeSegment(a,b){
+  var size=+$("brushSize").value,alpha=+$("brushOpacity").value/100;
+  pctx.save();pctx.lineCap="round";pctx.lineJoin="round";pctx.lineWidth=size;
+  var draw=function(p,q){
+    pctx.beginPath();pctx.moveTo(p.x,p.y);pctx.lineTo(q.x,q.y);pctx.stroke();
+  };
+  if(tool==="eraser"){pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;pctx.strokeStyle="rgba(0,0,0,1)";}
+  else{pctx.globalCompositeOperation="source-over";pctx.globalAlpha=alpha;pctx.strokeStyle=color;}
+  draw(a,b);
+  if($("mirrorToggle").checked)draw({x:W-a.x,y:a.y},{x:W-b.x,y:b.y});
+  pctx.restore();
+}
+function floodFill(p){
+  var comp=document.createElement("canvas");comp.width=W;comp.height=H;
+  var cx=comp.getContext("2d");cx.drawImage(baseC,0,0);cx.drawImage(paintC,0,0);
+  var img=cx.getImageData(0,0,W,H),d=img.data;
+  var sx=Math.floor(p.x),sy=Math.floor(p.y);if(sx<0||sy<0||sx>=W||sy>=H)return;
+  var si=(sy*W+sx)*4,target=[d[si],d[si+1],d[si+2]];
+  var tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+  var tx=tmp.getContext("2d"),out=tx.createImageData(W,H),od=out.data;
+  var seen=new Uint8Array(W*H),stack=[[sx,sy]],tol=42;
+  var rgb=hexRgb(color),alpha=Math.round(255*(+$("brushOpacity").value)/100);
+  while(stack.length){
+    var cur=stack.pop(),x=cur[0],y=cur[1];
+    while(x>=0&&match(x,y))x--;x++;
+    var up=false,down=false;
+    while(x<W&&match(x,y)){
+      var idx=y*W+x;seen[idx]=1;
+      od[idx*4]=rgb[0];od[idx*4+1]=rgb[1];od[idx*4+2]=rgb[2];od[idx*4+3]=alpha;
+      if(y>0){if(match(x,y-1)){if(!up){stack.push([x,y-1]);up=true;}}else up=false;}
+      if(y<H-1){if(match(x,y+1)){if(!down){stack.push([x,y+1]);down=true;}}else down=false;}
+      x++;
+    }
+  }
+  function match(x,y){
+    if(seen[y*W+x])return false;
+    var i=(y*W+x)*4;
+    return Math.abs(d[i]-target[0])<=tol&&Math.abs(d[i+1]-target[1])<=tol&&Math.abs(d[i+2]-target[2])<=tol;
+  }
+  tx.putImageData(out,0,0);pctx.drawImage(tmp,0,0);
+  if($("mirrorToggle").checked){pctx.save();pctx.translate(W,0);pctx.scale(-1,1);pctx.drawImage(tmp,0,0);pctx.restore();}
+}
+function hexRgb(hex){var n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function pickColor(p){
+  var comp=document.createElement("canvas");comp.width=W;comp.height=H;
+  var cx=comp.getContext("2d");cx.drawImage(baseC,0,0);cx.drawImage(paintC,0,0);cx.drawImage(objC,0,0);
+  var d=cx.getImageData(Math.max(0,Math.min(W-1,Math.floor(p.x))),Math.max(0,Math.min(H-1,Math.floor(p.y))),1,1).data;
+  setColor("#"+[d[0],d[1],d[2]].map(function(v){return v.toString(16).padStart(2,"0");}).join(""));
+  setTool("brush");
+}
+$("hit").addEventListener("pointerdown",function(e){
+  e.preventDefault();$("hit").setPointerCapture(e.pointerId);
+  var p=pos(e);
+  if(placing){placeAt(p);return;}
+  if(tool==="hand"){drag={mode:"pan",sx:e.clientX,sy:e.clientY,sl:$("stageWrap").scrollLeft,st:$("stageWrap").scrollTop};return;}
+  if(tool==="picker"){pickColor(p);return;}
+  if(tool==="move"){
+    var hit=hitObject(p);
+    if(hit){
+      pushHistory();selectedId=hit.o.id;
+      var nearCorner=Math.abs(hit.lx-(hit.bb.w/2+8))<Math.max(26,W*0.04)&&Math.abs(hit.ly-(hit.bb.h/2+8))<Math.max(26,H*0.04);
+      drag={mode:nearCorner?"resize":"moveObj",o:hit.o,dx:p.x-hit.o.x,dy:p.y-hit.o.y,startDist:Math.max(10,Math.hypot(p.x-hit.o.x,p.y-hit.o.y)),startSize:hit.o.type==="text"?hit.o.size:hit.o.w,startH:hit.o.h};
+      renderAll();
+    }else{selectedId=null;renderAll();}
+    return;
+  }
+  pushHistory();
+  if(tool==="fill"){floodFill(p);renderAll();return;}
+  drag={mode:"draw",last:p};strokeSegment(p,{x:p.x+0.1,y:p.y+0.1});renderAll();
+});
+$("hit").addEventListener("pointermove",function(e){
+  if(!drag)return;var p=pos(e);
+  if(drag.mode==="pan"){$("stageWrap").scrollLeft=drag.sl-(e.clientX-drag.sx);$("stageWrap").scrollTop=drag.st-(e.clientY-drag.sy);}
+  else if(drag.mode==="draw"){strokeSegment(drag.last,p);drag.last=p;renderAll();}
+  else if(drag.mode==="moveObj"){drag.o.x=p.x-drag.dx;drag.o.y=p.y-drag.dy;renderAll();}
+  else if(drag.mode==="resize"){
+    var ratio=Math.max(0.15,Math.hypot(p.x-drag.o.x,p.y-drag.o.y)/drag.startDist);
+    if(drag.o.type==="text")drag.o.size=Math.round(Math.min(420,Math.max(12,drag.startSize*ratio)));
+    else{drag.o.w=drag.startSize*ratio;drag.o.h=drag.startH*ratio;}
+    renderAll();
+  }
+});
+["pointerup","pointercancel"].forEach(function(ev){$("hit").addEventListener(ev,function(){drag=null;});});
+
+/* ---------- Zoom ---------- */
+function setZoom(z){zoom=Math.min(3,Math.max(0.6,z));$("stageInner").style.width=(zoom*100)+"%";}
+$("zoomIn").onclick=function(){setZoom(zoom+0.35);};
+$("zoomOut").onclick=function(){setZoom(zoom-0.35);};
+$("zoomFit").onclick=function(){setZoom(1);};
+setZoom(1);
+
+/* ---------- Recolour adjustments ---------- */
+function syncAdjUI(){
+  $("adjHue").value=adj.hue;$("adjHueOut").textContent=adj.hue+"°";
+  $("adjSat").value=adj.sat;$("adjSatOut").textContent=adj.sat+"%";
+  $("adjBright").value=adj.bright;$("adjBrightOut").textContent=adj.bright+"%";
+  $("tintColor").value=adj.tint;$("tintStrength").value=adj.tintStrength;$("tintStrengthOut").textContent=adj.tintStrength+"%";
+}
+[["adjHue","hue"],["adjSat","sat"],["adjBright","bright"],["tintStrength","tintStrength"]].forEach(function(pair){
+  var el=$(pair[0]),pending=null;
+  el.addEventListener("pointerdown",function(){pending=snapshot();});
+  el.addEventListener("focus",function(){pending=snapshot();});
+  el.addEventListener("input",function(){adj[pair[1]]=+el.value;syncAdjUI();redrawBase();renderAll();});
+  el.addEventListener("change",function(){if(pending){pushHistory(pending);pending=null;}});
+});
+$("tintColor").addEventListener("input",function(e){adj.tint=e.target.value;redrawBase();renderAll();});
+$("adjReset").onclick=function(){pushHistory();adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();redrawBase();renderAll();};
+
+/* ---------- Validation & export ---------- */
+function composite(){
+  var c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+  x.drawImage(baseC,0,0);x.drawImage(paintC,0,0);x.drawImage(objC,0,0);
+  return c;
+}
+function analyse(){
+  var small=document.createElement("canvas");small.width=96;small.height=Math.max(8,Math.round(96*H/W));
+  var x=small.getContext("2d");x.drawImage(composite(),0,0,small.width,small.height);
+  var d=x.getImageData(0,0,small.width,small.height).data,counts={},total=0,dom=0;
+  for(var i=0;i<d.length;i+=4){
+    var key=(d[i]>>4)+","+(d[i+1]>>4)+","+(d[i+2]>>4);
+    counts[key]=(counts[key]||0)+1;total++;if(counts[key]>dom)dom=counts[key];
+  }
+  var paintSmall=document.createElement("canvas");paintSmall.width=64;paintSmall.height=64;
+  var px=paintSmall.getContext("2d");px.drawImage(paintC,0,0,64,64);
+  var pd=px.getImageData(0,0,64,64).data,painted=0;
+  for(var j=3;j<pd.length;j+=4)if(pd[j]>10)painted++;
+  var recoloured=adj.hue!==0||adj.sat!==100||adj.bright!==100||adj.tintStrength>0;
+  return{distinct:Object.keys(counts).length,dominant:dom/total,painted:painted>4,unchanged:painted<=4&&!objects.length&&!recoloured};
+}
+function checkItems(){
+  var a=analyse(),items=[];
+  items.push({ok:W<=1024&&H<=1024,html:"<b>Size "+W+"×"+H+" JPG</b> — inside SAUR's 1024×1024 limit, shape matches your template."});
+  items.push(templateLoaded
+    ?{ok:true,html:"<b>Real template loaded</b> ("+esc(templateName)+") for skin ID "+skin.id+" · "+skin.model+"."}
+    :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the Prineside PNG first for an accurate design."});
+  items.push(a.unchanged
+    ?{ok:false,html:"<b>Design looks unchanged.</b> You haven't painted, recoloured, or added text/logo yet."}
+    :{ok:true,html:"<b>Your design is on the texture</b> (paint, recolour, text or logo detected)."});
+  items.push((a.dominant>0.92&&a.distinct<10)
+    ?{ok:false,html:"<b>Almost single-colour.</b> SAUR rejects whole-model single-colour textures — add detail, shading or a second colour."}
+    :{ok:true,html:"<b>Not single-colour</b> — enough colour variety for the realism rule."});
+  items.push({ok:true,html:"<b>Rules reminder:</b> nothing offensive, keep it realistic. Preview with <b>/stp</b> in-game before submitting."});
+  items.push({ok:false,html:"<b>Change-once:</b> you can change a personal texture only once — double-check front, back and arms in the preview first."});
+  return items;
+}
+function renderCheck(el){
+  el.innerHTML="";
+  checkItems().forEach(function(it){
+    var li=document.createElement("li");if(!it.ok)li.className="warn";
+    li.innerHTML='<span class="ic">'+(it.ok?"✓":"!")+'</span><span>'+it.html+'</span>';
+    el.appendChild(li);
+  });
+}
+function updateCheck(){renderCheck($("liveCheck"));}
+function download(canvas,type,name){
+  canvas.toBlob(function(blob){
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  },type,0.92);
+}
+$("exportBtn").onclick=function(){
+  renderCheck($("modalCheck"));
+  $("exportSub").textContent="saur-skin-"+skin.id+".jpg · "+W+"×"+H+" · for skin ID "+skin.id+" ("+skin.name+", model "+skin.model+")";
+  $("exportModal").classList.add("show");
+};
+$("closeModal").onclick=function(){$("exportModal").classList.remove("show");};
+$("exportModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
+$("downloadJpg").onclick=function(){download(composite(),"image/jpeg","saur-skin-"+skin.id+".jpg");$("exportModal").classList.remove("show");};
+$("pngBtn").onclick=function(){download(composite(),"image/png","saur-skin-"+skin.id+".png");};
+$("saveProject").onclick=function(){
+  var data=JSON.stringify({app:"saur-skin-studio",version:1,savedAt:new Date().toISOString(),state:snapshot()});
+  var blob=new Blob([data],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saur-skin-"+skin.id+"-project.json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+};
+$("loadProjectFile").addEventListener("change",function(e){
+  var file=e.target.files[0];e.target.value="";if(!file)return;
+  file.text().then(function(text){
+    try{
+      var data=JSON.parse(text);
+      if(data.app!=="saur-skin-studio"||!data.state)throw new Error("bad file");
+      pushHistory();restore(data.state);
+      var st=$("templateStatus");
+      if(data.state.templateLoaded){st.className="status good";st.innerHTML="<b>Project opened</b> — template, paint, text and logos restored.";}
+    }catch(err){
+      var st2=$("templateStatus");st2.className="status warn";st2.textContent="That file isn't a SAUR Skin Studio project. Choose a project .json you saved here.";
+    }
+  });
+});
+
+/* ---------- Init ---------- */
+selectSkin(skin);
+redrawBase();renderAll();updateUndo();syncAdjUI();
+</script>
+</body>
+</html>
