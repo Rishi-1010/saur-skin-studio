@@ -2,7 +2,7 @@ import os, json, base64, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler
 
 # NVIDIA NIM FLUX.1 Kontext (free prototyping tier) - key in Vercel env NVIDIA_API_KEY
-ENDPOINT = "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-kontext-dev"
+ENDPOINT = "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b"
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -19,7 +19,7 @@ class handler(BaseHTTPRequestHandler):
             return self._json(400, {"error": "prompt and image required"})
         if image.startswith("data:"):
             image = image.split(",", 1)[1]
-        payload = {"prompt": prompt, "image": image, "steps": 30, "cfg_scale": 3.5, "seed": int(body.get("seed") or 0)}
+        payload = {"prompt": prompt, "image": "data:image/jpeg;base64,"+image, "mode": "Image Editing", "steps": 4, "cfg_scale": 1.0, "seed": int(body.get("seed") or 0), "width": 512, "height": 1024}
         req = urllib.request.Request(ENDPOINT, data=json.dumps(payload).encode(),
             headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"})
         try:
