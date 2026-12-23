@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>SAUR Skin Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,13 @@
    away and verifies the session in the background; the gate only
    appears if that verification says the session is invalid. */
 (function(){try{
+  var theme=localStorage.getItem("saur-skin-theme");
+  if(theme!=="dark"&&theme!=="light")
+    theme=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  document.documentElement.setAttribute("data-theme",theme);
+  document.documentElement.style.colorScheme=theme;
+  var meta=document.querySelector('meta[name="color-scheme"]');
+  if(meta)meta.setAttribute("content",theme);
   var wantAdmin=location.hash==="#rishi-admin"||
     new URLSearchParams(location.search).get("admin")==="rishi";
   var admin=localStorage.getItem("saur-skin-admin-token");
@@ -853,7 +860,8 @@ body.zen.show-colour .toolbox>.colour-panel{display:block!important}
   .mini-btn{flex:1 1 17%}
   body.zen .mini-bar{position:sticky}
 }
-.view-row{grid-template-columns:1fr 1fr 44px}
+.view-row{grid-template-columns:1fr 1fr 44px 44px 44px}
+.view-row .gl-zoom-btn{font-size:19px;font-weight:800;line-height:1}
 .focus-row{grid-template-columns:repeat(6,minmax(0,1fr))}
 .view-row #glReset{grid-column:auto}
 /* Zen on narrow screens: canvas on top, live preview below it (both fully
@@ -1033,6 +1041,140 @@ body.zen .mini-bar{animation:fade .3s var(--ease) both}
   html{scroll-behavior:auto}
   .spinner,.auth-submit .auth-spin{animation:none!important}
 }
+/* ---------- Dark theme: Claude warm charcoal + clay ----------
+   Light stays the ivory theme above. Dark swaps the palette to warm
+   charcoal surfaces with the same clay accent; the texture canvas and
+   thumbnails keep their true colours in both themes. The choice is
+   saved on this device; with no saved choice the system setting wins. */
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;align-self:center;min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:14px;box-shadow:var(--shadow);
+  transition:background-color .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease),box-shadow .3s var(--ease),transform .25s var(--ease)}
+.theme-toggle:hover{border-color:rgba(178,84,47,.55);transform:translateY(-1px);box-shadow:var(--shadow-lift)}
+.theme-toggle svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .icon-sun{display:none}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+.auth-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.auth-card-head .theme-toggle{margin-top:1px}
+@media (max-width:640px){.hero .theme-toggle{order:-1}}
+/* One smooth cross-fade of every colour while switching */
+html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{
+  transition:background-color .35s var(--ease),border-color .35s var(--ease),
+    color .35s var(--ease),fill .35s var(--ease),stroke .35s var(--ease),
+    box-shadow .35s var(--ease)!important}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#262624; --panel:#30302e; --panel2:#383734; --line:#4a4842;
+  --text:#f5f4ed; --muted:#b8b3a6; --accent:#d97757; --accent-dark:#e59a7d;
+  --accent2:#93b3a2; --purple:#b7a6dd; --warn:#e3a65c; --bad:#e58a7d;
+  --field:#232220; --btn:#3b3a36;
+  --shadow:0 1px 2px rgba(0,0,0,.28),0 10px 28px rgba(0,0,0,.30);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.30),0 16px 36px rgba(0,0,0,.42);
+}
+html[data-theme="dark"] ::selection{background:rgba(217,119,87,.45)}
+html[data-theme="dark"] .steps-bar,html[data-theme="dark"] .mini-bar{background:rgba(48,48,46,.93)}
+html[data-theme="dark"] .pin-bar{background:rgba(48,48,46,.92)}
+html[data-theme="dark"] .auth-step{background:rgba(48,48,46,.82)}
+html[data-theme="dark"] .adm-toolbar{background:rgba(48,48,46,.85)}
+html[data-theme="dark"] .adm-empty{background:rgba(48,48,46,.6)}
+html[data-theme="dark"] .maker-credit,html[data-theme="dark"] .steps-skin{color:#e59a7d;background:rgba(217,119,87,.12);border-color:rgba(217,119,87,.5)}
+html[data-theme="dark"] .user-chip .who{background:rgba(217,119,87,.12);border-color:rgba(217,119,87,.5)}
+html[data-theme="dark"] .btn,html[data-theme="dark"] .chip,html[data-theme="dark"] .skin-card,
+html[data-theme="dark"] .preset-card,html[data-theme="dark"] .tool,html[data-theme="dark"] .mini-btn,
+html[data-theme="dark"] .pin-btn,html[data-theme="dark"] .zone-btn,html[data-theme="dark"] .pattern-chips button,
+html[data-theme="dark"] .creator-tabs .ctab,html[data-theme="dark"] .sel-modes button,
+html[data-theme="dark"] .img-mode button,html[data-theme="dark"] .adm-chip,
+html[data-theme="dark"] .share-choice,html[data-theme="dark"] .share-item,html[data-theme="dark"] .obj-item,
+html[data-theme="dark"] .img-layer,html[data-theme="dark"] .hist-item,html[data-theme="dark"] .free-step,
+html[data-theme="dark"] .auth-tabs,html[data-theme="dark"] .adm-detail-box,html[data-theme="dark"] .adm-history,
+html[data-theme="dark"] .acc-chev,html[data-theme="dark"] kbd{background:var(--btn)}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=search],
+html[data-theme="dark"] input[type=password],html[data-theme="dark"] select,html[data-theme="dark"] textarea,
+html[data-theme="dark"] .auth-input input,html[data-theme="dark"] .adm-search input,
+html[data-theme="dark"] .colour-row .hex-input,html[data-theme="dark"] .status,
+html[data-theme="dark"] .share-status,html[data-theme="dark"] .auth-msg,
+html[data-theme="dark"] .drop,html[data-theme="dark"] .img-drop{background:var(--field)}
+html[data-theme="dark"] input[type=color]{background:var(--btn)}
+html[data-theme="dark"] ::placeholder{color:#8f8b80}
+html[data-theme="dark"] .btn:disabled,html[data-theme="dark"] .btn[aria-disabled="true"],
+html[data-theme="dark"] .mini-btn:disabled,html[data-theme="dark"] .tool:disabled,
+html[data-theme="dark"] .chip:disabled,html[data-theme="dark"] .sel-modes button:disabled{
+  background:#33322f!important;color:#8f8b80!important}
+/* clay-filled states keep white text readable on charcoal */
+html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .btn.on,html[data-theme="dark"] .chip.on,
+html[data-theme="dark"] .tool.on,html[data-theme="dark"] .mini-btn.tool.on,html[data-theme="dark"] .mini-zen,
+html[data-theme="dark"] .img-mode button.on,html[data-theme="dark"] .creator-tabs .ctab.on,
+html[data-theme="dark"] .auth-tabs button[aria-selected="true"],html[data-theme="dark"] .adm-chip.on,
+html[data-theme="dark"] .view-row .btn.on,html[data-theme="dark"] .focus-row .btn.on,
+html[data-theme="dark"] .pin-btn.armed,html[data-theme="dark"] .hist-here,
+html[data-theme="dark"] .free-step .step-num,html[data-theme="dark"] .auth-step .n{
+  background:#bf5f3c;border-color:#bf5f3c;color:#fff7ef}
+html[data-theme="dark"] .btn.primary:hover,html[data-theme="dark"] .btn.on:hover,html[data-theme="dark"] .chip.on:hover,
+html[data-theme="dark"] .tool.on:hover,html[data-theme="dark"] .mini-btn.on:hover,html[data-theme="dark"] .mini-zen:hover,
+html[data-theme="dark"] .creator-tabs .ctab.on:hover,html[data-theme="dark"] .img-mode button.on:hover,
+html[data-theme="dark"] .adm-chip.on:hover,html[data-theme="dark"] .auth-tabs button[aria-selected="true"]:hover{
+  background:#c96442;border-color:#c96442;color:#fff7ef}
+/* sage / purple filled states */
+html[data-theme="dark"] .btn.cyan,html[data-theme="dark"] .zone-btn.on,html[data-theme="dark"] .sel-modes button.on,
+html[data-theme="dark"] .pin-btn.selected,html[data-theme="dark"] .auth-step:nth-child(2) .n,
+html[data-theme="dark"] .auth-tabs button[data-auth-tab="admin"][aria-selected="true"]{
+  background:#4d6a5e;border-color:#4d6a5e;color:#eef5f0}
+html[data-theme="dark"] .btn.cyan:hover{background:#5a7a6c;border-color:#5a7a6c;color:#eef5f0}
+html[data-theme="dark"] .pattern-chips button.on,html[data-theme="dark"] .auth-step:nth-child(3) .n{
+  background:#6d5a96;border-color:#6d5a96;color:#f4f0ff}
+html[data-theme="dark"] .btn:hover,html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .mini-btn:hover,
+html[data-theme="dark"] .tool:hover,html[data-theme="dark"] .pin-btn:hover,html[data-theme="dark"] .zone-btn:hover,
+html[data-theme="dark"] .creator-tabs .ctab:hover,html[data-theme="dark"] .pattern-chips button:hover,
+html[data-theme="dark"] .sel-modes button:hover,html[data-theme="dark"] .img-mode button:hover,
+html[data-theme="dark"] .adm-chip:hover,html[data-theme="dark"] .steps-bar a:hover,
+html[data-theme="dark"] .theme-toggle:hover{border-color:rgba(217,119,87,.65);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+html[data-theme="dark"] .skin-card:hover,html[data-theme="dark"] .preset-card:hover,
+html[data-theme="dark"] .adm-stat:hover{border-color:rgba(217,119,87,.6)}
+html[data-theme="dark"] .acc-head:hover{background:rgba(217,180,120,.08)}
+html[data-theme="dark"] input[type=text]:focus,html[data-theme="dark"] input[type=search]:focus,
+html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] .auth-input input:focus{outline-color:rgba(217,119,87,.4)}
+/* status + tinted text */
+html[data-theme="dark"] .status.good,html[data-theme="dark"] .share-status.good,
+html[data-theme="dark"] .auth-msg.good{color:#e59a7d}
+html[data-theme="dark"] .status.warn,html[data-theme="dark"] .auth-msg.warn,
+html[data-theme="dark"] .auth-setup,html[data-theme="dark"] .adm-pending-badge{color:#e3a65c}
+html[data-theme="dark"] .auth-setup b{color:#eec27f}
+html[data-theme="dark"] .auth-setup code{background:var(--field);color:#a9c6b6}
+html[data-theme="dark"] .share-status.bad,html[data-theme="dark"] .auth-msg.bad,
+html[data-theme="dark"] .btn.danger,html[data-theme="dark"] .pin-clear{color:#f0a49a}
+html[data-theme="dark"] .btn.danger:hover{background:rgba(229,138,125,.14);border-color:rgba(229,138,125,.6);color:#f4b3aa}
+html[data-theme="dark"] .pin-del{background:rgba(229,138,125,.16);color:#f0a49a;border-color:rgba(229,138,125,.7)}
+html[data-theme="dark"] .pin-del:hover{background:rgba(229,138,125,.3)}
+html[data-theme="dark"] .hint,html[data-theme="dark"] .first-hint,html[data-theme="dark"] .sel-box,
+html[data-theme="dark"] .uchip,html[data-theme="dark"] .pin-btn.placed,
+html[data-theme="dark"] .auth-brand .auth-eyebrow{color:#a9c6b6}
+html[data-theme="dark"] .first-hint b{color:#a9c6b6}
+html[data-theme="dark"] .creator-tabs .ctab.img-tab,html[data-theme="dark"] .mini-btn.new-tool{color:#e59a7d}
+html[data-theme="dark"] .adm-pill.pending{color:#e3a65c}
+html[data-theme="dark"] .adm-pill.approved{color:#e59a7d}
+html[data-theme="dark"] .adm-pill.rejected{color:#f0a49a}
+html[data-theme="dark"] .adm-pill.revoked{color:#b7a6dd}
+html[data-theme="dark"] .adm-meta dd code,html[data-theme="dark"] .adm-detail-box dd code{color:#a9c6b6}
+html[data-theme="dark"] .auth-toast{background:#33382c;color:#c4d6ae;border-color:rgba(147,179,162,.6)}
+html[data-theme="dark"] .auth-toast.bad{background:#3d2b28;color:#f0b3aa;border-color:rgba(229,138,125,.6)}
+/* canvas stage + 3D preview surroundings (texture itself unchanged) */
+html[data-theme="dark"] .stage-wrap{background:#1f1e1c}
+html[data-theme="dark"] .stage{box-shadow:0 14px 38px rgba(0,0,0,.55)}
+html[data-theme="dark"] .gl-wrap{background:radial-gradient(420px 260px at 50% 14%,rgba(217,119,87,.18),transparent 65%),linear-gradient(180deg,#35332f,#24231f 78%)}
+html[data-theme="dark"] .gl-overlay{background:rgba(38,38,36,.86)}
+html[data-theme="dark"] .img-thumb,html[data-theme="dark"] .img-frame{
+  background:repeating-conic-gradient(#3a382f 0 25%,#2e2d29 0 50%) 0 0/20px 20px}
+html[data-theme="dark"] .zen-btn{background:rgba(48,48,46,.94);color:#e59a7d;border-color:rgba(217,119,87,.65)}
+html[data-theme="dark"] .zen-btn:hover{background:#bf5f3c;color:#fff7ef}
+html[data-theme="dark"] .modal-back,html[data-theme="dark"] .adm-modal-back{background:rgba(12,11,10,.62)}
+html[data-theme="dark"] .toolbox,html[data-theme="dark"] .preview-col .panel{scrollbar-color:#57544c transparent}
+html[data-theme="dark"] .toolbox::-webkit-scrollbar-thumb{background:#57544c}
+html[data-theme="dark"] .split-grip{background:#6b675c}
+html[data-theme="dark"] .split-grip::before,html[data-theme="dark"] .split-grip::after{background:rgba(245,244,237,.5)}
+html[data-theme="dark"] .splitter:hover .split-grip,html[data-theme="dark"] .splitter:focus-visible .split-grip,
+html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)}
+@media (max-width:900px){html[data-theme="dark"] .acc-head::before{background:#57544c}}
+
 </style>
 </head>
 <body>
@@ -1042,6 +1184,7 @@ body.zen .mini-bar{animation:fade .3s var(--ease) both}
       <h1>Design your <span>skin</span></h1>
     </div>
     <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.5A8.5 8.5 0 1 1 9.5 3.4a7 7 0 1 0 11.1 11.1Z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span data-theme-label>Dark</span></button>
     <div class="user-chip" id="userChip" hidden>
       <span class="who"><span class="dot" aria-hidden="true"></span><span id="userChipName"></span></span>
       <button class="btn cyan" id="userChipAdmin" type="button" hidden>Admin dashboard</button>
@@ -1419,6 +1562,8 @@ body.zen .mini-bar{animation:fade .3s var(--ease) both}
           <div class="view-row" role="group" aria-label="Preview angle">
             <button class="btn view-btn on" type="button" data-yaw="0">Front</button>
             <button class="btn view-btn" type="button" data-yaw="180">Back</button>
+            <button class="btn gl-zoom-btn" type="button" id="glZoomOut" aria-label="Zoom preview out" title="Zoom out">&minus;</button>
+            <button class="btn gl-zoom-btn" type="button" id="glZoomIn" aria-label="Zoom preview in" title="Zoom in">+</button>
             <button class="btn" type="button" id="glReset" title="Reset view">&#10227;</button>
           </div>
           <div class="gl-controls-foot">
@@ -1493,7 +1638,8 @@ body.zen .mini-bar{animation:fade .3s var(--ease) both}
     </div>
 
     <div class="auth-card">
-      <h2 id="authTitle">Designer sign in</h2>
+      <div class="auth-card-head"><h2 id="authTitle">Designer sign in</h2>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.5A8.5 8.5 0 1 1 9.5 3.4a7 7 0 1 0 11.1 11.1Z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span data-theme-label>Dark</span></button></div>
       <p class="auth-sub" id="authSub">Sign in with your approved designer account.</p>
 
       <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Account">
@@ -8740,6 +8886,54 @@ loadExactForSkin({template:true});
   requestAnimationFrame(syncSplitAria);
   window.SaurSplit={apply:applySplit,reset:resetSplit,ratio:function(){return splitRatio;}};
   window.SaurZen={toggle:function(){setZen(!zen);},set:setZen,isOn:function(){return zen;}};
+})();
+</script>
+<script>/* Dark / light theme toggle (header + sign-in gate). The head script
+   already applied the saved or system theme before first paint; this
+   keeps both toggles in sync, saves the choice on this device, and
+   follows live system changes until the user picks a theme. */
+(function(){
+  var KEY="saur-skin-theme",root=document.documentElement;
+  var toggles=[].slice.call(document.querySelectorAll("[data-theme-toggle]"));
+  function current(){return root.getAttribute("data-theme")==="dark"?"dark":"light";}
+  function apply(theme,animate){
+    if(animate&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      root.classList.add("theme-anim");
+      setTimeout(function(){root.classList.remove("theme-anim");},420);
+    }
+    root.setAttribute("data-theme",theme);
+    root.style.colorScheme=theme;
+    var meta=document.querySelector('meta[name="color-scheme"]');
+    if(meta)meta.setAttribute("content",theme);
+    var dark=theme==="dark",next=dark?"light":"dark";
+    toggles.forEach(function(btn){
+      btn.setAttribute("aria-pressed",dark?"true":"false");
+      btn.setAttribute("aria-label","Switch to "+next+" theme");
+      btn.title="Switch to "+next+" theme";
+      var label=btn.querySelector("[data-theme-label]");
+      if(label)label.textContent=dark?"Light":"Dark";
+    });
+  }
+  function choose(theme){
+    try{localStorage.setItem(KEY,theme);}catch(e){}
+    apply(theme,true);
+  }
+  toggles.forEach(function(btn){
+    btn.addEventListener("click",function(){choose(current()==="dark"?"light":"dark");});
+  });
+  if(window.matchMedia){
+    var mq=matchMedia("(prefers-color-scheme: dark)");
+    var onSystem=function(e){
+      var saved=null;
+      try{saved=localStorage.getItem(KEY);}catch(err){}
+      if(saved!=="dark"&&saved!=="light")apply(e.matches?"dark":"light",false);
+    };
+    if(mq.addEventListener)mq.addEventListener("change",onSystem);
+    else if(mq.addListener)mq.addListener(onSystem);
+  }
+  apply(current(),false);
+  window.SaurTheme={toggle:function(){choose(current()==="dark"?"light":"dark");},
+    set:choose,get:current};
 })();
 </script>
 </body>
