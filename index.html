@@ -1656,9 +1656,25 @@ function parseDFF(buf){
     delete geom.triangles;
     return geom;
   }
+  /* CJ's clothing parts carry three clumps (Ripped / Fat / Normal body
+     morphs); record each clump's root frame name on its geometry so the
+     assembler can pick a morph by name instead of by position. Ordinary
+     ped models have one clump, so this is a no-op for them. */
+  var pendingClumpName=null;
+  function clumpName(start,size){
+    var name=null;
+    chunks(start,start+size,function(type,ds,sz){
+      if(name!==null||type!==0x03)return;
+      chunks(ds,ds+sz,function(et,ed,es){
+        if(et===0x0253f2fe&&name===null)name=cstr(ed,es).trim();
+      });
+    });
+    return name;
+  }
   function walk(start,end){
     chunks(start,end,function(type,ds,sz){
-      if(type===0x0f)geometries.push(parseGeometry(ds,sz));
+      if(type===0x0e){var n=clumpName(ds,sz);if(n)pendingClumpName=n;}
+      else if(type===0x0f){var g=parseGeometry(ds,sz);g.clumpName=pendingClumpName;geometries.push(g);}
       else if(type===0x10||type===0x1a)walk(ds,ds+sz);
     });
   }
@@ -2115,8 +2131,11 @@ function fetchModelFile(model,ext,parser){
    exist on GTA Stuff, but player.dff is a 6-vertex stub (verified 2026-12-23),
    so we try it first and only use it if it ever becomes a real body; otherwise
    CJ is assembled from the default outfit parts below.
-   Part files carry 3 geometries (body morphs); geometry 0 is the normal build
-   (the others are the fat / slim morphs), so only geometry 0 is merged.
+   Part files carry 3 geometries (body morphs), in clumps named "Ripped",
+   "Fat" and "Normal" (verified in head/vest/jeans/sneaker .dff). OG default
+   CJ is thin — white tank, blue jeans, black tennis shoes, cesar hair, light
+   facial hair — so the "Normal" morph is merged, never geometry 0: that is
+   "Ripped", the muscular gym build.
    Player-part axes differ from ped axes: raw X = front, Y = side, Z = up.
    parseDFF already permuted raw (x,y,z) to (z,x,y), so assembly permutes
    again to preview space (side, up, front) = (parsed[2], parsed[0], parsed[1]).
@@ -2180,10 +2199,14 @@ function buildCjComposite(parts){
       x.fillText("texture failed to load",r.x+r.w/2,r.y+r.h/2);
       x.textAlign="left";
     }
+    /* Merge the "Normal" morph (OG default thin CJ), picked by clump name;
+       geometry 0 is "Ripped" (muscular) and geometry 1 is "Fat". Fall back
+       to geometry 2, then 0, if a source ever ships unnamed morphs.
+       Permuted to preview space, UVs remapped into this part's atlas section. */
+    var g=p.parsed.geometries.filter(function(geo){
+        return (geo.clumpName||"").toLowerCase()==="normal";
+      })[0]||p.parsed.geometries[2]||p.parsed.geometries[0];
     loaded.push(cfg.label+(tex?" ("+tex.name+" "+tex.width+"×"+tex.height+")":" (no texture)"));
-    /* merge geometry 0 (normal build), permuted to preview space,
-       UVs remapped into this part's atlas section */
-    var g=p.parsed.geometries[0];
     var pos=new Float32Array(g.positions.length),norm=new Float32Array(g.normals.length);
     for(var v=0;v<g.vertexCount;v++){
       pos[v*3]=g.positions[v*3+2];pos[v*3+1]=g.positions[v*3];pos[v*3+2]=g.positions[v*3+1];
@@ -2218,14 +2241,14 @@ function applyCj(entry,opts,sourceLabel){
     adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
     setCanvasSize(1024,1024,true);
     var st=$("templateStatus");st.className="status good";
-    st.innerHTML="<b>CJ assembled</b> ("+esc(sourceLabel)+"): "+esc(entry.loaded.join(" · "))+
+    st.innerHTML="<b>CJ assembled — OG default thin build</b> ("+esc(sourceLabel)+"): "+esc(entry.loaded.join(" · "))+
       " on one labelled 1024×1024 composite sheet. Paint each section — presets, image-to-part and body-part paint use the real part geometry. Export downloads the whole composite JPG; in-game CJ is clothing parts, so preview with <b>/stp</b> before submitting."+missingNote;
   }
   setGlModel(entry.parsed,{},"cj-composite");
   modelState={status:"ready",model:"cj",source:sourceLabel,mainTexture:"cj-composite",
     nativeSize:"1024×1024 composite",accessories:[]};
   setGlOverlay("hide");
-  setGlStatus("<span class='ok'>CJ assembled:</span> <b>head + vest + jeans + sneakers</b> · composite template 1024×1024 · skin ID 0."+missingNote);
+  setGlStatus("<span class='ok'>CJ assembled:</span> <b>head + vest + jeans + sneakers</b> · OG default thin build · composite template 1024×1024 · skin ID 0."+missingNote);
   updateCheck();
 }
 function loadCjParts(opts,token){
