@@ -1183,7 +1183,7 @@ body.auth-locked{overflow:hidden}
           <label class="btn" for="loadProjectFile">Open project file</label>
           <input type="file" id="loadProjectFile" accept="application/json,.json" hidden>
         </div>
-        <p class="small" id="autosaveStatus" aria-live="polite">Autosave is on — your design saves in this browser as you work, and a reload will ask if you want it back. Save a project file for a backup you can move. Nothing is stored on a server.</p>
+        <p class="small" id="autosaveStatus" aria-live="polite">Autosave starts after sign-in and is tied to your account in this browser. Another account on this device will not be offered your design. Save a project file for a backup you can move.</p>
       </div>
       <div class="panel">
         <h3>Use it in SAUR</h3>
@@ -1203,7 +1203,7 @@ body.auth-locked{overflow:hidden}
     Exact model &amp; texture files for all 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins. CJ has no single .dff/.txd pair, so he is assembled from the real player clothing parts (head, vest, hands, jeans, sneaker) and their textures. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
     PNG templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
     Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
-    Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Designer accounts are approval-based: passwords are stored only as secure hashes, and the admin sees each designer's username, country/city, device, browser and sign-in times (IP kept only as a one-way hash, no GPS). Anonymous usage counts are recorded so we can see how many people visit the studio. Your design stays in your browser until you share or upload it yourself.
+    Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Designer accounts are approval-based: passwords are stored only as secure hashes, and the admin sees each designer's username, country/city, device, browser and sign-in times (IP kept only as a one-way hash, no GPS). Anonymous usage counts are recorded so we can see how many people visit the studio. Your autosave is tied to your signed-in account in this browser; signing out clears the editor, and another account is never offered your design.
   </footer>
 </div>
 
@@ -1440,7 +1440,7 @@ body.auth-locked{overflow:hidden}
     </div>
     <h4 class="share-list-head">Your share links</h4>
     <div class="share-list" id="shareList"></div>
-    <p class="small" id="shareListEmpty" style="margin:0">No share links created on this device yet. Links you create are remembered here so you can revoke them anytime.</p>
+    <p class="small" id="shareListEmpty" style="margin:0">No share links created by this account on this device yet. Links you create are remembered under your account here so you can revoke them anytime.</p>
   </div>
 </div>
 
@@ -1627,6 +1627,7 @@ var lastPolyCloseAt=0,lastPolyClosePt=null;
 var antsOffset=0,antsRaf=null,antsLast=0;
 var historyCurrentLabel="Start",historyCurrentTime=Date.now(),historyTimer=null;
 var autosaveTimer=null,autosaveDirty=false,autosaveReady=false,autosavePromptPending=false,autosaveLastOk=false,autosaveWarned=false,pendingAutosave=null;
+var autosaveOwner=null,autosavePromptDeferred=false,designSessionGeneration=0; /* owner set only after auth verifies the account */
 var $=function(id){return document.getElementById(id);};
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var baseC=$("baseCanvas"),paintC=$("paintCanvas"),objC=$("objCanvas"),overC=$("overCanvas");
@@ -2337,6 +2338,7 @@ function renderHistory(){
 }
 function restore(snap,opts){
   opts=opts||{};
+  var sessionGen=designSessionGeneration;
   var found=SKINS.filter(function(s){return s.id===snap.skinId;})[0];
   if(found)selectSkin(found,{auto:false});
   else if(snap.skinId==null){skin=null;document.body.classList.add("no-skin");$("noSkinPrompt").hidden=false;
@@ -2363,17 +2365,18 @@ function restore(snap,opts){
   if(typeof snap.lassoFeather==="number")lassoFeather=Math.max(0,Math.min(20,snap.lassoFeather));
   if(snap.lassoMode==="freehand"||snap.lassoMode==="polygonal")lassoMode=snap.lassoMode;
   selUiSig="";
-  objects=(snap.objects||[]).map(function(o){var c=Object.assign({},o);if(c.type==="image"&&c.src){c.img=new Image();c.img.onload=renderAll;c.img.src=c.src;}return c;});
+  objects=(snap.objects||[]).map(function(o){var c=Object.assign({},o);if(c.type==="image"&&c.src){c.img=new Image();c.img.onload=function(){if(sessionGen===designSessionGeneration)renderAll();};c.img.src=c.src;}return c;});
   uid=objects.reduce(function(m,o){return Math.max(m,o.id+1);},1);
   var finish=function(){
+    if(sessionGen!==designSessionGeneration)return;
     W=snap.w;H=snap.h;[baseC,paintC,objC,overC].forEach(function(c){c.width=W;c.height=H;});
     $("stage").style.aspectRatio=W+"/"+H;
     $("canvasLabel").textContent="Canvas "+W+" × "+H+(templateLoaded?" · template: "+templateName:" · blank guide");
     fitZoom();
-    var pimg=new Image();pimg.onload=function(){pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0,W,H);redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
+    var pimg=new Image();pimg.onload=function(){if(sessionGen!==designSessionGeneration)return;pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0,W,H);redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
     pimg.src=snap.paint;
   };
-  if(baseSrcData){var bi=new Image();bi.onload=function(){baseSrc=bi;finish();};bi.src=baseSrcData;}
+  if(baseSrcData){var bi=new Image();bi.onload=function(){if(sessionGen!==designSessionGeneration)return;baseSrc=bi;finish();};bi.src=baseSrcData;}
   else{baseSrc=null;finish();}
 }
 $("undoBtn").onclick=function(){if(!undoStack.length)return;var cur=snapshot();cur.label=historyCurrentLabel;cur.time=historyCurrentTime;redoStack.push(cur);var target=undoStack.pop();historyCurrentLabel=target.label||null;historyCurrentTime=target.time||Date.now();restore(target);updateUndo();creatorStatus("<b>Undone</b> — back to "+(target.label?"<b>"+esc(target.label)+"</b>":"the previous step")+". Redo brings the change back.",true);};
@@ -3548,7 +3551,9 @@ $("saveProject").onclick=function(){
 };
 $("loadProjectFile").addEventListener("change",function(e){
   var file=e.target.files[0];e.target.value="";if(!file)return;
+  var sessionGen=designSessionGeneration;
   file.text().then(function(text){
+    if(sessionGen!==designSessionGeneration)return;
     try{
       var data=JSON.parse(text);
       if(data.app!=="saur-skin-studio"||!data.state)throw new Error("bad file");
@@ -6634,8 +6639,10 @@ function removeLastImgLayer(){
   }
   imgLayers.pop();
   pushHistory(null,"Removed body-part image");
+  var sessionGen=designSessionGeneration;
   var im=new Image();
   im.onload=function(){
+    if(sessionGen!==designSessionGeneration)return;
     pctx.clearRect(0,0,W,H);pctx.drawImage(im,0,0,W,H);
     renderAll();renderImgLayers();refreshImgGhost();
   };
@@ -6746,24 +6753,56 @@ renderZoneUI();
 renderImgUI();
 
 
-/* ---------- Autosave + restore on reload (QA bug 11) ----------
+/* ---------- Account-scoped autosave + restore ----------
    The design autosaves to this browser (localStorage), debounced after
    changes and flushed on hide/close: skin id, custom-model meta, canvas
    paint, base template, text/image layers, pins, recolour, history
-   label and a timestamp. On load, an existing autosave asks Restore /
-   Discard before anything can overwrite it. Payloads shrink in stages
-   (WebP, downscale, drop a reloadable base template) so a full quota
-   degrades gracefully instead of failing silently. A custom .dff/.txd
-   binary cannot be stored: its canvas design restores exactly and the
-   user is told to re-upload the pair for the exact 3D preview. */
-var AUTOSAVE_KEY="saur-skin-studio-autosave-v1";
+   label and a timestamp. Privacy rule: there is no global autosave.
+   The key and payload both carry the verified account (role + username),
+   the prompt is checked only after that account signs in, and signing
+   out / revocation / switching accounts clears the editor session.
+   The old unowned v1 autosave cannot be attributed safely, so it is
+   deleted rather than offered to whoever opens the studio next.
+   Payloads shrink in stages (WebP, downscale, drop a reloadable base
+   template) so a full quota degrades gracefully instead of failing
+   silently. A custom .dff/.txd binary cannot be stored: its canvas
+   design restores exactly and the user is told to re-upload the pair
+   for the exact 3D preview. */
+var AUTOSAVE_LEGACY_KEY="saur-skin-studio-autosave-v1";
+var AUTOSAVE_KEY_PREFIX="saur-skin-studio-autosave-v2:";
+function normalizeDesignOwner(user){
+  if(!user||!user.username)return null;
+  var username=String(user.username).trim().toLowerCase();
+  if(!username)return null;
+  var role=user.role==="admin"?"admin":"designer";
+  return{id:role+":"+username,username:username,role:role};
+}
+function autosaveKeyFor(owner){
+  return owner?AUTOSAVE_KEY_PREFIX+encodeURIComponent(owner.id):null;
+}
+function currentAutosaveKey(){return autosaveKeyFor(autosaveOwner);}
+function deleteLegacyDesignStorage(){
+  try{localStorage.removeItem(AUTOSAVE_LEGACY_KEY);}catch(e){}
+  try{localStorage.removeItem("saur-share-links");}catch(e){}
+}
 function autosaveStatusEl(){return $("autosaveStatus");}
 function setAutosaveStatus(text){var el=autosaveStatusEl();if(el)el.textContent=text;}
+function autosaveReadyStatus(){
+  return autosaveOwner
+    ?"Autosave is on for @"+autosaveOwner.username+" — your design saves under this account in this browser, and only this account will be asked to restore it. Save a project file for a backup you can move."
+    :"Autosave starts after sign-in and is tied to your account in this browser. Another account on this device will not be offered your design.";
+}
+function hideAutosavePrompt(){
+  var modal=$("autosaveModal");if(modal)modal.classList.remove("show");
+  var thumb=$("autosaveThumb");
+  if(thumb){thumb.hidden=true;thumb.removeAttribute("src");}
+  var text=$("autosaveText");if(text)text.innerHTML="";
+}
 function autosaveTimeText(ts){
   return new Date(ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 }
 function scheduleAutosave(){
-  if(!autosaveReady||autosavePromptPending)return;
+  if(!autosaveOwner||!autosaveReady||autosavePromptPending)return;
   autosaveDirty=true;
   clearTimeout(autosaveTimer);
   autosaveTimer=setTimeout(saveAutosave,900);
@@ -6832,7 +6871,10 @@ function buildAutosavePayload(level,parts){
     time:historyCurrentTime,label:historyCurrentLabel
   };
   return{
-    app:"saur-skin-studio",version:1,savedAt:Date.now(),
+    app:"saur-skin-studio",version:2,savedAt:Date.now(),
+    owner:autosaveOwner?autosaveOwner.id:null,
+    username:autosaveOwner?autosaveOwner.username:null,
+    role:autosaveOwner?autosaveOwner.role:null,
     skinId:skin?skin.id:null,
     skinLabel:customModel&&customModel.dffName
       ?"custom model "+customModel.dffName
@@ -6856,12 +6898,13 @@ function buildAutosavePayload(level,parts){
 }
 function saveAutosave(){
   clearTimeout(autosaveTimer);
-  if(!autosaveReady||autosavePromptPending)return false;
+  var key=currentAutosaveKey();
+  if(!key||!autosaveReady||autosavePromptPending)return false;
   var parts=designModifiedParts();
   if(!parts.length){
-    try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e){}
+    try{localStorage.removeItem(key);}catch(e){}
     autosaveDirty=false;autosaveLastOk=true;
-    setAutosaveStatus("Autosave is on — your design saves in this browser as you work, and a reload will ask if you want it back. Save a project file for a backup you can move. Nothing is stored on a server.");
+    setAutosaveStatus(autosaveReadyStatus());
     return true;
   }
   for(var level=0;level<4;level++){
@@ -6869,10 +6912,10 @@ function saveAutosave(){
       var payload=buildAutosavePayload(level,parts);
       var json=JSON.stringify(payload);
       if(json.length>4200000&&level<3)continue; /* shrink before hitting the quota */
-      localStorage.setItem(AUTOSAVE_KEY,json);
+      localStorage.setItem(key,json);
       autosaveDirty=false;autosaveLastOk=true;autosaveWarned=false;
-      setAutosaveStatus("Autosaved in this browser at "+autosaveTimeText(payload.savedAt)+
-        " — reload and you will be asked to restore it. Save a project file for a backup you can move. Nothing is stored on a server.");
+      setAutosaveStatus("Autosaved for @"+autosaveOwner.username+" in this browser at "+autosaveTimeText(payload.savedAt)+
+        " — only this account will be asked to restore it. Save a project file for a backup you can move.");
       return true;
     }catch(e){/* quota / storage unavailable: try the next smaller stage */}
   }
@@ -6892,7 +6935,7 @@ window.addEventListener("pagehide",flushAutosave);
 /* Reload/close: flush the autosave first; only warn when the design
    genuinely could not be saved. */
 window.addEventListener("beforeunload",function(e){
-  if(autosavePromptPending)return; /* the stored design survives either way */
+  if(!autosaveOwner||autosavePromptPending)return; /* signed out, or the stored design survives either way */
   flushAutosave();
   if(designModifiedParts().length&&!autosaveLastOk){
     e.preventDefault();
@@ -6908,21 +6951,14 @@ function autosaveAgoText(ts){
   var days=Math.round(hrs/24);
   return days+" day"+(days===1?"":"s")+" ago";
 }
-function checkAutosaveOnLoad(){
-  var raw=null;
-  try{raw=localStorage.getItem(AUTOSAVE_KEY);}catch(e){}
-  if(!raw){autosaveReady=true;return;}
-  try{
-    var data=JSON.parse(raw);
-    if(!data||data.app!=="saur-skin-studio"||!data.state||!data.state.paint)throw new Error("bad autosave");
-    pendingAutosave=data;
-  }catch(e){
-    try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e2){}
-    autosaveReady=true;return;
-  }
-  autosavePromptPending=true; /* nothing may overwrite it until the user decides */
+function showAutosavePrompt(){
   var d=pendingAutosave;
-  $("autosaveText").innerHTML="You have an autosaved design on <b>"+esc(d.skinLabel||"your skin")+"</b>, saved "+
+  if(!d||!autosaveOwner||d.owner!==autosaveOwner.id){
+    hideAutosavePrompt();
+    return;
+  }
+  autosavePromptDeferred=false;
+  $("autosaveText").innerHTML="For <b>@"+esc(autosaveOwner.username)+"</b>: you have an autosaved design on <b>"+esc(d.skinLabel||"your skin")+"</b>, saved "+
     autosaveAgoText(d.savedAt||Date.now())+" ("+autosaveTimeText(d.savedAt||Date.now())+")"+
     (d.historyLabel?" — last step: <b>"+esc(d.historyLabel)+"</b>":"")+
     (d.parts&&d.parts.length?" ("+esc(d.parts.join(", "))+")":"")+"."+
@@ -6931,20 +6967,60 @@ function checkAutosaveOnLoad(){
        (d.custom.txdName?" + "+esc(d.custom.txdName):"")+"</b> afterwards for the exact 3D preview."
       :"");
   var thumb=$("autosaveThumb");
-  if(d.state.thumb){thumb.src=d.state.thumb;thumb.hidden=false;}
-  else thumb.hidden=true;
+  if(d.state&&d.state.thumb){thumb.src=d.state.thumb;thumb.hidden=false;}
+  else{thumb.hidden=true;thumb.removeAttribute("src");}
   $("autosaveModal").classList.add("show");
   $("autosaveRestoreBtn").focus();
 }
+function checkAutosaveForOwner(deferPrompt){
+  hideAutosavePrompt();
+  pendingAutosave=null;autosavePromptPending=false;autosavePromptDeferred=false;
+  autosaveReady=false;autosaveDirty=false;autosaveLastOk=false;autosaveWarned=false;
+  deleteLegacyDesignStorage();
+  var key=currentAutosaveKey();
+  if(!key){setAutosaveStatus(autosaveReadyStatus());return;}
+  var raw=null;
+  try{raw=localStorage.getItem(key);}catch(e){}
+  if(!raw){
+    autosaveReady=true;autosaveLastOk=true;
+    setAutosaveStatus(autosaveReadyStatus());
+    return;
+  }
+  try{
+    var data=JSON.parse(raw);
+    if(!data||data.app!=="saur-skin-studio"||data.version!==2||
+       data.owner!==autosaveOwner.id||!data.state||!data.state.paint)
+      throw new Error("autosave does not belong to this account");
+    pendingAutosave=data;
+  }catch(e){
+    try{localStorage.removeItem(key);}catch(e2){}
+    pendingAutosave=null;autosaveReady=true;autosaveLastOk=true;
+    setAutosaveStatus(autosaveReadyStatus());
+    return;
+  }
+  autosavePromptPending=true; /* nothing may overwrite it until this account decides */
+  autosavePromptDeferred=!!deferPrompt;
+  if(deferPrompt){
+    hideAutosavePrompt();
+    setAutosaveStatus("Your autosaved design for @"+autosaveOwner.username+" is waiting — open the editor to restore or discard it. No other account can see it.");
+  }else showAutosavePrompt();
+}
 function settleAutosavePrompt(restoreIt){
-  var d=pendingAutosave;
-  pendingAutosave=null;autosavePromptPending=false;
-  $("autosaveModal").classList.remove("show");
-  if(!restoreIt||!d){
-    try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e){}
+  var d=pendingAutosave,key=currentAutosaveKey();
+  pendingAutosave=null;autosavePromptPending=false;autosavePromptDeferred=false;
+  hideAutosavePrompt();
+  if(!autosaveOwner||!d||d.owner!==autosaveOwner.id){
+    /* Signed out or switched accounts while the prompt was up: never restore. */
+    autosaveReady=!!autosaveOwner;autosaveDirty=false;autosaveLastOk=true;
+    setAutosaveStatus(autosaveReadyStatus());
+    return;
+  }
+  if(!restoreIt){
+    try{localStorage.removeItem(key);}catch(e){}
     autosaveReady=true;autosaveDirty=false;autosaveLastOk=true;
-    setAutosaveStatus("Autosave discarded. Autosave is on — your next design saves in this browser as you work. Nothing is stored on a server.");
+    setAutosaveStatus("Autosave discarded. "+autosaveReadyStatus());
     creatorStatus("Autosave discarded — starting clean. Pick an outfit preset, or use Lasso / Image / History in the quick bar.");
+    if(!templateLoaded&&!customModel)loadExactForSkin({template:true});
     return;
   }
   var custom=d.custom&&d.custom.dffName?d.custom:null;
@@ -6982,8 +7058,8 @@ function settleAutosavePrompt(restoreIt){
   undoStack=[];redoStack=[];updateUndo();
   renderPresets();renderZoneUI();renderImgLayers();renderAll();updateCheck();
   autosaveReady=true;autosaveDirty=false;autosaveLastOk=true;
-  setAutosaveStatus("Autosaved design restored (saved "+autosaveTimeText(d.savedAt||Date.now())+
-    "). Autosave stays on as you keep designing. Nothing is stored on a server.");
+  setAutosaveStatus("Autosaved design restored for @"+autosaveOwner.username+" (saved "+autosaveTimeText(d.savedAt||Date.now())+
+    "). Autosave stays on for this account as you keep designing.");
   creatorStatus("<b>Design restored</b> — "+esc(d.skinLabel||"your skin")+
     (d.historyLabel?", last step <b>"+esc(d.historyLabel)+"</b>":"")+
     ". Keep designing, or check the preview and export.",true);
@@ -6998,10 +7074,14 @@ $("autosaveDiscardBtn").onclick=function(){settleAutosavePrompt(false);};
    identity, accessory textures, custom .dff bytes) to the share service
    and get back a secret viewer link. The viewer shows the full-screen
    3D preview only — no site name, logo, editor or download — and needs
-   no login. Created links (with their revoke tokens) are remembered on
-   this device so they can be revoked from here anytime. */
+   no login. Created links (with their revoke tokens) are remembered
+   under the signed-in account on this device, so a different account
+   on the same browser never sees or revokes another designer's links. */
 var SHARE_API="https://saur-radio-output.vercel.app/api/share";
-var SHARE_LINKS_KEY="saur-share-links";
+var SHARE_LINKS_KEY_PREFIX="saur-share-links-v2:";
+function currentShareLinksKey(){
+  return autosaveOwner?SHARE_LINKS_KEY_PREFIX+encodeURIComponent(autosaveOwner.id):null;
+}
 function bytesToB64(bytes){
   var out="",CHUNK=0x8000;
   for(var i=0;i<bytes.length;i+=CHUNK){
@@ -7010,14 +7090,23 @@ function bytesToB64(bytes){
   return btoa(out);
 }
 function shareLoadLinks(){
+  var key=currentShareLinksKey();
+  if(!key)return [];
   try{
-    var raw=localStorage.getItem(SHARE_LINKS_KEY);
+    var raw=localStorage.getItem(key);
     var list=raw?JSON.parse(raw):[];
-    return Array.isArray(list)?list.filter(function(l){return l&&l.id&&l.url;}):[];
+    return Array.isArray(list)?list.filter(function(l){
+      return l&&l.id&&l.url&&l.owner===autosaveOwner.id;
+    }):[];
   }catch(e){return [];}
 }
 function shareSaveLinks(list){
-  try{localStorage.setItem(SHARE_LINKS_KEY,JSON.stringify(list));}catch(e){}
+  var key=currentShareLinksKey();
+  if(!key)return;
+  try{
+    if(list&&list.length)localStorage.setItem(key,JSON.stringify(list));
+    else localStorage.removeItem(key);
+  }catch(e){}
 }
 function shareFmtWhen(ts){
   if(!ts)return "never";
@@ -7088,6 +7177,10 @@ function shareSyncAccess(){
   if(code)$("shareCode").focus();
 }
 function shareOpen(){
+  if(!autosaveOwner){
+    shareSetStatus("Sign in with an approved designer account to create share links.","bad");
+    return;
+  }
   shareSyncWhat();
   shareSetStatus("");
   $("shareResult").hidden=true;
@@ -7131,6 +7224,8 @@ function shareBuildPayload(code,expiryDays){
 function shareCreate(){
   var btn=$("shareCreateBtn");
   if(btn.disabled)return;
+  if(!autosaveOwner){shareSetStatus("Sign in with an approved designer account to create share links.","bad");return;}
+  var ownerId=autosaveOwner.id;
   if(!skin&&!(customModel&&customModel.dffName)){
     shareSetStatus("Pick a skin first, then share its preview.","bad");return;
   }
@@ -7166,9 +7261,11 @@ function shareCreate(){
       return data;
     });
   }).then(function(data){
+    if(!autosaveOwner||autosaveOwner.id!==ownerId)
+      throw new Error("The account changed while the link was being created, so it was not saved to this account.");
     if(!data||!data.id||!data.url)throw new Error("The share service did not return a link. Try again.");
     var entry={
-      id:data.id,url:data.url,token:data.revokeToken||null,
+      id:data.id,url:data.url,token:data.revokeToken||null,owner:ownerId,
       createdAt:Date.now(),expiresAt:data.expiresAt||null,
       label:shareCurrentLabel()+(code?" · code-protected":" · public link")
     };
@@ -7183,9 +7280,10 @@ function shareCreate(){
       :"Link created. Anyone with this secret link sees the preview only — no site name, no editor.","good");
     $("shareResultUrl").select();
   }).catch(function(e){
-    shareSetStatus("Could not create the link: "+(e&&e.message?e.message:"network error")+" Your design is unchanged — try again.","bad");
-    if(e&&e.authRequired&&window.SaurAuth)window.SaurAuth.lock(
-      "<b>Sign-in required.</b> Creating share links needs an approved designer account. Sign in to continue — your design is unchanged.");
+    if(autosaveOwner&&autosaveOwner.id===ownerId)
+      shareSetStatus("Could not create the link: "+(e&&e.message?e.message:"network error")+" Your design is unchanged — try again.","bad");
+    if(e&&e.authRequired&&autosaveOwner&&autosaveOwner.id===ownerId&&window.SaurAuth)window.SaurAuth.lock(
+      "<b>Sign-in required.</b> Creating share links needs an approved designer account. The editor session was cleared; sign in with the same account to resume its autosave.");
   }).then(function(){
     btn.disabled=false;
     btn.textContent=oldLabel;
@@ -7239,12 +7337,125 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&$("shareModal").classList.contains("show"))shareClose();
 });
 
+
+/* ---------- Design-session privacy boundary ----------
+   Auth calls activate() only after the server verifies an account.
+   deactivate() runs on sign-out, revocation and invalid sessions.
+   Switching accounts flushes the previous account's own autosave,
+   then wipes every in-memory trace of its design before the next
+   account's autosave is even read. */
+function clearDesignSession(opts){
+  opts=opts||{};
+  if(opts.flush!==false&&autosaveOwner&&autosaveReady&&!autosavePromptPending&&autosaveDirty)
+    saveAutosave();
+  designSessionGeneration++; /* async work from the old session must not land in the next one */
+  clearTimeout(autosaveTimer);clearTimeout(historyTimer);
+  if(antsRaf)cancelAnimationFrame(antsRaf);
+  autosaveOwner=null;
+  pendingAutosave=null;autosavePromptPending=false;autosavePromptDeferred=false;
+  autosaveReady=false;autosaveDirty=false;autosaveLastOk=false;autosaveWarned=false;
+  hideAutosavePrompt();
+  ["designModal","exportModal","shareModal"].forEach(function(id){
+    var el=$(id);if(el)el.classList.remove("show");
+  });
+  if(designModalResolve){
+    var resolveDesign=designModalResolve;
+    designModalResolve=null;designModalReturnFocus=null;
+    resolveDesign("cancel");
+  }
+  designBatchChoice=null;designBatchDepth=0;pendingFreshTransition=false;
+  loadToken++; /* cancel model/template loads from the previous session */
+  clearCustomState();
+  customModel=null;uploadedDff=null;uploadedTxd=null;
+  uploadedTextureName=null;uploadedTextureFit=null;
+  baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
+  objects=[];pins=[];uid=1;selectedId=null;selectedPin=null;hoverPin=null;
+  flashPin=null;flashUntil=0;placing=null;drag=null;
+  lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
+  lassoMode="polygonal";lassoFeather=0;selUiSig="";pinUiSig="";freeUiSig="";
+  adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
+  undoStack=[];redoStack=[];
+  historyCurrentLabel="Start";historyCurrentTime=Date.now();
+  activePreset=null;selectedZone="torsoFront";selectedPattern="solid";
+  imgLayers=[];imgState=null;imgZones={torsoFront:true};imgFit="cover";imgGhostCanvas=null;
+  lastPrompt=null;zoneCache={key:null,tris:null,bounds:null};
+  lastAccessories={};modelState={status:"idle",model:null,source:null,mainTexture:null,nativeSize:null,accessories:[]};
+  clearGlModel();
+  ["promptInput","skinSearch","objText","shareCode","shareResultUrl"].forEach(function(id){
+    var el=$(id);if(el)el.value="";
+  });
+  ["dffFile","txdFile","templateFile","pairFile","refFile","freeImgFile","imgFile","selImgFile","loadProjectFile"].forEach(function(id){
+    var el=$(id);if(el)el.value="";
+  });
+  ["understood","refPalette","shareList"].forEach(function(id){
+    var el=$(id);if(el)el.innerHTML="";
+  });
+  var imgThumb=$("imgThumb");
+  if(imgThumb){imgThumb.hidden=true;imgThumb.removeAttribute("src");}
+  if($("imgDropText"))$("imgDropText").hidden=false;
+  if($("imgMeta"))$("imgMeta").hidden=true;
+  if($("imgFileLabel"))$("imgFileLabel").textContent="Upload image";
+  if($("imgRemove"))$("imgRemove").hidden=true;
+  if($("shareResult"))$("shareResult").hidden=true;
+  if($("shareListEmpty"))$("shareListEmpty").hidden=false;
+  shareSetStatus("");
+  var defaultSkin=SKINS.filter(function(x){return x.id===105;})[0]||SKINS[0];
+  skin=defaultSkin;
+  document.body.classList.remove("no-skin");
+  if($("noSkinPrompt"))$("noSkinPrompt").hidden=true;
+  setActiveCat("Popular");setPickerOpen(false);
+  setCanvasSize(1024,1024,false);
+  pctx.clearRect(0,0,W,H);octx.clearRect(0,0,W,H);vctx.clearRect(0,0,W,H);
+  redrawBase();
+  applySelectSkin(defaultSkin,{auto:false});
+  setColor("#8ee63a");setTool("brush");
+  renderPresets();renderZoneUI();renderImgUI();renderAll();updateUndo();updateCheck();
+  syncCustomBar();shareRenderList();
+  setAutosaveStatus(autosaveReadyStatus());
+  creatorStatus("Designing <b>ID "+defaultSkin.id+" — "+esc(defaultSkin.name)+"</b>. Start with an outfit preset, or use Lasso / Image / History in the quick bar.");
+  if(opts.loadTemplate!==false)loadExactForSkin({template:true});
+}
+function activateDesignSession(user,opts){
+  opts=opts||{};
+  var owner=normalizeDesignOwner(user);
+  deleteLegacyDesignStorage();
+  if(!owner){clearDesignSession();return;}
+  if(autosaveOwner&&autosaveOwner.id===owner.id){
+    if(opts.deferPrompt){
+      if(pendingAutosave){autosavePromptDeferred=true;hideAutosavePrompt();}
+    }else if(pendingAutosave&&autosavePromptDeferred)showAutosavePrompt();
+    shareRenderList();
+    return;
+  }
+  clearDesignSession({loadTemplate:false});
+  autosaveOwner=owner;
+  shareRenderList();
+  checkAutosaveForOwner(!!opts.deferPrompt);
+  if(!pendingAutosave)loadExactForSkin({template:true});
+}
+window.SaurDesignSession={
+  activate:activateDesignSession,
+  deactivate:function(){clearDesignSession();},
+  hidePrompt:function(){
+    if(pendingAutosave)autosavePromptDeferred=true;
+    hideAutosavePrompt();
+  },
+  revealPrompt:function(){
+    if(pendingAutosave&&autosavePromptDeferred)showAutosavePrompt();
+  },
+  ownerId:function(){return autosaveOwner?autosaveOwner.id:null;}
+};
+
 /* ---------- Init ---------- */
+deleteLegacyDesignStorage();
+hideAutosavePrompt();
 initGl();
 selectSkin(skin,{auto:false});
 setPickerOpen(false); /* skin is preselected: keep the canvas near the top, Change skin reopens */
 redrawBase();renderAll();updateUndo();syncAdjUI();
-checkAutosaveOnLoad();
+setAutosaveStatus(autosaveReadyStatus());
+/* No autosave check here: auth must verify an account first, then
+   SaurDesignSession.activate() reads only that account's key. */
 loadExactForSkin({template:true});
 </script>
 <script>
@@ -7317,7 +7528,7 @@ loadExactForSkin({template:true});
     adminRevealed:false,
     adminConfigured:null,
     users:[], stats:null, filter:"all", search:"", sort:"pending-new",
-    detailUser:null, confirm:null, dashTimer:null, recheckTimer:null
+    detailUser:null, confirm:null, dashTimer:null, recheckTimer:null, authSeq:0
   };
 
   /* ---------- small helpers ---------- */
@@ -7410,9 +7621,21 @@ loadExactForSkin({template:true});
     if(wrap&&"inert" in wrap)wrap.inert=locked;
     document.body.classList.toggle("auth-locked",locked);
   }
+  function clearDesignSession(){
+    if(window.SaurDesignSession)window.SaurDesignSession.deactivate();
+  }
+  function forgetSavedUsername(){
+    storeSet(USER_KEY,null);
+    var input=$("loginUsername");if(input)input.value="";
+  }
   function showGate(tab,msg,kind){
+    state.authSeq++; /* stale sign-in/session responses must not unlock after this */
+    $("authChecking").hidden=true;
     $("adminDash").hidden=true;
     stopDashTimer();
+    /* The restore prompt belongs to the verified editor session only;
+       it must never sit over (or be reachable from) the sign-in gate. */
+    if(window.SaurDesignSession)window.SaurDesignSession.hidePrompt();
     $("authGate").hidden=false;
     setInert(true);
     if(tab)setTab(tab);
@@ -7434,11 +7657,19 @@ loadExactForSkin({template:true});
     setInert(false);
     updateUserChip();
     authMsg("");
+    /* Only now — after server verification — may the editor read an
+       autosave, and only the one scoped to this exact account. When
+       the admin dashboard is opening instead, its prompt stays hidden
+       until the admin enters the editor. */
+    if(window.SaurDesignSession)
+      window.SaurDesignSession.activate(user,{deferPrompt:!!opts.keepDash});
     startRecheck();
   }
   function lock(msg,kind){
     state.user=null;
     storeSet(TOKEN_KEY,null);
+    forgetSavedUsername();
+    clearDesignSession();
     updateUserChip();
     showGate("login",msg,kind||"warn");
   }
@@ -7520,8 +7751,10 @@ loadExactForSkin({template:true});
     var password=$("loginPassword").value;
     if(!username||!password){authMsg("Enter your username and password.","bad");return;}
     var btn=$("loginSubmit");setBusy(btn,true,"Signing in…");authMsg("");
+    var seq=++state.authSeq;
     api("/login",{method:"POST",body:{username:username,password:password}}).then(function(data){
       setBusy(btn,false);
+      if(seq!==state.authSeq)return;
       if(data._ok&&data.token){
         storeSet(TOKEN_KEY,data.token);storeSet(USER_KEY,username);
         $("loginPassword").value="";
@@ -7536,7 +7769,7 @@ loadExactForSkin({template:true});
       }else{
         authMsg(esc(data.error||"Sign-in failed. Try again."),"bad");
       }
-    }).catch(function(){setBusy(btn,false);authMsg(netError(),"bad");});
+    }).catch(function(){setBusy(btn,false);if(seq===state.authSeq)authMsg(netError(),"bad");});
   });
 
   $("authRegisterForm").addEventListener("submit",function(e){
@@ -7550,8 +7783,10 @@ loadExactForSkin({template:true});
     if(p1.length<8){authMsg("Password must be at least 8 characters.","bad");$("regPassword").focus();return;}
     if(p1!==p2){authMsg("The two passwords do not match. Type the same password twice.","bad");$("regPassword2").focus();return;}
     var btn=$("regSubmit");setBusy(btn,true,"Sending request…");authMsg("");
+    var seq=++state.authSeq;
     api("/register",{method:"POST",body:{username:username,password:p1}}).then(function(data){
       setBusy(btn,false);
+      if(seq!==state.authSeq)return;
       if(data._ok){
         $("regPassword").value="";$("regPassword2").value="";
         $("loginUsername").value=username;storeSet(USER_KEY,username);
@@ -7563,7 +7798,7 @@ loadExactForSkin({template:true});
         return;
       }
       authMsg(esc(data.error||"Registration failed. Try again."),"bad");
-    }).catch(function(){setBusy(btn,false);authMsg(netError(),"bad");});
+    }).catch(function(){setBusy(btn,false);if(seq===state.authSeq)authMsg(netError(),"bad");});
   });
 
   /* ---------- admin login ---------- */
@@ -7573,8 +7808,10 @@ loadExactForSkin({template:true});
     var password=$("adminPassword").value;
     if(!username||!password){authMsg("Enter the admin username and password.","bad");return;}
     var btn=$("adminSubmit");setBusy(btn,true,"Opening dashboard…");authMsg("");
+    var seq=++state.authSeq;
     api("/admin/login",{method:"POST",body:{username:username,password:password}}).then(function(data){
       setBusy(btn,false);
+      if(seq!==state.authSeq)return;
       if(data._ok&&data.token){
         storeSet(ADMIN_TOKEN_KEY,data.token);
         $("adminPassword").value="";
@@ -7589,11 +7826,12 @@ loadExactForSkin({template:true});
         return;
       }
       authMsg(esc(data.error||"Admin sign-in failed. Try again."),"bad");
-    }).catch(function(){setBusy(btn,false);authMsg(netError(),"bad");});
+    }).catch(function(){setBusy(btn,false);if(seq===state.authSeq)authMsg(netError(),"bad");});
   });
 
   /* ---------- session check / recheck (revoke takes effect) ---------- */
   function checkSession(){
+    var seq=++state.authSeq;
     var adminToken=storeGet(ADMIN_TOKEN_KEY);
     var token=storeGet(TOKEN_KEY);
     var wantAdmin=isAdminRoute();
@@ -7605,27 +7843,38 @@ loadExactForSkin({template:true});
       return;
     }
     if(!adminToken&&!token){
+      state.user=null;
+      clearDesignSession();
       showGate("login");
       return;
     }
     $("authChecking").hidden=false;
     var useAdmin=!!adminToken&&(wantAdmin||!token);
     api("/me",{token:useAdmin?adminToken:token}).then(function(data){
+      if(seq!==state.authSeq)return;
       $("authChecking").hidden=true;
       if(data._ok){
-        unlock({username:data.username,role:data.role});
+        unlock({username:data.username,role:data.role},
+          {keepDash:wantAdmin&&data.role==="admin"});
         if(wantAdmin&&data.role==="admin")openDashboard();
         return;
       }
-      if(useAdmin)storeSet(ADMIN_TOKEN_KEY,null);else storeSet(TOKEN_KEY,null);
-      /* Fall back to the other saved session if there is one. */
+      if(useAdmin)storeSet(ADMIN_TOKEN_KEY,null);
+      else{storeSet(TOKEN_KEY,null);forgetSavedUsername();}
+      state.user=null;
+      clearDesignSession();
+      /* Fall back to the other saved session if there is one. Its
+         autosave is checked only after that account verifies. */
       if(useAdmin&&token){checkSession();return;}
       showGate(wantAdmin?"admin":"login",
-        "Your saved sign-in is no longer valid — access may have been revoked. Sign in again.","warn");
+        "Your saved sign-in is no longer valid — access may have been revoked. The editor session was cleared. Sign in again.","warn");
     }).catch(function(){
+      if(seq!==state.authSeq)return;
       $("authChecking").hidden=true;
+      state.user=null;
+      clearDesignSession();
       showGate(wantAdmin?"admin":"login",
-        "Could not reach the sign-in service to check your session. "+netError(),"bad");
+        "Could not reach the sign-in service to check your session. The editor session was cleared. "+netError(),"bad");
     });
   }
   function startRecheck(){
@@ -7637,10 +7886,13 @@ loadExactForSkin({template:true});
   }
   function recheck(){
     if(!state.user||state.user.role==="admin")return;
+    var username=state.user.username;
     var token=storeGet(TOKEN_KEY);if(!token)return;
     api("/me",{token:token}).then(function(data){
+      /* A late 401 for the previous account must never lock the next one. */
+      if(!state.user||state.user.username!==username||storeGet(TOKEN_KEY)!==token)return;
       if(!data._ok&&data._status===401){
-        lock("<b>Your access was revoked.</b> The admin removed your designer access, so the studio is locked again. Your autosaved design stays in this browser.");
+        lock("<b>Your access was revoked.</b> The admin removed your designer access, so the studio is locked and the editor session was cleared. No other account will be offered your autosave.");
         toast("Access revoked","You have been signed out by the admin.",true);
       }
     }).catch(function(){/* flaky network: keep working, retry next check */});
@@ -7654,9 +7906,12 @@ loadExactForSkin({template:true});
     if(wasAdmin&&adminToken)api("/logout",{method:"POST",token:adminToken}).catch(function(){});
     storeSet(TOKEN_KEY,null);
     if(wasAdmin)storeSet(ADMIN_TOKEN_KEY,null);
-    state.user=null;updateUserChip();
+    forgetSavedUsername();
+    state.user=null;
+    clearDesignSession();
+    updateUserChip();
     if(isAdminRoute())clearAdminRoute();
-    showGate("login","You are signed out. Sign in again to keep designing.","good");
+    showGate("login","You are signed out and the editor session was cleared. Sign in with the same account to resume its autosave.","good");
   });
   $("userChipAdmin").addEventListener("click",function(){
     /* This button only exists for the admin, so revealing is safe. */
@@ -7667,6 +7922,7 @@ loadExactForSkin({template:true});
 
   /* ---------- admin dashboard ---------- */
   function openDashboard(){
+    if(window.SaurDesignSession)window.SaurDesignSession.hidePrompt();
     $("authGate").hidden=true;
     $("adminDash").hidden=false;
     setInert(true);
@@ -7684,10 +7940,12 @@ loadExactForSkin({template:true});
     if(isAdminRoute())clearAdminRoute();
     if(toEditor&&state.user){
       setInert(false);
+      if(window.SaurDesignSession)window.SaurDesignSession.revealPrompt();
     }else if(!state.user){
       showGate("admin");
     }else{
       setInert(false);
+      if(window.SaurDesignSession)window.SaurDesignSession.revealPrompt();
     }
   }
   function stopDashTimer(){
@@ -7699,10 +7957,13 @@ loadExactForSkin({template:true});
     var t=storeGet(ADMIN_TOKEN_KEY);
     if(t)api("/logout",{method:"POST",token:t}).catch(function(){});
     storeSet(ADMIN_TOKEN_KEY,null);
-    if(state.user&&state.user.role==="admin")state.user=null;
+    if(state.user&&state.user.role==="admin"){
+      state.user=null;
+      clearDesignSession();
+    }
     updateUserChip();
     closeDashboard(false);
-    showGate("admin","Admin signed out.","good");
+    showGate("admin","Admin signed out and the editor session was cleared.","good");
   });
 
   function loadUsers(quiet){
@@ -7714,11 +7975,15 @@ loadExactForSkin({template:true});
     var btn=$("admRefresh");if(!quiet)setBusy(btn,true,"Refreshing…");
     api("/admin/users",{token:token}).then(function(data){
       setBusy(btn,false);
+      if(storeGet(ADMIN_TOKEN_KEY)!==token)return;
       if(data._status===401){
         storeSet(ADMIN_TOKEN_KEY,null);
-        if(state.user&&state.user.role==="admin")state.user=null;
+        if(state.user&&state.user.role==="admin"){
+          state.user=null;
+          clearDesignSession();
+        }
         updateUserChip();
-        showGate("admin","Your admin session ended. Sign in again.","warn");
+        showGate("admin","Your admin session ended and the editor session was cleared. Sign in again.","warn");
         return;
       }
       if(!data._ok){
@@ -7732,6 +7997,7 @@ loadExactForSkin({template:true});
         " · auto-refreshes every minute · "+state.users.length+" designer"+(state.users.length===1?"":"s")+" total";
     }).catch(function(){
       setBusy(btn,false);
+      if(storeGet(ADMIN_TOKEN_KEY)!==token)return;
       if(!quiet)$("admList").innerHTML='<div class="adm-empty"><b>Connection problem</b>'+esc(netError())+'</div>';
     });
   }
@@ -7906,7 +8172,7 @@ loadExactForSkin({template:true});
       text:function(u){return u+" will not be able to sign in. You can approve them later from the Rejected filter if you change your mind.";},
       done:function(u){return u+" rejected.";}},
     revoke:{title:"Revoke access?",ok:"Revoke access",cls:"danger",icon:"bad",
-      text:function(u){return u+" will be signed out immediately and locked out of the studio until you restore access. Their autosaved design stays in their browser.";},
+      text:function(u){return u+" will be signed out immediately, their editor session will be cleared, and they will be locked out until you restore access. Their autosave stays scoped to their account in that browser — no other account will be offered it.";},
       done:function(u){return u+" revoked and signed out.";}},
     restore:{title:"Restore access?",ok:"Restore access",cls:"primary",icon:"good",
       text:function(u){return u+" will be able to sign in and design again right away.";},
@@ -7973,6 +8239,23 @@ loadExactForSkin({template:true});
       setBusy(btn,false);
       toast("Connection problem",netError(),true);
     });
+  });
+
+  /* Another tab signing out or switching accounts must not leave this
+     tab designing (or prompting) as the previous account. */
+  window.addEventListener("storage",function(e){
+    if(e.key===TOKEN_KEY&&state.user&&state.user.role!=="admin"){
+      if(!e.newValue)
+        lock("<b>Signed out in another tab.</b> The editor session was cleared. Sign in again to keep designing.","warn");
+      else if(e.newValue!==e.oldValue)checkSession();
+    }else if(e.key===ADMIN_TOKEN_KEY&&state.user&&state.user.role==="admin"){
+      if(!e.newValue){
+        state.user=null;
+        clearDesignSession();
+        updateUserChip();
+        showGate("admin","Admin signed out in another tab and the editor session was cleared.","warn");
+      }else if(e.newValue!==e.oldValue)checkSession();
+    }
   });
 
   /* Pasting the private admin URL into an already-open tab (no reload)
