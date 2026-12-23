@@ -834,8 +834,9 @@ body.zen .preview-col{display:block;min-height:0;min-width:0}
 body.zen .preview-col .panel{height:100%;overflow:hidden}
 body.zen .preview-col .gl-wrap{flex:1 1 auto;min-height:0}
 /* Minimal preview chrome in zen: no Share / 3D-full-screen / status text,
-   just the model with Front/Back, body-part focus and auto-rotate. */
-body.zen .share-btn,body.zen .gl-fs-btn,body.zen .gl-status{display:none!important}
+   just the model with Front/Back, body-part focus and auto-rotate.
+   The corner button is hidden too — the toolbar keeps the one Exit. */
+body.zen .share-btn,body.zen .gl-fs-btn,body.zen .gl-status,body.zen .zen-btn{display:none!important}
 body.zen .preview-head{margin-bottom:6px}
 body.zen .mini-bar{position:sticky;top:0;bottom:auto;transform:none}
 @media (max-width:1240px){.editor{grid-template-columns:196px minmax(0,1fr) 304px}}
