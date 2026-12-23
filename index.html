@@ -297,7 +297,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
   <div class="hero">
     <div>
       <h1>Design your <span>skin texture</span> without Photoshop</h1>
-      <p>Pick any skin — <b>all 310 of 310</b> (CJ and Catalina included) load their real model + template automatically as <b>“Exact 3D”</b>. CJ is assembled from his real clothing parts (head, vest, jeans, sneakers) onto one labelled design sheet. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
+      <p>Pick any skin — <b>all 310 of 310</b> (CJ and Catalina included) load their real model + template automatically as <b>“Exact 3D”</b>. CJ is assembled from his real clothing parts (head, vest, hands, jeans, sneakers) onto one labelled design sheet. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
     </div>
     <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
   </div>
@@ -329,13 +329,13 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
   </section>
 
   <section id="template">
-    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>All 310 skins load automatically. CJ is assembled from his real clothing parts — head + vest + jeans + sneakers — on one labelled composite sheet.</p></div>
+    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>All 310 skins load automatically. CJ is assembled from his real clothing parts — head + vest + hands + jeans + sneakers — on one labelled composite sheet.</p></div>
     <div class="panel template-flex">
       <div class="how">
         <ol class="flow">
           <li>Pick an <b>“Exact 3D”</b> skin — real model in the preview, original texture as your canvas.</li>
           <li>Paint the flat texture; the 3D man updates instantly, exactly as in-game.</li>
-          <li>CJ (ID 0): his head, vest, jeans and sneakers load as separate parts and merge into one exact preview; paint each labelled section of his composite sheet.</li>
+          <li>CJ (ID 0): his head, vest, hands, jeans and sneakers load as separate parts and merge into one exact preview; paint each labelled section of his composite sheet.</li>
         </ol>
         <div class="status" id="templateStatus">Loading your skin's exact model and template…</div>
       </div>
@@ -665,7 +665,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 
   <footer>
     Skin IDs &amp; model names from the <a href="https://wiki.multitheftauto.com/wiki/All_Skins_Page" target="_blank" rel="noopener">MTA Wiki — All Skins Page</a>.
-    Exact model &amp; texture files for all 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins. CJ has no single .dff/.txd pair, so he is assembled from the real player clothing parts (head, vest, jeans, sneaker) and their textures. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
+    Exact model &amp; texture files for all 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins. CJ has no single .dff/.txd pair, so he is assembled from the real player clothing parts (head, vest, hands, jeans, sneaker) and their textures. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
     PNG templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
     Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
     Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Anonymous usage counts are recorded so we can see how many people visit the studio. Your design stays in your browser until you upload it yourself.
@@ -776,7 +776,7 @@ function selectSkin(s,opts){
   if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas){imgGhostCanvas=null;renderOverlay();markGlTextureDirty();}
   $("selLabel").textContent="ID "+s.id+" — "+s.name;
   $("stepsSkin").textContent="ID "+s.id+" · "+s.name;
-  $("selSub").textContent="(model: "+s.model+(s.model==="cj"?" · exact 3D assembled from head + vest + jeans + sneakers":" · exact 3D loads automatically")+")";
+  $("selSub").textContent="(model: "+s.model+(s.model==="cj"?" · exact 3D assembled from head + vest + hands + jeans + sneakers":" · exact 3D loads automatically")+")";
   $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
   renderSkins();updateCheck();
   if(changed&&!(opts&&opts.auto===false)){
@@ -1518,7 +1518,7 @@ function checkItems(){
     :{ok:false,html:"<b>No real template loaded.</b> This is the blank guide — placement on skin ID "+skin.id+" will not match. Load the exact .txd or Prineside PNG first for an accurate design."});
   items.push(modelState.status==="ready"&&modelState.model===skin.model
     ?{ok:true,html:skin.model==="cj"
-      ?"<b>Exact 3D checked</b> — CJ assembled from his real clothing parts (head, vest, jeans, sneakers). Turn him around: face, chest, back, arms. The export is the whole labelled composite sheet."
+      ?"<b>Exact 3D checked</b> — CJ assembled from his real clothing parts (head, vest, hands, jeans, sneakers). Turn him around: face, chest, back, arms, hands. The export is the whole labelled composite sheet."
       :"<b>Exact 3D checked</b> — preview is skin ID "+skin.id+"'s real model ("+skin.model+".dff). Turn it around: face, chest, back, arms."}
     :{ok:false,html:"<b>Exact 3D not loaded for this skin</b> — placement is unverified. Tap Retry in the preview, upload its .dff + .txd above, or preview in-game with /stp before submitting."});
   items.push(a.unchanged
@@ -1959,7 +1959,7 @@ function glFrame(now){
     if(Math.abs(ry)>maxY)maxY=Math.abs(ry);
     if(rz>maxZ)maxZ=rz;
   }
-  var fitDist=(Math.max(maxY/tanV,maxX/(tanV*asp))+maxZ)*1.16;
+  var fitDist=(Math.max(maxY/tanV,maxX/(tanV*asp))+maxZ)*1.20;
   var dist=fitDist*cam.dist;
   var rot=rotFit;
   var mvp=matMul(matPersp(35*Math.PI/180,asp,0.05,50),matMul(matTrans(0,0,-dist),matMul(rot,matTrans(-glModel.center[0],-glModel.center[1],-glModel.center[2]))));
@@ -2126,8 +2126,18 @@ function fetchModelFile(model,ext,parser){
   return attempt(0);
 }
 /* ---------- CJ (ID 0): assembled from real player clothing parts ----------
-   CJ has no single model: in-game he is head + torso clothing + legs clothing
-   + shoes, each its own .dff with its own texture. player.dff/player.txd do
+   CJ has no single model: in-game he is head + torso clothing + hands + legs
+   clothing + shoes, each its own .dff with its own texture. The hands are
+   NOT part of the vest model — vest.dff's arms end bluntly at the wrist
+   (verified 2026-12-23: Normal morph spans side ±0.494, up -0.033..0.618,
+   no hand/finger geometry), and hands.dff carries both hands with fingers
+   (Normal morph: side ±0.545, up -0.193..-0.015, wrists meeting the vest
+   arm ends). Omitting it was the "hands not rendered" bug. Hands UVs live
+   in the same torso8bit skin sheet as the arms (hands.txd's only texture
+   is torso8bit; the vest texture is transparent over the hand UVs), so the
+   hands geometry is remapped into the torso section of the composite sheet
+   instead of getting its own section — painting the torso/arms skin paints
+   the hands to match, exactly like in-game. player.dff/player.txd do
    exist on GTA Stuff, but player.dff is a 6-vertex stub (verified 2026-12-23),
    so we try it first and only use it if it ever becomes a real body; otherwise
    CJ is assembled from the default outfit parts below.
@@ -2158,6 +2168,10 @@ var CJ_PARTS=[
    /* the vest texture is transparent over arms/neck — in-game CJ's bare
       torso skin (player.txd torso8bit) shows through, so it goes underneath */
    underlayTxd:["player","torso"],underlayTexName:"torso8bit",
+   rect:{x:16,y:48,w:496,h:496}},
+  {part:"hands",label:"Hands",dff:["hands"],required:false,shared:true,
+   /* no own atlas section/texture fetch: hand UVs are in the torso8bit
+      sheet already drawn under the vest in the torso section above */
    rect:{x:16,y:48,w:496,h:496}},
   {part:"legs",label:"Legs · jeans",dff:["jeans","legs"],txd:["jeansdenim","legs"],texName:"legs",required:true,
    rect:{x:16,y:592,w:208,h:416}},
@@ -2191,17 +2205,20 @@ function buildCjComposite(parts){
   parts.forEach(function(p){
     var cfg=p.cfg,r=cfg.rect;
     /* labelled section on the composite sheet (label sits in the gutter,
-       outside the UV rect, so it never wraps onto CJ) */
-    x.fillStyle="#d9f99d";x.font="700 27px 'Barlow Condensed',Barlow,sans-serif";
-    x.textAlign="left";x.textBaseline="alphabetic";
-    x.fillText(cfg.label.toUpperCase(),r.x,r.y-13);
-    x.strokeStyle="rgba(142,230,58,.55)";x.lineWidth=2;
-    x.strokeRect(r.x-1,r.y-1,r.w+2,r.h+2);
-    var tex=cjPickTexture(p.textures,cfg.texName);
-    var under=cjPickTexture(p.underlayTextures,cfg.underlayTexName);
+       outside the UV rect, so it never wraps onto CJ). A shared part
+       (hands) reuses another part's section and draws nothing itself. */
+    if(!cfg.shared){
+      x.fillStyle="#d9f99d";x.font="700 27px 'Barlow Condensed',Barlow,sans-serif";
+      x.textAlign="left";x.textBaseline="alphabetic";
+      x.fillText(cfg.label.toUpperCase(),r.x,r.y-13);
+      x.strokeStyle="rgba(142,230,58,.55)";x.lineWidth=2;
+      x.strokeRect(r.x-1,r.y-1,r.w+2,r.h+2);
+    }
+    var tex=cfg.shared?null:cjPickTexture(p.textures,cfg.texName);
+    var under=cfg.shared?null:cjPickTexture(p.underlayTextures,cfg.underlayTexName);
     if(under)x.drawImage(textureToCanvas(under),r.x,r.y,r.w,r.h);
     if(tex)x.drawImage(textureToCanvas(tex),r.x,r.y,r.w,r.h);
-    else if(!under){
+    else if(!under&&!cfg.shared){
       x.fillStyle="#3a4658";x.fillRect(r.x,r.y,r.w,r.h);
       x.fillStyle="#fde68a";x.font="600 20px Barlow,sans-serif";x.textAlign="center";
       x.fillText("texture failed to load",r.x+r.w/2,r.y+r.h/2);
@@ -2214,7 +2231,7 @@ function buildCjComposite(parts){
     var g=p.parsed.geometries.filter(function(geo){
         return (geo.clumpName||"").toLowerCase()==="normal";
       })[0]||p.parsed.geometries[2]||p.parsed.geometries[0];
-    loaded.push(cfg.label+(tex?" ("+tex.name+" "+tex.width+"×"+tex.height+")":" (no texture)"));
+    loaded.push(cfg.label+(cfg.shared?"":tex?" ("+tex.name+" "+tex.width+"×"+tex.height+")":" (no texture)"));
     var pos=new Float32Array(g.positions.length),norm=new Float32Array(g.normals.length);
     for(var v=0;v<g.vertexCount;v++){
       pos[v*3]=g.positions[v*3+2];pos[v*3+1]=g.positions[v*3];pos[v*3+2]=g.positions[v*3+1];
@@ -2234,7 +2251,7 @@ function buildCjComposite(parts){
   x.fillStyle="#d9f99d";x.font="700 27px 'Barlow Condensed',Barlow,sans-serif";
   x.fillText("CJ COMPOSITE SHEET",544,579);
   x.fillStyle="#a9bccd";x.font="500 21px Barlow,sans-serif";
-  ["Paint each labelled section —","head, vest + arms, jeans, sneakers.","","Export saves this whole","1024 × 1024 sheet as JPG.","","In-game CJ is clothing parts,","so preview with /stp before","submitting anywhere."]
+  ["Paint each labelled section —","head, vest + arms + hands, jeans, sneakers.","","Export saves this whole","1024 × 1024 sheet as JPG.","","In-game CJ is clothing parts,","so preview with /stp before","submitting anywhere."]
     .forEach(function(line,i){x.fillText(line,544,622+i*30);});
   return{parsed:{geometries:geometries},atlas:atlas,loaded:loaded};
 }
@@ -2245,7 +2262,7 @@ function applyCj(entry,opts,sourceLabel){
     if(baseSrcData)pushHistory();
     baseSrc=entry.atlas;baseSrcData=entry.atlas.toDataURL("image/png");
     templateLoaded=true;templateFor="cj";
-    templateName="CJ composite · head + vest + jeans + sneakers 1024×1024";
+    templateName="CJ composite · head + vest + hands + jeans + sneakers 1024×1024";
     adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
     setCanvasSize(1024,1024,true);
     var st=$("templateStatus");st.className="status good";
@@ -2256,14 +2273,14 @@ function applyCj(entry,opts,sourceLabel){
   modelState={status:"ready",model:"cj",source:sourceLabel,mainTexture:"cj-composite",
     nativeSize:"1024×1024 composite",accessories:[]};
   setGlOverlay("hide");
-  setGlStatus("<span class='ok'>CJ assembled:</span> <b>head + vest + jeans + sneakers</b> · OG default thin build · composite template 1024×1024 · skin ID 0."+missingNote);
+  setGlStatus("<span class='ok'>CJ assembled:</span> <b>head + vest + hands + jeans + sneakers</b> · OG default thin build · composite template 1024×1024 · skin ID 0."+missingNote);
   updateCheck();
 }
 function loadCjParts(opts,token){
   var jobs=CJ_PARTS.map(function(cfg){
     return Promise.all([
       settle(cjFetchFirst(cfg.dff,"dff",parseDFF)),
-      settle(cjFetchFirst(cfg.txd,"txd",parseTXD)),
+      cfg.shared?Promise.resolve({ok:true,value:{parsed:null}}):settle(cjFetchFirst(cfg.txd,"txd",parseTXD)),
       cfg.underlayTxd?settle(cjFetchFirst(cfg.underlayTxd,"txd",parseTXD)):Promise.resolve(null)
     ]).then(function(res){return{cfg:cfg,dff:res[0],txd:res[1],underlay:res[2]};});
   });
@@ -2305,11 +2322,11 @@ function loadCjAssembled(opts,token){
   }
   modelState={status:"loading",model:"cj",source:null,mainTexture:null,nativeSize:null,accessories:[]};
   setGlOverlay("loading","Assembling CJ…",
-    "CJ is built from separate clothing parts, so his head, vest, jeans and sneakers are loading and merging into one exact preview.",false,false);
+    "CJ is built from separate clothing parts, so his head, vest, hands, jeans and sneakers are loading and merging into one exact preview.",false,false);
   setGlStatus("Assembling CJ from his clothing parts…");
   if(opts.template){
     var lst=$("templateStatus");lst.className="status";
-    lst.innerHTML="Loading CJ's parts — <b>head + vest + jeans + sneakers</b> will become one labelled composite canvas…";
+    lst.innerHTML="Loading CJ's parts — <b>head + vest + hands + jeans + sneakers</b> will become one labelled composite canvas…";
   }
   /* Try the single player model first; use it only if it is a real body
      (today player.dff is a 6-vertex stub, so parts assembly takes over). */
@@ -2546,8 +2563,10 @@ function classifyPoint(pt,norm,b,part){
   if(part){
     /* CJ: the clothing part decides the zone, so Head paint never lands on
        his shoulders and Jeans paint never lands on the vest. The vest part
-       also carries his arms and hands, split by how far out they reach. */
-    if(part==="head")zone="head";
+       carries his arms, split by how far out they reach; the hands are
+       their own part and stay skin under presets/image-to-part. */
+    if(part==="hands")zone="hands";
+    else if(part==="head")zone="head";
     else if(part==="shoes")zone="shoes";
     else if(part==="legs")zone="legs";
     else if(anx>0.84&&t<0.66)zone="hands"; /* keep skin hands unpainted */
