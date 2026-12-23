@@ -150,8 +150,40 @@ ol.flow b{color:var(--text)}
 .gl-status .ok{color:var(--accent);font-weight:700}
 .gl-status .bad{color:var(--warn);font-weight:700}
 /* ---------- Live preview: prominent full screen + expanded fallback ---------- */
-.preview-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.preview-head h3{margin:0;flex:1 1 auto}
+.preview-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.preview-head h3{margin:0;flex:1 1 130px}
+.btn.share-btn{flex:0 0 auto;min-height:44px;padding:9px 14px;font-size:15.5px;border-radius:11px;box-shadow:0 8px 22px rgba(34,211,238,.25)}
+.btn.share-btn svg{width:18px;height:18px;flex:0 0 auto}
+/* ---------- Secret share-preview dialog ---------- */
+.share-modal{max-width:600px}
+.share-what{padding:10px 12px;border:1px solid rgba(34,211,238,.5);border-radius:12px;background:rgba(34,211,238,.08);line-height:1.45;color:var(--muted);margin:10px 0}
+.share-what b{color:var(--text)}
+.share-fieldset{border:0;margin:14px 0 0;padding:0}
+.share-fieldset legend{font-weight:800;margin-bottom:7px;padding:0}
+.share-choice{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0b0f16;margin-bottom:8px;cursor:pointer;line-height:1.4}
+.share-choice:has(input:checked){border-color:var(--accent2);box-shadow:0 0 0 2px rgba(34,211,238,.25) inset}
+.share-choice input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--accent2)}
+.share-choice b{display:block}
+.share-choice span{color:var(--muted);font-size:14px}
+.share-code-wrap{margin:2px 0 4px}
+.share-code-wrap input{letter-spacing:.35em;font-size:20px;font-weight:800;text-align:center}
+.share-status{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;color:var(--muted);line-height:1.45}
+.share-status:empty{display:none}
+.share-status.good{border-color:rgba(142,230,58,.55);color:#d9f99d}
+.share-status.bad{border-color:rgba(251,113,133,.6);color:#fecdd3}
+.share-result{margin-top:12px;padding:12px;border:1px solid rgba(142,230,58,.55);border-radius:12px;background:rgba(142,230,58,.07)}
+.share-result label{font-weight:800;display:block;margin-bottom:7px}
+.share-link-row{display:flex;flex-wrap:wrap;gap:8px}
+.share-link-row input{flex:1 1 240px;min-width:0}
+.share-link-row .btn{flex:0 0 auto}
+.share-list-head{font-family:"Barlow Condensed",sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.04em;margin:20px 0 8px}
+.share-list{display:flex;flex-direction:column;gap:8px}
+.share-item{border:1px solid var(--line);border-radius:12px;background:#0b0f16;padding:11px 12px}
+.share-item b{display:block;line-height:1.3;overflow-wrap:anywhere}
+.share-item .share-url{display:block;margin-top:3px;font-size:13.5px;overflow-wrap:anywhere}
+.share-item .share-meta{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.4}
+.share-item .row{margin-top:9px}
+.share-item .row .btn{flex:1 1 110px}
 .btn.gl-fs-btn{flex:0 0 auto;min-height:44px;padding:9px 16px;font-size:15.5px;border-radius:11px;box-shadow:0 8px 22px rgba(142,230,58,.22)}
 .btn.gl-fs-btn svg{width:19px;height:19px;flex:0 0 auto}
 .gl-overlay{z-index:5}
@@ -909,6 +941,7 @@ body.flat-open .editor{position:static}
         <div class="panel" id="previewPanel">
           <div class="preview-head">
             <h3>Live preview · exact shape</h3>
+            <button class="btn cyan share-btn" id="sharePreviewBtn" type="button" title="Create a secret link that shows only this 3D preview — no site name, no editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg><span>Share preview</span></button>
             <button class="btn primary gl-fs-btn gl-fs-toggle" type="button" aria-pressed="false" title="Open the 3D preview full screen (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="gl-fs-label">Full screen</span></button>
           </div>
           <div class="gl-wrap" id="glWrap">
@@ -1039,6 +1072,46 @@ body.flat-open .editor{position:static}
       <button class="btn primary" id="downloadJpg" type="button">Download JPG</button>
       <button class="btn" id="closeModal" type="button">Keep editing</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-back" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="modal share-modal">
+    <h3 id="shareTitle">Share preview</h3>
+    <p class="small" style="font-size:15px">The viewer sees <b>only the full-screen 3D preview</b> — rotate, front/back and zoom. No site name, no logo, no editor, no download, and no login needed to view. Creating a link uploads this preview (texture + model info) so the link can open it.</p>
+    <div class="share-what" id="shareWhat"></div>
+    <fieldset class="share-fieldset">
+      <legend>Who can open it?</legend>
+      <label class="share-choice"><input type="radio" name="shareAccess" value="public" checked><span><b>Public link</b><span>Anyone with the secret link can view. The link code is random and not guessable.</span></span></label>
+      <label class="share-choice"><input type="radio" name="shareAccess" value="code"><span><b>Code-protected</b><span>Viewer must also enter a code you set. Share the code separately.</span></span></label>
+    </fieldset>
+    <div class="share-code-wrap" id="shareCodeWrap" hidden>
+      <label class="f" for="shareCode">Viewer code (4–6 digits)</label>
+      <input type="text" id="shareCode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="1234" aria-describedby="shareCodeHint">
+      <p class="small" id="shareCodeHint" style="margin:5px 2px 0">Digits only. The viewer types this before the preview opens.</p>
+    </div>
+    <label class="f" for="shareExpiry">Link expires</label>
+    <select id="shareExpiry">
+      <option value="1">After 1 day</option>
+      <option value="7" selected>After 7 days</option>
+      <option value="">Never</option>
+    </select>
+    <div class="share-status" id="shareStatus" aria-live="polite"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="shareCreateBtn" type="button">Create link</button>
+      <button class="btn" id="shareCloseBtn" type="button">Close</button>
+    </div>
+    <div class="share-result" id="shareResult" hidden>
+      <label for="shareResultUrl">Your secret preview link</label>
+      <div class="share-link-row">
+        <input type="text" id="shareResultUrl" readonly>
+        <button class="btn cyan" id="shareCopyBtn" type="button">Copy link</button>
+      </div>
+      <p class="small" style="margin:8px 0 0">Send this link to whoever should see the skin. They get the preview only — nothing about this site.</p>
+    </div>
+    <h4 class="share-list-head">Your share links</h4>
+    <div class="share-list" id="shareList"></div>
+    <p class="small" id="shareListEmpty" style="margin:0">No share links created on this device yet. Links you create are remembered here so you can revoke them anytime.</p>
   </div>
 </div>
 
@@ -4989,7 +5062,7 @@ function loadUploadedDff(file){
     return gateDesignTransition("custom model "+file.name,"the custom model",function(){
       loadToken++; /* an online skin load still in flight must not overwrite this */
       var pendingTxd=customModel&&customModel.textures?customModel:null;
-      uploadedDff={parsed:parsed,name:file.name};
+      uploadedDff={parsed:parsed,name:file.name,rawB64:bytesToB64(new Uint8Array(buf))};
       customModel={
         dffName:file.name,parsed:parsed,
         txdName:pendingTxd?pendingTxd.txdName:(uploadedTxd?uploadedTxd.name:null),
@@ -6565,6 +6638,237 @@ function settleAutosavePrompt(restoreIt){
 }
 $("autosaveRestoreBtn").onclick=function(){settleAutosavePrompt(true);};
 $("autosaveDiscardBtn").onclick=function(){settleAutosavePrompt(false);};
+
+
+/* ---------- Secret share-preview links ----------
+   Editor side only: POST the current preview (composite texture, model
+   identity, accessory textures, custom .dff bytes) to the share service
+   and get back a secret viewer link. The viewer shows the full-screen
+   3D preview only — no site name, logo, editor or download — and needs
+   no login. Created links (with their revoke tokens) are remembered on
+   this device so they can be revoked from here anytime. */
+var SHARE_API="https://saur-radio-output.vercel.app/api/share";
+var SHARE_LINKS_KEY="saur-share-links";
+function bytesToB64(bytes){
+  var out="",CHUNK=0x8000;
+  for(var i=0;i<bytes.length;i+=CHUNK){
+    out+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CHUNK,bytes.length)));
+  }
+  return btoa(out);
+}
+function shareLoadLinks(){
+  try{
+    var raw=localStorage.getItem(SHARE_LINKS_KEY);
+    var list=raw?JSON.parse(raw):[];
+    return Array.isArray(list)?list.filter(function(l){return l&&l.id&&l.url;}):[];
+  }catch(e){return [];}
+}
+function shareSaveLinks(list){
+  try{localStorage.setItem(SHARE_LINKS_KEY,JSON.stringify(list));}catch(e){}
+}
+function shareFmtWhen(ts){
+  if(!ts)return "never";
+  var d=new Date(ts);
+  if(isNaN(d.getTime()))return String(ts);
+  return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+
+    " "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+}
+function shareSetStatus(msg,kind){
+  var el=$("shareStatus");
+  el.className="share-status"+(kind?" "+kind:"");
+  el.textContent=msg||"";
+}
+function shareCurrentLabel(){
+  if(customModel&&customModel.dffName)return "Custom model "+customModel.dffName;
+  if(skin)return "ID "+skin.id+" — "+skin.name+" ("+skin.model+")";
+  return "Current preview";
+}
+function shareSyncWhat(){
+  var el=$("shareWhat");
+  if(customModel&&customModel.dffName){
+    el.innerHTML="Sharing: <b>custom model "+esc(customModel.dffName)+"</b> wearing your current texture"+
+      (uploadedDff&&uploadedDff.rawB64?"":". <b>Re-upload the .dff to share this custom model</b> — its file is not held in this restored session.");
+  }else if(skin){
+    el.innerHTML="Sharing: <b>ID "+skin.id+" — "+esc(skin.name)+"</b> ("+esc(skin.model)+") wearing your current design.";
+  }else{
+    el.innerHTML="Sharing: <b>current preview</b>. Pick a skin first for an exact-model preview.";
+  }
+}
+function shareRenderList(){
+  var list=shareLoadLinks(),box=$("shareList");
+  $("shareListEmpty").hidden=list.length>0;
+  box.innerHTML=list.map(function(l){
+    var expired=l.expiresAt&&Date.now()>new Date(l.expiresAt).getTime();
+    return '<div class="share-item">'+
+      "<b>"+esc(l.label||"Shared preview")+(expired?" · expired":"")+"</b>"+
+      '<a class="share-url" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.url)+"</a>"+
+      '<div class="share-meta">Created '+esc(shareFmtWhen(l.createdAt))+" · Expires "+esc(l.expiresAt?shareFmtWhen(l.expiresAt):"never")+"</div>"+
+      '<div class="row"><button class="btn" type="button" data-share-copy="'+esc(l.id)+'">Copy link</button>'+
+      '<button class="btn danger" type="button" data-share-revoke="'+esc(l.id)+'">Revoke</button></div></div>';
+  }).join("");
+}
+function shareCopyText(text,btn){
+  function done(ok){
+    if(!btn)return;
+    var old=btn.textContent;
+    btn.textContent=ok?"Copied!":"Copy failed — select it manually";
+    setTimeout(function(){btn.textContent=old;},1800);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+  }else{
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    var ok=false;
+    try{ok=document.execCommand("copy");}catch(e){}
+    ta.remove();done(ok);
+  }
+}
+function shareAccessMode(){
+  var r=document.querySelector('input[name="shareAccess"]:checked');
+  return r?r.value:"public";
+}
+function shareSyncAccess(){
+  var code=shareAccessMode()==="code";
+  $("shareCodeWrap").hidden=!code;
+  if(code)$("shareCode").focus();
+}
+function shareOpen(){
+  shareSyncWhat();
+  shareSetStatus("");
+  $("shareResult").hidden=true;
+  shareRenderList();
+  $("shareModal").classList.add("show");
+  $("shareCreateBtn").focus();
+}
+function shareClose(){$("shareModal").classList.remove("show");}
+function shareBuildPayload(code,expiryDays){
+  var accessories={};
+  Object.keys(lastAccessories||{}).forEach(function(k){
+    var c=lastAccessories[k];
+    if(c&&c.toDataURL){
+      try{accessories[String(k).trim().toLowerCase()]=c.toDataURL("image/jpeg",0.9);}catch(e){}
+    }
+  });
+  var custom=!!(customModel&&customModel.dffName);
+  return {
+    texture:composite().toDataURL("image/jpeg",0.92),
+    model:skin?skin.model:null,
+    skinId:skin?skin.id:null,
+    mainTexture:modelState.mainTexture||null,
+    accessories:accessories,
+    dff:custom?uploadedDff.rawB64:null,
+    code:code,
+    expiryDays:expiryDays
+  };
+}
+function shareCreate(){
+  var btn=$("shareCreateBtn");
+  if(btn.disabled)return;
+  if(!skin&&!(customModel&&customModel.dffName)){
+    shareSetStatus("Pick a skin first, then share its preview.","bad");return;
+  }
+  if(customModel&&customModel.dffName&&!(uploadedDff&&uploadedDff.rawB64)){
+    shareSetStatus("Re-upload the .dff to share this custom model.","bad");return;
+  }
+  var code=null;
+  if(shareAccessMode()==="code"){
+    code=$("shareCode").value.trim();
+    if(!/^\d{4,6}$/.test(code)){
+      shareSetStatus("Enter a viewer code of 4–6 digits, or choose Public link.","bad");
+      $("shareCode").focus();return;
+    }
+  }
+  var expVal=$("shareExpiry").value;
+  var expiryDays=expVal===""?null:parseInt(expVal,10);
+  var payload;
+  try{payload=shareBuildPayload(code,expiryDays);}
+  catch(e){shareSetStatus("Could not prepare this preview to share: "+e.message,"bad");return;}
+  btn.disabled=true;
+  var oldLabel=btn.textContent;
+  btn.textContent="Creating link…";
+  shareSetStatus("Uploading this preview and creating your secret link…");
+  fetch(SHARE_API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  }).then(function(res){
+    return res.json().catch(function(){return {};}).then(function(data){
+      if(!res.ok)throw new Error(data.error||data.message||("Share service error ("+res.status+"). Try again."));
+      return data;
+    });
+  }).then(function(data){
+    if(!data||!data.id||!data.url)throw new Error("The share service did not return a link. Try again.");
+    var entry={
+      id:data.id,url:data.url,token:data.revokeToken||null,
+      createdAt:Date.now(),expiresAt:data.expiresAt||null,
+      label:shareCurrentLabel()+(code?" · code-protected":" · public link")
+    };
+    var list=shareLoadLinks();
+    list.unshift(entry);
+    shareSaveLinks(list);
+    shareRenderList();
+    $("shareResultUrl").value=data.url;
+    $("shareResult").hidden=false;
+    shareSetStatus(code
+      ?"Link created. Send the link and your code separately — the viewer enters the code to see the preview only."
+      :"Link created. Anyone with this secret link sees the preview only — no site name, no editor.","good");
+    $("shareResultUrl").select();
+  }).catch(function(e){
+    shareSetStatus("Could not create the link: "+(e&&e.message?e.message:"network error")+" Your design is unchanged — try again.","bad");
+  }).then(function(){
+    btn.disabled=false;
+    btn.textContent=oldLabel;
+  });
+}
+function shareRevoke(id,btn){
+  var list=shareLoadLinks();
+  var entry=list.filter(function(l){return String(l.id)===String(id);})[0];
+  if(!entry)return;
+  if(btn){btn.disabled=true;btn.textContent="Revoking…";}
+  fetch(SHARE_API+"/"+encodeURIComponent(entry.id)+"/revoke",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({token:entry.token})
+  }).then(function(res){
+    return res.json().catch(function(){return {};}).then(function(data){
+      if(!res.ok||data.ok===false)throw new Error(data.error||data.message||("Revoke failed ("+res.status+")."));
+      return data;
+    });
+  }).then(function(){
+    shareSaveLinks(shareLoadLinks().filter(function(l){return String(l.id)!==String(id);}));
+    shareRenderList();
+    shareSetStatus("Link revoked — it no longer opens the preview.","good");
+  }).catch(function(e){
+    shareSetStatus("Could not revoke that link: "+(e&&e.message?e.message:"network error")+" It is still active; try again.","bad");
+    if(btn){btn.disabled=false;btn.textContent="Revoke";}
+  });
+}
+$("sharePreviewBtn").onclick=shareOpen;
+$("shareCloseBtn").onclick=shareClose;
+$("shareCreateBtn").onclick=shareCreate;
+$("shareCopyBtn").onclick=function(){shareCopyText($("shareResultUrl").value,this);};
+document.querySelectorAll('input[name="shareAccess"]').forEach(function(r){
+  r.addEventListener("change",shareSyncAccess);
+});
+$("shareCode").addEventListener("input",function(){
+  this.value=this.value.replace(/\D/g,"").slice(0,6);
+});
+$("shareList").addEventListener("click",function(e){
+  var copyBtn=e.target.closest("[data-share-copy]");
+  var revokeBtn=e.target.closest("[data-share-revoke]");
+  if(copyBtn){
+    var entry=shareLoadLinks().filter(function(l){return String(l.id)===copyBtn.getAttribute("data-share-copy");})[0];
+    if(entry)shareCopyText(entry.url,copyBtn);
+  }else if(revokeBtn){
+    shareRevoke(revokeBtn.getAttribute("data-share-revoke"),revokeBtn);
+  }
+});
+$("shareModal").addEventListener("click",function(e){if(e.target===this)shareClose();});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("shareModal").classList.contains("show"))shareClose();
+});
 
 /* ---------- Init ---------- */
 initGl();
