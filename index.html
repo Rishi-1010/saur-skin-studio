@@ -99,8 +99,11 @@ ol.flow b{color:var(--text)}
 .toolbox::-webkit-scrollbar-thumb{background:#3d4f6b;border-radius:4px}
 .stage-col{grid-area:stage;display:flex;flex-direction:column;min-height:0}
 .preview-col{grid-area:preview;min-height:0;overflow:hidden}
-.preview-col .panel{height:100%;display:flex;flex-direction:column;overflow:hidden}
-.preview-col .gl-wrap{flex:1 1 auto;min-height:0}
+.preview-col .panel{height:100%;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3d4f6b transparent}
+/* The preview must never be squeezed into a wide strip by the controls
+   and status text below it (custom-model status is long): it keeps a
+   real portrait height and the panel scrolls instead. */
+.preview-col .gl-wrap{flex:1 1 auto;min-height:min(380px,46svh)}
 .toolbox{display:flex;flex-direction:column;gap:12px}
 .toolbox .panel{flex:0 0 auto}
 .below-editor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
@@ -123,7 +126,12 @@ ol.flow b{color:var(--text)}
 .view-row .btn{padding:7px 4px;min-height:42px}
 .view-row #glReset{grid-column:span 2}
 .view-row .btn.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
-.gl-status{margin-top:8px;line-height:1.45;color:var(--muted);font-size:14px}
+.gl-status{margin-top:8px;line-height:1.45;color:var(--muted);font-size:14px;max-height:96px;overflow-y:auto;scrollbar-width:thin}
+@media (max-height:840px) and (min-width:901px){
+  .gl-controls-foot>p.small{display:none}
+  .gl-status{max-height:62px}
+  .focus-row .btn,.view-row .btn{min-height:38px}
+}
 .gl-status b{color:var(--text)}
 .gl-status .ok{color:var(--accent);font-weight:700}
 .gl-status .bad{color:var(--warn);font-weight:700}
@@ -2650,9 +2658,11 @@ $("loadProjectFile").addEventListener("change",function(e){
    skeleton frames (Head vs Pelvis/Feet for up, Toe vs Foot for front)
    win when present, otherwise the bounding box (longest span = up,
    shallowest remaining span = front) with head/face vs shoe material
-   names fixing the up sign. That is what uprights e.g. Z-up exports
-   (Astralis_Blisters: raw X=side 1.20, Y=depth 0.38, Z=up 1.86, front
-   -Y) that the old fixed ped mapping laid sideways. */
+   names fixing the up sign, and a shoe-toe/face geometry cross-check
+   that flips a mirrored front sign. That is what uprights e.g. Z-up
+   exports (Astralis_Blisters: raw X=side 1.20, Y=depth 0.38, Z=up
+   1.86, front -Y — Front shows the face, Back the braid) that the
+   old fixed ped mapping laid sideways. */
 /* CUSTOM_PURE_START */
 function dffDisplayGeometries(parsed){
   var geoms=(parsed&&parsed.displayGeometries)||(parsed&&parsed.geometries)||[];
@@ -3084,6 +3094,27 @@ function parseDFF(buf,opts){
         front=snapAxis(bv,up.axis);
       }
     }
+    /* Skeleton space is not always geometry space: stock GTA ped
+       .dff files carry Y-up frames over X-up geometry, so trusting
+       the frames lays an uploaded fam1 sideways. A real up axis is
+       never the model's shallowest span — if the skeleton up axis
+       spans under half the longest geometry span, distrust the
+       frames and let the bounding box decide. */
+    var framesTrusted=true;
+    if(up){
+      var gMin=[1e9,1e9,1e9],gMax=[-1e9,-1e9,-1e9];
+      instances.forEach(function(g){
+        for(var v=0;v<g.vertexCount;v++){
+          var p=rawPoint(g,v);
+          for(var a=0;a<3;a++){if(p[a]<gMin[a])gMin[a]=p[a];if(p[a]>gMax[a])gMax[a]=p[a];}
+        }
+      });
+      var gSpans=[gMax[0]-gMin[0],gMax[1]-gMin[1],gMax[2]-gMin[2]];
+      if(gSpans[up.axis]<Math.max(gSpans[0],gSpans[1],gSpans[2])*0.5){
+        up=null;front=null;framesTrusted=false;head=null;feet=null;
+        orientationSource="";
+      }
+    }
     if(!up||!front){
       /* Bounding box fallback over the raw model. */
       var min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
@@ -3143,6 +3174,62 @@ function parseDFF(buf,opts){
         orientationSource+=" + bounding-box depth";
       }
     }
+    /* Front-sign cross-check against the geometry itself. Toe frames
+       can be mirrored/misread in some exports, which left Front
+       showing the back of the head while the model stood upright.
+       Anatomy cannot mirror: the shoe's toe end extends much farther
+       from the ankle than the heel, and the face material sits on
+       the front side. If both contradict the candidate front sign,
+       flip it. (Astralis verified: toes/face/shoe-toe all raw -Y,
+       so Front shows the face and Back the braid.) */
+    if(up&&front){
+      var jaw=framesTrusted?avgPos(findFrames(/jaw/)):null;
+      var bMin=[1e9,1e9,1e9],bMax=[-1e9,-1e9,-1e9];
+      instances.forEach(function(g){
+        for(var v=0;v<g.vertexCount;v++){
+          var p=rawPoint(g,v);
+          for(var a=0;a<3;a++){if(p[a]<bMin[a])bMin[a]=p[a];if(p[a]>bMax[a])bMax[a]=p[a];}
+        }
+      });
+      var heightSpan=Math.max(0.01,bMax[up.axis]-bMin[up.axis]);
+      var depthSpan=Math.max(0.01,bMax[front.axis]-bMin[front.axis]);
+      var upLo=Math.min(bMin[up.axis]*up.sign,bMax[up.axis]*up.sign);
+      var shoeMatCoords=[],lowestCoords=[],ankleSum=0,ankleN=0,faceSum2=0,faceN2=0;
+      instances.forEach(function(g){
+        for(var v=0;v<g.vertexCount;v++){
+          var p=rawPoint(g,v),u=p[up.axis]*up.sign-upLo;
+          if(u<heightSpan*0.06)lowestCoords.push(p[front.axis]);
+          if(u>heightSpan*0.08&&u<heightSpan*0.16){ankleSum+=p[front.axis];ankleN++;}
+        }
+        g.meshes.forEach(function(mesh){
+          var n=((g.materials[mesh.materialIndex]||{}).textureName||"").toLowerCase();
+          var isShoe=/shoe|tenis|sneaker|boot|sapat|calcado|footwear/.test(n);
+          var isFace=/face|rosto/.test(n);
+          if(!isShoe&&!isFace)return;
+          for(var i=0;i<mesh.indices.length;i++){
+            var c=rawPoint(g,mesh.indices[i])[front.axis];
+            if(isShoe)shoeMatCoords.push(c);
+            if(isFace){faceSum2+=c;faceN2++;}
+          }
+        });
+      });
+      var shoeCoords=shoeMatCoords.length>50?shoeMatCoords:lowestCoords;
+      var refFront=feet?feet[front.axis]:(ankleN?ankleSum/ankleN:(bMin[front.axis]+bMax[front.axis])/2);
+      if(shoeCoords.length>50){
+        var offs=shoeCoords.map(function(c){return(c-refFront)*front.sign;}).sort(function(x,y){return x-y;});
+        var pct=function(f){return offs[Math.min(offs.length-1,Math.max(0,Math.floor(f*(offs.length-1))))];};
+        var extentFront=pct(0.98),extentBack=-pct(0.02);
+        var faceOff=faceN2?((faceSum2/faceN2)-(bMin[front.axis]+bMax[front.axis])/2)*front.sign/depthSpan:null;
+        var jawOff=(jaw&&head)?(jaw[front.axis]-head[front.axis])*front.sign/heightSpan:null;
+        var shoeSaysBack=extentBack>extentFront*1.35&&extentBack>depthSpan*0.18;
+        var faceSupports=faceOff!==null&&faceOff>0.04;
+        var jawSupports=jawOff!==null&&jawOff>0.01;
+        if(shoeSaysBack&&!faceSupports&&!jawSupports){
+          front={axis:front.axis,sign:-front.sign};
+          orientationSource+=" + shoe/face front check flipped it";
+        }
+      }
+    }
   }
   var upVec=axisVec(up.axis,up.sign),frontVec=axisVec(front.axis,front.sign);
   var sideVec=[
@@ -3184,8 +3271,14 @@ function parseDFF(buf,opts){
 }
 function parseDFFPed(buf){return parseDFF(buf,{axes:"ped"});}
 function parseDFFPlayer(buf){return parseDFF(buf,{axes:"player"});}
-function decodeDXT(data,w,h,format){
+/* DXT1 alpha exists only when the TXD raster format carries an alpha
+   channel (1555/4444/8888). A 565/888 DXT1 texture (e.g. Astralis
+   ROUPA NATAL, raster 0x100) is fully opaque BC1: index 3 is the
+   (c0+2*c1)/3 colour, not transparency — decoding it as transparent
+   punched a checkerboard through the canvas and the sweater. */
+function decodeDXT(data,w,h,format,hasAlpha){
   var out=new Uint8ClampedArray(w*h*4),blockSize=(format==="DXT1")?8:16,p=0;
+  var dxt1Alpha=(format==="DXT1"&&hasAlpha!==false);
   function col565(v){var r=(v>>11)&31,g=(v>>5)&63,b=v&31;return[(r<<3)|(r>>2),(g<<2)|(g>>4),(b<<3)|(b>>2)];}
   for(var by=0;by<h;by+=4)for(var bx=0;bx<w;bx+=4){
     var alphas=null;
@@ -3201,7 +3294,7 @@ function decodeDXT(data,w,h,format){
     }
     var c0=data[p]|(data[p+1]<<8),c1=data[p+2]|(data[p+3]<<8);
     var col0=col565(c0),col1=col565(c1),colors=[col0,col1];
-    if(c0>c1||format!=="DXT1"){
+    if(c0>c1||!dxt1Alpha){
       colors.push([Math.round((2*col0[0]+col1[0])/3),Math.round((2*col0[1]+col1[1])/3),Math.round((2*col0[2]+col1[2])/3)]);
       colors.push([Math.round((col0[0]+2*col1[0])/3),Math.round((col0[1]+2*col1[1])/3),Math.round((col0[2]+2*col1[2])/3)]);
     }else{
@@ -3214,7 +3307,7 @@ function decodeDXT(data,w,h,format){
         var px=bx+x,py=by+y;if(px>=w||py>=h)continue;
         var idx=(row>>(x*2))&3,o=(py*w+px)*4,c=colors[idx];
         out[o]=c[0];out[o+1]=c[1];out[o+2]=c[2];
-        out[o+3]=alphas?alphas[y*4+x]:((format==="DXT1"&&c0<=c1&&idx===3)?0:255);
+        out[o+3]=alphas?alphas[y*4+x]:((dxt1Alpha&&c0<=c1&&idx===3)?0:255);
       }
     }
     p+=8;
@@ -3242,8 +3335,14 @@ function parseTXD(buf){
     else if(rasterFormat&0x4000){palette=u8.slice(p,p+64);p+=64;}
     var mipSize=dv.getUint32(p,true);p+=4;
     var data=u8.slice(p,p+mipSize);
+    /* RW raster pixel format (bits 8-11): 0x100=565, 0x200=1555,
+       0x300=4444, 0x500=8888, 0x600=888. Only 1555/4444/8888 carry
+       alpha; a 565 DXT1 must decode opaque (see decodeDXT). Unknown
+       format (0) keeps standard DXT1 1-bit alpha. */
+    var pixFmt=rasterFormat&0x0f00;
+    var hasAlpha=(pixFmt===0x0200||pixFmt===0x0300||pixFmt===0x0500||pixFmt===0);
     var rgba=new Uint8ClampedArray(w*h*4),i,o;
-    if(/^DXT[1-5]$/.test(fourcc)){rgba=decodeDXT(data,w,h,fourcc);}
+    if(/^DXT[1-5]$/.test(fourcc)){rgba=decodeDXT(data,w,h,fourcc,hasAlpha);}
     else if(palette){
       for(i=0;i<w*h;i++){
         var idx=(rasterFormat&0x4000)?((i%2)?(data[i>>1]>>4):(data[i>>1]&15)):data[i];
@@ -3269,7 +3368,7 @@ function parseTXD(buf){
     }else{
       throw new Error("Unsupported TXD format "+(fourcc||d3dRaw)+" in "+name);
     }
-    return{name:name,width:w,height:h,rgba:rgba,format:/^DXT/.test(fourcc)?fourcc:("D3D"+d3dRaw),platform:platform,depth:depth};
+    return{name:name,width:w,height:h,rgba:rgba,format:/^DXT/.test(fourcc)?fourcc:("D3D"+d3dRaw),platform:platform,depth:depth,hasAlpha:hasAlpha};
   }
   function walk(start,end){
     chunks(start,end,function(t,ds,sz){
@@ -3351,7 +3450,10 @@ function glIsExpanded(){
 }
 function resizeGl(){
   var canvas=$("glCanvas");if(!canvas)return;
-  var w=Math.max(280,canvas.clientWidth),h=Math.max(280,canvas.clientHeight);
+  /* Buffer aspect must match the CSS box exactly, or the model is
+     stretched/squashed (a forced 280px minimum height once squashed
+     custom models into a wide strip). */
+  var w=Math.max(50,canvas.clientWidth),h=Math.max(50,canvas.clientHeight);
   /* Render well above CSS size for a clear preview: full devicePixelRatio
      (up to 3x) plus supersampling on 1x displays, more again in full
      screen. Capped by total pixels so huge screens stay smooth. */
@@ -3570,7 +3672,7 @@ function glFrame(now){
     if(Math.abs(ry)>maxY)maxY=Math.abs(ry);
     if(rz>maxZ)maxZ=rz;
   }
-  var fitDist=(Math.max(maxY/tanV,maxX/(tanV*asp))+maxZ)*1.20;
+  var fitDist=(Math.max(maxY/tanV,maxX/(tanV*asp))+maxZ)*1.07;
   var dist=fitDist*cam.dist;
   var rot=rotFit;
   var focusY=glModel.center[1]+cam.focusY*glModel.half[1];
