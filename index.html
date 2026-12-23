@@ -16,6 +16,7 @@
   --purple:#b79cff; --warn:#fbbf24; --bad:#fb7185; --radius:14px;
 }
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 html,body{overflow-x:clip}
 body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(142,230,58,.13),transparent 60%),radial-gradient(700px 380px at -10% 240px,rgba(167,139,250,.11),transparent 60%),var(--bg);color:var(--text);font-family:Barlow,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -267,7 +268,9 @@ footer a{font-weight:600}
 .ai-box{margin-top:12px;border:1px solid rgba(34,211,238,.45);border-radius:12px;padding:11px;background:rgba(34,211,238,.05)}
 .ai-preview{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;align-items:flex-start}
 .ai-preview[hidden]{display:none}
-.ai-preview img{width:min(180px,44vw);aspect-ratio:1/2;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0b0f16}
+.ai-fig{margin:0;flex:0 1 auto}
+.ai-fig img{width:min(220px,42vw);aspect-ratio:1/1;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#0b0f16;display:block}
+.ai-fig figcaption{margin-top:5px;font-size:13px;font-weight:600;color:var(--muted);text-align:center}
 .ai-preview-side{flex:1 1 240px}
 .ai-preview-side .row .btn{flex:1 1 auto}
 #aiStatus{margin-top:10px}
@@ -366,19 +369,16 @@ footer a{font-weight:600}
         <p class="small" style="margin:9px 2px 0">Runs entirely in your browser (no cloud AI, nothing uploaded): it reads your colours, theme, pattern and gang name, then paints the outfit onto your skin's real body parts.</p>
         <div class="ai-box">
           <div class="prompt-row">
-            <button class="btn cyan" id="aiGo" type="button">Generate with AI (free, may queue)</button>
+            <button class="btn cyan" id="aiGo" type="button">Generate with AI — FLUX Kontext (NVIDIA)</button>
             <button class="btn" id="aiCancel" type="button" hidden>Cancel</button>
-            <select id="aiMode" aria-label="How to apply the AI image" style="flex:0 1 230px;width:auto">
-              <option value="uv">Apply as texture layout</option>
-              <option value="body">Apply by body position</option>
-            </select>
           </div>
-          <p class="small" style="margin:7px 2px 0">Real AI via the <b>Pollinations free image model</b> — your prompt is sent to Pollinations only when you tap this. It can queue or rate-limit; the instant designer above always works offline. AI art is composited through your skin's body-part zones, face kept if ticked.</p>
+          <p class="small" style="margin:7px 2px 0">Real AI image editing via <b>FLUX Kontext on NVIDIA NIM</b> (free testing) — your current flat template and prompt are sent to the AI only when you tap this, and it repaints the outfit inside the same UV layout. It can rate-limit; the instant designer above always works offline. The result is composited through your skin's body-part zones, face kept if ticked in <b>Paint by body part</b>.</p>
           <div class="ai-preview" id="aiPreview" hidden>
-            <img id="aiImg" alt="AI-generated skin texture preview">
+            <figure class="ai-fig"><img id="aiBeforeImg" alt="Your current flat skin texture, before AI"><figcaption>Before — your template</figcaption></figure>
+            <figure class="ai-fig"><img id="aiImg" alt="FLUX Kontext repaint of your flat skin texture"><figcaption>After — FLUX Kontext</figcaption></figure>
             <div class="ai-preview-side">
               <strong>AI texture ready</strong>
-              <p class="small" id="aiPreviewText">This is the raw AI image. Apply paints it through your skin's body zones — compare front/back in the 3D preview, Undo if you don't like it.</p>
+              <p class="small" id="aiPreviewText">Compare before and after. Apply paints the AI repaint through your skin's body zones — then check front/back in the 3D preview, Undo if you don't like it. Discard keeps your current design untouched.</p>
               <div class="row">
                 <button class="btn primary" id="aiApply" type="button">Apply to skin</button>
                 <button class="btn" id="aiAgain" type="button">Generate another</button>
@@ -2934,33 +2934,47 @@ renderPresets();
 renderZoneUI();
 
 
-/* ---------- optional real-AI mode: Pollinations free image model ----------
-   Opt-in only. The procedural prompt designer above is the instant default;
-   this sends the prompt to Pollinations, then composites the returned image
-   through the same exact body-zone rasteriser. 429s get a friendly countdown
-   and an instant-designer fallback — the editor never breaks. */
-var aiState={busy:false,controller:null,img:null,url:null,seed:0,timer:null,retryTimer:null};
+/* ---------- optional real-AI mode: FLUX Kontext via NVIDIA NIM ----------
+   Opt-in only. The procedural prompt designer above is the instant default.
+   This posts the current flat template + prompt to our same-origin backend
+   (/api/ai, which holds the NVIDIA key server-side — no key in this page),
+   then composites the returned repaint through the same exact body-zone
+   rasteriser. Friendly errors for 503 (key not set) and 429 (rate limit),
+   with an instant-designer fallback — the editor never breaks. */
+var aiState={busy:false,controller:null,img:null,timer:null,cancelled:false,timedOut:false};
+var AI_LABEL="Generate with AI — FLUX Kontext (NVIDIA)";
 function aiStatus(html,show){
   var el=$("aiStatus");el.hidden=show===false;el.innerHTML=html;
 }
 function buildAiPrompt(userText){
-  return userText+", flat GTA San Andreas skin texture UV layout template, "+
-    "front and back torso, arms, legs and face texture regions laid out flat in one texture atlas, "+
-    "seamless edges, video game clothing texture, detailed fabric, "+
-    "no background, no character pose, no 3D render, no person standing";
+  return "Repaint ONLY the clothing/outfit in this flat GTA San Andreas skin UV texture layout: "+
+    userText+". Keep exact same layout, face, skin tone, body regions positions and proportions, "+
+    "flat texture, no person, no background, no 3D render.";
+}
+/* current flat template (base + paint + text/logos) as a JPEG dataURL,
+   scaled so it is at most 1024px tall */
+function templateDataUrl(){
+  var src=composite();
+  var scale=Math.min(1,1024/src.height);
+  var c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(src.width*scale));
+  c.height=Math.max(1,Math.round(src.height*scale));
+  var x=c.getContext("2d");
+  x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);
+  x.drawImage(src,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",0.92);
 }
 function setAiBusy(busy){
   aiState.busy=busy;
   $("aiGo").disabled=busy;
   $("aiCancel").hidden=!busy;
-  $("aiGo").textContent=busy?"Generating with AI…":"Generate with AI (free, may queue)";
+  $("aiGo").textContent=busy?"Generating with FLUX Kontext…":AI_LABEL;
 }
-function stopAiTimers(){
+function stopAiTimer(){
   if(aiState.timer){clearInterval(aiState.timer);aiState.timer=null;}
-  if(aiState.retryTimer){clearInterval(aiState.retryTimer);aiState.retryTimer=null;}
 }
-function aiFallbackOffer(reason){
-  aiStatus("<b>"+esc(reason)+"</b> The free AI model is busy — use the instant in-browser designer instead, it needs no queue. "+
+function aiFallbackOffer(html){
+  aiStatus(html+" "+
     '<button class="btn primary" id="aiFallbackBtn" type="button" style="margin-left:6px">Use instant designer</button>');
   var b=$("aiFallbackBtn");
   if(b)b.onclick=function(){
@@ -2968,83 +2982,82 @@ function aiFallbackOffer(reason){
     runPrompt(hashStr($("promptInput").value.trim().toLowerCase())%97);
   };
 }
-function generateAi(isRetry){
+function generateAi(){
   var text=$("promptInput").value.trim();
   if(!text){creatorStatus("Type a description first, then tap Generate with AI.");$("promptInput").focus();return;}
   if(aiState.busy)return;
-  stopAiTimers();
-  if(!isRetry)aiState.seed=Math.floor(Math.random()*1000000);
-  var prompt=buildAiPrompt(text);
-  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+
-    "?width=512&height=1024&nologo=true&seed="+aiState.seed;
+  var image;
+  try{image=templateDataUrl();}
+  catch(e){aiFallbackOffer("<b>Couldn't read your current template.</b> Your design is unchanged.");return;}
+  aiState.cancelled=false;aiState.timedOut=false;
+  $("aiBeforeImg").src=image;
   setAiBusy(true);
   var started=Date.now();
-  aiStatus("Asking the <b>Pollinations free image model</b>… free models can queue, this may take 10–60 seconds. You can keep editing, or cancel.");
+  aiStatus("Sending your template to <b>FLUX Kontext (NVIDIA)</b>… it repaints the outfit inside the same layout. You can keep editing, or cancel.");
+  stopAiTimer();
   aiState.timer=setInterval(function(){
     var secs=Math.round((Date.now()-started)/1000);
-    aiStatus("Generating with Pollinations… <b>"+secs+"s</b> — free model, may queue. Cancel any time; your design is safe.");
+    aiStatus("FLUX Kontext is repainting your template… <b>"+secs+"s</b> elapsed. Cancel any time; your design is safe.");
   },1000);
   var controller=("AbortController" in window)?new AbortController():null;
   aiState.controller=controller;
-  var timeout=setTimeout(function(){if(controller)controller.abort();},150000);
-  fetch(url,controller?{signal:controller.signal}:undefined).then(function(res){
-    clearTimeout(timeout);
-    if(res.status===429){
-      stopAiTimers();setAiBusy(false);
-      var retryAfter=parseInt(res.headers.get("Retry-After")||"",10);
-      if(isNaN(retryAfter)||retryAfter<5)retryAfter=30;
-      if(retryAfter>90)retryAfter=90;
-      if(!isRetry){
-        var left=retryAfter;
-        aiStatus("<b>AI rate-limited (429).</b> Free model is busy — retrying automatically in <b>"+left+"s</b>, or use the instant designer now. "+
-          '<button class="btn primary" id="aiFallbackBtn" type="button" style="margin-left:6px">Use instant designer</button>');
-        var fb=$("aiFallbackBtn");
-        if(fb)fb.onclick=function(){stopAiTimers();aiStatus("",false);runPrompt(hashStr(text.toLowerCase())%97);};
-        aiState.retryTimer=setInterval(function(){
-          left--;
-          if(left<=0){stopAiTimers();aiState.seed++;generateAi(true);return;}
-          aiStatus("<b>AI rate-limited (429).</b> Retrying automatically in <b>"+left+"s</b>… "+
-            '<button class="btn" id="aiStopRetry" type="button" style="margin-left:6px">Stop retrying</button>');
-          var sb=$("aiStopRetry");
-          if(sb)sb.onclick=function(){stopAiTimers();aiFallbackOffer("AI retry stopped.");};
-        },1000);
-      }else{
-        aiFallbackOffer("AI still rate-limited after retry.");
-      }
-      return null;
+  var timeout=setTimeout(function(){aiState.timedOut=true;if(controller)controller.abort();},180000);
+  function finish(){clearTimeout(timeout);stopAiTimer();setAiBusy(false);aiState.controller=null;}
+  fetch("/api/ai",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:buildAiPrompt(text),image:image}),
+    signal:controller?controller.signal:undefined
+  }).then(function(res){
+    return res.text().then(function(txt){
+      var data=null;
+      try{data=JSON.parse(txt);}catch(e){}
+      return{status:res.status,data:data};
+    });
+  }).then(function(r){
+    finish();
+    var data=r.data;
+    if(r.status===503){
+      aiFallbackOffer("<b>AI isn't switched on yet (503).</b> The server's NVIDIA key isn't set — add <b>NVIDIA_API_KEY</b> in the Vercel environment variables and redeploy, then try again. Your design is unchanged.");
+      return;
     }
-    if(!res.ok)throw new Error("AI service returned HTTP "+res.status);
-    return res.blob();
-  }).then(function(blob){
-    if(!blob)return;
-    stopAiTimers();setAiBusy(false);
-    if(!/^image\//.test(blob.type))throw new Error("AI service did not return an image");
-    if(aiState.url)URL.revokeObjectURL(aiState.url);
-    aiState.url=URL.createObjectURL(blob);
+    if(r.status===429){
+      aiFallbackOffer("<b>Rate-limited (429).</b> The NVIDIA free testing limit was hit — wait about a minute and try again. Your design is unchanged.");
+      return;
+    }
+    if(!data||data.error||!data.image){
+      var msg=data&&data.error?String(data.error):"AI backend not reachable (HTTP "+r.status+") — this works on the deployed site, where /api/ai runs.";
+      aiFallbackOffer("<b>AI generation failed.</b> "+esc(msg)+" Your design is unchanged.");
+      return;
+    }
     var img=new Image();
     img.onload=function(){
       aiState.img=img;
-      $("aiImg").src=aiState.url;
+      $("aiImg").src=data.image;
       $("aiPreview").hidden=false;
-      aiStatus("<b>AI texture ready</b> ("+img.naturalWidth+"×"+img.naturalHeight+", Pollinations free model). Preview it on the left, then Apply — it paints through your skin's body zones"+($("preserveFace").checked?", face kept":"")+".",true);
+      var secs=Math.round((Date.now()-started)/1000);
+      aiStatus("<b>AI texture ready</b> in "+secs+"s ("+img.naturalWidth+"×"+img.naturalHeight+", FLUX Kontext via NVIDIA). Compare before/after, then Apply — it paints through your skin's body zones"+($("preserveFace").checked?", face kept":"")+".",true);
       $("aiPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
     };
-    img.onerror=function(){aiFallbackOffer("AI image could not be read.");};
-    img.src=aiState.url;
+    img.onerror=function(){aiFallbackOffer("<b>AI image could not be read.</b> Your design is unchanged.");};
+    img.src=data.image;
   }).catch(function(err){
-    clearTimeout(timeout);stopAiTimers();setAiBusy(false);
+    finish();
     if(err&&err.name==="AbortError"){
-      aiStatus("<b>AI generation cancelled / timed out.</b> Your design is unchanged — try again, or use the instant designer.");
+      aiStatus(aiState.timedOut
+        ?"<b>AI generation timed out</b> after 3 minutes. Your design is unchanged — try again, or use the instant designer."
+        :"<b>AI generation cancelled.</b> Your design is unchanged.");
     }else{
-      aiFallbackOffer("AI generation failed ("+(err&&err.message||"network error")+").");
+      aiFallbackOffer("<b>AI generation failed</b> ("+esc(err&&err.message||"network error")+"). Your design is unchanged.");
     }
   });
 }
-$("aiGo").onclick=function(){generateAi(false);};
-$("aiAgain").onclick=function(){aiState.seed++;generateAi(true);};
+$("aiGo").onclick=function(){generateAi();};
+$("aiAgain").onclick=function(){generateAi();};
 $("aiCancel").onclick=function(){
+  aiState.cancelled=true;
   if(aiState.controller)aiState.controller.abort();
-  stopAiTimers();setAiBusy(false);
+  stopAiTimer();setAiBusy(false);
   aiStatus("<b>AI generation cancelled.</b> Your design is unchanged.");
 };
 $("aiDiscard").onclick=function(){
@@ -3058,15 +3071,15 @@ $("aiApply").onclick=function(){
   var x=c.getContext("2d");x.drawImage(img,0,0);
   var aiData;
   try{aiData=x.getImageData(0,0,c.width,c.height);}
-  catch(e){aiFallbackOffer("AI image pixels were blocked by the browser.");return;}
-  var mode=$("aiMode").value;
-  var style={pattern:"ai",c1:"#888888",aiData:aiData,aiMode:mode,aiCanvas:c};
+  catch(e){aiFallbackOffer("<b>AI image pixels were blocked by the browser.</b>");return;}
+  /* Kontext repainted the same layout, so sample it as a texture layout */
+  var style={pattern:"ai",c1:"#888888",aiData:aiData,aiMode:"uv",aiCanvas:c};
   var zones={torsoFront:style,torsoBack:style,arms:style,legs:style,shoes:style};
   if(!$("preserveFace").checked)zones.head=style;
   var parsed=parsePrompt($("promptInput").value.trim());
   var spec={zones:zones,text:parsed.name?{value:parsed.name.toUpperCase(),zone:parsed.nameZone,color:"#ffffff",outline:"#000000"}:null};
   activePreset=null;renderPresets();
-  applyOutfit(spec,"AI texture ("+(mode==="body"?"by body position":"texture layout")+")");
+  applyOutfit(spec,"AI texture (FLUX Kontext)");
   aiStatus("<b>AI texture applied.</b> Check front and back in the 3D preview — <b>Undo</b> (top-left tools) restores your previous design. Generate another for a different roll.",true);
 };
 
