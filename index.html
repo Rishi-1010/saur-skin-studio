@@ -406,6 +406,18 @@ body.flat-open .editor{position:static}
 .sel-box p{margin:0 0 8px}
 .sel-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .sel-actions .btn,.sel-actions label.btn{width:100%;padding:8px 6px;font-size:14px}
+.sel-modes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 8px}
+.sel-modes button{min-height:44px;padding:7px 5px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;font-size:13.5px;line-height:1.2}
+.sel-modes button small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:2px}
+.sel-modes button.on{background:var(--accent2);border-color:var(--accent2);color:#06202a}
+.sel-modes button.on small{color:#0b3a47}
+.sel-feather{margin:9px 0 2px}
+.sel-feather label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-weight:700;font-size:13.5px}
+.sel-feather output{color:var(--accent2);white-space:nowrap}
+.sel-feather input[type=range]{min-height:30px}
+.sel-poly-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.sel-poly-actions .btn{width:100%;padding:8px 5px;font-size:13.5px}
+.sel-poly-actions .sel-close{grid-column:span 2}
 .history-list{display:flex;flex-direction:column;gap:7px;max-height:420px;overflow:auto;padding-right:3px;scrollbar-width:thin}
 .hist-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px;border:1px solid var(--line);border-radius:12px;background:#0b0f16;color:var(--text)}
 .hist-item:hover{border-color:var(--accent2)}
@@ -633,7 +645,7 @@ body.flat-open .editor{position:static}
     </div>
 
     <div class="first-hint" id="firstHint">
-      <span><b>New easy tools:</b> <b>Lasso</b> — draw a loop around any area, then fill it, erase it or put an image inside. <b>Image</b> — put a picture anywhere and drag it. <b>History</b> — tap any earlier step to jump back.</span>
+      <span><b>New easy tools:</b> <b>Lasso</b> — click points around any area (straight lines, like Photoshop) or draw freehand, then fill it, erase it or put an image inside. <b>Image</b> — put a picture anywhere and drag it. <b>History</b> — tap any earlier step to jump back.</span>
       <button class="btn" id="firstHintClose" type="button">Got it</button>
     </div>
 
@@ -641,7 +653,7 @@ body.flat-open .editor{position:static}
       <span class="mini-label">Quick</span>
       <button class="mini-btn tool on" type="button" data-tool="brush" data-mini-tool="brush" title="Brush (B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/></svg>Brush</button>
       <button class="mini-btn tool" type="button" data-tool="eraser" data-mini-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/></svg>Eraser</button>
-      <button class="mini-btn tool new-tool" type="button" data-tool="lasso" data-mini-tool="lasso" title="Lasso select area (L) — draw a loop around an area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z" stroke-dasharray="3.5 3"/><path d="M12 17v4"/><circle cx="12" cy="21" r="1" fill="currentColor"/></svg><span class="mini-txt">Lasso</span></button>
+      <button class="mini-btn tool new-tool" type="button" data-tool="lasso" data-mini-tool="lasso" title="Lasso select area (L) — click points around an area, straight lines join them"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z" stroke-dasharray="3.5 3"/><path d="M12 17v4"/><circle cx="12" cy="21" r="1" fill="currentColor"/></svg><span class="mini-txt">Lasso</span></button>
       <button class="mini-btn new-tool" type="button" id="miniImage" title="Put an image anywhere on the skin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg><span class="mini-txt">Image</span></button>
       <button class="mini-btn new-tool" type="button" id="miniHistory" title="History — jump back to any earlier step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span class="mini-txt">History</span></button>
       <span class="mini-sep" aria-hidden="true"></span>
@@ -661,12 +673,26 @@ body.flat-open .editor{position:static}
           <div class="tool-grid" id="toolGrid"></div>
           <div class="sel-box" id="selBox">
             <h4>Lasso select area</h4>
-            <p class="small" id="selHint">Tap <b>Lasso</b> above, then draw a loop around any part of the texture.</p>
+            <div class="sel-modes" role="group" aria-label="Lasso type">
+              <button type="button" id="selModePoly" class="on" aria-pressed="true">Straight lines<small>polygonal · click points</small></button>
+              <button type="button" id="selModeFree" aria-pressed="false">Freehand<small>draw a loop</small></button>
+            </div>
+            <p class="small" id="selHint">Tap <b>Lasso</b> above, then click around any part of the texture to place points — straight lines join them.</p>
+            <div class="sel-poly-actions" id="selPolyActions" hidden>
+              <button class="btn primary sel-close" id="selCloseShape" type="button" disabled>Close shape ✓</button>
+              <button class="btn" id="selUndoPoint" type="button">Undo point</button>
+              <button class="btn danger" id="selCancelShape" type="button">Cancel</button>
+            </div>
             <div class="sel-actions">
               <button class="btn primary" id="selFill" type="button" disabled>Fill with colour</button>
               <button class="btn" id="selErase" type="button" disabled>Erase inside</button>
               <label class="btn" for="selImgFile" id="selImgLabel" aria-disabled="true">Image inside</label>
               <button class="btn danger" id="selClear" type="button" disabled>Clear selection</button>
+            </div>
+            <div class="sel-feather">
+              <label for="selFeather">Soft edge (feather) <output id="selFeatherOut">0 px · sharp</output></label>
+              <input type="range" id="selFeather" min="0" max="20" step="1" value="0" aria-label="Selection soft edge in pixels">
+              <p class="small" style="margin:0">Blurs the edge when you fill, erase or put an image inside. 0 is a sharp Photoshop-style cut.</p>
             </div>
             <input type="file" id="selImgFile" accept="image/*" hidden disabled>
           </div>
@@ -679,7 +705,7 @@ body.flat-open .editor{position:static}
             <button class="btn" id="undoBtn" type="button">↩ Undo</button>
             <button class="btn" id="redoBtn" type="button">Redo ↪</button>
           </div>
-        <p class="small shortcut-list"><kbd>L</kbd> lasso · <kbd>B</kbd> brush · <kbd>E</kbd> eraser · <kbd>F</kbd> fill · <kbd>I</kbd> pick · <kbd>V</kbd> move · <kbd>H</kbd> pan · <kbd>Esc</kbd> clear selection · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p></div></div></div></div>
+        <p class="small shortcut-list"><kbd>L</kbd> lasso · <kbd>B</kbd> brush · <kbd>E</kbd> eraser · <kbd>F</kbd> fill · <kbd>I</kbd> pick · <kbd>V</kbd> move · <kbd>H</kbd> pan · <kbd>Enter</kbd> close lasso · <kbd>Backspace</kbd> undo lasso point · <kbd>Esc</kbd> cancel / clear selection · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p></div></div></div></div>
         <div class="acc panel colour-panel" data-acc="colour" data-open="true">
           <button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-colour-body"><span class="acc-title">Colour</span><span class="acc-meta"><span class="meta-dot" id="colourMetaDot" style="background:#8ee63a"></span><span id="colourMetaText">#8ee63a</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body" id="acc-colour-body"><div class="acc-inner"><div class="acc-pad">
           <div class="swatches" id="swatches"></div>
@@ -787,7 +813,7 @@ body.flat-open .editor{position:static}
             </div>
           </div>
         </div>
-        <p class="small stage-tip"><b>Drag pins</b> to move them with any tool. <b>Select area</b> draws a loop — then fill, erase or put an image inside it. <b>Move</b> drags text/images (corner handles resize, top handle rotates). Eraser removes only your paint.</p>
+        <p class="small stage-tip"><b>Drag pins</b> to move them with any tool. <b>Lasso</b> click points around an area (straight lines) or draw a freehand loop — then fill, erase or put an image inside it. <b>Move</b> drags text/images (corner handles resize, top handle rotates). Eraser removes only your paint.</p>
       </div>
 
       <div class="preview-col">
@@ -1051,7 +1077,11 @@ var loadToken=0,modelCache={},uploadedDff=null,uploadedTxd=null;
 var objects=[],pins=[],uid=1,selectedPin=null,hoverPin=null,flashPin=null,flashUntil=0;
 var adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};
 var undoStack=[],redoStack=[];
-var lassoPts=null,historyCurrentLabel="Start",historyCurrentTime=Date.now(),historyTimer=null;
+var lassoPts=null,lassoMode="polygonal",lassoFeather=0;
+var polyPts=null,polyCursor=null,polyPrevSel=null,polyHoverClose=false;
+var lastPolyCloseAt=0,lastPolyClosePt=null;
+var antsOffset=0,antsRaf=null,antsLast=0;
+var historyCurrentLabel="Start",historyCurrentTime=Date.now(),historyTimer=null;
 var $=function(id){return document.getElementById(id);};
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var baseC=$("baseCanvas"),paintC=$("paintCanvas"),objC=$("objCanvas"),overC=$("overCanvas");
@@ -1091,7 +1121,7 @@ function renderSkins(){
 function selectSkin(s,opts){
   var changed=!skin||skin.id!==s.id;
   skin=s;
-  if(changed)lassoPts=null;
+  if(changed){lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;}
   document.body.classList.remove("no-skin");
   $("noSkinPrompt").hidden=true;
   $("prinesideLink").hidden=false;
@@ -1123,7 +1153,7 @@ function deselectSkin(){
   $("noSkinPrompt").hidden=false;
   uploadedDff=null;uploadedTxd=null;
   baseSrc=null;baseSrcData=null;templateLoaded=false;templateName="";templateFor=null;
-  objects=[];pins=[];lassoPts=null;selectedId=null;selectedPin=null;hoverPin=null;placing=null;
+  objects=[];pins=[];lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;selectedId=null;selectedPin=null;hoverPin=null;placing=null;
   adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
   if(typeof imgLayers!=="undefined")imgLayers=[];
   if(typeof imgGhostCanvas!=="undefined")imgGhostCanvas=null;
@@ -1165,6 +1195,9 @@ function setCanvasSize(w,h,keepPaint){
   objects.forEach(function(o){o.x*=W/oldW;o.y*=H/oldH;if(o.w)o.w*=W/oldW;if(o.h)o.h*=H/oldH;if(o.size)o.size*=W/oldW;});
   pins.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
   if(lassoPts)lassoPts.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
+  if(polyPts)polyPts.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
+  if(polyPrevSel)polyPrevSel.forEach(function(p){p.x*=W/oldW;p.y*=H/oldH;});
+  if(polyCursor){polyCursor.x*=W/oldW;polyCursor.y*=H/oldH;}
   redrawBase();renderAll();fitZoom();
   if(typeof refreshImgGhost==="function")refreshImgGhost();
 }
@@ -1248,7 +1281,21 @@ TOOLS.forEach(function(t){
   b.onclick=function(){setTool(t[0]);};
   $("toolGrid").appendChild(b);
 });
-function setTool(t){tool=t;placing=null;$("hit").classList.remove("placing");document.querySelectorAll(".tool").forEach(function(x){x.classList.toggle("on",x.dataset.tool===t);});if(window.SaurAcc)SaurAcc.syncTool(t);updateHitCursor();syncPinUI();syncSelUI();var hint=$("placeHint");if(t==="lasso"){hint.textContent="Lasso: draw a loop around any area of the texture. Then tap Fill with colour, Erase inside, or Image inside (in the Tools dropdown).";hint.className="hint show";}else hint.className="hint";}
+function setTool(t){
+  if(t!=="lasso"&&polyPts&&typeof cancelPoly==="function")cancelPoly(true);
+  tool=t;placing=null;$("hit").classList.remove("placing");
+  document.querySelectorAll(".tool").forEach(function(x){x.classList.toggle("on",x.dataset.tool===t);});
+  if(window.SaurAcc){SaurAcc.syncTool(t);if(t==="lasso")SaurAcc.open("tools");}
+  updateHitCursor();syncPinUI();selUiSig="";syncSelUI();
+  var hint=$("placeHint");
+  if(t==="lasso"){
+    hint.textContent=lassoMode==="polygonal"
+      ?"Lasso — straight lines: click around the area to place points. Click the first point (or double-click / Enter) to finish. Esc cancels."
+      :"Lasso — freehand: draw a loop around any area of the texture, then let go to finish.";
+    hint.className="hint show";
+  }else hint.className="hint";
+  renderOverlay();
+}
 var PALETTE=["#ffffff","#111111","#8ee63a","#16a34a","#7c3aed","#a78bfa","#facc15","#f59e0b","#ef4444","#991b1b","#2563eb","#22d3ee","#ec4899","#92400e","#d6a05a","#6b7280"];
 PALETTE.forEach(function(c){
   var b=document.createElement("button");b.type="button";b.className="swatch"+(c===color?" on":"");b.style.background=c;b.title=c;b.setAttribute("aria-label","Colour "+c);
@@ -1275,7 +1322,7 @@ function snapshot(){
   return{w:W,h:H,skinId:skin?skin.id:null,templateLoaded:templateLoaded,templateName:templateName,templateFor:templateFor,baseSrcData:baseSrcData,
     paint:paintC.toDataURL(),objects:objects.map(serializeObj),pins:JSON.parse(JSON.stringify(pins)),selectedPin:selectedPin,
     adj:JSON.parse(JSON.stringify(adj)),selectedId:selectedId,
-    lasso:lassoPts?JSON.parse(JSON.stringify(lassoPts)):null,
+    lasso:lassoPts?JSON.parse(JSON.stringify(lassoPts)):null,lassoFeather:lassoFeather,lassoMode:lassoMode,
     thumb:makeThumb(),time:Date.now(),label:historyCurrentLabel};
 }
 function serializeObj(o){var c={};for(var k in o){if(k!=="img")c[k]=o[k];}return c;}
@@ -1369,6 +1416,10 @@ function restore(snap){
   loadExactForSkin({template:false});
   pins=snap.pins||[];selectedPin=snap.selectedPin||null;hoverPin=null;selectedId=snap.selectedId||null;
   lassoPts=snap.lasso?JSON.parse(JSON.stringify(snap.lasso)):null;
+  polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
+  if(typeof snap.lassoFeather==="number")lassoFeather=Math.max(0,Math.min(20,snap.lassoFeather));
+  if(snap.lassoMode==="freehand"||snap.lassoMode==="polygonal")lassoMode=snap.lassoMode;
+  selUiSig="";
   objects=(snap.objects||[]).map(function(o){var c=Object.assign({},o);if(c.type==="image"&&c.src){c.img=new Image();c.img.onload=renderAll;c.img.src=c.src;}return c;});
   uid=objects.reduce(function(m,o){return Math.max(m,o.id+1);},1);
   var finish=function(){
@@ -1460,7 +1511,7 @@ function updateHitCursor(){
   var draggingPin=typeof drag!=="undefined"&&drag&&drag.mode==="pin";
   hit.classList.toggle("pin-dragging",!!draggingPin);
   hit.classList.toggle("pin-hover",!draggingPin&&!!hoverPin);
-  hit.style.cursor=draggingPin?"grabbing":(hoverPin?"grab":(placing?"copy":(tool==="hand"?"grab":(tool==="move"?"move":"crosshair"))));
+  hit.style.cursor=draggingPin?"grabbing":(polyHoverClose?"pointer":(hoverPin?"grab":(placing?"copy":(tool==="hand"?"grab":(tool==="move"?"move":"crosshair")))));
 }
 function ensureStageVisible(){
   var r=$("stageWrap").getBoundingClientRect();
@@ -1518,53 +1569,256 @@ function syncPinUI(){
   else if(!pins.length)hint.textContent="Pick a region, tap texture to pin it. Drag pins to move. Pins never export.";
   else hint.textContent="Drag pins to move them. Click a pin to select it. Pins never export.";
 }
-/* ---------- Lasso select area ---------- */
+/* ---------- Lasso select area ----------
+   Two ways to select, like Photoshop:
+   - Straight lines (polygonal, the default): click to place anchor points,
+     straight segments join them, a live preview line follows the cursor.
+     Click the first point (it highlights when you are close), double-click,
+     press Enter or tap "Close shape" to finish. Backspace removes the last
+     point, Esc / right-click cancels (your previous selection comes back),
+     Shift snaps a segment to 45° steps.
+   - Freehand: drag a loop and let go.
+   A finished selection shows animated marching ants. Fill / Erase / Image
+   inside honour the feather (soft edge) slider, 0-20 px. */
 function lassoHas(){return !!(lassoPts&&lassoPts.length>=3);}
-function lassoPath(ctx,pts){
+function lassoPath(ctx,pts,close){
   ctx.beginPath();
   pts.forEach(function(pt,i){if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);});
-  ctx.closePath();
+  if(close!==false)ctx.closePath();
 }
 function lassoBBox(){
   var xs=lassoPts.map(function(p){return p.x;}),ys=lassoPts.map(function(p){return p.y;});
   var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
   return{x:x0,y:y0,w:x1-x0,h:y1-y0};
 }
+function lassoArea(pts){
+  var a=0;
+  for(var i=0;i<pts.length;i++){var p=pts[i],q=pts[(i+1)%pts.length];a+=p.x*q.y-q.x*p.y;}
+  return Math.abs(a/2);
+}
+function clampToCanvas(p){return{x:Math.max(0,Math.min(W,p.x)),y:Math.max(0,Math.min(H,p.y))};}
+function polySnapRadius(){return 16*pinScale();} /* ~16 screen px, whatever the zoom */
+function polyNearStart(p){
+  return !!(polyPts&&polyPts.length>=1&&Math.hypot(p.x-polyPts[0].x,p.y-polyPts[0].y)<=polySnapRadius());
+}
+function snapPolyAngle(p,from){
+  var dx=p.x-from.x,dy=p.y-from.y,dist=Math.hypot(dx,dy);
+  if(!dist)return p;
+  var step=Math.PI/4,ang=Math.round(Math.atan2(dy,dx)/step)*step;
+  return{x:from.x+Math.cos(ang)*dist,y:from.y+Math.sin(ang)*dist};
+}
+function selPlaceHint(text){var h=$("placeHint");h.textContent=text;h.className="hint show";}
+
+/* marching ants: dashed outline that crawls, like Photoshop */
+function antsWanted(){return !!(lassoHas()||polyPts);}
+function startAnts(){
+  if(antsRaf||!antsWanted())return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  antsLast=0;
+  antsRaf=requestAnimationFrame(antsTick);
+}
+function antsTick(ts){
+  antsRaf=null;
+  if(!antsWanted())return;
+  if(ts-antsLast>=80){antsLast=ts;antsOffset=(antsOffset+3)%100000;renderOverlay();}
+  antsRaf=requestAnimationFrame(antsTick);
+}
+
 var selUiSig="";
 function syncSelUI(){
-  var has=lassoHas(),sig=(has?"1":"0")+"|"+tool;
+  startAnts();
+  var has=lassoHas(),drawing=!!polyPts;
+  var sig=(has?"1":"0")+"|"+tool+"|"+lassoMode+"|"+lassoFeather+"|"+(drawing?polyPts.length:0)+"|"+(polyHoverClose?"c":"");
   if(sig===selUiSig)return;selUiSig=sig;
   $("selFill").disabled=!has;$("selErase").disabled=!has;$("selClear").disabled=!has;
   $("selImgFile").disabled=!has;
   var lab=$("selImgLabel");
   lab.setAttribute("aria-disabled",has?"false":"true");
   lab.style.opacity=has?"1":".45";lab.style.pointerEvents=has?"auto":"none";
-  $("selHint").innerHTML=has
-    ?"Area selected \u2713 Now tap <b>Fill with colour</b>, <b>Erase inside</b> or <b>Image inside</b>. Brush and eraser also stay inside the loop."
-    :(tool==="lasso"?"Now <b>draw a loop</b> around any part of the texture with your finger or mouse."
-      :"Tap <b>Lasso</b> above, then draw a loop around any part of the texture.");
+  var polyBtn=$("selModePoly"),freeBtn=$("selModeFree");
+  polyBtn.classList.toggle("on",lassoMode==="polygonal");
+  polyBtn.setAttribute("aria-pressed",lassoMode==="polygonal"?"true":"false");
+  freeBtn.classList.toggle("on",lassoMode==="freehand");
+  freeBtn.setAttribute("aria-pressed",lassoMode==="freehand"?"true":"false");
+  var feather=$("selFeather");
+  if(document.activeElement!==feather)feather.value=lassoFeather;
+  $("selFeatherOut").textContent=lassoFeather+" px"+(lassoFeather===0?" · sharp":" · soft");
+  $("selPolyActions").hidden=!drawing;
+  if(drawing)$("selCloseShape").disabled=polyPts.length<3;
+  $("selHint").innerHTML=drawing
+    ?(polyHoverClose
+      ?"<b>Click to close the shape ✓</b> ("+polyPts.length+" points)"
+      :"<b>"+polyPts.length+" point"+(polyPts.length===1?"":"s")+" placed.</b> Click to add the next point — straight lines join them. "+
+        (polyPts.length>=3?"Click the <b>first point</b>, double-click or press <kbd>Enter</kbd> to finish. ":"Add at least 3 points. ")+
+        "<kbd>Backspace</kbd> removes the last point, <kbd>Esc</kbd> cancels.")
+    :has
+    ?"Area selected ✓ Now tap <b>Fill with colour</b>, <b>Erase inside</b> or <b>Image inside</b>"+
+      (lassoFeather>0?" — the edge will be soft ("+lassoFeather+" px feather).":".")+
+      " Brush and eraser also stay inside the shape. <kbd>Esc</kbd> clears it."
+    :(tool==="lasso"
+      ?(lassoMode==="polygonal"
+        ?"Now <b>click around the area</b> to place points — straight lines join them, like Photoshop. Click the first point to finish."
+        :"Now <b>draw a loop</b> around any part of the texture with your finger or mouse, then let go.")
+      :"Tap <b>Lasso</b> above, then click around any part of the texture to place points — straight lines join them.");
 }
+function setLassoMode(mode){
+  if(mode!==lassoMode){
+    if(polyPts)cancelPoly(true);
+    lassoMode=mode;selUiSig="";
+  }
+  setTool("lasso");
+}
+$("selModePoly").onclick=function(){setLassoMode("polygonal");};
+$("selModeFree").onclick=function(){setLassoMode("freehand");};
+$("selFeather").addEventListener("input",function(e){
+  lassoFeather=Math.max(0,Math.min(20,+e.target.value||0));
+  selUiSig="";syncSelUI();
+});
 function clearSelection(){
-  lassoPts=null;selUiSig="";syncSelUI();renderOverlay();
+  lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
+  selUiSig="";syncSelUI();renderOverlay();updateHitCursor();
 }
-$("selClear").onclick=function(){clearSelection();var h=$("placeHint");h.textContent="Selection cleared.";h.className="hint show";};
+function cancelPoly(silent){
+  if(!polyPts)return false;
+  lassoPts=polyPrevSel; /* previous selection comes back, like Photoshop */
+  polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
+  selUiSig="";syncSelUI();renderOverlay();updateHitCursor();
+  if(!silent)selPlaceHint(lassoHas()?"Cancelled — your previous selection is back.":"Lasso cancelled. Click to start a new shape.");
+  return true;
+}
+function closePoly(){
+  if(!polyPts||polyPts.length<3)return false;
+  var pts=polyPts.filter(function(p,i){return i===0||Math.hypot(p.x-polyPts[i-1].x,p.y-polyPts[i-1].y)>0.5;});
+  if(pts.length>=3&&Math.hypot(pts[pts.length-1].x-pts[0].x,pts[pts.length-1].y-pts[0].y)<=0.5)pts.pop();
+  if(pts.length<3||lassoArea(pts)<60){
+    selPlaceHint("That shape is too small — click a few more points further apart, or press Esc to cancel.");
+    return false;
+  }
+  lassoPts=pts;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
+  lastPolyCloseAt=Date.now();lastPolyClosePt=pts[0];
+  selUiSig="";syncSelUI();renderAll();updateHitCursor();startAnts();
+  selPlaceHint("Area selected ✓ Now tap Fill with colour, Erase inside, or Image inside in the Tools dropdown — or just paint, brush stays inside the shape. Esc clears it.");
+  if(window.SaurAcc)SaurAcc.open("tools");
+  return true;
+}
+function undoPolyPoint(){
+  if(!polyPts)return false;
+  polyPts.pop();polyHoverClose=false;
+  if(!polyPts.length){cancelPoly();return true;}
+  polyCursor=polyPts[polyPts.length-1];
+  selUiSig="";syncSelUI();renderOverlay();updateHitCursor();
+  selPlaceHint("Last point removed — "+polyPts.length+" point"+(polyPts.length===1?"":"s")+" left. Click to add the next one.");
+  return true;
+}
+function polyClick(rawP,shiftKey){
+  var p=clampToCanvas(rawP);
+  if(!polyPts){
+    polyPrevSel=lassoPts;lassoPts=null;
+    polyPts=[p];polyCursor=p;polyHoverClose=false;
+    selPlaceHint("First point placed ✓ Click around the area — straight lines join your points. Click the first point to finish.");
+  }else{
+    if(polyPts.length>=3&&polyNearStart(p)){closePoly();return;}
+    var q=shiftKey?snapPolyAngle(p,polyPts[polyPts.length-1]):p;
+    q=clampToCanvas(q);
+    var last=polyPts[polyPts.length-1];
+    if(Math.hypot(q.x-last.x,q.y-last.y)<3*pinScale())return; /* double-click's 2nd tap */
+    polyPts.push(q);polyCursor=q;
+    selPlaceHint(polyPts.length>=3
+      ?polyPts.length+" points — click the first point, double-click or press Enter to close the shape."
+      :polyPts.length+" points — keep clicking around the area.");
+  }
+  selUiSig="";syncSelUI();renderOverlay();updateHitCursor();startAnts();
+}
+function polyMove(rawP,shiftKey){
+  if(!polyPts)return false;
+  var p=clampToCanvas(rawP);
+  polyCursor=shiftKey?snapPolyAngle(p,polyPts[polyPts.length-1]):p;
+  var near=polyPts.length>=3&&polyNearStart(p);
+  if(near!==polyHoverClose){polyHoverClose=near;selUiSig="";syncSelUI();updateHitCursor();}
+  renderOverlay();
+  return true;
+}
+$("selCloseShape").onclick=function(){closePoly();};
+$("selUndoPoint").onclick=function(){undoPolyPoint();};
+$("selCancelShape").onclick=function(){cancelPoly();};
+
+/* feathered selection mask: white shape, alpha blurred by the feather radius */
+function blurMaskAlpha(data,w,h,radius){
+  var src=new Float32Array(w*h),tmp=new Float32Array(w*h),i,x,y;
+  for(i=0;i<w*h;i++)src[i]=data[i*4+3];
+  for(var pass=0;pass<2;pass++){
+    /* horizontal */
+    for(y=0;y<h;y++){
+      var row=y*w,prefix=new Float64Array(w+1);
+      for(x=0;x<w;x++)prefix[x+1]=prefix[x]+src[row+x];
+      for(x=0;x<w;x++){
+        var x0=Math.max(0,x-radius),x1=Math.min(w-1,x+radius);
+        tmp[row+x]=(prefix[x1+1]-prefix[x0])/(x1-x0+1);
+      }
+    }
+    /* vertical */
+    for(x=0;x<w;x++){
+      var col=new Float64Array(h+1);
+      for(y=0;y<h;y++)col[y+1]=col[y]+tmp[y*w+x];
+      for(y=0;y<h;y++){
+        var y0=Math.max(0,y-radius),y1=Math.min(h-1,y+radius);
+        src[y*w+x]=(col[y1+1]-col[y0])/(y1-y0+1);
+      }
+    }
+  }
+  for(i=0;i<w*h;i++){data[i*4]=255;data[i*4+1]=255;data[i*4+2]=255;data[i*4+3]=Math.round(src[i]);}
+}
+function lassoMaskCanvas(){
+  var c=document.createElement("canvas");c.width=W;c.height=H;
+  var cx=c.getContext("2d");
+  cx.fillStyle="#ffffff";lassoPath(cx,lassoPts);cx.fill();
+  if(lassoFeather>0){
+    var img=cx.getImageData(0,0,W,H);
+    blurMaskAlpha(img.data,W,H,lassoFeather);
+    cx.putImageData(img,0,0);
+  }
+  return c;
+}
+/* drawFn paints the whole canvas; only the selected area lands on the skin,
+   with a soft edge when feather is above 0 */
+function paintInsideSelection(drawFn){
+  if(lassoFeather<=0){
+    pctx.save();lassoPath(pctx,lassoPts);pctx.clip();drawFn(pctx);pctx.restore();
+    return;
+  }
+  var tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+  var tx=tmp.getContext("2d");drawFn(tx);
+  tx.globalCompositeOperation="destination-in";
+  tx.drawImage(lassoMaskCanvas(),0,0);
+  pctx.drawImage(tmp,0,0);
+}
+function eraseInsideSelection(){
+  if(lassoFeather<=0){
+    pctx.save();lassoPath(pctx,lassoPts);pctx.clip();
+    pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;
+    pctx.fillRect(0,0,W,H);pctx.restore();
+    return;
+  }
+  pctx.save();pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;
+  pctx.drawImage(lassoMaskCanvas(),0,0);pctx.restore();
+}
+$("selClear").onclick=function(){clearSelection();selPlaceHint("Selection cleared.");};
 $("selFill").onclick=function(){
   if(!lassoHas())return;
   pushHistory(null,"Filled selected area");
-  pctx.save();lassoPath(pctx,lassoPts);pctx.clip();
-  pctx.globalAlpha=+$("brushOpacity").value/100;pctx.fillStyle=color;
-  pctx.fillRect(0,0,W,H);pctx.restore();
+  paintInsideSelection(function(cx){
+    cx.globalAlpha=+$("brushOpacity").value/100;cx.fillStyle=color;
+    cx.fillRect(0,0,W,H);
+  });
   renderAll();
-  var h=$("placeHint");h.textContent="Filled inside your loop \u2713 Clear the selection, or draw a new loop.";h.className="hint show";
+  selPlaceHint("Filled inside your shape ✓ Clear the selection, or click a new shape.");
 };
 $("selErase").onclick=function(){
   if(!lassoHas())return;
   pushHistory(null,"Erased inside selection");
-  pctx.save();lassoPath(pctx,lassoPts);pctx.clip();
-  pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;
-  pctx.fillRect(0,0,W,H);pctx.restore();
+  eraseInsideSelection();
   renderAll();
-  var h=$("placeHint");h.textContent="Your paint inside the loop is erased \u2713 (the original skin underneath stays).";h.className="hint show";
+  selPlaceHint("Your paint inside the shape is erased ✓ (the original skin underneath stays).");
 };
 $("selImgFile").addEventListener("change",function(e){
   var file=e.target.files[0];e.target.value="";
@@ -1578,11 +1832,12 @@ $("selImgFile").addEventListener("change",function(e){
       var bb=lassoBBox();
       var scale=Math.max(bb.w/img.naturalWidth,bb.h/img.naturalHeight);
       var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
-      pctx.save();lassoPath(pctx,lassoPts);pctx.clip();
-      pctx.globalAlpha=+$("brushOpacity").value/100;
-      pctx.drawImage(img,bb.x+bb.w/2-dw/2,bb.y+bb.h/2-dh/2,dw,dh);
-      pctx.restore();renderAll();
-      var h=$("placeHint");h.textContent="Image placed inside your loop \u2713 Clear the selection when you are done.";h.className="hint show";
+      paintInsideSelection(function(cx){
+        cx.globalAlpha=+$("brushOpacity").value/100;
+        cx.drawImage(img,bb.x+bb.w/2-dw/2,bb.y+bb.h/2-dh/2,dw,dh);
+      });
+      renderAll();
+      selPlaceHint("Image placed inside your shape ✓ Clear the selection when you are done.");
     };
     img.src=reader.result;
   };
@@ -1628,15 +1883,71 @@ function renderOverlay(){
       vctx.restore();
     });
   }
+  var freeDrawing=typeof drag!=="undefined"&&drag&&drag.mode==="lasso";
   if(lassoPts&&lassoPts.length>=2){
-    var lsc=pinScale();
+    var lsc=pinScale(),dashOn=9*lsc,dashOff=7*lsc;
     vctx.save();
-    lassoPath(vctx,lassoPts);
-    if(lassoPts.length>=3){vctx.fillStyle="rgba(34,211,238,.16)";vctx.fill();}
-    vctx.strokeStyle="#06202a";vctx.lineWidth=4.5*lsc;vctx.setLineDash([11*lsc,8*lsc]);vctx.stroke();
-    vctx.strokeStyle="#22d3ee";vctx.lineWidth=2.4*lsc;vctx.stroke();vctx.setLineDash([]);
-    vctx.fillStyle="#22d3ee";vctx.strokeStyle="#06202a";vctx.lineWidth=1.8*lsc;
-    vctx.beginPath();vctx.arc(lassoPts[0].x,lassoPts[0].y,6*lsc,0,7);vctx.fill();vctx.stroke();
+    lassoPath(vctx,lassoPts,!freeDrawing);
+    if(lassoPts.length>=3){vctx.fillStyle="rgba(34,211,238,.14)";vctx.fill();}
+    /* marching ants: dark and cyan dashes crawling in opposite phase */
+    vctx.lineJoin="round";
+    vctx.strokeStyle="rgba(6,32,42,.55)";vctx.lineWidth=4.6*lsc;vctx.setLineDash([]);vctx.stroke();
+    vctx.lineWidth=2.6*lsc;vctx.setLineDash([dashOn,dashOff]);
+    vctx.strokeStyle="#06202a";vctx.lineDashOffset=-antsOffset*lsc;vctx.stroke();
+    vctx.strokeStyle="#22d3ee";vctx.lineDashOffset=-antsOffset*lsc+dashOn;vctx.stroke();
+    vctx.setLineDash([]);vctx.lineDashOffset=0;
+    if(freeDrawing){
+      vctx.fillStyle="#22d3ee";vctx.strokeStyle="#06202a";vctx.lineWidth=1.8*lsc;
+      vctx.beginPath();vctx.arc(lassoPts[0].x,lassoPts[0].y,6*lsc,0,7);vctx.fill();vctx.stroke();
+    }
+    vctx.restore();
+  }
+  if(polyPts&&polyPts.length>=1){
+    var psc=pinScale(),cur=polyCursor||polyPts[polyPts.length-1];
+    vctx.save();vctx.lineJoin="round";vctx.lineCap="round";
+    if(polyPts.length>=2){
+      vctx.beginPath();
+      polyPts.forEach(function(pt,i){if(i===0)vctx.moveTo(pt.x,pt.y);else vctx.lineTo(pt.x,pt.y);});
+      vctx.lineTo(cur.x,cur.y);vctx.closePath();
+      vctx.fillStyle="rgba(34,211,238,.13)";vctx.fill();
+    }
+    /* placed straight segments */
+    if(polyPts.length>=2){
+      lassoPath(vctx,polyPts,false);
+      vctx.strokeStyle="rgba(6,32,42,.8)";vctx.lineWidth=4.4*psc;vctx.stroke();
+      vctx.strokeStyle="#22d3ee";vctx.lineWidth=2.4*psc;vctx.stroke();
+    }
+    /* live preview segment: last point to cursor */
+    var lastPt=polyPts[polyPts.length-1];
+    vctx.beginPath();vctx.moveTo(lastPt.x,lastPt.y);vctx.lineTo(cur.x,cur.y);
+    vctx.strokeStyle="rgba(6,32,42,.8)";vctx.lineWidth=4.4*psc;vctx.setLineDash([]);vctx.stroke();
+    vctx.strokeStyle="#ffffff";vctx.lineWidth=2.2*psc;
+    vctx.setLineDash([8*psc,6*psc]);vctx.lineDashOffset=-antsOffset*psc;vctx.stroke();
+    vctx.setLineDash([]);vctx.lineDashOffset=0;
+    /* faint closing segment back to the first point */
+    if(polyPts.length>=3){
+      vctx.beginPath();vctx.moveTo(cur.x,cur.y);vctx.lineTo(polyPts[0].x,polyPts[0].y);
+      vctx.strokeStyle="rgba(165,243,252,.45)";vctx.lineWidth=1.6*psc;
+      vctx.setLineDash([3*psc,6*psc]);vctx.stroke();vctx.setLineDash([]);
+    }
+    /* anchor points */
+    polyPts.forEach(function(pt,i){
+      if(i===0)return;
+      var hs=4.6*psc;
+      vctx.fillStyle="#ffffff";vctx.strokeStyle="#06202a";vctx.lineWidth=1.6*psc;
+      vctx.fillRect(pt.x-hs,pt.y-hs,hs*2,hs*2);vctx.strokeRect(pt.x-hs,pt.y-hs,hs*2,hs*2);
+    });
+    /* first point: grows and turns green when clicking it will close */
+    var fp=polyPts[0];
+    if(polyHoverClose){
+      vctx.strokeStyle="#8ee63a";vctx.lineWidth=2.6*psc;
+      vctx.beginPath();vctx.arc(fp.x,fp.y,14*psc,0,7);vctx.stroke();
+    }
+    vctx.fillStyle=polyHoverClose?"#8ee63a":"#22d3ee";
+    vctx.strokeStyle="#06202a";vctx.lineWidth=2*psc;
+    vctx.beginPath();vctx.arc(fp.x,fp.y,(polyHoverClose?9:7)*psc,0,7);vctx.fill();vctx.stroke();
+    vctx.fillStyle="#06202a";
+    vctx.beginPath();vctx.arc(fp.x,fp.y,2.4*psc,0,7);vctx.fill();
     vctx.restore();
   }
   var sel=objects.filter(function(o){return o.id===selectedId;})[0];
@@ -1908,11 +2219,17 @@ function pickColor(p){
   setTool("brush");
 }
 $("hit").addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button===2){
+    if(polyPts){e.preventDefault();cancelPoly();}
+    else if(tool==="lasso"&&lassoHas()){e.preventDefault();clearSelection();selPlaceHint("Selection cleared.");}
+    return;
+  }
   if(e.pointerType==="mouse"&&e.button!==0)return;
   e.preventDefault();$("hit").setPointerCapture(e.pointerId);
   var p=pos(e);
   if(tool==="lasso"&&!placing){
-    drag={mode:"lasso",pts:[p]};lassoPts=null;selUiSig="";syncSelUI();renderOverlay();return;
+    if(lassoMode==="polygonal"){polyClick(p,e.shiftKey);return;}
+    drag={mode:"lasso",pts:[clampToCanvas(p)],prevSel:lassoPts};lassoPts=null;selUiSig="";syncSelUI();renderOverlay();return;
   }
   var panTool=tool==="hand"&&!placing;
   if(!panTool){
@@ -1964,6 +2281,7 @@ $("hit").addEventListener("pointerdown",function(e){
 $("hit").addEventListener("pointermove",function(e){
   var p=pos(e);
   if(!drag){
+    if(polyPts&&polyMove(p,e.shiftKey))return;
     if(e.pointerType!=="touch"&&!(tool==="hand"&&!placing)){
       var hp=hitPin(p,e.pointerType),label=hp?hp.label:null;
       if(label!==hoverPin){hoverPin=label;updateHitCursor();renderOverlay();}
@@ -1971,9 +2289,9 @@ $("hit").addEventListener("pointermove",function(e){
     return;
   }
   if(drag.mode==="lasso"){
-    var lastPt=drag.pts[drag.pts.length-1];
-    if(Math.hypot(p.x-lastPt.x,p.y-lastPt.y)>Math.max(2,W/320)){
-      drag.pts.push(p);lassoPts=drag.pts;renderOverlay();
+    var lastPt=drag.pts[drag.pts.length-1],cp=clampToCanvas(p);
+    if(Math.hypot(cp.x-lastPt.x,cp.y-lastPt.y)>Math.max(2,W/320)){
+      drag.pts.push(cp);lassoPts=drag.pts;renderOverlay();
     }
     return;
   }
@@ -2006,21 +2324,16 @@ $("hit").addEventListener("pointermove",function(e){
 });
 ["pointerup","pointercancel"].forEach(function(ev){$("hit").addEventListener(ev,function(){
   if(drag&&drag.mode==="lasso"){
-    var pts=drag.pts;drag=null;
-    var xs=pts.map(function(q){return q.x;}),ys=pts.map(function(q){return q.y;});
-    var bw=Math.max.apply(null,xs)-Math.min.apply(null,xs),bh=Math.max.apply(null,ys)-Math.min.apply(null,ys);
-    var hint=$("placeHint");
-    if(pts.length>=3&&bw>10&&bh>10){
+    var pts=drag.pts,prevSel=drag.prevSel;drag=null;
+    if(pts.length>=3&&lassoArea(pts)>=60){
       lassoPts=pts;
-      hint.textContent="Area selected \u2713 Now tap Fill with colour, Erase inside, or Image inside in the Tools dropdown — or just paint, brush stays inside the loop.";
-      hint.className="hint show";
+      selPlaceHint("Area selected \u2713 Now tap Fill with colour, Erase inside, or Image inside in the Tools dropdown — or just paint, brush stays inside the shape. Esc clears it.");
       if(window.SaurAcc)SaurAcc.open("tools");
     }else{
-      lassoPts=null;
-      hint.textContent="That loop was too small — draw a bigger loop around the area you want.";
-      hint.className="hint show";
+      lassoPts=prevSel||null;
+      selPlaceHint(lassoHas()?"That loop was too small — your previous selection is back.":"That loop was too small — draw a bigger loop around the area you want.");
     }
-    selUiSig="";syncSelUI();renderAll();return;
+    selUiSig="";syncSelUI();renderAll();startAnts();return;
   }
   var wasPin=drag&&drag.mode==="pin";drag=null;
   if(wasPin){updateHitCursor();renderAll();}
@@ -2029,9 +2342,30 @@ $("hit").addEventListener("pointermove",function(e){
 $("hit").addEventListener("pointerleave",function(){
   if(!drag&&hoverPin){hoverPin=null;updateHitCursor();renderOverlay();}
 });
+$("hit").addEventListener("dblclick",function(e){
+  if(!polyPts)return;
+  e.preventDefault();
+  /* double-clicking the first point: first click already closed the shape and
+     the second started a new one — undo that accidental restart */
+  if(polyPts.length===1&&lastPolyClosePt&&Date.now()-lastPolyCloseAt<600&&
+     Math.hypot(polyPts[0].x-lastPolyClosePt.x,polyPts[0].y-lastPolyClosePt.y)<=polySnapRadius()){
+    cancelPoly(true);
+    selPlaceHint("Area selected \u2713 Now tap Fill with colour, Erase inside, or Image inside in the Tools dropdown. Esc clears it.");
+    return;
+  }
+  closePoly();
+});
+$("hit").addEventListener("contextmenu",function(e){
+  if(tool==="lasso"||polyPts)e.preventDefault();
+});
 document.addEventListener("keydown",function(e){
   var t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable);
   if(typing)return;
+  if(polyPts){
+    if(e.key==="Enter"){e.preventDefault();closePoly();return;}
+    if(e.key==="Backspace"||e.key==="Delete"){e.preventDefault();undoPolyPoint();return;}
+    if(e.key==="Escape"){e.preventDefault();cancelPoly();return;}
+  }
   if((e.key==="Delete"||e.key==="Backspace")&&selectedPin){e.preventDefault();deletePin(selectedPin);}
   else if((e.key==="Delete"||e.key==="Backspace")&&selectedId){e.preventDefault();$("objDel").click();}
   else if(e.key==="Escape"){
