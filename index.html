@@ -297,7 +297,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
   <div class="hero">
     <div>
       <h1>Design your <span>skin texture</span> without Photoshop</h1>
-      <p>Pick a skin marked <b>“Exact 3D”</b> — its real model loads automatically. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
+      <p>Pick any skin — <b>309 of 310</b> (Catalina included) load their real model + template automatically as <b>“Exact 3D”</b>. Then tap an <b>outfit preset</b>, <b>upload your own image onto body parts</b> (head, torso, arms, legs, shoes — multi-select), describe an outfit in words, or paint body part by body part. Check it live, export the JPG SAUR needs.</p>
     </div>
     <div class="maker-credit">Made by <b>Ast.Rishi</b></div>
   </div>
@@ -329,13 +329,13 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
   </section>
 
   <section id="template">
-    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>“Exact 3D” skins load automatically. Others: upload .dff + .txd once — we never fake the shape.</p></div>
+    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>309 of 310 skins load automatically. Only CJ (built from separate clothing parts) needs an uploaded .dff + .txd — we never fake the shape.</p></div>
     <div class="panel template-flex">
       <div class="how">
         <ol class="flow">
           <li>Pick an <b>“Exact 3D”</b> skin — real model in the preview, original texture as your canvas.</li>
           <li>Paint the flat texture; the 3D man updates instantly, exactly as in-game.</li>
-          <li>No online model? Upload its <b>.dff + .txd</b>, or a Prineside PNG template.</li>
+          <li>CJ only: upload a <b>.dff + .txd</b> pair, or a Prineside PNG template — he has no single model file.</li>
         </ol>
         <div class="status" id="templateStatus">Loading your skin's exact model and template…</div>
       </div>
@@ -665,7 +665,7 @@ body.no-skin #template,body.no-skin #edit,body.no-skin #export{display:none}
 
   <footer>
     Skin IDs &amp; model names from the <a href="https://wiki.multitheftauto.com/wiki/All_Skins_Page" target="_blank" rel="noopener">MTA Wiki — All Skins Page</a>.
-    Exact model &amp; texture files for 116 skins load from the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a>; RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
+    Exact model &amp; texture files for 309 of 310 skins load from <a href="https://gtastuff.com/models/" target="_blank" rel="noopener">GTA Stuff's model database</a>, with the <a href="https://github.com/Kronavarb/Backup-Skins-GTA-SA" target="_blank" rel="noopener">Kronavarb GTA SA skin backup</a> as fallback for its 116 skins; only CJ has no single .dff/.txd pair. RenderWare .dff/.txd parsing follows the format documented by <a href="https://github.com/DepsCian/RWKit" target="_blank" rel="noopener">RWKit</a>.
     PNG templates from <a href="https://dev.prineside.com/en/gtasa_samp_game_texture/" target="_blank" rel="noopener">Prineside GTA SA / SA-MP textures</a> (credit link as they require).
     Official SAUR guide: <a href="https://saur.co/board/index.php?/forums/topic/68754-how-to-make-a-skin-texture/" target="_blank" rel="noopener">How to make a skin texture</a>.
     Fan-made tool, not affiliated with SAUR or Rockstar Games — GTA assets belong to Rockstar. Anonymous usage counts are recorded so we can see how many people visit the studio. Your design stays in your browser until you upload it yourself.
@@ -700,11 +700,24 @@ function category(id,model){
 }
 var SKINS=MODELS.map(function(m,id){return{id:id,model:m,name:FRIENDLY[id]||m,cat:m?category(id,m):""};}).filter(function(s){return s.model;});
 var CATS=["Popular","Gangs","Police & services","Story characters","Civilians","All skins"];
-/* Models with exact .dff+.txd available online (Kronavarb backup repo, master branch).
-   Verified file-by-file: 116 of the 310 models. The rest need an uploaded .dff/.txd
-   or a Prineside PNG — the preview never substitutes a fake shape. */
-var MODEL3D={};("maccer,male01,bfori,bfost,bfyri,bfyst,bmori,bmost,bmyap,bmybu,bmybe,bmydj,bmyri,bmycr,bmyst,bmydrug,hmydrug,dwfolc,dwmolc1,dwmolc2,dwmylc1,hmogar,hfori,hfost,hfyri,hfyst,hmori,hmost,hmybe,hmyri,hmycr,hmyst,omokung,bmymoun,ofori,ofost,ofyri,ofyst,bfypro,hfypro,bmypol1,bmotr1,ballas1,ballas2,ballas3,fam1,fam2,fam3,lsv1,lsv2,lsv3,maffa,maffb,mafboss,dnb1,dnb2,dnb3,dnmylc,dnfolc1,dnfolc2,dnfylc,dnmolc1,dnmolc2,bfybe,hfybe,bmycg,hmycm,bfybu,dwfylc1,bmobar,cwfyhb,cwmofr,cwmohb1,bmyboun,bmymib,bmochil,bmybar,bmytatt,copgrl3,gungrl3,mecgrl3,nurgrl3,crogrl3,gangrl3,cwfofr,cwfohb,cwfyfr1,cwfyfr2,dwfylc2,dwmylc2,omonood,omoboat,bikera,bikerb,bmypimp,bmosec,bikdrug,heck1,heck2,bmycon,bmocd,dwayne,laemt1,lvemt1,lafd1,lvfd1,lapd1,lvpd1,csher,lapdm1,fbi,army,dsher,cesar,ogloc,claude").split(",").forEach(function(m){MODEL3D[m]=1;});
-var MODEL_BASE="https://raw.githubusercontent.com/Kronavarb/Backup-Skins-GTA-SA/master/";
+/* Exact .dff+.txd availability, verified file-by-file on 2026-12-23 (HEAD request
+   for every model, both extensions, with an Origin header):
+   - GTA Stuff model database (gtastuff.com/api/file/?name=<model>.dff|.txd):
+     309 of 310 models return 200 with Access-Control-Allow-Origin: * — including
+     cat (Catalina, ID 298), tenpen, vla1-3, triada/b, swat, sweet, truth, zero.
+     Its fam1.dff is byte-identical to the Kronavarb copy, i.e. the same originals.
+   - Kronavarb backup repo (raw.githubusercontent.com): 116 models, kept as the
+     per-file fallback if GTA Stuff is unreachable.
+   - Only "cj" (ID 0) has no pair anywhere: CJ is assembled from separate clothing
+     parts (head/vest/jeans...), so there is no single cj.dff/cj.txd to load.
+     He stays upload-only; the preview never substitutes a fake shape. */
+var MODEL_KRON={};("maccer,male01,bfori,bfost,bfyri,bfyst,bmori,bmost,bmyap,bmybu,bmybe,bmydj,bmyri,bmycr,bmyst,bmydrug,hmydrug,dwfolc,dwmolc1,dwmolc2,dwmylc1,hmogar,hfori,hfost,hfyri,hfyst,hmori,hmost,hmybe,hmyri,hmycr,hmyst,omokung,bmymoun,ofori,ofost,ofyri,ofyst,bfypro,hfypro,bmypol1,bmotr1,ballas1,ballas2,ballas3,fam1,fam2,fam3,lsv1,lsv2,lsv3,maffa,maffb,mafboss,dnb1,dnb2,dnb3,dnmylc,dnfolc1,dnfolc2,dnfylc,dnmolc1,dnmolc2,bfybe,hfybe,bmycg,hmycm,bfybu,dwfylc1,bmobar,cwfyhb,cwmofr,cwmohb1,bmyboun,bmymib,bmochil,bmybar,bmytatt,copgrl3,gungrl3,mecgrl3,nurgrl3,crogrl3,gangrl3,cwfofr,cwfohb,cwfyfr1,cwfyfr2,dwfylc2,dwmylc2,omonood,omoboat,bikera,bikerb,bmypimp,bmosec,bikdrug,heck1,heck2,bmycon,bmocd,dwayne,laemt1,lvemt1,lafd1,lvfd1,lapd1,lvpd1,csher,lapdm1,fbi,army,dsher,cesar,ogloc,claude").split(",").forEach(function(m){MODEL_KRON[m]=1;});
+var MODEL3D={};SKINS.forEach(function(s){if(s.model!=="cj")MODEL3D[s.model]=1;});
+var MODEL_SOURCES=[
+  {label:"GTA Stuff",url:function(model,ext){return "https://gtastuff.com/api/file/?name="+encodeURIComponent(model+"."+ext);}},
+  {label:"Kronavarb backup",only:function(model){return !!MODEL_KRON[model];},
+   url:function(model,ext){return "https://raw.githubusercontent.com/Kronavarb/Backup-Skins-GTA-SA/master/"+model+"."+ext;}}
+];
 
 /* ---------- State ---------- */
 var W=1024,H=1024,skin=SKINS.filter(function(s){return s.id===105;})[0];
@@ -739,7 +752,7 @@ function renderSkins(){
   if(!list.length){grid.innerHTML='<p class="small">No skin matches that. Try an ID number like 105, or a model like fam1.</p>';return;}
   list.slice(0,400).forEach(function(s){
     var b=document.createElement("button");b.type="button";b.className="skin-card"+(skin&&s.id===skin.id?" on":"");
-    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>'+(MODEL3D[s.model]?'<span class="s3d">● Exact 3D + template</span>':'<span class="s3d no">○ No 3D file — upload .dff/.txd</span>');
+    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>'+(MODEL3D[s.model]?'<span class="s3d">● Exact 3D + template</span>':'<span class="s3d no">○ CJ clothing parts — upload .dff/.txd</span>');
     b.querySelector(".sname").textContent=s.name;
     var isSel=skin&&s.id===skin.id;
     b.setAttribute("aria-pressed",isSel?"true":"false");
@@ -760,7 +773,7 @@ function selectSkin(s,opts){
   if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas){imgGhostCanvas=null;renderOverlay();markGlTextureDirty();}
   $("selLabel").textContent="ID "+s.id+" — "+s.name;
   $("stepsSkin").textContent="ID "+s.id+" · "+s.name;
-  $("selSub").textContent="(model: "+s.model+(MODEL3D[s.model]?" · exact 3D loads automatically":" · no online 3D file")+")";
+  $("selSub").textContent="(model: "+s.model+(MODEL3D[s.model]?" · exact 3D loads automatically":" · clothing parts, upload .dff/.txd")+")";
   $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
   renderSkins();updateCheck();
   if(changed&&!(opts&&opts.auto===false)){
@@ -1563,7 +1576,8 @@ $("loadProjectFile").addEventListener("change",function(e){
    Minimal reader for GTA SA ped models: geometry positions/normals/UVs,
    BinMesh material splits, material texture names; TXD textures in
    DXT1/3/5, 32/24/16-bit and paletted formats. Validated against RWKit
-   output for all 116 online skins. Ped bind-pose axes: local X = up,
+   output for the 116 Kronavarb skins; spot-checked on GTA Stuff-only skins
+   (cat, tenpen, vla1, swat, truth, sweet, zero...). Ped axes: local X = up,
    Y = front, Z = side -> preview space (side, up, front). */
 function parseDFF(buf){
   var dv=new DataView(buf), u8=new Uint8Array(buf);
@@ -2072,6 +2086,24 @@ function fetchBuf(url){
   },function(e){if(timer)clearTimeout(timer);throw e;});
 }
 function settle(p){return p.then(function(v){return{ok:true,value:v};},function(e){return{ok:false,error:e};});}
+/* Try each model source in order (GTA Stuff, then Kronavarb where it has the
+   file) until one downloads AND parses. Resolves {parsed,source} or rejects
+   with every source's error, so one dead host never blocks a skin. */
+function fetchModelFile(model,ext,parser){
+  var sources=MODEL_SOURCES.filter(function(src){return !src.only||src.only(model);});
+  var errors=[];
+  function attempt(i){
+    if(i>=sources.length)throw new Error(errors.join("; ")||"no source");
+    var src=sources[i];
+    return fetchBuf(src.url(model,ext)).then(function(buf){
+      return{parsed:parser(buf),source:src.label};
+    }).catch(function(e){
+      errors.push(src.label+": "+(e&&e.message||"network"));
+      return attempt(i+1);
+    });
+  }
+  return attempt(0);
+}
 function loadExactForSkin(opts){
   if(!skin)return;
   opts=opts||{};
@@ -2079,13 +2111,13 @@ function loadExactForSkin(opts){
   if(!MODEL3D[model]){
     clearGlModel();
     modelState={status:"missing",model:model,source:null,mainTexture:null,nativeSize:null,accessories:[]};
-    setGlOverlay("error","No exact model file online for ID "+skin.id,
-      "Skin "+skin.id+" ("+model+") is not in the online model set, so we won't fake its shape. Upload its "+model+".dff + "+model+".txd and the exact preview appears instantly — or design on a Prineside PNG template and check with /stp in-game.",false,true);
-    setGlStatus("<span class='bad'>Exact 3D unavailable for "+esc(model)+"</span> — upload its .dff + .txd to see the true shape. 116 skins load automatically; this one isn't in that set.");
+    setGlOverlay("error","CJ has no single model file",
+      "CJ is built in-game from separate clothing parts (head, torso, legs, shoes), so there is no single cj.dff + cj.txd to load — and we won't fake his shape. Upload any ped .dff + .txd pair and the exact preview appears instantly, or design on a Prineside PNG template and check with /stp in-game. Every other skin (309 of 310) loads automatically.",false,true);
+    setGlStatus("<span class='bad'>Exact 3D unavailable for CJ</span> — he is clothing parts, not one model file. Upload a .dff + .txd pair to preview a shape; all 309 other skins load automatically.");
     if(opts.template&&templateFor!==model){
       templateLoaded=false;
       var st=$("templateStatus");st.className="status warn";
-      st.innerHTML="<b>No auto template for skin ID "+skin.id+" ("+esc(model)+").</b> Upload its <b>.txd</b> for the exact template + 3D, or load the Prineside PNG. Anything already on the canvas belongs to the previous skin.";
+      st.innerHTML="<b>No auto template for CJ.</b> His texture is separate clothing pieces, not one template. Upload a <b>.txd</b> for an exact template + 3D, or load a Prineside PNG. Anything already on the canvas belongs to the previous skin.";
     }
     updateCheck();
     return;
@@ -2103,18 +2135,21 @@ function loadExactForSkin(opts){
   setGlOverlay("loading","Loading exact model…","Fetching "+model+".dff and "+model+".txd for skin ID "+skin.id+".",false,false);
   setGlStatus("Loading exact model <b>"+esc(model)+".dff</b>…");
   if(opts.template){var lst=$("templateStatus");lst.className="status";lst.innerHTML="Loading <b>"+esc(model)+".txd</b> — its original texture will become your canvas…";}
-  Promise.all([settle(fetchBuf(MODEL_BASE+model+".dff")),settle(fetchBuf(MODEL_BASE+model+".txd"))]).then(function(res){
+  Promise.all([settle(fetchModelFile(model,"dff",parseDFF)),settle(fetchModelFile(model,"txd",parseTXD))]).then(function(res){
     if(token!==loadToken)return;
     var dffRes=res[0],txdRes=res[1],dff=null,textures=null,errors=[];
-    if(dffRes.ok){try{dff=parseDFF(dffRes.value);}catch(e){errors.push("model parse failed: "+e.message);}}
-    else errors.push("model download failed ("+(dffRes.error&&dffRes.error.message||"network")+")");
-    if(txdRes.ok){try{textures=parseTXD(txdRes.value);}catch(e){errors.push("texture parse failed: "+e.message);}}
-    else errors.push("texture download failed ("+(txdRes.error&&txdRes.error.message||"network")+")");
+    if(dffRes.ok)dff=dffRes.value.parsed;
+    else errors.push("model failed ("+(dffRes.error&&dffRes.error.message||"network")+")");
+    if(txdRes.ok)textures=txdRes.value.parsed;
+    else errors.push("texture failed ("+(txdRes.error&&txdRes.error.message||"network")+")");
+    var sourceLabel=(dffRes.ok&&txdRes.ok)
+      ?(dffRes.value.source===txdRes.value.source?dffRes.value.source:dffRes.value.source+" + "+txdRes.value.source)
+      :"online";
     if(dff&&textures){
       var keys=Object.keys(modelCache);
       if(keys.length>=14)delete modelCache[keys[0]];
       modelCache[model]={dff:dff,textures:textures};
-      applyAll(modelCache[model],"online");
+      applyAll(modelCache[model],sourceLabel);
     }else if(dff){
       setGlModel(dff,{},model);
       modelState={status:"ready",model:model,source:"online (model only)",mainTexture:model,nativeSize:null,accessories:[]};
@@ -3398,11 +3433,11 @@ loadExactForSkin({template:true});
     sessionStorage.setItem("saur-skin-studio-visit","1");
   }catch(e){/* storage unavailable: still count this visit */}
   try{
-    fetch("https://saur-radio-output.vercel.app/process",{
+    fetch("https://saur-radio-output.vercel.app/visit",{
       method:"POST",
       mode:"no-cors",
       headers:{"Content-Type":"text/plain"},
-      body:JSON.stringify({query:"__visit_skin__"}),
+      body:JSON.stringify({site:"saur-skin-studio"}),
       keepalive:true
     }).catch(function(){});
   }catch(e){/* fire-and-forget: never block the studio */}
