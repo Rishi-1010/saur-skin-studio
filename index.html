@@ -120,6 +120,37 @@ ol.flow b{color:var(--text)}
 .gl-status b{color:var(--text)}
 .gl-status .ok{color:var(--accent);font-weight:700}
 .gl-status .bad{color:var(--warn);font-weight:700}
+/* ---------- Live preview: prominent full screen + expanded fallback ---------- */
+.preview-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.preview-head h3{margin:0;flex:1 1 auto}
+.btn.gl-fs-btn{flex:0 0 auto;min-height:44px;padding:9px 16px;font-size:15.5px;border-radius:11px;box-shadow:0 8px 22px rgba(142,230,58,.22)}
+.btn.gl-fs-btn svg{width:19px;height:19px;flex:0 0 auto}
+.gl-fs-corner{position:absolute;top:10px;right:10px;z-index:6;min-height:44px;padding:8px 13px;border-radius:11px;border:1px solid rgba(142,230,58,.7);background:rgba(10,14,21,.88);color:#d9f99d;font-weight:800;display:inline-flex;align-items:center;gap:7px;backdrop-filter:blur(6px)}
+.gl-fs-corner:hover{background:rgba(142,230,58,.2);color:#fff}
+.gl-fs-corner svg{width:18px;height:18px}
+.gl-overlay{z-index:5;padding-top:66px}
+.gl-wrap:has(.gl-overlay.show) .gl-fs-corner{display:none}
+/* Native full screen: the whole preview panel (canvas + every control) fills the screen */
+.preview-col .panel:fullscreen,.preview-col .panel:-webkit-full-screen{width:100%;height:100%;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(142,230,58,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.preview-col .panel:fullscreen .gl-wrap,.preview-col .panel:-webkit-full-screen .gl-wrap{flex:1 1 auto;min-height:0}
+.preview-col .panel:fullscreen .view-row,.preview-col .panel:-webkit-full-screen .view-row,
+.preview-col .panel.fs-expanded .view-row{width:min(760px,100%);margin:10px auto 0}
+.preview-col .panel:fullscreen .view-row .btn,.preview-col .panel:-webkit-full-screen .view-row .btn,
+.preview-col .panel.fs-expanded .view-row .btn{min-height:48px;font-size:16px}
+.preview-col .panel:fullscreen .gl-controls-foot,.preview-col .panel:-webkit-full-screen .gl-controls-foot,
+.preview-col .panel.fs-expanded .gl-controls-foot{width:min(760px,100%);margin:0 auto}
+.preview-col .panel:fullscreen .preview-head h3,.preview-col .panel:-webkit-full-screen .preview-head h3,
+.preview-col .panel.fs-expanded .preview-head h3{font-size:26px}
+/* Fallback expanded view when the browser/iframe blocks native full screen (e.g. iPhone Safari) */
+.preview-col .panel.fs-expanded{position:fixed;inset:0;z-index:95;width:100%;height:100dvh;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(142,230,58,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.preview-col .panel.fs-expanded .gl-wrap{flex:1 1 auto;min-height:0}
+body.gl-expanded{overflow:hidden}
+body.gl-expanded .mini-bar{display:none}
+@media (max-width:560px){
+  .btn.gl-fs-btn{padding:9px 12px;font-size:14.5px}
+  .preview-head h3{font-size:18px}
+  .preview-col .panel:fullscreen .gl-status,.preview-col .panel.fs-expanded .gl-status{font-size:13px;max-height:64px;overflow:auto}
+}
 .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .tool{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
 .tool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -817,10 +848,14 @@ body.flat-open .editor{position:static}
       </div>
 
       <div class="preview-col">
-        <div class="panel">
-          <h3>Live preview · exact shape</h3>
+        <div class="panel" id="previewPanel">
+          <div class="preview-head">
+            <h3>Live preview · exact shape</h3>
+            <button class="btn primary gl-fs-btn gl-fs-toggle" type="button" aria-pressed="false" title="Open the 3D preview full screen (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="gl-fs-label">Full screen</span></button>
+          </div>
           <div class="gl-wrap" id="glWrap">
             <canvas id="glCanvas" aria-label="Exact 3D preview of your selected skin. Drag to rotate."></canvas>
+            <button class="gl-fs-corner gl-fs-toggle" type="button" aria-pressed="false" title="Full screen preview (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="gl-fs-label">Full screen</span></button>
             <div class="gl-overlay" id="glOverlay"><div class="box">
               <div class="spinner" id="glSpinner"></div>
               <strong id="glOverlayTitle">Loading exact model…</strong>
@@ -841,9 +876,11 @@ body.flat-open .editor{position:static}
             <button class="btn" type="button" id="glZoomIn" aria-label="Zoom preview in">+</button>
             <button class="btn" type="button" id="glReset">Reset view</button>
           </div>
+          <div class="gl-controls-foot">
           <label class="toggle"><input type="checkbox" id="glSpin"> Auto-rotate</label>
-          <p class="small" style="margin:0">Drag to turn · pinch or Ctrl+scroll to zoom · tap a body part to select it for painting.</p>
+          <p class="small" style="margin:0">Drag to turn · pinch or Ctrl+scroll to zoom · tap a body part to select it for painting. <b>Full screen</b> for a bigger, clearer view — Esc exits.</p>
           <div class="gl-status" id="glStatus">Preparing exact preview…</div>
+          </div>
         </div>
       </div>
 
@@ -2733,13 +2770,29 @@ var liveTex=null,liveTexDirty=true,texCanvas=document.createElement("canvas");
 var cam={yaw:0,pitch:4,dist:1,tYaw:0,tPitch:4,tDist:1};
 var glVerify=null;
 function markGlTextureDirty(){liveTexDirty=true;}
+var glAnisoExt=null,glAnisoMax=1;
+function applySharpTexParams(pot){
+  /* Sharpest texture filtering the GPU offers: trilinear mipmaps plus
+     anisotropic filtering (up to 16x), so the skin stays crisp at glancing
+     angles — arms, sides and back — instead of smearing. */
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,pot?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,pot?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,pot?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  if(glAnisoExt&&glAnisoMax>1)gl.texParameterf(gl.TEXTURE_2D,glAnisoExt.TEXTURE_MAX_ANISOTROPY_EXT,glAnisoMax);
+}
 function initGl(){
   var canvas=$("glCanvas");
-  gl=canvas.getContext("webgl2",{alpha:true,antialias:true,preserveDrawingBuffer:true})||canvas.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:true})||canvas.getContext("experimental-webgl");
-  if(gl&&gl.getExtension)gl.getExtension("OES_element_index_uint");
+  var glOpts={alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"high-performance"};
+  gl=canvas.getContext("webgl2",glOpts)||canvas.getContext("webgl",glOpts)||canvas.getContext("experimental-webgl");
+  if(gl&&gl.getExtension){
+    gl.getExtension("OES_element_index_uint");
+    glAnisoExt=gl.getExtension("EXT_texture_filter_anisotropic")||gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic")||gl.getExtension("MOZ_EXT_texture_filter_anisotropic");
+    if(glAnisoExt)glAnisoMax=Math.min(16,gl.getParameter(glAnisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1);
+  }
   if(!gl){setGlOverlay("error","3D preview unavailable","This browser could not start WebGL, so the exact model cannot be shown here. Your flat texture editor still works — preview in-game with /stp.",false,false);return;}
   var vs="attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUv;uniform mat4 uMvp;uniform mat4 uRot;varying vec3 vNorm;varying vec2 vUv;void main(){vUv=aUv;vNorm=normalize((uRot*vec4(aNorm,0.0)).xyz);gl_Position=uMvp*vec4(aPos,1.0);}";
-  var fs="precision mediump float;uniform sampler2D uTex;uniform float uUseTex;uniform vec4 uColor;varying vec3 vNorm;varying vec2 vUv;void main(){vec4 base=uUseTex>0.5?texture2D(uTex,vUv):uColor;vec3 n=normalize(vNorm);if(!gl_FrontFacing)n=-n;float diff=max(dot(n,normalize(vec3(0.45,0.75,0.65))),0.0);float diff2=max(dot(n,normalize(vec3(-0.6,0.25,-0.5))),0.0);vec3 col=base.rgb*(0.52+0.62*diff+0.22*diff2);gl_FragColor=vec4(col,base.a);}";
+  var fs="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D uTex;uniform float uUseTex;uniform vec4 uColor;varying vec3 vNorm;varying vec2 vUv;void main(){vec4 base=uUseTex>0.5?texture2D(uTex,vUv):uColor;vec3 n=normalize(vNorm);if(!gl_FrontFacing)n=-n;float diff=max(dot(n,normalize(vec3(0.45,0.75,0.65))),0.0);float diff2=max(dot(n,normalize(vec3(-0.6,0.25,-0.5))),0.0);vec3 col=base.rgb*(0.52+0.62*diff+0.22*diff2);gl_FragColor=vec4(col,base.a);}";
   function shader(type,src){
     var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error("shader compile failed: "+gl.getShaderInfoLog(s));
@@ -2761,22 +2814,31 @@ function initGl(){
   ["uMvp","uRot","uTex","uUseTex","uColor"].forEach(function(n){glLoc[n]=gl.getUniformLocation(glProg,n);});
   liveTex=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,liveTex);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  applySharpTexParams(true);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.disable(gl.CULL_FACE); /* DFF winding varies; never cull the ped away */
   resizeGl();
   requestAnimationFrame(glFrame);
 }
+function glIsExpanded(){
+  var panel=$("previewPanel");
+  return !!(panel&&(document.fullscreenElement===panel||document.webkitFullscreenElement===panel||panel.classList.contains("fs-expanded")));
+}
 function resizeGl(){
   var canvas=$("glCanvas");if(!canvas)return;
-  var dpr=Math.min(2,window.devicePixelRatio||1);
   var w=Math.max(280,canvas.clientWidth),h=Math.max(280,canvas.clientHeight);
-  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
-    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  /* Render well above CSS size for a clear preview: full devicePixelRatio
+     (up to 3x) plus supersampling on 1x displays, more again in full
+     screen. Capped by total pixels so huge screens stay smooth. */
+  var dpr=window.devicePixelRatio||1;
+  var scale=glIsExpanded()?Math.min(3,Math.max(dpr,2)):Math.min(2.5,Math.max(dpr,1.6));
+  var maxPixels=glIsExpanded()?9000000:6000000;
+  if(w*h*scale*scale>maxPixels)scale=Math.sqrt(maxPixels/(w*h));
+  scale=Math.max(1,scale);
+  var tw=Math.round(w*scale),th=Math.round(h*scale);
+  if(canvas.width!==tw||canvas.height!==th){
+    canvas.width=tw;canvas.height=th;
   }
 }
 function matMul(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
@@ -2794,9 +2856,7 @@ function uploadLiveTexture(){
   gl.bindTexture(gl.TEXTURE_2D,liveTex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); /* RW UV v=0 is texture top */
   var pot=(W&(W-1))===0&&(H&(H-1))===0;
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,pot?gl.REPEAT:gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,pot?gl.REPEAT:gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,pot?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  applySharpTexParams(pot);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texCanvas);
   if(pot)gl.generateMipmap(gl.TEXTURE_2D);
   liveTexDirty=false;
@@ -2847,12 +2907,11 @@ function setGlModel(parsed,accessoryCanvases,mainTextureName){
     if(m.kind==="accessory"){
       m.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,m.tex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lastAccessories[m.texName]);
-      gl.generateMipmap(gl.TEXTURE_2D);
+      var accC=lastAccessories[m.texName];
+      var accPot=(accC.width&(accC.width-1))===0&&(accC.height&(accC.height-1))===0;
+      applySharpTexParams(accPot);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,accC);
+      if(accPot)gl.generateMipmap(gl.TEXTURE_2D);
     }
   });
   var center=[(min[0]+max[0])/2,(min[1]+max[1])/2,(min[2]+max[2])/2];
@@ -2996,6 +3055,69 @@ function glFrame(now){
   $("glZoomOut").onclick=function(){cam.tDist=Math.min(2.2,cam.tDist*1.22);};
   $("glReset").onclick=function(){resetGlView(false);};
   $("glRetry").onclick=function(){if(skin)loadExactForSkin({template:templateFor!==skin.model});};
+  /* Full screen preview: native requestFullscreen on the whole preview
+     panel, so canvas + Front/Back/Left/Right + zoom + auto-rotate all stay
+     visible and usable. If the browser or embedding iframe blocks it
+     (iPhone Safari has no element full screen), fall back to an expanded
+     fixed overlay with the same controls. Esc exits either way. */
+  var panel=$("previewPanel");
+  function syncFsUI(){
+    var on=glIsExpanded();
+    document.querySelectorAll(".gl-fs-toggle").forEach(function(b){
+      b.setAttribute("aria-pressed",on?"true":"false");
+      var label=b.querySelector(".gl-fs-label");
+      if(label)label.textContent=on?"Exit full screen":"Full screen";
+    });
+    document.body.classList.toggle("gl-expanded",panel.classList.contains("fs-expanded"));
+    /* Resize now and again once the browser finishes the transition, so
+       the render buffer jumps to full-screen resolution immediately. */
+    resizeGl();
+    requestAnimationFrame(resizeGl);
+    setTimeout(resizeGl,120);
+    setTimeout(resizeGl,400);
+  }
+  function openExpandedFallback(){
+    panel.classList.add("fs-expanded");
+    syncFsUI();
+    var btn=panel.querySelector(".gl-fs-btn");if(btn)btn.focus();
+  }
+  function closeExpandedFallback(){
+    panel.classList.remove("fs-expanded");
+    syncFsUI();
+  }
+  function togglePreviewFullscreen(){
+    if(panel.classList.contains("fs-expanded")){closeExpandedFallback();return;}
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      var exit=document.exitFullscreen||document.webkitExitFullscreen;
+      if(exit)exit.call(document);
+      return;
+    }
+    var req=panel.requestFullscreen||panel.webkitRequestFullscreen;
+    if(!req){openExpandedFallback();return;}
+    try{
+      var result=req.call(panel,{navigationUI:"hide"});
+      if(result&&typeof result.catch==="function"){
+        result.catch(function(){openExpandedFallback();});
+      }else{
+        /* Older WebKit returns nothing: if full screen never engaged,
+           show the expanded view instead of doing nothing. */
+        setTimeout(function(){
+          if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!panel.classList.contains("fs-expanded"))openExpandedFallback();
+        },450);
+      }
+    }catch(e){
+      try{req.call(panel);}catch(e2){openExpandedFallback();}
+    }
+  }
+  document.querySelectorAll(".gl-fs-toggle").forEach(function(b){
+    b.addEventListener("click",togglePreviewFullscreen);
+  });
+  document.addEventListener("fullscreenchange",syncFsUI);
+  document.addEventListener("webkitfullscreenchange",syncFsUI);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&panel.classList.contains("fs-expanded"))closeExpandedFallback();
+  });
+  syncFsUI();
 })();
 
 /* ---------- Exact model / template loading ---------- */
