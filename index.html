@@ -11,246 +11,286 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0d1117; --panel:#151b24; --panel2:#1b2330; --line:#2a3547;
-  --text:#eef2f7; --muted:#9fb0c3; --accent:#8ee63a; --accent2:#22d3ee;
-  --purple:#a78bfa; --warn:#fbbf24; --bad:#fb7185; --radius:14px;
+  --bg:#0d1117; --panel:#151b24; --panel2:#1b2330; --line:#2c3a4f;
+  --text:#eef2f7; --muted:#a9bccd; --accent:#8ee63a; --accent2:#22d3ee;
+  --purple:#b79cff; --warn:#fbbf24; --bad:#fb7185; --radius:14px;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(142,230,58,.14),transparent 60%),radial-gradient(700px 380px at -10% 240px,rgba(167,139,250,.12),transparent 60%),var(--bg);color:var(--text);font-family:Barlow,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+html,body{overflow-x:clip}
+body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(142,230,58,.13),transparent 60%),radial-gradient(700px 380px at -10% 240px,rgba(167,139,250,.11),transparent 60%),var(--bg);color:var(--text);font-family:Barlow,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 a{color:var(--accent2)}
 button,input,select{font:inherit;color:inherit}
-button{min-height:40px;cursor:pointer}
-.wrap{max-width:1440px;margin:0 auto;padding:18px 16px 56px}
-.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;margin:6px 0 16px}
-.hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,5vw,54px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em}
+button{min-height:42px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1560px;margin:0 auto;padding:14px clamp(10px,2vw,22px) 48px}
+.hero{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin:2px 0 10px}
+.hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,4vw,44px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em}
 .hero h1 span{color:var(--accent)}
-.hero p{margin:8px 0 0;color:var(--muted);max-width:640px;font-size:16px;line-height:1.45}
-.steps{display:flex;flex-wrap:wrap;gap:8px}
-.steps a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);text-decoration:none;font-weight:600}
-.steps a b{color:var(--accent);margin-right:7px}
-section{margin-top:22px}
-.sec-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
-.sec-head h2{font-family:"Barlow Condensed",sans-serif;font-size:30px;margin:0;text-transform:uppercase;letter-spacing:.03em}
+.hero p{margin:6px 0 0;color:var(--muted);max-width:760px;font-size:15px;line-height:1.4}
+.steps-bar{position:sticky;top:8px;z-index:40;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(21,27,36,.94);backdrop-filter:blur(8px);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.steps-bar a{display:inline-flex;align-items:center;min-height:40px;padding:7px 13px;border-radius:999px;color:var(--text);text-decoration:none;font-weight:600;white-space:nowrap}
+.steps-bar a:hover{background:var(--panel2)}
+.steps-bar a b{color:var(--accent);margin-right:6px}
+.steps-skin{margin-left:auto;padding:7px 13px;border-radius:999px;background:rgba(142,230,58,.12);color:#d9f99d;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+section{margin-top:20px;scroll-margin-top:76px}
+.sec-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.sec-head h2{font-family:"Barlow Condensed",sans-serif;font-size:28px;margin:0;text-transform:uppercase;letter-spacing:.03em}
 .sec-head h2 b{color:var(--accent)}
-.sec-head p{margin:0;color:var(--muted);max-width:680px}
-.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-.searchrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.searchrow input[type=search]{flex:1 1 260px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;padding:10px 14px;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#0b0f16;font-weight:600}
+.sec-head p{margin:0;color:var(--muted);max-width:640px;line-height:1.4}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.panel h3{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+.searchrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.searchrow input[type=search]{flex:1 1 240px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;padding:9px 13px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:42px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#0b0f16;font-weight:600}
 .chip.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
-.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:420px;overflow:auto;padding-right:4px}
-.skin-card{text-align:left;border:1px solid var(--line);background:#0f141d;border-radius:12px;padding:12px;min-height:92px;display:flex;flex-direction:column;gap:2px}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;max-height:252px;overflow:auto;padding-right:4px;scrollbar-width:thin}
+.skin-card{text-align:left;border:1px solid var(--line);background:#0f141d;border-radius:12px;padding:10px 12px;min-height:84px;display:flex;flex-direction:column;gap:1px}
 .skin-card:hover{border-color:var(--accent2)}
 .skin-card.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(142,230,58,.35) inset}
-.skin-card .sid{font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1;color:var(--accent)}
+.skin-card .sid{font-family:"Barlow Condensed",sans-serif;font-size:25px;line-height:1;color:var(--accent)}
 .skin-card .sname{font-weight:700;line-height:1.15}
 .skin-card .smodel{color:var(--muted);font-size:13px;word-break:break-all}
-.skin-card .stag{margin-top:auto;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--purple);font-weight:700}
+.skin-card .stag{margin-top:auto;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--purple);font-weight:700}
 .skin-card .s3d{font-size:12px;font-weight:700;color:var(--accent)}
 .skin-card .s3d.no{color:var(--muted);font-weight:600}
-.selected-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 14px;border:1px dashed rgba(142,230,58,.5);border-radius:12px;background:rgba(142,230,58,.06)}
-.selected-bar strong{font-size:18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;text-decoration:none;color:var(--text)}
+.selected-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;border:1px dashed rgba(142,230,58,.5);border-radius:12px;background:rgba(142,230,58,.06)}
+.selected-bar .sel-text{flex:1 1 220px}
+.selected-bar strong{font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;text-decoration:none;color:var(--text);text-align:center}
 .btn.primary{background:var(--accent);color:#10160a;border-color:var(--accent)}
 .btn.cyan{background:var(--accent2);color:#06202a;border-color:var(--accent2)}
 .btn.danger{border-color:rgba(251,113,133,.6);color:#fda4af}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;background:#0b0f16}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.template-flex{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.template-flex .how{flex:1 1 340px}
+.template-flex .drop{flex:1 1 340px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;background:#0b0f16;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .drop.over{border-color:var(--accent);background:rgba(142,230,58,.08)}
-.drop p{color:var(--muted);margin:6px 0 12px;line-height:1.45}
-ol.flow{margin:0;padding-left:22px;line-height:1.55;color:var(--muted)}
+.drop p{color:var(--muted);margin:0;line-height:1.4}
+ol.flow{margin:0;padding-left:20px;line-height:1.5;color:var(--muted)}
 ol.flow b{color:var(--text)}
-.status{margin-top:10px;padding:10px 12px;border-radius:10px;background:#0b0f16;border:1px solid var(--line);color:var(--muted);line-height:1.45}
+.status{margin-top:10px;padding:9px 12px;border-radius:10px;background:#0b0f16;border:1px solid var(--line);color:var(--muted);line-height:1.45}
 .status.good{border-color:rgba(142,230,58,.55);color:#d9f99d}
 .status.warn{border-color:rgba(251,191,36,.55);color:#fde68a}
-/* Editor */
-.editor{display:grid;grid-template-columns:210px minmax(0,1fr) 372px;grid-template-areas:"tools stage preview" "tools stage side";gap:14px;align-items:start}
-.toolbox{grid-area:tools}.stage-col{grid-area:stage;min-width:0}.side{grid-area:side}
-.preview-col{grid-area:preview;position:sticky;top:12px;min-width:0}
-.toolbox,.side{display:flex;flex-direction:column;gap:14px}
-.gl-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(420px 260px at 50% 18%,rgba(142,230,58,.16),transparent 65%),linear-gradient(180deg,#182233,#0a0e15 78%)}
-#glCanvas{display:block;width:100%;height:500px;touch-action:none;cursor:grab}
+/* ---------- Editor workspace: fits the viewport, columns scroll inside ---------- */
+.editor{display:grid;gap:12px;align-items:stretch;
+  grid-template-columns:216px minmax(0,1fr) 348px;
+  grid-template-areas:"tools stage preview";
+  height:min(880px,calc(100svh - 20px));min-height:600px}
+.toolbox{grid-area:tools;overflow-y:auto;overflow-x:hidden;padding-right:5px;scrollbar-width:thin;scrollbar-color:#3d4f6b transparent}
+.toolbox::-webkit-scrollbar{width:8px}
+.toolbox::-webkit-scrollbar-thumb{background:#3d4f6b;border-radius:4px}
+.stage-col{grid-area:stage;display:flex;flex-direction:column;min-height:0}
+.preview-col{grid-area:preview;min-height:0}
+.preview-col .panel{height:100%;display:flex;flex-direction:column}
+.preview-col .gl-wrap{flex:1 1 auto;min-height:340px}
+.toolbox{display:flex;flex-direction:column;gap:12px}
+.toolbox .panel{flex:0 0 auto}
+.below-editor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
+.below-editor>*{min-width:0}
+@media (max-width:1280px){.below-editor{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.below-editor{grid-template-columns:repeat(auto-fit,minmax(min(252px,100%),1fr))}}
+@media (max-width:560px){.below-editor{grid-template-columns:minmax(0,1fr)}}
+.gl-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(420px 260px at 50% 16%,rgba(142,230,58,.15),transparent 65%),linear-gradient(180deg,#182233,#0a0e15 78%)}
+#glCanvas{display:block;width:100%;height:100%;min-height:340px;touch-action:none;cursor:grab}
 #glCanvas:active{cursor:grabbing}
-.gl-overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:22px;background:rgba(7,10,15,.72)}
+.gl-overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;background:rgba(7,10,15,.74)}
 .gl-overlay.show{display:grid}
 .gl-overlay .box{max-width:300px}
-.gl-overlay strong{font-size:19px;display:block;margin-bottom:6px}
-.gl-overlay p{color:var(--muted);line-height:1.5;margin:0 0 12px}
-.spinner{width:42px;height:42px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(142,230,58,.25);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.gl-overlay strong{font-size:18px;display:block;margin-bottom:6px}
+.gl-overlay p{color:var(--muted);line-height:1.45;margin:0 0 12px}
+.spinner{width:40px;height:40px;margin:0 auto 12px;border-radius:50%;border:4px solid rgba(142,230,58,.25);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
-.view-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.view-row .btn{flex:1 1 auto;padding:8px 6px;min-height:42px}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+.view-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+.view-row .btn{padding:7px 4px;min-height:42px}
+.view-row #glReset{grid-column:span 2}
 .view-row .btn.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
-.gl-status{margin-top:10px;line-height:1.5;color:var(--muted);font-size:14px}
+.gl-status{margin-top:8px;line-height:1.45;color:var(--muted);font-size:14px}
 .gl-status b{color:var(--text)}
 .gl-status .ok{color:var(--accent);font-weight:700}
 .gl-status .bad{color:var(--warn);font-weight:700}
-.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tool{min-height:52px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tool{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;font-weight:700;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
 .tool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tool.on{background:var(--accent);color:#10160a;border-color:var(--accent)}
-.panel h3{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.04em}
-.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}
-.swatch{height:34px;min-height:34px;border-radius:8px;border:2px solid rgba(255,255,255,.18);padding:0}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.swatch{height:38px;min-height:38px;border-radius:9px;border:2px solid rgba(255,255,255,.22);padding:0}
 .swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
-label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:9px 0 3px}
 label.f output{color:var(--text);float:right}
-input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+input[type=range]{width:100%;min-height:34px;accent-color:var(--accent)}
 input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:#0b0f16;padding:4px}
 input[type=text],select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0f16;padding:9px 12px}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-.row .btn{flex:1 1 auto}
-.toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer;line-height:1.3;flex-wrap:wrap}
-.toggle input{flex:0 0 auto}
-.toggle input{width:22px;height:22px;accent-color:var(--accent)}
-.stage-wrap{background:#070a0f;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;max-height:82vh;padding:14px}
-.stage-inner{margin:0 auto;position:relative}
+.row{display:flex;flex-wrap:wrap;gap:7px}
+.row .btn{flex:1 1 0}
+.stage-bar .row .btn{flex:0 0 auto}
+.stack{display:flex;flex-direction:column;gap:7px}
+.stack .btn{width:100%}
+.pin-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.toggle{display:flex;align-items:center;gap:9px;min-height:42px;font-weight:600;cursor:pointer;line-height:1.25}
+.toggle-row{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px}
+.toggle-row .toggle{min-height:40px;font-size:14px;gap:6px}
+.toggle-row .toggle input{width:19px;height:19px}
+.colour-inline{display:flex;align-items:center;gap:10px;margin-top:2px}
+.colour-inline label{font-size:13px;font-weight:600;color:var(--muted);flex:1}
+.colour-inline input[type=color]{width:92px;flex:0 0 92px}
+.toggle input{flex:0 0 auto;width:22px;height:22px;accent-color:var(--accent)}
+.stage-wrap{flex:1 1 auto;min-height:0;background:#070a0f;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;padding:12px;display:grid;place-items:center;scrollbar-width:thin}
+.stage-inner{margin:auto;position:relative;flex:0 0 auto}
 .stage{position:relative;width:100%;aspect-ratio:1/1;background:repeating-conic-gradient(#1a2230 0 25%,#121926 0 50%) 0 0/28px 28px;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hit{position:absolute;inset:0;touch-action:none;cursor:crosshair}
 #hit.placing{cursor:copy}
-.stage-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.hint{padding:10px 12px;border-radius:10px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;line-height:1.45;margin-bottom:10px;display:none}
+.stage-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.stage-bar .row{flex:0 1 auto;align-items:center}
+.zoom-label{font-weight:700;color:var(--muted);min-width:44px;text-align:center}
+.hint{padding:9px 12px;border-radius:10px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;line-height:1.4;margin-bottom:8px;display:none}
 .hint.show{display:block}
-.obj-list{display:flex;flex-direction:column;gap:8px}
-.obj-item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:#0b0f16;border-radius:10px;padding:8px}
+.stage-tip{margin:8px 2px 0}
+.obj-list{display:flex;flex-direction:column;gap:7px}
+.obj-item{display:flex;gap:7px;align-items:center;border:1px solid var(--line);background:#0b0f16;border-radius:10px;padding:7px}
 .obj-item.on{border-color:var(--accent)}
-.obj-item button{min-height:38px}
+.obj-item button{min-height:40px}
 .obj-item .grow{flex:1;text-align:left;background:none;border:none;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.small{font-size:13px;color:var(--muted);line-height:1.5}
-.preview-canvas{width:100%;border-radius:10px;border:1px solid var(--line);background:#0b0f16;display:block}
-.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-.check li{display:flex;gap:10px;line-height:1.45;color:var(--muted)}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.preview-canvas{width:min(100%,300px);max-height:300px;margin:0 auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#0b0f16;display:block}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.check li{display:flex;gap:9px;line-height:1.4;color:var(--muted)}
 .check .ic{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(142,230,58,.18);color:var(--accent)}
 .check li.warn .ic{background:rgba(251,191,36,.18);color:var(--warn)}
 .check b{color:var(--text)}
-.modal-back{position:fixed;inset:0;background:rgba(4,6,10,.78);display:none;place-items:center;padding:16px;z-index:50}
+.modal-back{position:fixed;inset:0;background:rgba(4,6,10,.78);display:none;place-items:center;padding:16px;z-index:60}
 .modal-back.show{display:grid}
-.modal{max-width:560px;width:100%;max-height:90vh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px}
+.modal{max-width:560px;width:100%;max-height:90svh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px}
 .modal h3{font-family:"Barlow Condensed",sans-serif;font-size:28px;margin:0 0 6px;text-transform:uppercase}
-footer{margin-top:34px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+footer{margin-top:30px;color:var(--muted);line-height:1.55;font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 footer a{font-weight:600}
-@media (max-width:1180px){.editor{grid-template-columns:185px minmax(0,1fr) 322px}#glCanvas{height:440px}}
-@media (max-width:900px){
-  .editor{display:flex;flex-direction:column}
-  .preview-col{order:1;position:static;width:100%}
-  .toolbox{order:2;width:100%}
-  .stage-col{order:3;width:100%}
-  .side{order:4;width:100%}
-  #glCanvas{height:min(68vh,480px)}
-  .grid2{grid-template-columns:1fr}
-  .tool-grid{grid-template-columns:repeat(4,1fr)}
-  .stage-wrap{max-height:none;padding:8px}
-  .skin-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));max-height:340px}
+@media (max-width:1240px){
+  .editor{grid-template-columns:200px minmax(0,1fr) 316px}
 }
-@media (max-width:430px){.tool-grid{grid-template-columns:repeat(3,1fr)}.swatches{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:1020px){
+  .editor{grid-template-columns:188px minmax(0,1fr) 288px;gap:10px}
+  .panel{padding:12px}
+}
+@media (max-width:900px){
+  .editor{display:flex;flex-direction:column;height:auto;min-height:0}
+  .toolbox{display:contents}
+  .preview-col{order:1;width:100%}
+  .preview-col .panel{height:auto}
+  .preview-col .gl-wrap{flex:none;height:min(56svh,480px)}
+  .tools-panel{order:2}
+  .stage-col{order:3;width:100%}
+  .colour-panel{order:4}
+  .stage-wrap{flex:none;height:min(640px,66svh);padding:8px}
+  .tool-grid{grid-template-columns:repeat(3,1fr)}
+  .swatches{grid-template-columns:repeat(8,1fr)}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .skin-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));max-height:300px}
+}
+@media (max-width:640px){
+  .steps-skin{display:none}
+  .steps-bar{border-radius:16px}
+  .steps-bar a{flex:1 1 auto;justify-content:center;padding:7px 6px;font-size:14px}
+  .swatches{grid-template-columns:repeat(4,1fr)}
+  .hero p{font-size:14px}
+}
+@media (max-width:430px){
+  .tool-grid{grid-template-columns:repeat(3,1fr)}
+  .skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .selected-bar .btn{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>Design your <span>skin texture</span><br>without Photoshop</h1>
-      <p>Pick a skin marked <b>“Exact 3D”</b> (116 skins) and its real model loads with its original template — paint on the flat texture and watch it wrap on the actual skin, live, from every angle. Other skins work too: upload their .dff + .txd once. Then export the JPG SAUR needs.</p>
+      <h1>Design your <span>skin texture</span> without Photoshop</h1>
+      <p>Pick a skin marked <b>“Exact 3D”</b> — its real model and original template load automatically. Paint, check it live on the exact shape, export the JPG SAUR needs.</p>
     </div>
-    <nav class="steps" aria-label="Steps">
-      <a href="#pick"><b>1</b> Pick skin</a>
-      <a href="#template"><b>2</b> Template</a>
-      <a href="#edit"><b>3</b> Design</a>
-      <a href="#export"><b>4</b> Export</a>
-    </nav>
   </div>
+  <nav class="steps-bar" aria-label="Steps">
+    <a href="#pick"><b>1</b> Skin</a>
+    <a href="#template"><b>2</b> Template</a>
+    <a href="#edit"><b>3</b> Design</a>
+    <a href="#export"><b>4</b> Export</a>
+    <span class="steps-skin" id="stepsSkin">ID 105 · Grove Street 1</span>
+  </nav>
 
   <section id="pick">
-    <div class="sec-head"><h2><b>1.</b> Pick your skin</h2><p>Search by the skin ID you use in SAUR, the model name, or a character name like Catalina or Ballas.</p></div>
+    <div class="sec-head"><h2><b>1.</b> Pick your skin</h2><p>Search by SAUR skin ID, model, or name (Catalina, Ballas…).</p></div>
     <div class="panel">
+      <div id="pickerBody">
       <div class="searchrow">
         <input type="search" id="skinSearch" placeholder="Search ID, model or name… e.g. 298, ballas, catalina" aria-label="Search skins">
         <div class="chips" id="catChips" role="group" aria-label="Skin categories"></div>
       </div>
       <div class="skin-grid" id="skinGrid"></div>
+      </div>
       <div class="selected-bar">
-        <div>Selected: <strong id="selLabel">—</strong> <span class="small" id="selSub"></span></div>
-        <a class="btn cyan" id="prinesideLink" target="_blank" rel="noopener" href="https://dev.prineside.com/en/gtasa_samp_game_texture/">Get this template on Prineside ↗</a>
+        <div class="sel-text">Selected: <strong id="selLabel">—</strong> <span class="small" id="selSub"></span></div>
+        <button class="btn" id="togglePicker" type="button" aria-expanded="true">Hide skins</button>
+        <a class="btn cyan" id="prinesideLink" target="_blank" rel="noopener" href="https://dev.prineside.com/en/gtasa_samp_game_texture/">Prineside template ↗</a>
       </div>
     </div>
   </section>
 
   <section id="template">
-    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>For skins marked “Exact 3D”, the real model (.dff) and its original texture (.txd) load automatically when you pick the skin — no downloads, no guessing where things land.</p></div>
-    <div class="grid2">
-      <div class="panel">
-        <h3>How it works</h3>
+    <div class="sec-head"><h2><b>2.</b> Exact model &amp; template</h2><p>“Exact 3D” skins load automatically. Others: upload .dff + .txd once — we never fake the shape.</p></div>
+    <div class="panel template-flex">
+      <div class="how">
         <ol class="flow">
-          <li>Pick a skin marked <b>“Exact 3D”</b> above. Its <b>exact 3D shape</b> appears in the live preview and its <b>original texture</b> becomes your painting canvas.</li>
-          <li>Paint on the flat texture — the 3D man updates instantly, exactly as the game wraps it.</li>
-          <li>Skins without an online model file (marked “No 3D file”) need their <b>.dff + .txd</b> uploaded once, or a Prineside PNG template. We never fake the shape.</li>
+          <li>Pick an <b>“Exact 3D”</b> skin — real model in the preview, original texture as your canvas.</li>
+          <li>Paint the flat texture; the 3D man updates instantly, exactly as in-game.</li>
+          <li>No online model? Upload its <b>.dff + .txd</b>, or a Prineside PNG template.</li>
         </ol>
         <div class="status" id="templateStatus">Loading your skin's exact model and template…</div>
       </div>
-      <div class="panel">
-        <div class="drop" id="dropZone">
-          <strong>Drop .dff / .txd / template PNG here</strong>
-          <p>Use this for skins with no online model file, or to design on a custom model of your own.</p>
-          <div class="row" style="justify-content:center">
-            <label class="btn primary" for="dffFile">Upload .dff model</label>
-            <label class="btn" for="txdFile">Upload .txd texture</label>
-            <label class="btn" for="templateFile">Template PNG</label>
-          </div>
-          <input type="file" id="dffFile" accept=".dff" hidden>
-          <input type="file" id="txdFile" accept=".txd" hidden>
-          <input type="file" id="templateFile" accept="image/*" hidden>
-          <div style="margin-top:10px"><button class="btn" id="blankBtn" type="button">Start from blank guide instead</button></div>
+      <div class="drop" id="dropZone">
+        <strong>Drop .dff / .txd / template PNG here</strong>
+        <div class="row" style="justify-content:center">
+          <label class="btn primary" for="dffFile">Upload .dff</label>
+          <label class="btn" for="txdFile">Upload .txd</label>
+          <label class="btn" for="templateFile">Template PNG</label>
+          <button class="btn" id="blankBtn" type="button">Blank guide</button>
         </div>
+        <input type="file" id="dffFile" accept=".dff" hidden>
+        <input type="file" id="txdFile" accept=".txd" hidden>
+        <input type="file" id="templateFile" accept="image/*" hidden>
       </div>
     </div>
   </section>
 
   <section id="edit">
-    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Paint, recolour, add gang text and logos. Tap a tool, then draw on the texture. Pinch-zoom your browser or use Zoom for detail.</p></div>
+    <div class="sec-head"><h2><b>3.</b> Design it</h2><p>Paint on the texture, watch the exact 3D preview. Zoom in for detail.</p></div>
     <div class="editor">
       <div class="toolbox">
-        <div class="panel">
+        <div class="panel tools-panel">
           <h3>Tools</h3>
           <div class="tool-grid" id="toolGrid"></div>
-          <label class="toggle"><input type="checkbox" id="mirrorToggle"> Mirror brush (both sides)</label>
-          <label class="toggle"><input type="checkbox" id="gridToggle"> Show grid</label>
-          <label class="toggle"><input type="checkbox" id="pinsToggle" checked> Show my region pins</label>
+          <div class="toggle-row">
+            <label class="toggle"><input type="checkbox" id="mirrorToggle"> Mirror</label>
+            <label class="toggle"><input type="checkbox" id="gridToggle"> Grid</label>
+            <label class="toggle"><input type="checkbox" id="pinsToggle" checked> Pins</label>
+          </div>
           <div class="row">
             <button class="btn" id="undoBtn" type="button">↩ Undo</button>
             <button class="btn" id="redoBtn" type="button">Redo ↪</button>
           </div>
         </div>
-        <div class="panel">
+        <div class="panel colour-panel">
           <h3>Colour</h3>
           <div class="swatches" id="swatches"></div>
-          <label class="f" for="customColor">Custom colour</label>
-          <input type="color" id="customColor" value="#8ee63a">
+          <div class="colour-inline"><label for="customColor">Custom colour</label>
+          <input type="color" id="customColor" value="#8ee63a"></div>
           <label class="f" for="brushSize">Brush size <output id="brushSizeOut">36</output></label>
           <input type="range" id="brushSize" min="2" max="160" value="36">
           <label class="f" for="brushOpacity">Brush strength <output id="brushOpacityOut">100%</output></label>
           <input type="range" id="brushOpacity" min="5" max="100" value="100">
-        </div>
-        <div class="panel">
-          <h3>Quick add</h3>
-          <div class="row" style="flex-direction:column">
-            <button class="btn primary" id="addGangText" type="button">Add gang name (back design)</button>
-            <button class="btn" id="addChestText" type="button">Add small chest text</button>
-            <label class="btn" for="logoFile">Add logo / image</label>
-            <input type="file" id="logoFile" accept="image/*" hidden>
-            <button class="btn" id="addStripes" type="button">Add stripes</button>
-          </div>
-          <p class="small">After tapping, tap on the texture where it should go — for a back design, tap the middle of the torso-back area you can see on your template.</p>
-        </div>
-        <div class="panel">
-          <h3>Mark regions</h3>
-          <p class="small">Optional flat-canvas guides: tap a region, then tap it on your template. The exact 3D preview already shows where everything lands — pins never export.</p>
-          <div class="row" id="pinRow"></div>
-          <div class="row" style="margin-top:8px"><button class="btn danger" id="clearPins" type="button">Clear pins</button></div>
         </div>
       </div>
 
@@ -258,10 +298,11 @@ footer a{font-weight:600}
         <div class="hint" id="placeHint"></div>
         <div class="stage-bar">
           <strong id="canvasLabel">Canvas 1024 × 1024</strong>
-          <div class="row" style="flex:0 1 auto">
-            <button class="btn" id="zoomOut" type="button" aria-label="Zoom out">− Zoom</button>
-            <button class="btn" id="zoomFit" type="button">Fit</button>
-            <button class="btn" id="zoomIn" type="button" aria-label="Zoom in">+ Zoom</button>
+          <div class="row">
+            <button class="btn" id="zoomOut" type="button" aria-label="Zoom texture out">−</button>
+            <span class="zoom-label" id="zoomLabel">100%</span>
+            <button class="btn" id="zoomIn" type="button" aria-label="Zoom texture in">+</button>
+            <button class="btn" id="zoomFit" type="button">Fit whole texture</button>
           </div>
         </div>
         <div class="stage-wrap" id="stageWrap">
@@ -275,12 +316,12 @@ footer a{font-weight:600}
             </div>
           </div>
         </div>
-        <p class="small">Tip: use the <b>Move</b> tool to drag text/logos, drag the corner handle to resize, and the sliders on the right to rotate. The eraser only removes your paint — the template underneath stays safe.</p>
+        <p class="small stage-tip"><b>Move</b> tool drags text/logos (corner handle resizes). Eraser removes only your paint.</p>
       </div>
 
       <div class="preview-col">
         <div class="panel">
-          <h3>Live preview — exact skin shape</h3>
+          <h3>Live preview · exact shape</h3>
           <div class="gl-wrap" id="glWrap">
             <canvas id="glCanvas" aria-label="Exact 3D preview of your selected skin. Drag to rotate."></canvas>
             <div class="gl-overlay" id="glOverlay"><div class="box">
@@ -301,73 +342,90 @@ footer a{font-weight:600}
             <button class="btn view-btn" type="button" data-yaw="90">Right</button>
             <button class="btn" type="button" id="glZoomOut" aria-label="Zoom preview out">−</button>
             <button class="btn" type="button" id="glZoomIn" aria-label="Zoom preview in">+</button>
+            <button class="btn" type="button" id="glReset">Reset view</button>
           </div>
           <label class="toggle"><input type="checkbox" id="glSpin"> Auto-rotate</label>
-          <p class="small" style="margin:0">Drag the man to turn him, scroll or pinch to zoom. This is the skin's real model with your texture wrapped exactly as in-game — check the face, chest, back and arms here before exporting.</p>
+          <p class="small" style="margin:0">Drag to turn · pinch or Ctrl+scroll to zoom · check face, chest, back, arms.</p>
           <div class="gl-status" id="glStatus">Preparing exact preview…</div>
         </div>
       </div>
 
-      <div class="side">
-        <div class="panel">
-          <h3>Flat texture</h3>
-          <canvas class="preview-canvas" id="previewCanvas" width="512" height="512"></canvas>
-          <p class="small">The full texture that will be exported, updating as you design. Still confirm in-game with <b>/stp</b> before you submit — SAUR lets you change it only once.</p>
-        </div>
-        <div class="panel" id="objPanel">
-          <h3>Text &amp; logos</h3>
-          <div class="obj-list" id="objList"><p class="small">Nothing added yet. Use “Add gang name” or “Add logo”.</p></div>
-          <div id="objControls" hidden>
-            <label class="f" for="objText">Text</label>
-            <input type="text" id="objText" maxlength="40">
-            <label class="f" for="objFont">Font style</label>
-            <select id="objFont">
-              <option value="'Arial Black',Arial,sans-serif">Bold block</option>
-              <option value="Impact,'Arial Black',sans-serif">Tall impact</option>
-              <option value="Georgia,serif">Classic serif</option>
-              <option value="'Courier New',monospace">Typewriter</option>
-              <option value="Verdana,sans-serif">Clean</option>
-            </select>
-            <label class="f" for="objSize">Size <output id="objSizeOut"></output></label>
-            <input type="range" id="objSize" min="14" max="340" value="90">
-            <label class="f" for="objColor">Text / tint colour</label>
-            <input type="color" id="objColor" value="#ffffff">
-            <label class="f" for="objOutline">Outline colour</label>
-            <input type="color" id="objOutline" value="#000000">
-            <label class="f" for="objOutlineW">Outline thickness <output id="objOutlineWOut"></output></label>
-            <input type="range" id="objOutlineW" min="0" max="24" value="6">
-            <label class="f" for="objRotate">Rotate <output id="objRotateOut"></output></label>
-            <input type="range" id="objRotate" min="-180" max="180" value="0">
-            <label class="f" for="objOpacity">Visibility <output id="objOpacityOut"></output></label>
-            <input type="range" id="objOpacity" min="10" max="100" value="100">
-            <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> Make white background transparent (logos)</label>
-            <div class="row">
-              <button class="btn" id="objDup" type="button">Duplicate</button>
-              <button class="btn danger" id="objDel" type="button">Delete</button>
-            </div>
+    </div>
+    <div class="below-editor">
+    <div class="panel quick-panel">
+      <h3>Quick add</h3>
+      <div class="stack">
+        <button class="btn primary" id="addGangText" type="button">Gang name (back)</button>
+        <button class="btn" id="addChestText" type="button">Chest text</button>
+        <label class="btn" for="logoFile">Logo / image</label>
+        <input type="file" id="logoFile" accept="image/*" hidden>
+        <button class="btn" id="addStripes" type="button">Stripes</button>
+      </div>
+      <p class="small">Then tap the texture where it should go.</p>
+    </div>
+    <div class="panel pins-panel">
+      <h3>Mark regions</h3>
+      <p class="small">Optional guides on the flat canvas. Pins never export.</p>
+      <div class="pin-grid" id="pinRow"></div>
+      <div class="stack" style="margin-top:7px"><button class="btn danger" id="clearPins" type="button">Clear pins</button></div>
+    </div>
+      <div class="panel obj-panel" id="objPanel">
+        <h3>Text &amp; logos</h3>
+        <div class="obj-list" id="objList"><p class="small">Nothing added yet. Use “Add gang name” or “Add logo”.</p></div>
+        <div id="objControls" hidden>
+          <label class="f" for="objText">Text</label>
+          <input type="text" id="objText" maxlength="40">
+          <label class="f" for="objFont">Font style</label>
+          <select id="objFont">
+            <option value="'Arial Black',Arial,sans-serif">Bold block</option>
+            <option value="Impact,'Arial Black',sans-serif">Tall impact</option>
+            <option value="Georgia,serif">Classic serif</option>
+            <option value="'Courier New',monospace">Typewriter</option>
+            <option value="Verdana,sans-serif">Clean</option>
+          </select>
+          <label class="f" for="objSize">Size <output id="objSizeOut"></output></label>
+          <input type="range" id="objSize" min="14" max="340" value="90">
+          <label class="f" for="objColor">Text / tint colour</label>
+          <input type="color" id="objColor" value="#ffffff">
+          <label class="f" for="objOutline">Outline colour</label>
+          <input type="color" id="objOutline" value="#000000">
+          <label class="f" for="objOutlineW">Outline thickness <output id="objOutlineWOut"></output></label>
+          <input type="range" id="objOutlineW" min="0" max="24" value="6">
+          <label class="f" for="objRotate">Rotate <output id="objRotateOut"></output></label>
+          <input type="range" id="objRotate" min="-180" max="180" value="0">
+          <label class="f" for="objOpacity">Visibility <output id="objOpacityOut"></output></label>
+          <input type="range" id="objOpacity" min="10" max="100" value="100">
+          <label class="toggle" id="whiteToggleWrap"><input type="checkbox" id="objWhite"> Make white background transparent (logos)</label>
+          <div class="row">
+            <button class="btn" id="objDup" type="button">Duplicate</button>
+            <button class="btn danger" id="objDel" type="button">Delete</button>
           </div>
         </div>
-        <div class="panel">
-          <h3>Recolour whole skin</h3>
-          <p class="small">Easy outfit recolour without repainting everything. Works on your loaded template.</p>
-          <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
-          <input type="range" id="adjHue" min="-180" max="180" value="0">
-          <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
-          <input type="range" id="adjSat" min="0" max="220" value="100">
-          <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
-          <input type="range" id="adjBright" min="40" max="170" value="100">
-          <label class="f" for="tintColor">Gang tint colour</label>
-          <input type="color" id="tintColor" value="#7c3aed">
-          <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
-          <input type="range" id="tintStrength" min="0" max="85" value="0">
-          <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
-        </div>
+      </div>
+      <div class="panel recolour-panel">
+        <h3>Recolour whole skin</h3>
+        <label class="f" for="adjHue">Colour shift <output id="adjHueOut">0°</output></label>
+        <input type="range" id="adjHue" min="-180" max="180" value="0">
+        <label class="f" for="adjSat">Colour intensity <output id="adjSatOut">100%</output></label>
+        <input type="range" id="adjSat" min="0" max="220" value="100">
+        <label class="f" for="adjBright">Brightness <output id="adjBrightOut">100%</output></label>
+        <input type="range" id="adjBright" min="40" max="170" value="100">
+        <label class="f" for="tintColor">Gang tint colour</label>
+        <input type="color" id="tintColor" value="#7c3aed">
+        <label class="f" for="tintStrength">Tint strength <output id="tintStrengthOut">0%</output></label>
+        <input type="range" id="tintStrength" min="0" max="85" value="0">
+        <button class="btn" id="adjReset" type="button" style="width:100%">Reset recolour</button>
+      </div>
+      <div class="panel flat-panel">
+        <h3>Flat texture</h3>
+        <canvas class="preview-canvas" id="previewCanvas" width="512" height="512"></canvas>
+        <p class="small">Exactly what exports. Confirm in-game with <b>/stp</b> — you can change it only once.</p>
       </div>
     </div>
   </section>
 
   <section id="export">
-    <div class="sec-head"><h2><b>4.</b> Check &amp; export</h2><p>SAUR accepts a JPG up to 1024×1024. We export at your template's exact shape, never bigger than 1024.</p></div>
+    <div class="sec-head"><h2><b>4.</b> Check &amp; export</h2><p>JPG at your template's exact shape, never over 1024×1024.</p></div>
     <div class="grid2">
       <div class="panel">
         <h3>Before you download</h3>
@@ -381,7 +439,7 @@ footer a{font-weight:600}
           <label class="btn" for="loadProjectFile">Open project file</label>
           <input type="file" id="loadProjectFile" accept="application/json,.json" hidden>
         </div>
-        <p class="small">Project files save everything (template, paint, text, logos) so you can continue later or send the design to a friend. Keep the file — designs are not stored on any server.</p>
+        <p class="small">Project file saves template, paint, text and logos. Nothing is stored on a server.</p>
       </div>
       <div class="panel">
         <h3>Use it in SAUR</h3>
@@ -474,7 +532,7 @@ function renderSkins(){
     var b=document.createElement("button");b.type="button";b.className="skin-card"+(skin&&s.id===skin.id?" on":"");
     b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span><span class="smodel">model: '+s.model+'</span><span class="stag">'+s.cat+'</span>'+(MODEL3D[s.model]?'<span class="s3d">● Exact 3D + template</span>':'<span class="s3d no">○ No 3D file — upload .dff/.txd</span>');
     b.querySelector(".sname").textContent=s.name;
-    b.onclick=function(){selectSkin(s);};
+    b.onclick=function(){selectSkin(s,{user:true});};
     grid.appendChild(b);
   });
 }
@@ -482,6 +540,7 @@ function selectSkin(s,opts){
   var changed=!skin||skin.id!==s.id;
   skin=s;
   $("selLabel").textContent="ID "+s.id+" — "+s.name;
+  $("stepsSkin").textContent="ID "+s.id+" · "+s.name;
   $("selSub").textContent="(model: "+s.model+(MODEL3D[s.model]?" · exact 3D loads automatically":" · no online 3D file")+")";
   $("prinesideLink").href="https://dev.prineside.com/en/gtasa_samp_game_texture/view/"+encodeURIComponent(s.model)+"/";
   renderSkins();updateCheck();
@@ -489,7 +548,20 @@ function selectSkin(s,opts){
     uploadedDff=null;uploadedTxd=null;
     loadExactForSkin({template:true});
   }
+  if(opts&&opts.user){
+    setPickerOpen(false);
+    document.getElementById("edit").scrollIntoView({behavior:"smooth"});
+  }
 }
+function setPickerOpen(open){
+  $("pickerBody").hidden=!open;
+  var t=$("togglePicker");t.textContent=open?"Hide skins":"Change skin";t.setAttribute("aria-expanded",open?"true":"false");
+}
+$("togglePicker").onclick=function(){
+  var open=$("pickerBody").hidden;
+  setPickerOpen(open);
+  if(open)$("skinSearch").focus();
+};
 $("skinSearch").addEventListener("input",renderSkins);
 
 /* ---------- Canvas sizing / base ---------- */
@@ -572,10 +644,10 @@ $("blankBtn").onclick=function(){
 var TOOLS=[
  ["brush","Brush",'<path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/>'],
  ["eraser","Eraser",'<path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/>'],
- ["fill","Fill area",'<path d="M5 11l6-6 7 7-6 6z"/><path d="M5 21h14"/><path d="M19 15c1 1.4 1 2.6 0 3.4C18 17.6 18 16.4 19 15z"/>'],
- ["picker","Pick colour",'<path d="M14 4l6 6-8 8H6v-6z"/><path d="M12 6l6 6"/>'],
- ["move","Move text/logo",'<path d="M12 3v18M3 12h18"/><path d="M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3M3 12l3 3M21 12l-3-3m3 3-3 3"/>'],
- ["hand","Scroll / pan",'<path d="M8 12V6a1.5 1.5 0 013 0v5V5a1.5 1.5 0 013 0v6V6a1.5 1.5 0 013 0v7c0 4-3 7-7 7s-6-2-8-6l-1-3c-.3-1.4 1.6-2.2 2.5-1L8 12z"/>']
+ ["fill","Fill",'<path d="M5 11l6-6 7 7-6 6z"/><path d="M5 21h14"/><path d="M19 15c1 1.4 1 2.6 0 3.4C18 17.6 18 16.4 19 15z"/>'],
+ ["picker","Pick",'<path d="M14 4l6 6-8 8H6v-6z"/><path d="M12 6l6 6"/>'],
+ ["move","Move",'<path d="M12 3v18M3 12h18"/><path d="M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3M3 12l3 3M21 12l-3-3m3 3-3 3"/>'],
+ ["hand","Pan",'<path d="M8 12V6a1.5 1.5 0 013 0v5V5a1.5 1.5 0 013 0v6V6a1.5 1.5 0 013 0v7c0 4-3 7-7 7s-6-2-8-6l-1-3c-.3-1.4 1.6-2.2 2.5-1L8 12z"/>']
 ];
 TOOLS.forEach(function(t){
   var b=document.createElement("button");b.type="button";b.className="tool"+(t[0]===tool?" on":"");b.dataset.tool=t[0];
@@ -796,7 +868,7 @@ function placeAt(p){
   }else if(placing.type==="text"){
     var o={id:uid++,type:"text",x:p.x,y:p.y,text:placing.text,size:placing.size,color:"#ffffff",outline:"#000000",outlineW:Math.max(3,Math.round(placing.size/14)),font:"'Arial Black',Arial,sans-serif",rotation:0,opacity:100};
     objects.push(o);selectedId=o.id;
-    setTimeout(function(){$("objText").focus();$("objText").select();},60);
+    setTimeout(function(){try{$("objText").focus({preventScroll:true});}catch(e){}$("objText").select();},60);
   }else if(placing.type==="stripes"){
     pctx.save();pctx.globalAlpha=1;pctx.fillStyle=color;
     var sw=W*0.62,sh=Math.max(10,H*0.022);
@@ -905,11 +977,23 @@ $("hit").addEventListener("pointermove",function(e){
 
 /* ---------- Zoom ---------- */
 function setZoom(z){
-  zoom=Math.min(3,Math.max(0.6,z));
-  var wrapW=Math.max(240,$("stageWrap").clientWidth-28);
-  /* fit tall templates (e.g. 128x256) by height so the whole skin is visible */
-  var fit=Math.min(wrapW,700*W/H,780);
-  $("stageInner").style.width=Math.round(fit*zoom)+"px";
+  zoom=Math.min(3,Math.max(0.5,z));
+  var wrap=$("stageWrap");
+  var availW=Math.max(200,wrap.clientWidth-24);
+  var availH=Math.max(200,wrap.clientHeight-24);
+  /* Fit the WHOLE texture inside the stage box (width AND height), so tall
+     templates (e.g. 128x256) show fully with no scrollbar at 100%. */
+  var fitW=Math.min(availW,availH*W/H);
+  $("stageInner").style.width=Math.round(fitW*zoom)+"px";
+  $("zoomLabel").textContent=Math.round(zoom*100)+"%";
+}
+if(window.ResizeObserver){
+  new ResizeObserver(function(){resizeGl();}).observe($("glCanvas"));
+  var lastStageSize="";
+  new ResizeObserver(function(){
+    var w=$("stageWrap"),key=w.clientWidth+"x"+w.clientHeight;
+    if(key!==lastStageSize){lastStageSize=key;setZoom(zoom);}
+  }).observe($("stageWrap"));
 }
 $("zoomIn").onclick=function(){setZoom(zoom+0.35);};
 $("zoomOut").onclick=function(){setZoom(zoom-0.35);};
@@ -1343,8 +1427,14 @@ function setGlModel(parsed,accessoryCanvases,mainTextureName){
   var shadowBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(shadow),gl.STATIC_DRAW);
   glModel={buffers:[posBuf,normBuf,uvBuf].concat(meshes.map(function(m){return m.buf;})),posBuf:posBuf,normBuf:normBuf,uvBuf:uvBuf,meshes:meshes,center:center,radius:radius,half:[(max[0]-min[0])/2,(max[1]-min[1])/2,(max[2]-min[2])/2],shadowBuf:shadowBuf,shadowCount:shadow.length/3};
+  resetGlView(true);
   liveTexDirty=true;
   glVerify={frames:0,attempts:0,label:mainTextureName||""};
+}
+function resetGlView(snap){
+  cam.tYaw=0;cam.tPitch=4;cam.tDist=1;
+  if(snap){cam.yaw=0;cam.pitch=4;cam.dist=1;}
+  document.querySelectorAll(".view-btn").forEach(function(x){x.classList.toggle("on",x.dataset.yaw==="0");});
 }
 var lastGlTime=0;
 function glFrame(now){
@@ -1361,15 +1451,25 @@ function glFrame(now){
   if(!glModel)return;
   if(liveTexDirty)uploadLiveTexture();
   var asp=canvas.width/canvas.height;
-  /* Auto-frame from the model's real bounding box: whole ped fits at any
-     canvas aspect, whatever the model's scale or origin. */
+  /* Auto-frame: rotate the model's real bounding-box corners and fit the
+     projected width AND height, so the whole ped (head to feet, arms
+     included) is visible with margin at any canvas aspect or angle. */
   var tanV=Math.tan(17.5*Math.PI/180);
-  var halfW=Math.max(glModel.half[0],glModel.half[2]);
-  var fitDist=Math.max(glModel.half[1]/tanV,halfW/(tanV*asp))+glModel.half[2];
-  fitDist=Math.max(fitDist,glModel.radius*0.9)*1.12;
+  var yawR=cam.yaw*Math.PI/180,pitchR=cam.pitch*Math.PI/180;
+  var rotFit=matMul(matRotX(pitchR),matRotY(yawR));
+  var maxX=0.01,maxY=0.01,maxZ=0;
+  for(var ci=0;ci<8;ci++){
+    var cx=(ci&1?1:-1)*glModel.half[0],cy=(ci&2?1:-1)*glModel.half[1],cz=(ci&4?1:-1)*glModel.half[2];
+    var rx=rotFit[0]*cx+rotFit[4]*cy+rotFit[8]*cz;
+    var ry=rotFit[1]*cx+rotFit[5]*cy+rotFit[9]*cz;
+    var rz=rotFit[2]*cx+rotFit[6]*cy+rotFit[10]*cz;
+    if(Math.abs(rx)>maxX)maxX=Math.abs(rx);
+    if(Math.abs(ry)>maxY)maxY=Math.abs(ry);
+    if(rz>maxZ)maxZ=rz;
+  }
+  var fitDist=(Math.max(maxY/tanV,maxX/(tanV*asp))+maxZ)*1.16;
   var dist=fitDist*cam.dist;
-  var yaw=cam.yaw*Math.PI/180,pitch=cam.pitch*Math.PI/180;
-  var rot=matMul(matRotX(pitch),matRotY(yaw));
+  var rot=rotFit;
   var mvp=matMul(matPersp(35*Math.PI/180,asp,0.05,50),matMul(matTrans(0,0,-dist),matMul(rot,matTrans(-glModel.center[0],-glModel.center[1],-glModel.center[2]))));
   gl.useProgram(glProg);
   gl.uniformMatrix4fv(glLoc.uMvp,false,mvp);
@@ -1401,10 +1501,17 @@ function glFrame(now){
   if(glVerify&&++glVerify.frames>=3){
     var vw=canvas.width,vh=canvas.height,px=new Uint8Array(vw*vh*4);
     gl.readPixels(0,0,vw,vh,gl.RGBA,gl.UNSIGNED_BYTE,px);
-    var drawn=0,sampled=0,step=4*7;
-    for(var i=3;i<px.length;i+=step){sampled++;if(px[i]>200)drawn++;}
+    var drawn=0,sampled=0,step=4*7,minPx=1e9,maxPx=-1,minPy=1e9,maxPy=-1;
+    for(var i=3;i<px.length;i+=step){
+      sampled++;
+      if(px[i]>200){drawn++;var pi=(i-3)/4,pxx=pi%vw,pyy=Math.floor(pi/vw);
+        if(pxx<minPx)minPx=pxx;if(pxx>maxPx)maxPx=pxx;if(pyy<minPy)minPy=pyy;if(pyy>maxPy)maxPy=pyy;}
+    }
     var coverage=sampled?drawn/sampled:0,err=gl.getError();
-    window.__saurGlDiag={label:glVerify.label,coverage:coverage,drawnSamples:drawn,samples:sampled,glError:err,canvas:[vw,vh]};
+    /* bbox in CSS terms: y 0 = top of canvas. Whole ped => heightFrac ~0.8,
+       topFrac > 0.03 (head not cropped), bottomFrac < 0.97 (feet visible). */
+    window.__saurGlDiag={label:glVerify.label,coverage:coverage,drawnSamples:drawn,samples:sampled,glError:err,canvas:[vw,vh],
+      bbox:drawn?{leftFrac:minPx/vw,rightFrac:maxPx/vw,topFrac:1-maxPy/vh,bottomFrac:1-minPy/vh,heightFrac:(maxPy-minPy)/vh,widthFrac:(maxPx-minPx)/vw}:null};
     if(coverage>0.003&&!err){glVerify=null;}
     else if(++glVerify.attempts>=3){
       var label=glVerify.label;glVerify=null;
@@ -1427,7 +1534,7 @@ function glFrame(now){
     var ids=Object.keys(pointers);
     if(ids.length===2){
       var a=pointers[ids[0]],b=pointers[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(lastPinch)cam.tDist=Math.min(2.4,Math.max(0.45,cam.tDist*lastPinch/d));
+      if(lastPinch)cam.tDist=Math.min(2.2,Math.max(0.5,cam.tDist*lastPinch/d));
       lastPinch=d;
     }else{
       cam.tYaw+=dx*0.45;
@@ -1436,17 +1543,18 @@ function glFrame(now){
     }
   });
   ["pointerup","pointercancel"].forEach(function(ev){canvas.addEventListener(ev,function(e){delete pointers[e.pointerId];lastPinch=0;});});
-  canvas.addEventListener("wheel",function(e){e.preventDefault();cam.tDist=Math.min(2.4,Math.max(0.45,cam.tDist*(e.deltaY>0?1.1:0.9)));},{passive:false});
+  canvas.addEventListener("wheel",function(e){if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();cam.tDist=Math.min(2.2,Math.max(0.5,cam.tDist*(e.deltaY>0?1.1:0.9)));},{passive:false});
   document.querySelectorAll(".view-btn").forEach(function(b){
     b.onclick=function(){
       var target=+b.dataset.yaw;
       cam.tYaw=target+360*Math.round((cam.tYaw-target)/360);
-      cam.tPitch=4;
+      cam.tPitch=4;cam.tDist=1;
       document.querySelectorAll(".view-btn").forEach(function(x){x.classList.toggle("on",x===b);});
     };
   });
-  $("glZoomIn").onclick=function(){cam.tDist=Math.max(0.45,cam.tDist*0.82);};
-  $("glZoomOut").onclick=function(){cam.tDist=Math.min(2.4,cam.tDist*1.22);};
+  $("glZoomIn").onclick=function(){cam.tDist=Math.max(0.5,cam.tDist*0.82);};
+  $("glZoomOut").onclick=function(){cam.tDist=Math.min(2.2,cam.tDist*1.22);};
+  $("glReset").onclick=function(){resetGlView(false);};
   $("glRetry").onclick=function(){loadExactForSkin({template:templateFor!==skin.model});};
 })();
 
@@ -1492,7 +1600,7 @@ function applyTxd(textures,sourceLabel,applyTemplate){
     var scale=1024/Math.max(main.width,main.height);
     setCanvasSize(Math.max(64,Math.round(main.width*scale)),Math.max(64,Math.round(main.height*scale)),true);
     var st=$("templateStatus");st.className="status good";
-    st.innerHTML="<b>Exact template loaded automatically</b> ("+esc(sourceLabel)+"): texture <b>"+esc(main.name)+"</b> "+main.width+"×"+main.height+" native, editing at "+W+"×"+H+". Paint on it — the 3D preview wraps it on the real model."+(accNames.length?" Accessory textures kept original in 3D: "+esc(accNames.join(", "))+".":"");
+    st.innerHTML="<b>Exact template loaded</b> ("+esc(sourceLabel)+"): <b>"+esc(main.name)+"</b> "+main.width+"×"+main.height+", editing at "+W+"×"+H+"."+(accNames.length?" Accessories kept original in 3D: "+esc(accNames.join(", "))+".":"");
   }
   return{main:main,accessories:accessories};
 }
@@ -1528,7 +1636,7 @@ function loadExactForSkin(opts){
     setGlModel(entry.dff,txd.accessories,txd.main.name);
     modelState={status:"ready",model:model,source:sourceLabel,mainTexture:txd.main.name,nativeSize:txd.main.width+"×"+txd.main.height,accessories:modelState.accessories};
     setGlOverlay("hide");
-    setGlStatus("<span class='ok'>Exact model loaded:</span> <b>"+esc(model)+".dff</b> + texture <b>"+esc(txd.main.name)+"</b> ("+txd.main.width+"×"+txd.main.height+") for skin ID "+skin.id+". Drag to turn him around — this is the true in-game shape and wrap.");
+    setGlStatus("<span class='ok'>Exact model loaded:</span> <b>"+esc(model)+".dff</b> · texture <b>"+esc(txd.main.name)+"</b> "+txd.main.width+"×"+txd.main.height+" · skin ID "+skin.id+".");
     updateCheck();
   }
   if(modelCache[model]){applyAll(modelCache[model],"cached");return;}
