@@ -1181,8 +1181,18 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 .skin-card{flex-direction:row;align-items:center;gap:10px;min-height:92px}
 .skin-card .sthumb{width:40px;height:76px;object-fit:contain;object-position:center bottom;border-radius:8px;background:rgba(127,127,127,.12);flex:0 0 auto}
 .skin-card .smeta{display:flex;flex-direction:column;gap:1px;min-width:0}
-.veh-grid{max-height:420px}
-.veh-card{min-height:86px}
+.veh-grid{max-height:264px}
+.veh-card{min-height:92px}
+/* Picker dropdown toggle: arrow rotates, Change button stays outside collapsible body */
+.picker-toggle{gap:8px}
+.picker-toggle .chev{display:inline-flex;transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.picker-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#pickerBody,#vehPickerBody{overflow:hidden;will-change:height,opacity}
+/* Smooth canvas loading spinner overlay (skin + vehicle) */
+.canvas-loading{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(20,19,17,.45);backdrop-filter:blur(2px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;pointer-events:none;color:#fff9f2;font-weight:700}
+.canvas-loading.show{opacity:1;visibility:visible}
+.canvas-loading .spinner{margin:0;border-color:rgba(255,249,242,.3);border-top-color:var(--accent);animation:spin .75s linear infinite}
+@media (prefers-reduced-motion:reduce){.picker-toggle .chev{transition:none}.canvas-loading{transition:none}}
 .veh-card .vthumb{width:74px;height:56px;object-fit:contain;border-radius:8px;background:rgba(127,127,127,.12);flex:0 0 auto}
 .veh-card .vsub{color:var(--muted);font-size:12px;font-weight:600}
 /* Skin Designing | Vehicle Designing tabs */
@@ -1222,14 +1232,17 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
   <section id="vehicleSection" aria-label="Vehicle Designing">
     <div class="sec-head"><h2><b>1.</b> Vehicle</h2></div>
     <div class="panel">
+      <div id="vehPickerBody">
       <div class="searchrow">
         <input type="search" id="vehSearch" placeholder="Search ID or name…" aria-label="Search vehicles">
         <div class="chips" id="vehCatChips" role="group" aria-label="Vehicle categories"></div>
         <p class="search-note" id="vehSearchNote" aria-live="polite"></p>
       </div>
       <div class="skin-grid veh-grid" id="vehGrid"></div>
+      </div>
       <div class="selected-bar">
         <div class="sel-text">Selected: <strong id="vehSelLabel">—</strong> <span class="small" id="vehSelSub"></span></div>
+        <button class="btn picker-toggle" id="toggleVehPicker" type="button" aria-expanded="true" aria-controls="vehPickerBody"><span class="picker-toggle-label">Hide vehicles</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
       </div>
     </div>
   </section>
@@ -1486,6 +1499,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
     </div>
    </div>
    <div class="stage-wrap veh-stage-wrap" id="vehStageWrap">
+    <div class="canvas-loading" id="vehCanvasLoading" role="status" aria-live="polite"><div class="spinner"></div><span>Loading vehicle…</span></div>
     <button class="zen-btn" id="vehZenCorner" type="button" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; Full screen</button>
     <div class="stage-inner" id="vehStageInner">
      <div class="stage veh-stage" id="vehStage">
@@ -2472,9 +2486,11 @@ function drawPartLabels(){
   o.fillStyle="rgba(0,0,0,.74)";o.fill();o.strokeStyle="rgba(255,176,32,.85)";o.stroke();
   o.fillStyle="#ffffff";o.fillText(part.label,lx,ly+0.5)});
 }
+function vehCanvasLoading(on){var el=$("vehCanvasLoading");if(el)el.classList.toggle("show",!!on);}
 async function loadVehicle(id){
  curId=id;$("vehEditor").hidden=false;
- if(!SUPPORTED[id]){status("Vehicle "+id+" editor coming next — popular vehicles first: Hydra, Merit, Intruder, Infernus, Elegy, Sultan, Jester.");model=null;return}
+ if(!SUPPORTED[id]){vehCanvasLoading(false);status("Vehicle "+id+" editor coming next — popular vehicles first: Hydra, Merit, Intruder, Infernus, Elegy, Sultan, Jester.");model=null;return}
+ vehCanvasLoading(true);
  status("Loading exact SAUR vehicle "+id+"…");
  try{
   var res=await fetch("/vehicles/"+id+".b64");if(!res.ok)throw new Error(res.status);
@@ -2541,8 +2557,8 @@ async function loadVehicle(id){
   try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave3:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;$("vehGlStatus").textContent="Drag to rotate · scroll to zoom";
-  draw();
- }catch(e){status("Could not load vehicle "+id+": "+e.message)}
+  draw();vehCanvasLoading(false);
+ }catch(e){vehCanvasLoading(false);status("Could not load vehicle "+id+": "+e.message)}
 }
 function selectedId(){var m=($("vehSelLabel").textContent||"").match(/ID (\d+)/);return m?+m[1]:null}
 function init(){
@@ -2576,7 +2592,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </div>
       <div class="selected-bar">
         <div class="sel-text">Selected: <strong id="selLabel">—</strong> <span class="small" id="selSub"></span></div>
-        <button class="btn" id="togglePicker" type="button" aria-expanded="true">Hide skins</button>
+        <button class="btn picker-toggle" id="togglePicker" type="button" aria-expanded="true" aria-controls="pickerBody"><span class="picker-toggle-label">Hide skins</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
 
       </div>
       <div class="no-skin-prompt" id="noSkinPrompt" hidden><b>Pick a skin.</b></div>
@@ -2878,6 +2894,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           </div>
         </div>
         <div class="stage-wrap" id="stageWrap">
+          <div class="canvas-loading" id="canvasLoading" role="status" aria-live="polite"><div class="spinner"></div><span>Loading skin…</span></div>
           <button class="zen-btn" id="zenCornerBtn" type="button" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; Full screen</button>
           <div class="stage-inner" id="stageInner">
             <div class="stage" id="stage">
@@ -3659,12 +3676,28 @@ function deselectSkin(){
   renderSkins();updateCheck();
   document.getElementById("pick").scrollIntoView({behavior:"smooth"});
 }
+function animatePicker(body,open){
+  if(!body)return;
+  if(body._pickerAnim)body._pickerAnim.cancel();
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce||!body.animate){body.hidden=!open;return;}
+  if(open){
+    body.hidden=false;
+    var h=body.scrollHeight;
+    body._pickerAnim=body.animate([{height:"0px",opacity:0},{height:h+"px",opacity:1}],{duration:340,easing:"cubic-bezier(.4,0,.2,1)"});
+  }else{
+    if(body.hidden)return;
+    var h2=body.scrollHeight;
+    body._pickerAnim=body.animate([{height:h2+"px",opacity:1},{height:"0px",opacity:0}],{duration:300,easing:"cubic-bezier(.4,0,.2,1)"});
+    body._pickerAnim.onfinish=function(){body.hidden=true;};
+  }
+}
 function setPickerOpen(open){
-  $("pickerBody").hidden=!open;
-  var t=$("togglePicker");t.textContent=open?"Hide skins":"Change skin";t.setAttribute("aria-expanded",open?"true":"false");
+  animatePicker($("pickerBody"),open);
+  var t=$("togglePicker");t.querySelector(".picker-toggle-label").textContent=open?"Hide skins":"Change skin";t.setAttribute("aria-expanded",open?"true":"false");
 }
 $("togglePicker").onclick=function(){
-  var open=$("pickerBody").hidden;
+  var open=this.getAttribute("aria-expanded")!=="true";
   setPickerOpen(open);
   if(open)$("skinSearch").focus();
 };
@@ -6577,6 +6610,7 @@ function glFrame(now){
 
 /* ---------- Exact model / template loading ---------- */
 function setGlOverlay(mode,title,text,showRetry,showUpload){
+  var cl=$("canvasLoading");if(cl)cl.classList.toggle("show",mode==="loading");
   var ov=$("glOverlay");
   if(mode==="hide"){ov.classList.remove("show");return;}
   ov.classList.add("show");
@@ -10470,17 +10504,31 @@ function renderVehicles(){
       vehSel=(vehSel===v[0]?null:v[0]);
       try{if(vehSel)localStorage.setItem("saur-vehicle-selected",String(vehSel));else localStorage.removeItem("saur-vehicle-selected");}catch(e){}
       renderVehicles();
+      if(vehSel){setVehPickerOpen(false);var ed=$("vehEditor");if(ed&&!ed.hidden)ed.scrollIntoView({behavior:"smooth"});}
+      else setVehPickerOpen(true);
     });
     grid.appendChild(b);
   });
   var sel=null;VEHICLES.forEach(function(v){if(v[0]===vehSel)sel=v;});
   $("vehSelLabel").textContent=sel?("ID "+sel[0]+" · "+(VEH_SAUR[sel[0]]||sel[1])+(VEH_SAUR[sel[0]]?" ("+sel[1]+")":"")):"—";
-  $("vehSelSub").textContent=sel?"Design editor opens here next.":"Pick a vehicle.";
+  $("vehSelSub").textContent=sel?"":"Pick a vehicle.";
+}
+function setVehPickerOpen(open){
+  var body=$("vehPickerBody"),t=$("toggleVehPicker");if(!body||!t)return;
+  if(typeof animatePicker==="function")animatePicker(body,open);else body.hidden=!open;
+  t.querySelector(".picker-toggle-label").textContent=open?"Hide vehicles":"Change vehicle";
+  t.setAttribute("aria-expanded",open?"true":"false");
 }
 function initVehicles(){
   if(!$("vehGrid"))return;
   renderVehCats();renderVehicles();
   $("vehSearch").addEventListener("input",renderVehicles);
+  $("toggleVehPicker").addEventListener("click",function(){
+    var open=this.getAttribute("aria-expanded")!=="true";
+    setVehPickerOpen(open);
+    if(open)$("vehSearch").focus();
+  });
+  setVehPickerOpen(!vehSel); /* preselected vehicle: collapsed, Change vehicle stays visible */
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initVehicles);else initVehicles();
 })();
