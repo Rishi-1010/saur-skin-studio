@@ -6036,7 +6036,29 @@ function parseDFF(buf,opts){
     return{axis:top,sign:vec[top]<0?-1:1};
   }
   var up=null,front=null,orientationSource="";
-  if(opts.axes==="ped"){up={axis:0,sign:1};front={axis:1,sign:1};orientationSource="GTA ped axes";}
+  if(opts.axes==="ped"){
+    /* Most ped .dff files are X-up (raw X=up, Y=front, Z=side), but a
+       minority of stock models — Ryder/Ryder2/Ryder3, Truth, Suzie,
+       Wu Zi Mu, Emmet, BB/BBthin and a few peds (16 of 310 checked) —
+       are stored Z-up like CJ player parts (raw X=front, Y=side,
+       Z=up). Forcing ped axes on those lays them sideways/slanted in
+       the preview. Detect from the geometry itself: if raw X spans
+       far less than raw Z, the model is Z-up, so use player axes.
+       Toe-extent checks confirm front is +X for these models. */
+    var pMin=[1e9,1e9,1e9],pMax=[-1e9,-1e9,-1e9];
+    instances.forEach(function(g){
+      for(var v=0;v<g.vertexCount;v++){
+        var p=rawPoint(g,v);
+        for(var a=0;a<3;a++){if(p[a]<pMin[a])pMin[a]=p[a];if(p[a]>pMax[a])pMax[a]=p[a];}
+      }
+    });
+    var pSpans=[pMax[0]-pMin[0],pMax[1]-pMin[1],pMax[2]-pMin[2]];
+    if(pSpans[2]>pSpans[0]*1.8&&pSpans[2]>pSpans[1]){
+      up={axis:2,sign:1};front={axis:0,sign:1};orientationSource="Z-up ped model (player axes)";
+    }else{
+      up={axis:0,sign:1};front={axis:1,sign:1};orientationSource="GTA ped axes";
+    }
+  }
   else if(opts.axes==="player"){up={axis:2,sign:1};front={axis:0,sign:1};orientationSource="CJ player-part axes";}
   else{
     /* Skeleton frames first: Head above Pelvis/Feet is unambiguous
