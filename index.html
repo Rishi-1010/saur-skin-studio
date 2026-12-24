@@ -1234,53 +1234,342 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
     </div>
   </section>
 <style>
-#vehEditor{display:none!important}body.vehicle-mode #vehEditor:not([hidden]){display:block!important}.veh-editor{margin-top:18px}.veh-flow{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.veh-flow{grid-template-columns:1fr}}
-.veh-canvas-wrap,.veh-prev-wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px}
-#vehCanvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#000;touch-action:none;cursor:crosshair}
-#vehGl{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#000;touch-action:none;cursor:grab}
-.veh-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
-.veh-tools button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-weight:700;padding:0 12px;cursor:pointer}
-.veh-tools button.on{background:var(--accent);color:#fff9f2}
-.veh-tools input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.veh-canvas-stack{position:relative}#vehOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px}
-.veh-prev-stack{position:relative}#vehPartOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px}
-.veh-hist{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.veh-hist button{flex:0 0 auto;padding:2px;border:2px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}.veh-hist img{width:52px;height:52px;object-fit:cover;border-radius:6px;display:block}
-#vehEditor:fullscreen{background:var(--bg);overflow:auto;padding:14px}
-.veh-tools input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:0 10px}
+#vehEditor{display:none!important}body.vehicle-mode #vehEditor:not([hidden]){display:block!important}
+.veh-editor{margin-top:18px}
+.veh-editor .mini-btn.vtool.on{background:var(--accent);color:#fff9f2;border-color:var(--accent)}
+.veh-editor-grid{display:grid;gap:10px;align-items:stretch;grid-template-columns:224px minmax(0,1fr) 14px var(--veh-preview-w,352px);grid-template-areas:"tools stage split preview";height:min(880px,calc(100svh - 92px));min-height:540px}
+.veh-editor-grid .toolbox{grid-area:tools}.veh-editor-grid .stage-col{grid-area:stage}.veh-editor-grid .preview-col{grid-area:preview}
+.veh-splitter{grid-area:split;display:grid;place-items:center;cursor:col-resize;touch-action:none;border-radius:8px}
+.veh-splitter:focus-visible{outline:2px solid var(--accent)}
+.veh-stage-wrap{background:#141311}
+.veh-stage{background:#000}#vehStageInner{width:100%}
+.veh-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vehCanvas{touch-action:none;cursor:crosshair}
+#vehObjCanvas,#vehOverlay{pointer-events:none}
+.veh-gl-wrap{background:#000;min-height:min(380px,46svh)}
+#vehGl{width:100%;height:100%;display:block;background:#000;touch-action:none;cursor:grab}
+#vehPartOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.veh-view-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+.veh-view-row .btn{padding:7px 2px;font-size:13.5px}
+.veh-view-row2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.veh-view-row2 .btn{min-height:42px;padding:7px 4px}
+.veh-view-row2 .btn.on{background:var(--accent);color:#fff9f2;border-color:var(--accent)}
+.veh-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:5px}
+.vswatch{height:33px;min-height:33px;border-radius:9px;border:2px solid rgba(60,45,25,.25);padding:0;cursor:pointer}
+.vswatch.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.veh-editor:fullscreen{background:var(--bg);overflow:auto;padding:14px}
+.veh-editor.veh-zen .creator,.veh-editor.veh-zen .toolbox,.veh-editor.veh-zen .below-editor,.veh-editor.veh-zen .veh-export-sec,.veh-editor.veh-zen>.sec-head{display:none!important}
+.veh-editor.veh-zen .veh-editor-grid{grid-template-columns:minmax(0,1fr) 14px var(--veh-preview-w,380px);grid-template-areas:"stage split preview";height:calc(100dvh - 110px)}
+.veh-flat-canvas{width:min(512px,100%);aspect-ratio:1;background:#000;border-radius:10px;border:1px solid var(--line)}
+@media(max-width:900px){
+ .veh-editor-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "preview" "tools";height:auto;min-height:0}
+ .veh-splitter{display:none}
+ .veh-editor.veh-zen .veh-editor-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "preview";height:auto}
+ .veh-stage-wrap{min-height:320px}
+}
 </style>
 <section class="veh-editor" id="vehEditor" hidden>
  <div class="sec-head"><h2><b>2.</b> Design paintjob</h2></div>
- <div class="panel">
-  <p class="small" id="vehEdStatus" aria-live="polite">Pick a vehicle.</p>
-  <div class="veh-tools" role="group" aria-label="Vehicle tools">
-   <button type="button" data-vtool="brush" class="on">Brush</button>
-   <button type="button" data-vtool="eraser">Eraser</button>
-   <button type="button" data-vtool="fill">Fill</button>
-   <button type="button" data-vtool="text">Text</button>
-   <button type="button" data-vtool="lasso">Lasso</button>
-   <button type="button" data-vtool="pick">Pick</button>
-   <input type="color" id="vehColor" value="#00c8ff" aria-label="Colour">
-   <label class="small">Size <input type="range" id="vehSize" min="2" max="90" value="24"></label>
-   <input type="text" id="vehText" placeholder="Text, then tap canvas" aria-label="Text">
-   <label class="btn" for="vehImg">Add image</label><input type="file" id="vehImg" accept="image/*" hidden>
-   <button type="button" id="vehUndo">Undo</button>
-   <button type="button" id="vehRedo">Redo</button>
-   <button type="button" id="vehGuides" class="on" aria-pressed="true">Guides</button>
-   <button type="button" id="vehMesh" aria-pressed="false">Mesh</button>
-   <label class="small">Opacity <input type="range" id="vehOpacity" min="10" max="100" value="100"></label>
-   <button type="button" id="vehTemplate">Template</button>
-   <button type="button" id="vehBlank">Blank</button>
+ <div class="creator" aria-label="Easy design tools">
+  <div class="acc creator-acc" data-acc="veh-image" data-open="false"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Image</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+   <div class="img-mode" role="group" aria-label="Image placement">
+    <button type="button" id="vehImgModeAny" class="on" aria-pressed="true">Anywhere</button>
+    <button type="button" id="vehImgModePanel" aria-pressed="false">Panel</button>
+   </div>
+   <div id="vehImgAnyPane">
+    <div class="row" style="margin-top:10px">
+     <label class="btn primary" for="vehImg" style="flex:1 1 220px;min-height:50px;font-size:16px">＋ Add image</label>
+     <button class="btn" id="vehFreeFlatten" type="button" disabled title="Paint it onto the vehicle">Fix in place</button>
+     <button class="btn danger" id="vehFreeDelete" type="button" disabled>Delete</button>
+    </div>
+    <input type="file" id="vehImg" accept="image/*" hidden>
+    <p class="small" id="vehFreeStatus" style="margin:9px 2px 0" aria-live="polite">Drag to move · corner to resize · top handle to turn.</p>
+   </div>
+   <div id="vehImgPanelPane" hidden>
+    <div class="row" style="margin-top:10px;align-items:center">
+     <img class="img-thumb" id="vehPanelImgThumb" alt="Your uploaded image" hidden style="width:84px;height:64px;object-fit:contain;border-radius:8px">
+     <label class="btn primary" for="vehPanelImgFile">Upload image</label>
+     <span class="small" id="vehPanelImgMeta"></span>
+    </div>
+    <input type="file" id="vehPanelImgFile" accept="image/*" hidden>
+    <label class="f">Panel</label>
+    <div class="zone-row" id="vehPanelChips"></div>
+    <label class="f">Fit</label>
+    <div class="pattern-chips" id="vehImgFitRow">
+     <button type="button" data-vfit="cover" class="on" aria-pressed="true">Fill</button>
+     <button type="button" data-vfit="contain" aria-pressed="false">Fit inside</button>
+     <button type="button" data-vfit="stretch" aria-pressed="false">Stretch</button>
+    </div>
+    <div class="img-sliders">
+     <div><label class="f" for="vehImgZoom">Zoom <output id="vehImgZoomOut">100%</output></label><input type="range" id="vehImgZoom" min="40" max="300" value="100"></div>
+     <div><label class="f" for="vehImgOpacity">Opacity <output id="vehImgOpacityOut">100%</output></label><input type="range" id="vehImgOpacity" min="10" max="100" value="100"></div>
+     <div><label class="f" for="vehImgMoveX">Left / right <output id="vehImgMoveXOut">0</output></label><input type="range" id="vehImgMoveX" min="-80" max="80" value="0"></div>
+     <div><label class="f" for="vehImgMoveY">Up / down <output id="vehImgMoveYOut">0</output></label><input type="range" id="vehImgMoveY" min="-80" max="80" value="0"></div>
+     <div><label class="f" for="vehImgRotate">Rotate <output id="vehImgRotateOut">0°</output></label><input type="range" id="vehImgRotate" min="-180" max="180" value="0"></div>
+     <div style="display:flex;align-items:end;padding-bottom:6px"><button class="btn" id="vehImgReset" type="button" style="width:100%">Reset</button></div>
+    </div>
+    <div class="toggle-row"><label class="toggle"><input type="checkbox" id="vehImgMirror"> Mirror</label></div>
+    <div class="row" style="margin-top:8px">
+     <button class="btn primary" id="vehImgApply" type="button" disabled>Apply</button>
+     <button class="btn" id="vehImgUndoLayer" type="button" disabled>Remove last</button>
+    </div>
+    <div class="img-layers" id="vehImgLayers"></div>
+   </div>
+  </div></div></div></div>
+  <div class="status creator-status" id="vehEdStatus" aria-live="polite">Pick a vehicle.</div>
+ </div>
+
+ <div class="mini-bar" id="vehMiniBar" aria-label="Tools">
+  <button class="mini-btn vtool on" type="button" data-vtool="brush" title="Brush (B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/></svg><span class="mini-txt">Brush</span></button>
+  <button class="mini-btn vtool" type="button" data-vtool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/></svg><span class="mini-txt">Eraser</span></button>
+  <button class="mini-btn vtool" type="button" data-vtool="lasso" title="Lasso (L)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z" stroke-dasharray="3.5 3"/><path d="M12 17v4"/></svg><span class="mini-txt">Lasso</span></button>
+  <button class="mini-btn vtool" type="button" data-vtool="fill" title="Fill (F)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l6-6 7 7-6 6z"/><path d="M5 21h14"/><path d="M19 15c1 1.4 1 2.6 0 3.4C18 17.6 18 16.4 19 15z"/></svg><span class="mini-txt">Fill</span></button>
+  <button class="mini-btn vtool" type="button" data-vtool="pick" title="Pick colour (I)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8H6v-6z"/><path d="M12 6l6 6"/></svg><span class="mini-txt">Pick</span></button>
+  <button class="mini-btn vtool" type="button" data-vtool="move" title="Move (V)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9 3 12l3 3M18 9l3 3-3 3"/></svg><span class="mini-txt">Move</span></button>
+  <button class="mini-btn vtool" type="button" data-vtool="hand" title="Pan (H)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5V5a1.5 1.5 0 0 1 3 0v6V6a1.5 1.5 0 0 1 3 0v7c0 4-3 7-7 7s-6-2-8-6l-1-3c-.3-1.4 1.6-2.2 2.5-1L8 12z"/></svg><span class="mini-txt">Pan</span></button>
+  <span class="mini-sep" aria-hidden="true"></span>
+  <button class="mini-btn" type="button" id="vehMiniImage" title="Add image"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg><span class="mini-txt">Image</span></button>
+  <button class="mini-btn" type="button" id="vehUndo" title="Undo (Ctrl+Z)">&#8617;<span class="mini-txt">Undo</span></button>
+  <button class="mini-btn" type="button" id="vehRedo" title="Redo (Ctrl+Shift+Z)"><span class="mini-txt">Redo</span>&#8618;</button>
+  <button class="mini-btn mini-colour" type="button" id="vehMiniColour" title="Colour"><span class="mini-dot" id="vehMiniColourDot" style="background:#00c8ff"></span></button>
+  <button class="mini-btn mini-zen" type="button" id="vehZenBtn" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; <span class="mini-txt">Full screen</span></button>
+ </div>
+
+ <div class="editor veh-editor-grid" id="vehEditorGrid">
+  <div class="toolbox">
+   <div class="acc panel tools-panel options-panel" data-acc="veh-options" data-open="false">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Options</span><span class="acc-meta"><span id="vehToolsMeta">Brush</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+     <div class="sel-box" id="vehSelBox" hidden>
+      <h4>Lasso</h4>
+      <div class="sel-modes" role="group" aria-label="Lasso type">
+       <button type="button" id="vehSelModePoly" class="on" aria-pressed="true">Straight lines</button>
+       <button type="button" id="vehSelModeFree" aria-pressed="false">Freehand</button>
+      </div>
+      <p class="small" id="vehSelHint">Click around an area.</p>
+      <div class="sel-poly-actions" id="vehSelPolyActions" hidden>
+       <button class="btn primary sel-close" id="vehSelClose" type="button" disabled>Close shape ✓</button>
+       <button class="btn" id="vehSelUndoPoint" type="button">Undo point</button>
+       <button class="btn danger" id="vehSelCancel" type="button">Cancel</button>
+      </div>
+      <div class="sel-actions">
+       <button class="btn primary" id="vehSelFill" type="button" disabled>Fill</button>
+       <button class="btn" id="vehSelErase" type="button" disabled>Erase inside</button>
+       <label class="btn" for="vehSelImgFile" id="vehSelImgLabel" aria-disabled="true">Image inside</label>
+       <button class="btn danger" id="vehSelClear" type="button" disabled>Clear</button>
+      </div>
+      <div class="sel-feather">
+       <label for="vehSelFeather">Soft edge <output id="vehSelFeatherOut">0 px · sharp</output></label>
+       <input type="range" id="vehSelFeather" min="0" max="20" step="1" value="0" aria-label="Selection soft edge in pixels">
+      </div>
+      <input type="file" id="vehSelImgFile" accept="image/*" hidden disabled>
+     </div>
+     <div class="toggle-row">
+      <label class="toggle"><input type="checkbox" id="vehGuides" checked> Guides</label>
+      <label class="toggle"><input type="checkbox" id="vehMesh"> Mesh</label>
+      <label class="toggle"><input type="checkbox" id="vehGridToggle"> Grid</label>
+     </div>
+     <div class="row" style="margin-top:8px">
+      <button class="btn" id="vehTemplate" type="button">Template</button>
+      <button class="btn" id="vehBlank" type="button">Blank</button>
+     </div>
+    </div></div></div>
+   </div>
+   <div class="acc panel colour-panel" data-acc="veh-colour" data-open="true">
+    <button class="acc-head" type="button" aria-expanded="true"><span class="acc-title">Colour</span><span class="acc-meta"><span class="meta-dot" id="vehColourMetaDot" style="background:#00c8ff"></span><span id="vehColourMetaText">#00c8ff</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+     <div class="veh-swatches" id="vehSwatches"></div>
+     <div class="colour-row">
+      <input type="color" id="vehColor" value="#00c8ff" aria-label="Custom colour">
+      <input type="text" class="hex-input" id="vehHex" value="#00c8ff" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour code">
+     </div>
+     <label class="f" for="vehSize">Size <output id="vehSizeOut">36</output></label>
+     <input type="range" id="vehSize" min="2" max="160" value="36">
+     <label class="f" for="vehOpacity">Strength <output id="vehOpacityOut">100%</output></label>
+     <input type="range" id="vehOpacity" min="5" max="100" value="100">
+    </div></div></div>
+   </div>
+   <div class="acc panel obj-panel" data-acc="veh-text" data-open="false">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Text</span><span class="acc-meta"><span id="vehTextMeta">text · images</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+     <div class="quick-grid">
+      <button class="btn" id="vehAddSideText" type="button">Side text</button>
+      <button class="btn" id="vehAddRoofText" type="button">Roof text</button>
+      <button class="btn" id="vehAddText" type="button">Text</button>
+      <button class="btn" id="vehAddStripes" type="button">Stripes</button>
+     </div>
+     <div class="obj-list" id="vehObjList"><p class="small">Nothing yet.</p></div>
+     <div id="vehObjControls" hidden>
+      <label class="f" for="vehObjText">Text</label>
+      <input type="text" id="vehObjText" maxlength="40">
+      <label class="f" for="vehObjFont">Font</label>
+      <select id="vehObjFont">
+       <option value="'Arial Black',Arial,sans-serif">Bold block</option>
+       <option value="Impact,'Arial Black',sans-serif">Tall impact</option>
+       <option value="Georgia,serif">Classic serif</option>
+       <option value="'Courier New',monospace">Typewriter</option>
+       <option value="Verdana,sans-serif">Clean</option>
+      </select>
+      <label class="f" for="vehObjSize">Size <output id="vehObjSizeOut"></output></label>
+      <input type="range" id="vehObjSize" min="14" max="340" value="90">
+      <label class="f" for="vehObjColor">Colour</label>
+      <input type="color" id="vehObjColor" value="#ffffff">
+      <label class="f" for="vehObjOutline">Outline</label>
+      <input type="color" id="vehObjOutline" value="#000000">
+      <label class="f" for="vehObjOutlineW">Thickness <output id="vehObjOutlineWOut"></output></label>
+      <input type="range" id="vehObjOutlineW" min="0" max="24" value="6">
+      <label class="f" for="vehObjRotate">Rotate <output id="vehObjRotateOut"></output></label>
+      <input type="range" id="vehObjRotate" min="-180" max="180" value="0">
+      <label class="f" for="vehObjOpacity">Opacity <output id="vehObjOpacityOut"></output></label>
+      <input type="range" id="vehObjOpacity" min="10" max="100" value="100">
+      <label class="toggle"><input type="checkbox" id="vehObjFlip"> Mirror (other side)</label>
+      <label class="toggle" id="vehObjWhiteWrap"><input type="checkbox" id="vehObjWhite"> White → transparent</label>
+      <div class="row">
+       <button class="btn" id="vehObjDup" type="button">Duplicate</button>
+       <button class="btn danger" id="vehObjDel" type="button">Delete</button>
+      </div>
+      <button class="btn primary" id="vehObjFlatten" type="button" style="width:100%;margin-top:7px">Fix in place</button>
+      <p class="small" id="vehObjFlattenHint">Drag to move · corner to resize · top handle to turn. Fix paints it onto the vehicle.</p>
+     </div>
+    </div></div></div>
+   </div>
+   <div class="acc panel advanced-panel" data-acc="veh-advanced" data-open="false">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Advanced</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+    <div class="acc-body"><div class="acc-inner"><div class="acc-pad"><div class="advanced-inner">
+     <div class="acc" data-acc="veh-zones" data-open="false"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Paint by panel</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+      <label class="f" style="margin-top:0">Panel</label>
+      <div class="zone-row" id="vehZoneChips"></div>
+      <label class="f">Pattern</label>
+      <div class="pattern-chips" id="vehPatternChips">
+       <button type="button" data-vpattern="solid" class="on" aria-pressed="true">Solid</button>
+       <button type="button" data-vpattern="stripes" aria-pressed="false">Stripes</button>
+       <button type="button" data-vpattern="gradient" aria-pressed="false">Gradient</button>
+       <button type="button" data-vpattern="checker" aria-pressed="false">Checker</button>
+       <button type="button" data-vpattern="dots" aria-pressed="false">Dots</button>
+      </div>
+      <div class="zone-colours">
+       <div class="zc"><label class="f" for="vehZoneColor1" style="margin-top:0">Main</label><input type="color" id="vehZoneColor1" value="#7c3aed"></div>
+       <div class="zc"><label class="f" for="vehZoneColor2" style="margin-top:0">Second</label><input type="color" id="vehZoneColor2" value="#ffffff"></div>
+      </div>
+      <div class="row" style="margin-top:6px">
+       <button class="btn primary" id="vehZoneApply" type="button">Paint</button>
+       <button class="btn danger" id="vehClearPaint" type="button">Clear paint</button>
+      </div>
+     </div></div></div></div>
+     <div class="acc panel recolour-panel" data-acc="veh-recolour" data-open="false">
+      <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Recolour</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+       <label class="f" for="vehAdjHue">Shift <output id="vehAdjHueOut">0°</output></label>
+       <input type="range" id="vehAdjHue" min="-180" max="180" value="0">
+       <label class="f" for="vehAdjSat">Intensity <output id="vehAdjSatOut">100%</output></label>
+       <input type="range" id="vehAdjSat" min="0" max="220" value="100">
+       <label class="f" for="vehAdjBright">Brightness <output id="vehAdjBrightOut">100%</output></label>
+       <input type="range" id="vehAdjBright" min="40" max="170" value="100">
+       <label class="f" for="vehTintColor">Tint</label>
+       <input type="color" id="vehTintColor" value="#7c3aed">
+       <label class="f" for="vehTintStrength">Tint strength <output id="vehTintStrengthOut">0%</output></label>
+       <input type="range" id="vehTintStrength" min="0" max="85" value="0">
+       <button class="btn" id="vehAdjReset" type="button" style="width:100%">Reset</button>
+      </div></div></div>
+     </div>
+     <div class="acc panel history-panel" data-acc="veh-history" data-open="false"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">History</span><span class="acc-meta"><span id="vehHistMeta">1 step</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+      <div class="history-list" id="vehHist" aria-label="Design history steps"></div>
+     </div></div></div></div>
+    </div></div></div></div>
+   </div>
   </div>
-  <div class="veh-flow">
-   <div class="veh-canvas-wrap"><b>Template canvas · 1024×1024</b><div class="veh-canvas-stack"><canvas id="vehCanvas" width="1024" height="1024"></canvas><canvas id="vehOverlay" width="1024" height="1024"></canvas></div><p class="small">Paint stays inside the blueprint panels. Labels show each panel; headlights, windows and wheels are not paintable — use Labels under the 3D preview to show them. Guides not exported. Sides may mirror — check text on both sides in preview.</p><div class="veh-hist" id="vehHist" aria-label="History"></div></div>
-   <div class="veh-prev-wrap"><b>Live 3D preview</b><div class="veh-prev-stack"><canvas id="vehGl"></canvas><canvas id="vehPartOverlay"></canvas></div>
-    <div class="veh-tools">
-     <button type="button" data-vview="side">Side</button><button type="button" data-vview="front">Front</button>
-     <button type="button" data-vview="rear">Rear</button><button type="button" data-vview="top">Top</button><button type="button" data-vview="bottom">Bottom</button>
-     <button type="button" id="vehZoomOut">−</button><button type="button" id="vehZoomIn">+</button><button type="button" id="vehLabels" aria-pressed="false">Labels</button>
-    </div><p class="small">Drag to rotate · scroll to zoom</p></div>
+
+  <div class="stage-col">
+   <div class="stage-bar">
+    <strong id="vehCanvasLabel">1024 × 1024</strong>
+    <div class="row">
+     <button class="btn" id="vehCanvasZoomOut" type="button" aria-label="Zoom texture out">−</button>
+     <span class="zoom-label" id="vehCanvasZoomLabel">100%</span>
+     <button class="btn" id="vehCanvasZoomIn" type="button" aria-label="Zoom texture in">+</button>
+     <button class="btn" id="vehCanvasZoomFit" type="button">Fit</button>
+    </div>
+   </div>
+   <div class="stage-wrap veh-stage-wrap" id="vehStageWrap">
+    <button class="zen-btn" id="vehZenCorner" type="button" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; Full screen</button>
+    <div class="stage-inner" id="vehStageInner">
+     <div class="stage veh-stage" id="vehStage">
+      <canvas id="vehCanvas" width="1024" height="1024" aria-label="Vehicle paintjob canvas"></canvas>
+      <canvas id="vehObjCanvas" width="1024" height="1024"></canvas>
+      <canvas id="vehOverlay" width="1024" height="1024"></canvas>
+     </div>
+    </div>
+   </div>
+   <p class="small stage-tip">Paint stays inside the blueprint panels. Labels show each panel; headlights, windows and wheels are not paintable — use Labels under the 3D preview to show them. Guides not exported. Sides may mirror — check text on both sides in preview.</p>
   </div>
-  <div class="veh-tools"><button type="button" id="vehExport" class="on">Export JPG</button><button type="button" id="vehExportPng">PNG</button><button type="button" id="vehProject">Save project</button><label class="btn" for="vehProjectFile">Open project</label><input type="file" id="vehProjectFile" accept=".json,application/json" hidden><button type="button" id="vehFull">Full screen</button><button type="button" id="vehShare">Share preview</button><span class="small" id="vehExportNote"></span></div>
+
+  <div class="splitter veh-splitter" id="vehSplitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Canvas and preview width. Drag to resize, arrow keys to adjust, double-click to reset." title="Drag to resize canvas / preview · double-click to reset"><span class="split-grip" aria-hidden="true"></span></div>
+
+  <div class="preview-col">
+   <div class="panel" id="vehPreviewPanel">
+    <div class="preview-head">
+     <h3>3D</h3>
+     <button class="btn cyan share-btn" id="vehShare" type="button" title="Share preview link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg><span>Share</span></button>
+     <button class="btn primary gl-fs-btn" id="vehPreviewFull" type="button" aria-pressed="false" title="3D full screen (Esc to exit)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Full</span></button>
+    </div>
+    <div class="gl-wrap veh-gl-wrap" id="vehGlWrap">
+     <canvas id="vehGl" aria-label="Exact 3D preview of your selected vehicle. Drag to rotate."></canvas>
+     <canvas id="vehPartOverlay"></canvas>
+    </div>
+    <div class="focus-head"><span class="focus-title">Perspective</span><span id="vehFocusNow" aria-live="polite">3/4 view</span></div>
+    <div class="view-row veh-view-row" role="group" aria-label="Preview angle">
+     <button class="btn" type="button" data-vview="side">Side</button>
+     <button class="btn" type="button" data-vview="front">Front</button>
+     <button class="btn" type="button" data-vview="rear">Rear</button>
+     <button class="btn" type="button" data-vview="top">Top</button>
+     <button class="btn" type="button" data-vview="bottom">Bottom</button>
+    </div>
+    <div class="veh-view-row2">
+     <button class="btn" type="button" id="vehZoomOut" aria-label="Zoom preview out" title="Zoom out">&minus;</button>
+     <button class="btn" type="button" id="vehZoomIn" aria-label="Zoom preview in" title="Zoom in">+</button>
+     <button class="btn" type="button" id="vehResetView" title="Reset view">&#10227;</button>
+     <button class="btn" type="button" id="vehLabels" aria-pressed="false">Labels</button>
+    </div>
+    <div class="gl-controls-foot">
+     <label class="toggle"><input type="checkbox" id="vehSpin"> Auto-rotate</label>
+     <div class="gl-status" id="vehGlStatus">Drag to rotate · scroll to zoom</div>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="below-editor">
+  <div class="acc panel flat-panel" data-acc="veh-flat" data-open="false">
+   <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Flat</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+    <canvas class="veh-flat-canvas" id="vehFlatCanvas" width="512" height="512"></canvas>
+    <p class="small">Exact paintjob texture that gets exported.</p>
+   </div></div></div>
+  </div>
+ </div>
+
+ <div class="veh-export-sec">
+  <div class="sec-head"><h2><b>3.</b> Export</h2></div>
+  <div class="grid2">
+   <div class="panel">
+    <h3>Download</h3>
+    <p class="small" id="vehExportNote">1024×1024 JPG</p>
+    <div class="row" style="margin-top:14px">
+     <button class="btn primary" id="vehExport" type="button">Download JPG</button>
+     <button class="btn" id="vehExportPng" type="button">PNG</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+     <button class="btn" id="vehProject" type="button">Save project</button>
+     <label class="btn" for="vehProjectFile">Open project</label>
+     <input type="file" id="vehProjectFile" accept=".json,application/json" hidden>
+     <button class="btn" id="vehFull" type="button">Full screen</button>
+    </div>
+    <p class="small" id="vehAutosaveStatus" aria-live="polite"></p>
+   </div>
+   <div class="panel">
+    <h3>In SAUR</h3>
+    <ol class="flow">
+     <li>Download JPG → upload → copy direct .jpg link.</li>
+     <li>Check every side in the 3D preview first — sides may mirror.</li>
+     <li>Use the link where SAUR asks for your paintjob.</li>
+    </ol>
+    <div class="status warn"><b>Check carefully</b> before submitting — text can mirror on the other side.</div>
+   </div>
+  </div>
  </div>
 </section>
 <script>
@@ -1288,7 +1577,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 (function(){
 var SUPPORTED={520:1,551:1,546:1,411:1,562:1,560:1,559:1};
 var $=function(id){return document.getElementById(id)};
-var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,meshOn=false,labelsOn=false,pendingImg=null,saveTimer=0,clipPath=null,clipActive=false;
+var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,meshOn=false,labelsOn=false,saveTimer=0,clipPath=null,clipActive=false;
 var MIDNIGHT="#191970"; /* default car colour, every vehicle */
 function buildClip(){clipPath=null;if(!model||!model.uvGuide)return;var pth=new Path2D();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){var pts=[];for(var k=0;k<3;k++){var v=g.idx[i+k];pts.push([g.uv[v*2]*1024,g.uv[v*2+1]*1024])}for(var ox=-1024;ox<=1024;ox+=1024)for(var oy=-1024;oy<=1024;oy+=1024){var xs=pts.map(function(q){return q[0]+ox}),ys=pts.map(function(q){return q[1]+oy});if(Math.max.apply(null,xs)<0||Math.min.apply(null,xs)>1024||Math.max.apply(null,ys)<0||Math.min.apply(null,ys)>1024)continue;pth.moveTo(xs[0],ys[0]);pth.lineTo(xs[1],ys[1]);pth.lineTo(xs[2],ys[2]);pth.closePath()}}});clipPath=pth}
 function clipOn(){if(clipPath&&!clipActive){ctx.save();ctx.clip(clipPath);clipActive=true}}
@@ -1302,12 +1591,51 @@ var HIDEMAT={562:{cor:1}};
 /* rear axle = wheel-arch centre measured from body side profile (front wheel centre: 551:1.29, 562:1.66, 560:1.66, 559:1.21) */
 var WHEEL={551:{g:0,rear:-1.6},562:{g:0,rear:-1.24},560:{g:14,rear:-1.4},559:{g:41,rear:-1.42}};
 function status(t){$("vehEdStatus").textContent=t}
-function snapshot(){return canvas.toDataURL("image/jpeg",0.85)}
-function renderHist(){var box=$("vehHist");if(!box)return;box.innerHTML="";hist.forEach(function(d,i){var b=document.createElement("button");b.type="button";b.title=histLabels[i]||("Step "+(i+1));var im=document.createElement("img");im.src=d;b.appendChild(im);b.onclick=function(){jumpHist(i)};box.appendChild(b)})}
-function jumpHist(i){var d=hist[i];if(!d)return;redoStack.push(snapshot());hist=hist.slice(0,i);histLabels=histLabels.slice(0,i);restore(d);renderHist()}
-function restore(d){var im=new Image();im.onload=function(){clipOff();ctx.globalAlpha=1;ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);clipOn();ctx.drawImage(im,0,0,1024,1024);clipOff();markDirty();autosave()};im.src=d}
-function pushHist(label){hist.push(snapshot());histLabels.push(label||tool);if(hist.length>15){hist.shift();histLabels.shift()}redoStack=[];renderHist()}
-function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{localStorage.setItem("saur-veh-autosave3:"+curId,JSON.stringify({t:Date.now(),img:snapshot()}))}catch(e){}},2500)}
+function snapshot(){return composite().toDataURL("image/jpeg",0.85)}
+function fmtTime(t){var d=new Date(t);return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+function renderHist(){var box=$("vehHist");if(!box)return;box.innerHTML="";
+ var items=hist.map(function(e,i){return{e:e,kind:"past",i:i}});
+ items.push({e:{img:snapshot(),label:curLabel,time:curTime},kind:"current"});
+ redoStack.slice().reverse().forEach(function(e,i){items.push({e:e,kind:"future",i:redoStack.length-1-i})});
+ items.forEach(function(it){
+  var b=document.createElement("button");b.type="button";
+  b.className="hist-item"+(it.kind==="current"?" current":it.kind==="future"?" future":"");
+  var im=document.createElement("img");im.src=it.e.img;b.appendChild(im);
+  var main=document.createElement("span");main.className="hist-main";
+  main.innerHTML='<span class="hist-label"></span><span class="hist-time"></span>';
+  main.querySelector(".hist-label").textContent=it.e.label||"Step";
+  main.querySelector(".hist-time").textContent=fmtTime(it.e.time||Date.now());
+  b.appendChild(main);
+  var tag=document.createElement("span");
+  tag.className=it.kind==="current"?"hist-here":"hist-go";
+  tag.textContent=it.kind==="current"?"You are here":it.kind==="past"?"Go back":"Go forward";
+  b.appendChild(tag);
+  b.onclick=function(){jumpHist(it)};
+  box.appendChild(b)});
+ $("vehHistMeta").textContent=items.length+" step"+(items.length>1?"s":"");
+ $("vehUndo").disabled=!hist.length;$("vehRedo").disabled=!redoStack.length}
+function jumpHist(it){
+ if(it.kind==="current")return;
+ var cur={img:snapshot(),label:curLabel,time:curTime};
+ if(it.kind==="past"){
+  var target=hist[it.i];
+  redoStack=hist.slice(it.i+1).concat([cur]).concat(redoStack);
+  hist=hist.slice(0,it.i);
+  curLabel=target.label;curTime=target.time;objs=[];selObj=-1;restore(target.img);
+ }else{
+  var target2=redoStack[it.i];
+  hist=hist.concat([cur]).concat(redoStack.slice(it.i+1).reverse());
+  redoStack=redoStack.slice(0,it.i);
+  curLabel=target2.label;curTime=target2.time;objs=[];selObj=-1;restore(target2.img);
+ }
+ renderObjs();renderHist()}
+function restore(d){var im=new Image();im.onload=function(){clipOff();ctx.globalAlpha=1;ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);clipOn();ctx.drawImage(im,0,0,1024,1024);clipOff();markDirty();renderHist()};im.src=d}
+function pushHist(label){hist.push({img:snapshot(),label:curLabel,time:curTime});
+ curLabel=label||tool;curTime=Date.now();
+ if(hist.length>20)hist.shift();redoStack=[];adjBase=null;renderHist()}
+function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){
+ try{localStorage.setItem("saur-veh-autosave3:"+curId,JSON.stringify({t:Date.now(),img:snapshot()}));
+  var st=$("vehAutosaveStatus");if(st)st.textContent="Autosaved "+fmtTime(Date.now())}catch(e){}},2500)}
 function classifyPanel(X,Y,Z,NX,NY,NZ){
  if(curId===520){
   if(Y<-0.55)return"Tail";
@@ -1365,8 +1693,8 @@ function buildGuideData(){
  tris.forEach(function(t,ti){
   var tu=triUV(t);if(tu.area>0.25||tu.area===0)return;
   var root=find(ti),c=comps.get(root);
-  if(!c){c={area:0,cx:0,cy:0,sx:0,sy:0,sz:0,nx:0,ny:0,nz:0,mnx:9,mny:9,mxx:-9,mxy:-9,best:null,bestD:1e18};comps.set(root,c)}
-  var a=tu.area;c.area+=a;
+  if(!c){c={area:0,cx:0,cy:0,sx:0,sy:0,sz:0,nx:0,ny:0,nz:0,mnx:9,mny:9,mxx:-9,mxy:-9,best:null,bestD:1e18,tris:[]};comps.set(root,c)}
+  var a=tu.area;c.area+=a;c.tris.push(ti);
   c.cx+=a*(tu.pts[0][0]+tu.pts[1][0]+tu.pts[2][0])/3;
   c.cy+=a*(tu.pts[0][1]+tu.pts[1][1]+tu.pts[2][1])/3;
   tu.pts.forEach(function(q){var mx=((q[0]%1)+1)%1,my=((q[1]%1)+1)%1;
@@ -1400,6 +1728,25 @@ function buildGuideData(){
   for(var i=0;i<placed.length;i++)if(Math.abs(x-placed[i][0])<160&&Math.abs(y-placed[i][1])<48)return;
   seen[label]=(seen[label]||0)+1;placed.push([x,y]);labels.push({text:label,x:x,y:y})});
  model.guideData={outline:outline,labels:labels};
+ /* paintable panel clips (Paint by panel / Image on panel / Fill) */
+ var clips={},areas={};
+ sorted.forEach(function(c){
+  var label=classifyPanel(c.sx/c.area,c.sy/c.area,c.sz/c.area,c.nx/c.area,c.ny/c.area,c.nz/c.area);
+  if(!clips[label]){clips[label]={path:new Path2D(),bbox:[1024,1024,0,0]};areas[label]=0}
+  areas[label]+=c.area;
+  var pc=clips[label];
+  c.tris.forEach(function(ti){var tu=triUV(tris[ti]);if(tu.area>0.25)return;
+   for(var ox=-1;ox<=1;ox++)for(var oy=-1;oy<=1;oy++){
+    var pts=tu.pts.map(function(q){return[(q[0]+ox)*1024,(q[1]+oy)*1024]});
+    var xs=pts.map(function(q){return q[0]}),ys=pts.map(function(q){return q[1]});
+    if(Math.max.apply(null,xs)<0||Math.min.apply(null,xs)>1024||Math.max.apply(null,ys)<0||Math.min.apply(null,ys)>1024)continue;
+    pc.path.moveTo(pts[0][0],pts[0][1]);pc.path.lineTo(pts[1][0],pts[1][1]);pc.path.lineTo(pts[2][0],pts[2][1]);pc.path.closePath();
+    pts.forEach(function(q){
+     if(q[0]>=0&&q[0]<=1024&&q[1]>=0&&q[1]<=1024){
+      pc.bbox[0]=Math.min(pc.bbox[0],q[0]);pc.bbox[1]=Math.min(pc.bbox[1],q[1]);
+      pc.bbox[2]=Math.max(pc.bbox[2],q[0]);pc.bbox[3]=Math.max(pc.bbox[3],q[1])}})}})});
+ model.panelClips=clips;
+ model.panelNames=Object.keys(clips).sort(function(a,b2){return areas[b2]-areas[a]});
 }
 function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("2d");o.clearRect(0,0,1024,1024);
  if(model&&model.uvGuide&&(guidesOn||meshOn)){
@@ -1424,8 +1771,22 @@ function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("
      if(o.roundRect)o.roundRect(L.x-w/2,L.y-21,w,42,10);else o.rect(L.x-w/2,L.y-21,w,42);
      o.fillStyle="rgba(0,0,0,.78)";o.fill();o.strokeStyle="rgba(255,176,32,.95)";o.lineWidth=2;o.stroke();
      o.fillStyle="#ffffff";o.fillText(L.text,L.x,L.y+1)})}}}
- if(lassoPts.length){o.strokeStyle="#ffcf3f";o.lineWidth=3;o.setLineDash([10,7]);o.beginPath();lassoPts.forEach(function(pt,i){i?o.lineTo(pt.x,pt.y):o.moveTo(pt.x,pt.y)});o.stroke();o.setLineDash([]);lassoPts.forEach(function(pt){o.fillStyle="#ffcf3f";o.beginPath();o.arc(pt.x,pt.y,7,0,7);o.fill()})}}
-function markDirty(){texDirty=true;draw();autosave()}
+ if(gridOn){o.strokeStyle="rgba(255,255,255,.16)";o.lineWidth=1;o.beginPath();
+  for(var gi=64;gi<1024;gi+=64){o.moveTo(gi,0);o.lineTo(gi,1024);o.moveTo(0,gi);o.lineTo(1024,gi)}o.stroke()}
+ var so=objs[selObj];
+ if(so&&tool==="move"){var bb=objBox(so);
+  o.save();o.translate(so.x,so.y);o.rotate(so.rot*Math.PI/180);
+  o.strokeStyle="#ffb020";o.lineWidth=3;o.setLineDash([12,8]);
+  o.strokeRect(-bb.w/2,-bb.h/2,bb.w,bb.h);o.setLineDash([]);
+  o.fillStyle="#ffb020";
+  o.beginPath();o.arc(bb.w/2,bb.h/2,14,0,7);o.fill();
+  o.beginPath();o.moveTo(0,-bb.h/2);o.lineTo(0,-bb.h/2-46);o.stroke();
+  o.beginPath();o.arc(0,-bb.h/2-46,14,0,7);o.fill();
+  o.restore()}
+ if(lassoPts.length){o.strokeStyle="#ffcf3f";o.lineWidth=3;o.setLineDash([10,7]);o.beginPath();lassoPts.forEach(function(pt,i){i?o.lineTo(pt.x,pt.y):o.moveTo(pt.x,pt.y)});if(selClosed)o.closePath();o.stroke();o.setLineDash([]);lassoPts.forEach(function(pt){o.fillStyle="#ffcf3f";o.beginPath();o.arc(pt.x,pt.y,7,0,7);o.fill()})}}
+function markDirty(){texDirty=true;draw();autosave();
+ clearTimeout(flatTimer);flatTimer=setTimeout(function(){
+  var f=$("vehFlatCanvas");if(f&&canvas)f.getContext("2d").drawImage(composite(),0,0,512,512)},300)}
 function fillAll(c){clipOff();ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);clipOn();ctx.fillStyle=c;ctx.fillRect(0,0,1024,1024);clipOff();markDirty()}
 function drawTemplate(){clipOff();buildClip();ctx.globalAlpha=1;ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);
  /* Default: midnight blue car, only inside blueprint UV panels; outside stays black.
@@ -1435,52 +1796,510 @@ function drawTemplate(){clipOff();buildClip();ctx.globalAlpha=1;ctx.fillStyle="#
 function pos(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1024,y:(e.clientY-r.top)/r.height*1024}}
 function stamp(p){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize").value;ctx.fillStyle=tool==="eraser"?MIDNIGHT:$("vehColor").value;ctx.beginPath();ctx.arc(p.x,p.y,s/2,0,7);ctx.fill()}
 function line(a,b){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize").value;ctx.strokeStyle=tool==="eraser"?MIDNIGHT:$("vehColor").value;ctx.lineWidth=s;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+/* ---- Skin-editor parity: objects (text/image/stripes), lasso selection,
+   paint-by-panel, recolour, labelled history, canvas zoom, splitter, zen ---- */
+var objs=[],selObj=-1,objDrag=null,selMode="poly",selClosed=false,gridOn=false;
+var curLabel="Template",curTime=Date.now(),compCanvas=null,flatTimer=0;
+var panelSel=null,patternSel="solid",panelImg=null,panelImgLayers=0,imgFit="cover";
+var adjBase=null,adjTimer=0,spinTimer=0,canvasZoom=1;
+function composite(){if(!compCanvas){compCanvas=document.createElement("canvas");compCanvas.width=1024;compCanvas.height=1024}
+ var c=compCanvas.getContext("2d");c.globalAlpha=1;c.drawImage(canvas,0,0);
+ var oc=$("vehObjCanvas");if(oc)c.drawImage(oc,0,0);return compCanvas}
+function snapshot2(){return composite().toDataURL("image/jpeg",0.85)}
+function objName(o){return o.type==="text"?("Text: "+(o.text||"")):o.type==="image"?"Image":"Stripes"}
+function drawObjTo(c,o){
+ c.save();c.globalAlpha=o.opacity;c.translate(o.x,o.y);c.rotate(o.rot*Math.PI/180);
+ if(o.flip)c.scale(-1,1);
+ if(o.type==="text"){
+  c.font="900 "+o.size+"px "+o.font;c.textAlign="center";c.textBaseline="middle";
+  if(o.outlineW>0){c.lineWidth=o.outlineW;c.strokeStyle=o.outline;c.lineJoin="round";c.strokeText(o.text,0,0)}
+  c.fillStyle=o.color;c.fillText(o.text,0,0);
+ }else if(o.type==="image"&&o.img){
+  if(o.white){var t=document.createElement("canvas");t.width=o.w;t.height=o.h;var tc=t.getContext("2d");
+   tc.drawImage(o.img,0,0,o.w,o.h);var d=tc.getImageData(0,0,o.w,o.h);
+   for(var i=0;i<d.data.length;i+=4){var m=Math.min(d.data[i],d.data[i+1],d.data[i+2]);if(m>235)d.data[i+3]=0}
+   tc.putImageData(d,0,0);c.drawImage(t,-o.w/2,-o.h/2)}
+  else c.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);
+ }else if(o.type==="stripes"){
+  c.beginPath();c.rect(-o.w/2,-o.h/2,o.w,o.h);c.clip();
+  c.fillStyle=o.color;c.fillRect(-o.w/2,-o.h/2,o.w,o.h);
+  c.fillStyle=o.outline;var sw=Math.max(14,o.size/3);
+  for(var x=-o.w;x<o.w;x+=sw*2){c.save();c.translate(x,0);c.rotate(0.6);c.fillRect(0,-o.h,sw,o.h*2);c.restore()}
+ }
+ c.restore()}
+function renderObjs(){
+ var oc=$("vehObjCanvas");if(!oc)return;var c=oc.getContext("2d");
+ c.clearRect(0,0,1024,1024);
+ if(clipPath){c.save();c.clip(clipPath)}
+ objs.forEach(function(o){drawObjTo(c,o)});
+ if(clipPath)c.restore();
+ texDirty=true;draw();drawGuides();syncObjUI();autosave()}
+function objBox(o){
+ if(o.type==="text"){var c=ctx;c.save();c.font="900 "+o.size+"px "+o.font;
+  var w=Math.max(60,c.measureText(o.text||" ").width);c.restore();return{w:w,h:o.size*1.25}}
+ return{w:o.w,h:o.h}}
+function syncObjUI(){
+ var list=$("vehObjList");if(!list)return;list.innerHTML="";
+ if(!objs.length)list.innerHTML='<p class="small">Nothing yet.</p>';
+ objs.forEach(function(o,i){
+  var d=document.createElement("div");d.className="obj-item"+(i===selObj?" on":"");
+  var b=document.createElement("button");b.type="button";b.className="grow";b.textContent=objName(o);
+  b.onclick=function(){selObj=i;renderObjs()};
+  var f=document.createElement("button");f.type="button";f.className="btn";f.textContent="Fix";
+  f.onclick=function(){selObj=i;flattenObj()};
+  var del=document.createElement("button");del.type="button";del.className="btn danger";del.textContent="Delete";
+  del.onclick=function(){objs.splice(i,1);selObj=-1;renderObjs()};
+  d.appendChild(b);d.appendChild(f);d.appendChild(del);list.appendChild(d)});
+ var o=objs[selObj],box=$("vehObjControls");
+ box.hidden=!o;
+ $("vehFreeFlatten").disabled=!o;$("vehFreeDelete").disabled=!o;
+ if(o){
+  $("vehObjText").value=o.text||"";$("vehObjText").disabled=o.type!=="text";
+  $("vehObjFont").value=o.font;$("vehObjFont").disabled=o.type!=="text";
+  $("vehObjSize").value=o.size;$("vehObjSizeOut").textContent=o.size;
+  $("vehObjColor").value=o.color;$("vehObjOutline").value=o.outline;
+  $("vehObjOutlineW").value=o.outlineW;$("vehObjOutlineWOut").textContent=o.outlineW;
+  $("vehObjRotate").value=o.rot;$("vehObjRotateOut").textContent=o.rot+"°";
+  $("vehObjOpacity").value=Math.round(o.opacity*100);$("vehObjOpacityOut").textContent=Math.round(o.opacity*100)+"%";
+  $("vehObjFlip").checked=!!o.flip;$("vehObjWhite").checked=!!o.white;
+  $("vehObjWhiteWrap").style.display=o.type==="image"?"":"none";
+ }
+ $("vehTextMeta").textContent=objs.length?objs.length+" item"+(objs.length>1?"s":""):"text · images";
+}
+function addObj(o){objs.push(o);selObj=objs.length-1;setTool("move");renderObjs();
+ status(objName(o)+" added — drag to move, corner to resize, top handle to turn.")}
+function flattenObj(){
+ var o=objs[selObj];if(!o)return;
+ pushHist("Fix "+objName(o));
+ clipOn();ctx.globalAlpha=1;drawObjTo(ctx,o);clipOff();
+ objs.splice(selObj,1);selObj=-1;renderObjs();markDirty();
+ status("Fixed in place — painted onto the vehicle.")}
+function setColor(c){
+ $("vehColor").value=c;$("vehHex").value=c;
+ $("vehMiniColourDot").style.background=c;
+ $("vehColourMetaDot").style.background=c;$("vehColourMetaText").textContent=c;
+ document.querySelectorAll(".vswatch").forEach(function(x){x.classList.toggle("on",x.title.toLowerCase()===c.toLowerCase())})}
+var TOOLNAMES={brush:"Brush",eraser:"Eraser",lasso:"Lasso",fill:"Fill",pick:"Pick",move:"Move",hand:"Pan"};
+function setTool(t){
+ tool=t;
+ document.querySelectorAll("[data-vtool]").forEach(function(x){x.classList.toggle("on",x.dataset.vtool===t)});
+ $("vehToolsMeta").textContent=TOOLNAMES[t]||t;
+ $("vehSelBox").hidden=t!=="lasso";
+ canvas.style.cursor=t==="hand"?"grab":t==="move"?"move":"crosshair";
+ if(t==="lasso")syncSelUI();
+}
+function syncSelUI(){
+ var n=lassoPts.length;
+ $("vehSelPolyActions").hidden=selMode!=="poly";
+ $("vehSelClose").disabled=n<3||selClosed;
+ $("vehSelFill").disabled=!selClosed;$("vehSelErase").disabled=!selClosed;
+ $("vehSelClear").disabled=!n;
+ $("vehSelImgFile").disabled=!selClosed;
+ $("vehSelImgLabel").setAttribute("aria-disabled",selClosed?"false":"true");
+ $("vehSelHint").textContent=selClosed?"Shape closed — Fill, Erase inside or Image inside.":
+  selMode==="poly"?(n?"Click to add points · tap first point or Close shape.":"Click around an area."):
+  "Draw a loop, let go to finish.";
+ drawGuides();
+}
+function selPath(){var p=new Path2D();lassoPts.forEach(function(pt,i){i?p.lineTo(pt.x,pt.y):p.moveTo(pt.x,pt.y)});p.closePath();return p}
+function applySel(drawFn,label){
+ if(!selClosed||lassoPts.length<3)return;
+ pushHist(label);
+ var feather=+$("vehSelFeather").value;
+ if(feather>0){
+  var t=document.createElement("canvas");t.width=1024;t.height=1024;var tc=t.getContext("2d");
+  tc.save();tc.clip(selPath());drawFn(tc);tc.restore();
+  var m=document.createElement("canvas");m.width=1024;m.height=1024;var mc=m.getContext("2d");
+  mc.filter="blur("+feather+"px)";mc.fillStyle="#fff";mc.fill(selPath());
+  tc.globalCompositeOperation="destination-in";tc.drawImage(m,0,0);
+  clipOn();ctx.globalAlpha=1;ctx.drawImage(t,0,0);clipOff();
+ }else{
+  clipOn();ctx.save();ctx.clip(selPath());drawFn(ctx);ctx.restore();clipOff();
+ }
+ lassoPts=[];selClosed=false;markDirty();syncSelUI();
+}
+function buildPanelChips(){
+ buildGuideData();
+ var names=(model&&model.panelNames)||[];
+ [["vehPanelChips",function(n){panelSel=n}],["vehZoneChips",function(n){panelSel=n}]].forEach(function(pair){
+  var box=$(pair[0]);if(!box)return;box.innerHTML="";
+  if(!names.length)box.innerHTML='<span class="small">Load a vehicle first.</span>';
+  names.forEach(function(n){
+   var b=document.createElement("button");b.type="button";b.className="zone-btn"+(n===panelSel?" on":"");b.textContent=n;
+   b.onclick=function(){pair[1](n);buildPanelChips();syncImgApply()};
+   box.appendChild(b)})});
+ if(!panelSel&&names.length)panelSel=names[0];
+ syncImgApply();
+}
+function syncImgApply(){$("vehImgApply").disabled=!(panelImg&&panelSel&&model&&model.panelClips&&model.panelClips[panelSel])}
+function panelPaint(name,pattern,c1,c2){
+ var pc=model&&model.panelClips&&model.panelClips[name];if(!pc)return false;
+ var b=pc.bbox,w=Math.max(1,b[2]-b[0]),h=Math.max(1,b[3]-b[1]);
+ clipOn();ctx.save();ctx.clip(pc.path);ctx.globalAlpha=1;
+ if(pattern==="gradient"){var g=ctx.createLinearGradient(b[0],b[1],b[2],b[3]);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(b[0],b[1],w,h)}
+ else if(pattern==="stripes"){ctx.fillStyle=c1;ctx.fillRect(b[0],b[1],w,h);ctx.fillStyle=c2;
+  for(var x=b[0]-h;x<b[2];x+=56){ctx.save();ctx.translate(x,b[1]);ctx.rotate(0.6);ctx.fillRect(0,-h,28,h*3);ctx.restore()}}
+ else if(pattern==="checker"){var s=42;for(var y=0;y<h/s;y++)for(var x2=0;x2<w/s;x2++){ctx.fillStyle=(x2+y)%2?c1:c2;ctx.fillRect(b[0]+x2*s,b[1]+y*s,s,s)}}
+ else if(pattern==="dots"){ctx.fillStyle=c1;ctx.fillRect(b[0],b[1],w,h);ctx.fillStyle=c2;
+  for(var yy=b[1]+24;yy<b[3];yy+=52)for(var xx=b[0]+24;xx<b[2];xx+=52){ctx.beginPath();ctx.arc(xx,yy,13,0,7);ctx.fill()}}
+ else{ctx.fillStyle=c1;ctx.fillRect(b[0],b[1],w,h)}
+ ctx.restore();clipOff();return true;
+}
+function openAcc(id){var e=document.querySelector('[data-acc="'+id+'"]');
+ if(e&&e.getAttribute("data-open")!=="true"){var h=e.querySelector(".acc-head");if(h)h.click()}}
 function initCanvas(){
  canvas=$("vehCanvas");ctx=canvas.getContext("2d");fillAll("#000000");
- document.querySelectorAll("[data-vtool]").forEach(function(b){b.onclick=function(){tool=b.dataset.vtool;document.querySelectorAll("[data-vtool]").forEach(function(x){x.classList.toggle("on",x===b)})}});
+ /* swatches: same palette as skin */
+ ["#ffffff","#111111","#8ee63a","#16a34a","#7c3aed","#a78bfa","#facc15","#f59e0b","#ef4444","#991b1b","#2563eb","#22d3ee","#ec4899","#92400e","#d6a05a","#6b7280"].forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="vswatch";b.style.background=c;b.title=c;
+  b.setAttribute("aria-label","Colour "+c);b.onclick=function(){setColor(c)};$("vehSwatches").appendChild(b)});
+ setColor("#00c8ff");
+ document.querySelectorAll("[data-vtool]").forEach(function(b){b.onclick=function(){setTool(b.dataset.vtool);if(b.dataset.vtool==="lasso")openAcc("veh-options")}});
+ $("vehColor").addEventListener("input",function(e){setColor(e.target.value)});
+ $("vehHex").addEventListener("input",function(e){
+  var v=e.target.value.trim().toLowerCase();if(v&&v[0]!=="#")v="#"+v;
+  var m=v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);if(!m)return;
+  setColor(m[1].length===3?"#"+m[1].split("").map(function(ch){return ch+ch}).join(""):"#"+m[1])});
+ $("vehSize").addEventListener("input",function(){$("vehSizeOut").textContent=this.value});
+ $("vehOpacity").addEventListener("input",function(){$("vehOpacityOut").textContent=this.value+"%"});
+ $("vehMiniColour").onclick=function(){openAcc("veh-colour")};
+ $("vehMiniImage").onclick=function(){openAcc("veh-image")};
+
  canvas.addEventListener("pointerdown",function(e){var p=pos(e);
-  if(tool==="pick"){var d=ctx.getImageData(Math.max(0,Math.min(1023,p.x|0)),Math.max(0,Math.min(1023,p.y|0)),1,1).data;$("vehColor").value="#"+[d[0],d[1],d[2]].map(function(v){return v.toString(16).padStart(2,"0")}).join("");status("Picked colour "+$("vehColor").value);return}
-  if(tool==="lasso"){if(lassoPts.length>2&&Math.hypot(p.x-lassoPts[0].x,p.y-lassoPts[0].y)<28){pushHist("Lasso fill");clipOn();ctx.globalAlpha=+$("vehOpacity").value/100;ctx.fillStyle=$("vehColor").value;ctx.beginPath();lassoPts.forEach(function(pt,i){i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y)});ctx.closePath();ctx.fill();ctx.globalAlpha=1;clipOff();lassoPts=[];markDirty();status("Lasso filled. Tap points for another, tap first point to close.");return}lassoPts.push(p);drawGuides();return}
-  if(pendingImg){pushHist("Image");clipOn();var sc=+$("vehSize").value/50,w=pendingImg.width*sc,h=pendingImg.height*sc;ctx.globalAlpha=+$("vehOpacity").value/100;ctx.drawImage(pendingImg,p.x-w/2,p.y-h/2,w,h);ctx.globalAlpha=1;clipOff();pendingImg=null;markDirty();status("Image placed.");return}
-  pushHist();
-  if(tool==="fill"){var fa=+$("vehOpacity").value/100;clipOn();ctx.globalAlpha=fa;ctx.fillStyle=$("vehColor").value;ctx.fillRect(0,0,1024,1024);ctx.globalAlpha=1;clipOff();markDirty();return}
-  if(tool==="text"){var t=$("vehText").value.trim();if(!t)return;ctx.globalAlpha=+$("vehOpacity").value/100;ctx.fillStyle=$("vehColor").value;clipOn();ctx.font="900 "+Math.max(28,+$("vehSize").value*3)+"px Arial";ctx.textAlign="center";ctx.fillText(t,p.x,p.y);ctx.globalAlpha=1;clipOff();markDirty();return}
-  drawing=true;last=p;clipOn();stamp(p);markDirty();canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);line(last,p);last=p;markDirty()});
- canvas.addEventListener("pointerup",function(){drawing=false;clipOff();texDirty=true;draw()});canvas.addEventListener("pointercancel",function(){drawing=false;clipOff()});
- $("vehUndo").onclick=function(){var d=hist.pop();histLabels.pop();if(!d)return;redoStack.push(snapshot());restore(d);renderHist()};
- $("vehRedo").onclick=function(){var d=redoStack.pop();if(!d)return;hist.push(snapshot());restore(d);renderHist()};
- $("vehGuides").onclick=function(){guidesOn=!guidesOn;this.classList.toggle("on",guidesOn);this.setAttribute("aria-pressed",guidesOn);drawGuides();draw()};
- $("vehMesh").onclick=function(){meshOn=!meshOn;this.classList.toggle("on",meshOn);this.setAttribute("aria-pressed",meshOn);drawGuides()};
- $("vehLabels").onclick=function(){labelsOn=!labelsOn;this.classList.toggle("on",labelsOn);this.setAttribute("aria-pressed",labelsOn);draw()};
- $("vehFull").onclick=function(){var el=$("vehEditor");if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen();setTimeout(draw,350)};
- document.addEventListener("fullscreenchange",function(){setTimeout(draw,200)});
- function download(type,ext){canvas.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+"."+ext;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},type,0.92)}
+  canvas.setPointerCapture(e.pointerId);
+  if(tool==="hand"){objDrag={kind:"pan",x:e.clientX,y:e.clientY,sl:$("vehStageWrap").scrollLeft,st:$("vehStageWrap").scrollTop};return}
+  if(tool==="move"){
+   var o=objs[selObj];
+   if(o){var b=objBox(o),dx=p.x-o.x,dy=p.y-o.y;
+    var ca=Math.cos(-o.rot*Math.PI/180),sa=Math.sin(-o.rot*Math.PI/180);
+    var lx=dx*ca-dy*sa,ly=dx*sa+dy*ca;
+    if(Math.hypot(lx-b.w/2,ly-b.h/2)<42){objDrag={kind:"resize",o:o,b:b};return}
+    if(Math.hypot(lx,ly+b.h/2+46)<42){objDrag={kind:"rotate",o:o};return}}
+   for(var i=objs.length-1;i>=0;i--){var oo=objs[i],bb=objBox(oo);
+    if(Math.abs(p.x-oo.x)<bb.w/2+16&&Math.abs(p.y-oo.y)<bb.h/2+16){
+     selObj=i;objDrag={kind:"move",o:oo,dx:p.x-oo.x,dy:p.y-oo.y};renderObjs();return}}
+   selObj=-1;renderObjs();return}
+  if(tool==="pick"){var d=ctx.getImageData(Math.max(0,Math.min(1023,p.x|0)),Math.max(0,Math.min(1023,p.y|0)),1,1).data;
+   setColor("#"+[d[0],d[1],d[2]].map(function(v){return v.toString(16).padStart(2,"0")}).join(""));
+   status("Picked colour "+$("vehColor").value);return}
+  if(tool==="lasso"){
+   if(selMode==="poly"){
+    if(selClosed){lassoPts=[];selClosed=false}
+    if(lassoPts.length>2&&Math.hypot(p.x-lassoPts[0].x,p.y-lassoPts[0].y)<30){selClosed=true;syncSelUI();return}
+    lassoPts.push(p);syncSelUI();return}
+   lassoPts=[p];selClosed=false;drawing=true;syncSelUI();return}
+  if(tool==="fill"){
+   pushHist("Fill");
+   var done=false;
+   if(model&&model.panelClips){for(var n in model.panelClips){
+    if(ctx.isPointInPath(model.panelClips[n].path,p.x,p.y)){
+     done=panelPaint(n,"solid",$("vehColor").value,$("vehColor").value);
+     if(done)status("Filled "+n+".");break}}}
+   if(!done){clipOn();ctx.globalAlpha=+$("vehOpacity").value/100;ctx.fillStyle=$("vehColor").value;
+    ctx.fillRect(0,0,1024,1024);ctx.globalAlpha=1;clipOff()}
+   markDirty();return}
+  pushHist(tool==="eraser"?"Eraser":"Brush");
+  drawing=true;last=p;clipOn();stamp(p);markDirty()});
+ canvas.addEventListener("pointermove",function(e){var p=pos(e);
+  if(objDrag){
+   var o=objDrag.o;
+   if(objDrag.kind==="pan"){$("vehStageWrap").scrollLeft=objDrag.sl-(e.clientX-objDrag.x);
+    $("vehStageWrap").scrollTop=objDrag.st-(e.clientY-objDrag.y);return}
+   if(objDrag.kind==="move"){o.x=p.x-objDrag.dx;o.y=p.y-objDrag.dy}
+   else if(objDrag.kind==="resize"){
+    var d=Math.max(30,Math.hypot(p.x-o.x,p.y-o.y)*2);
+    if(o.type==="text")o.size=Math.max(14,Math.min(340,Math.round(d/4)));
+    else{var r=o.w/o.h;o.w=Math.round(d);o.h=Math.round(d/r)}}
+   else if(objDrag.kind==="rotate"){
+    o.rot=Math.round(Math.atan2(p.y-o.y,p.x-o.x)*180/Math.PI+90);
+    if(o.rot>180)o.rot-=360}
+   renderObjs();return}
+  if(!drawing)return;
+  if(tool==="lasso"&&selMode==="free"){lassoPts.push(p);drawGuides();return}
+  line(last,p);last=p;markDirty()});
+ function endPointer(){
+  if(tool==="lasso"&&selMode==="free"&&drawing){drawing=false;
+   if(lassoPts.length>2)selClosed=true;syncSelUI();return}
+  drawing=false;objDrag=null;clipOff();texDirty=true;draw();renderHist()}
+ canvas.addEventListener("pointerup",endPointer);
+ canvas.addEventListener("pointercancel",endPointer);
+
+ /* lasso options */
+ $("vehSelModePoly").onclick=function(){selMode="poly";this.classList.add("on");$("vehSelModeFree").classList.remove("on");lassoPts=[];selClosed=false;syncSelUI()};
+ $("vehSelModeFree").onclick=function(){selMode="free";this.classList.add("on");$("vehSelModePoly").classList.remove("on");lassoPts=[];selClosed=false;syncSelUI()};
+ $("vehSelClose").onclick=function(){if(lassoPts.length>2){selClosed=true;syncSelUI()}};
+ $("vehSelUndoPoint").onclick=function(){lassoPts.pop();selClosed=false;syncSelUI()};
+ $("vehSelCancel").onclick=function(){lassoPts=[];selClosed=false;syncSelUI()};
+ $("vehSelClear").onclick=function(){lassoPts=[];selClosed=false;syncSelUI()};
+ $("vehSelFill").onclick=function(){applySel(function(c){c.globalAlpha=+$("vehOpacity").value/100;c.fillStyle=$("vehColor").value;c.fillRect(0,0,1024,1024);c.globalAlpha=1},"Lasso fill")};
+ $("vehSelErase").onclick=function(){applySel(function(c){c.globalAlpha=1;c.fillStyle=MIDNIGHT;c.fillRect(0,0,1024,1024)},"Lasso erase")};
+ $("vehSelFeather").addEventListener("input",function(){
+  $("vehSelFeatherOut").textContent=this.value+" px"+(+this.value?"":" · sharp")});
+ $("vehSelImgFile").onchange=function(e){var f=e.target.files[0];if(!f||!selClosed)return;
+  createImageBitmap(f).then(function(bm){
+   var xs=lassoPts.map(function(q){return q.x}),ys=lassoPts.map(function(q){return q.y});
+   var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+   applySel(function(c){c.globalAlpha=1;c.drawImage(bm,x0,y0,x1-x0,y1-y0)},"Lasso image")})};
+ $("vehGuides").onchange=function(){guidesOn=this.checked;drawGuides();draw()};
+ $("vehMesh").onchange=function(){meshOn=this.checked;drawGuides()};
+ $("vehGridToggle").onchange=function(){gridOn=this.checked;drawGuides()};
+
+ /* text / objects */
+ function newText(t,size){return{type:"text",text:t,x:512,y:512,size:size||90,
+  font:"'Arial Black',Arial,sans-serif",color:"#ffffff",outline:"#000000",outlineW:6,
+  rot:0,opacity:1,flip:false,w:400,h:120}}
+ $("vehAddSideText").onclick=function(){openAcc("veh-text");addObj(newText("YOUR TEXT",110))};
+ $("vehAddRoofText").onclick=function(){openAcc("veh-text");var o=newText("YOUR TEXT",80);o.y=300;addObj(o)};
+ $("vehAddText").onclick=function(){openAcc("veh-text");addObj(newText("Text",64))};
+ $("vehAddStripes").onclick=function(){openAcc("veh-text");
+  addObj({type:"stripes",text:"",x:512,y:512,w:760,h:220,size:90,font:"Arial",
+   color:$("vehColor").value,outline:"#ffffff",outlineW:0,rot:0,opacity:1,flip:false})};
+ function objBind(id,fn){$(id).addEventListener("input",function(){var o=objs[selObj];if(!o)return;fn(o,this);renderObjs()})}
+ objBind("vehObjText",function(o,el){o.text=el.value});
+ objBind("vehObjFont",function(o,el){o.font=el.value});
+ objBind("vehObjSize",function(o,el){o.size=+el.value;
+  if(o.type!=="text"){var r=o.w/o.h;o.w=Math.round(o.size*6);o.h=Math.round(o.w/r)}});
+ objBind("vehObjColor",function(o,el){o.color=el.value});
+ objBind("vehObjOutline",function(o,el){o.outline=el.value});
+ objBind("vehObjOutlineW",function(o,el){o.outlineW=+el.value});
+ objBind("vehObjRotate",function(o,el){o.rot=+el.value});
+ objBind("vehObjOpacity",function(o,el){o.opacity=+el.value/100});
+ $("vehObjFlip").onchange=function(){var o=objs[selObj];if(o){o.flip=this.checked;renderObjs()}};
+ $("vehObjWhite").onchange=function(){var o=objs[selObj];if(o){o.white=this.checked;renderObjs()}};
+ $("vehObjDup").onclick=function(){var o=objs[selObj];if(!o)return;
+  var c=Object.assign({},o);c.x+=36;c.y+=36;addObj(c)};
+ $("vehObjDel").onclick=function(){if(selObj>=0){objs.splice(selObj,1);selObj=-1;renderObjs()}};
+ $("vehObjFlatten").onclick=flattenObj;
+ $("vehFreeFlatten").onclick=flattenObj;
+ $("vehFreeDelete").onclick=function(){if(selObj>=0){objs.splice(selObj,1);selObj=-1;renderObjs()}};
+
+ /* image anywhere */
+ $("vehImg").onchange=function(e){var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();rd.onload=function(){
+   var im=new Image();im.onload=function(){
+    var sc=Math.min(1,640/Math.max(im.width,im.height));
+    addObj({type:"image",text:"",img:im,src:rd.result,x:512,y:512,
+     w:Math.round(im.width*sc),h:Math.round(im.height*sc),size:90,font:"Arial",
+     color:"#ffffff",outline:"#000000",outlineW:0,rot:0,opacity:1,flip:false,white:false});
+    $("vehFreeStatus").textContent="Drag to move · corner to resize · top handle to turn · Fix in place paints it on."};
+   im.src=rd.result};rd.readAsDataURL(f);e.target.value=""};
+ /* image on panel */
+ $("vehImgModeAny").onclick=function(){this.classList.add("on");$("vehImgModePanel").classList.remove("on");
+  $("vehImgAnyPane").hidden=false;$("vehImgPanelPane").hidden=true};
+ $("vehImgModePanel").onclick=function(){this.classList.add("on");$("vehImgModeAny").classList.remove("on");
+  $("vehImgAnyPane").hidden=true;$("vehImgPanelPane").hidden=false;buildPanelChips()};
+ $("vehPanelImgFile").onchange=function(e){var f=e.target.files[0];if(!f)return;
+  createImageBitmap(f).then(function(bm){panelImg=bm;
+   $("vehPanelImgThumb").src=URL.createObjectURL(f);$("vehPanelImgThumb").hidden=false;
+   $("vehPanelImgMeta").textContent=bm.width+"×"+bm.height;syncImgApply()})};
+ document.querySelectorAll("[data-vfit]").forEach(function(b){b.onclick=function(){
+  imgFit=b.dataset.vfit;
+  document.querySelectorAll("[data-vfit]").forEach(function(x){x.classList.toggle("on",x===b)})}});
+ [["vehImgZoom","vehImgZoomOut","%"],["vehImgOpacity","vehImgOpacityOut","%"],
+  ["vehImgMoveX","vehImgMoveXOut",""],["vehImgMoveY","vehImgMoveYOut",""],
+  ["vehImgRotate","vehImgRotateOut","°"]].forEach(function(t){
+  $(t[0]).addEventListener("input",function(){$(t[1]).textContent=this.value+t[2]})});
+ $("vehImgReset").onclick=function(){
+  [["vehImgZoom",100,"vehImgZoomOut","%"],["vehImgOpacity",100,"vehImgOpacityOut","%"],
+   ["vehImgMoveX",0,"vehImgMoveXOut",""],["vehImgMoveY",0,"vehImgMoveYOut",""],
+   ["vehImgRotate",0,"vehImgRotateOut","°"]].forEach(function(t){
+   $(t[0]).value=t[1];$(t[2]).textContent=t[1]+t[3]});
+  $("vehImgMirror").checked=false};
+ $("vehImgApply").onclick=function(){
+  if(!panelImg||!panelSel)return;
+  var pc=model.panelClips[panelSel],b=pc.bbox,w=b[2]-b[0],h=b[3]-b[1];
+  pushHist("Image on "+panelSel);
+  clipOn();ctx.save();ctx.clip(pc.path);
+  ctx.globalAlpha=+$("vehImgOpacity").value/100;
+  ctx.translate((b[0]+b[2])/2+ +$("vehImgMoveX").value*2,(b[1]+b[3])/2+ +$("vehImgMoveY").value*2);
+  ctx.rotate(+$("vehImgRotate").value*Math.PI/180);
+  if($("vehImgMirror").checked)ctx.scale(-1,1);
+  var zoom=+$("vehImgZoom").value/100,dw,dh;
+  if(imgFit==="stretch"){dw=w*zoom;dh=h*zoom}
+  else{var s=(imgFit==="cover"?Math.max(w/panelImg.width,h/panelImg.height):
+   Math.min(w/panelImg.width,h/panelImg.height))*zoom;
+   dw=panelImg.width*s;dh=panelImg.height*s}
+  ctx.drawImage(panelImg,-dw/2,-dh/2,dw,dh);
+  ctx.restore();ctx.globalAlpha=1;clipOff();
+  panelImgLayers++;$("vehImgUndoLayer").disabled=false;
+  $("vehImgLayers").innerHTML='<p class="small">'+panelImgLayers+" image layer"+(panelImgLayers>1?"s":"")+" applied.</p>";
+  markDirty();status("Image applied to "+panelSel+".")};
+ $("vehImgUndoLayer").onclick=function(){
+  if(panelImgLayers>0){panelImgLayers--;if(!panelImgLayers)this.disabled=true;
+   $("vehImgLayers").innerHTML=panelImgLayers?'<p class="small">'+panelImgLayers+" image layers applied.</p>":"";
+   $("vehUndo").click()}};
+
+ /* paint by panel */
+ document.querySelectorAll("[data-vpattern]").forEach(function(b){b.onclick=function(){
+  patternSel=b.dataset.vpattern;
+  document.querySelectorAll("[data-vpattern]").forEach(function(x){x.classList.toggle("on",x===b)})}});
+ $("vehZoneApply").onclick=function(){
+  if(!panelSel){status("Pick a panel first.");return}
+  pushHist("Paint "+panelSel);
+  if(panelPaint(panelSel,patternSel,$("vehZoneColor1").value,$("vehZoneColor2").value)){
+   markDirty();status(panelSel+" painted.")}};
+ $("vehClearPaint").onclick=function(){pushHist("Clear paint");objs=[];selObj=-1;drawTemplate();renderObjs()};
+
+ /* recolour */
+ function adjApply(){
+  if(!adjBase)adjBase=snapshot2();
+  var im=new Image();im.onload=function(){
+   clipOff();ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,1024,1024);
+   clipOn();ctx.filter="hue-rotate("+$("vehAdjHue").value+"deg) saturate("+$("vehAdjSat").value+"%) brightness("+$("vehAdjBright").value+"%)";
+   ctx.drawImage(im,0,0,1024,1024);ctx.filter="none";
+   var ts=+$("vehTintStrength").value;
+   if(ts>0){ctx.globalAlpha=ts/100;ctx.fillStyle=$("vehTintColor").value;ctx.fillRect(0,0,1024,1024);ctx.globalAlpha=1}
+   clipOff();markDirty()};im.src=adjBase}
+ [["vehAdjHue","vehAdjHueOut","°"],["vehAdjSat","vehAdjSatOut","%"],
+  ["vehAdjBright","vehAdjBrightOut","%"],["vehTintStrength","vehTintStrengthOut","%"]].forEach(function(t){
+  $(t[0]).addEventListener("input",function(){$(t[1]).textContent=this.value+t[2];
+   clearTimeout(adjTimer);adjTimer=setTimeout(adjApply,160)})});
+ $("vehTintColor").addEventListener("input",function(){
+  clearTimeout(adjTimer);adjTimer=setTimeout(adjApply,160)});
+ $("vehAdjReset").onclick=function(){
+  [["vehAdjHue",0,"vehAdjHueOut","°"],["vehAdjSat",100,"vehAdjSatOut","%"],
+   ["vehAdjBright",100,"vehAdjBrightOut","%"],["vehTintStrength",0,"vehTintStrengthOut","%"]].forEach(function(t){
+   $(t[0]).value=t[1];$(t[2]).textContent=t[1]+t[3]});
+  if(adjBase){restore(adjBase);adjBase=null}};
+
+ /* history / undo / redo */
+ $("vehUndo").onclick=function(){var e=hist.pop();if(!e)return;
+  redoStack.push({img:snapshot2(),label:curLabel,time:curTime});
+  curLabel=e.label;curTime=e.time;objs=[];selObj=-1;restore(e.img);renderObjs();renderHist()};
+ $("vehRedo").onclick=function(){var e=redoStack.pop();if(!e)return;
+  hist.push({img:snapshot2(),label:curLabel,time:curTime});
+  curLabel=e.label;curTime=e.time;objs=[];selObj=-1;restore(e.img);renderObjs();renderHist()};
+ $("vehLabels").onclick=function(){labelsOn=!labelsOn;this.classList.toggle("on",labelsOn);
+  this.setAttribute("aria-pressed",labelsOn);draw()};
+
+ /* fullscreen zen (same as skin) */
+ function syncZen(){
+  var on=document.fullscreenElement===$("vehEditor");
+  $("vehEditor").classList.toggle("veh-zen",on);
+  [$("vehZenBtn"),$("vehZenCorner")].forEach(function(b){
+   b.setAttribute("aria-pressed",on?"true":"false");
+   b.innerHTML=on?(b.id==="vehZenCorner"?"&#10005; Exit":"&#10005; <span class=\"mini-txt\">Exit</span>"):
+    (b.id==="vehZenCorner"?"&#9974; Full screen":"&#9974; <span class=\"mini-txt\">Full screen</span>")});
+  setTimeout(draw,250)}
+ function toggleZen(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if($("vehEditor").requestFullscreen)$("vehEditor").requestFullscreen()}
+ $("vehZenBtn").onclick=toggleZen;$("vehZenCorner").onclick=toggleZen;$("vehFull").onclick=toggleZen;
+ document.addEventListener("fullscreenchange",syncZen);
+ $("vehPreviewFull").onclick=function(){
+  var el=$("vehPreviewPanel");
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(el.requestFullscreen)el.requestFullscreen();
+  setTimeout(draw,300)};
+
+ /* export / project / share */
+ function download(type,ext){composite().toBlob(function(b){var a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+"."+ext;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},type,0.92)}
+ $("vehExport").onclick=function(){download("image/jpeg","jpg")};
  $("vehExportPng").onclick=function(){download("image/png","png")};
- $("vehProject").onclick=function(){var blob=new Blob([JSON.stringify({vehicle:curId,img:snapshot(),savedAt:new Date().toISOString()})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saur-vehicle-"+(curId||"paintjob")+"-project.json";a.click()};
- $("vehProjectFile").onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){var j=JSON.parse(t);if(j.img){pushHist("Open project");restore(j.img);status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+".")}}) };
- $("vehShare").onclick=function(){status("Creating share preview…");var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");var glc=$("vehGl"),thumb=null;try{var tc=document.createElement("canvas");tc.width=1200;tc.height=630;var tx=tc.getContext("2d");tx.fillStyle="#000000";tx.fillRect(0,0,1200,630);var sc=Math.min(1200/glc.width,630/glc.height);tx.drawImage(glc,(1200-glc.width*sc)/2,(630-glc.height*sc)/2,glc.width*sc,glc.height*sc);thumb=tc.toDataURL("image/jpeg",0.85)}catch(e){}
-  fetch("https://saur-radio-output.vercel.app/api/share",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({texture:snapshot(),model:"vehicle-"+curId,mode:"vehicle",skinId:null,vehicleId:curId,perspective:{yaw:yaw,pitch:pitch,dist:dist},thumb:thumb,code:null,expiryDays:7})}).then(function(r){return r.json()}).then(function(j){var url=j.url||j.link;if(url){url=url.replace("https://saur-radio-output.vercel.app/p/","https://saur-skin-studio.vercel.app/p/");if(navigator.clipboard)navigator.clipboard.writeText(url);status("Share link copied: "+url)}else status("Share failed: "+(j.error||"sign in / vehicle access needed"))}).catch(function(e){status("Share failed: "+e.message)})};
- $("vehBlank").onclick=function(){pushHist();fillAll($("vehColor").value)};
- $("vehTemplate").onclick=function(){pushHist();drawTemplate()};
- $("vehImg").onchange=function(e){var f=e.target.files[0];if(!f)return;createImageBitmap(f).then(function(bm){pendingImg=bm;status("Tap canvas to place image · Size slider = image scale · Opacity applies.")})};
- $("vehExport").onclick=function(){canvas.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+".jpg";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},"image/jpeg",0.92)};
- document.addEventListener("keydown",function(e){if(!document.body.classList.contains("vehicle-mode"))return;if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?$("vehRedo").click():$("vehUndo").click();return}
-  var map={b:"brush",e:"eraser",f:"fill",t:"text",l:"lasso",i:"pick"};var t=map[e.key.toLowerCase()];if(t){var b=document.querySelector('[data-vtool="'+t+'"]');if(b)b.click()}
-  if(e.key==="Escape"&&lassoPts.length){lassoPts=[];drawGuides()}
-  if(e.key==="[")$("vehSize").value=Math.max(2,+$("vehSize").value-4);if(e.key==="]")$("vehSize").value=Math.min(90,+$("vehSize").value+4)});
- document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){var v=b.dataset.vview;
-  if(v==="side"){yaw=0;pitch=0.16}else if(v==="front"){yaw=-Math.PI/2;pitch=0.16}else if(v==="rear"){yaw=Math.PI/2;pitch=0.16}else if(v==="bottom"){yaw=Math.PI/2;pitch=-1.42}else{yaw=Math.PI/2;pitch=1.42}
+ $("vehProject").onclick=function(){
+  var data={vehicle:curId,img:snapshot2(),savedAt:new Date().toISOString(),
+   objs:objs.map(function(o){var c=Object.assign({},o);delete c.img;return c})};
+  var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="saur-vehicle-"+(curId||"paintjob")+"-project.json";a.click()};
+ $("vehProjectFile").onchange=function(e){var f=e.target.files[0];if(!f)return;
+  f.text().then(function(t){var j=JSON.parse(t);
+   if(j.img){pushHist("Open project");objs=[];selObj=-1;restore(j.img);
+    (j.objs||[]).forEach(function(o){
+     if(o.type==="image"&&o.src){var im=new Image();im.onload=function(){o.img=im;renderObjs()};im.src=o.src}
+     objs.push(o)});
+    renderObjs();status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+".")}}) };
+ $("vehShare").onclick=function(){status("Creating share preview…");
+  var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");
+  var glc=$("vehGl"),thumb=null;
+  try{var tc=document.createElement("canvas");tc.width=1200;tc.height=630;var tx=tc.getContext("2d");
+   tx.fillStyle="#000000";tx.fillRect(0,0,1200,630);
+   var sc=Math.min(1200/glc.width,630/glc.height);
+   tx.drawImage(glc,(1200-glc.width*sc)/2,(630-glc.height*sc)/2,glc.width*sc,glc.height*sc);
+   thumb=tc.toDataURL("image/jpeg",0.85)}catch(e){}
+  fetch("https://saur-radio-output.vercel.app/api/share",{method:"POST",
+   headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
+   body:JSON.stringify({texture:snapshot2(),model:"vehicle-"+curId,mode:"vehicle",skinId:null,
+    vehicleId:curId,perspective:{yaw:yaw,pitch:pitch,dist:dist},thumb:thumb,code:null,expiryDays:7})})
+  .then(function(r){return r.json()}).then(function(j){var url=j.url||j.link;
+   if(url){url=url.replace("https://saur-radio-output.vercel.app/p/","https://saur-skin-studio.vercel.app/p/");
+    if(navigator.clipboard)navigator.clipboard.writeText(url);status("Share link copied: "+url)}
+   else status("Share failed: "+(j.error||"sign in / vehicle access needed"))})
+  .catch(function(e){status("Share failed: "+e.message)})};
+ $("vehBlank").onclick=function(){pushHist("Blank");objs=[];selObj=-1;fillAll($("vehColor").value);renderObjs()};
+ $("vehTemplate").onclick=function(){pushHist("Template");objs=[];selObj=-1;adjBase=null;drawTemplate();renderObjs()};
+
+ /* keyboard: same as skin */
+ document.addEventListener("keydown",function(e){
+  if(!document.body.classList.contains("vehicle-mode"))return;
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();
+   e.shiftKey?$("vehRedo").click():$("vehUndo").click();return}
+  if(e.key==="Enter"&&tool==="lasso"&&lassoPts.length>2){selClosed=true;syncSelUI();return}
+  if(e.key==="Backspace"&&tool==="lasso"&&lassoPts.length){e.preventDefault();lassoPts.pop();selClosed=false;syncSelUI();return}
+  if(e.key==="Escape"&&lassoPts.length){lassoPts=[];selClosed=false;syncSelUI();return}
+  if((e.key==="Delete"||e.key==="Backspace")&&selObj>=0){objs.splice(selObj,1);selObj=-1;renderObjs();return}
+  var map={b:"brush",e:"eraser",f:"fill",l:"lasso",i:"pick",v:"move",h:"hand"};
+  var t=map[e.key.toLowerCase()];if(t){setTool(t);if(t==="lasso")openAcc("veh-options");return}
+  if(e.key.toLowerCase()==="t"){openAcc("veh-text");$("vehAddText").click();return}
+  if(e.key==="["){$("vehSize").value=Math.max(2,+$("vehSize").value-4);$("vehSizeOut").textContent=$("vehSize").value}
+  if(e.key==="]"){$("vehSize").value=Math.min(160,+$("vehSize").value+4);$("vehSizeOut").textContent=$("vehSize").value}});
+
+ /* canvas zoom + splitter (same as skin) */
+ function setCanvasZoom(z){
+  canvasZoom=Math.max(0.5,Math.min(3,z));
+  $("vehStageInner").style.width=(canvasZoom*100)+"%";
+  $("vehCanvasZoomLabel").textContent=Math.round(canvasZoom*100)+"%"}
+ $("vehCanvasZoomIn").onclick=function(){setCanvasZoom(canvasZoom*1.25)};
+ $("vehCanvasZoomOut").onclick=function(){setCanvasZoom(canvasZoom/1.25)};
+ $("vehCanvasZoomFit").onclick=function(){setCanvasZoom(1)};
+ var split=$("vehSplitter"),splitDrag=null;
+ split.addEventListener("pointerdown",function(e){
+  splitDrag={x:e.clientX,w:parseInt(getComputedStyle($("vehEditorGrid")).getPropertyValue("--veh-preview-w"))||352};
+  split.setPointerCapture(e.pointerId)});
+ split.addEventListener("pointermove",function(e){if(!splitDrag)return;
+  var w=Math.max(260,Math.min(560,splitDrag.w-(e.clientX-splitDrag.x)));
+  $("vehEditorGrid").style.setProperty("--veh-preview-w",w+"px");draw()});
+ split.addEventListener("pointerup",function(){splitDrag=null;draw()});
+ split.addEventListener("dblclick",function(){
+  $("vehEditorGrid").style.removeProperty("--veh-preview-w");draw()});
+ split.addEventListener("keydown",function(e){
+  var w=parseInt(getComputedStyle($("vehEditorGrid")).getPropertyValue("--veh-preview-w"))||352;
+  if(e.key==="ArrowLeft"){$("vehEditorGrid").style.setProperty("--veh-preview-w",Math.min(560,w+16)+"px");draw()}
+  if(e.key==="ArrowRight"){$("vehEditorGrid").style.setProperty("--veh-preview-w",Math.max(260,w-16)+"px");draw()}});
+
+ /* preview controls */
+ document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){
+  var v=b.dataset.vview;
+  document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.toggle("on",x===b)});
+  $("vehFocusNow").textContent=b.textContent+" view";
+  if(v==="side"){yaw=0;pitch=0.16}else if(v==="front"){yaw=-Math.PI/2;pitch=0.16}
+  else if(v==="rear"){yaw=Math.PI/2;pitch=0.16}
+  else if(v==="bottom"){yaw=Math.PI/2;pitch=-1.42}
+  else{yaw=Math.PI/2;pitch=1.42}
   dist=fitDist();draw()}});
  $("vehZoomIn").onclick=function(){dist=Math.max(1.8,dist*0.85);draw()};
  $("vehZoomOut").onclick=function(){dist=Math.min(16,dist*1.18);draw()};
+ $("vehResetView").onclick=function(){yaw=-0.7;pitch=0.32;dist=fitDist();
+  document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.remove("on")});
+  $("vehFocusNow").textContent="3/4 view";draw()};
+ $("vehSpin").onchange=function(){
+  clearInterval(spinTimer);
+  if(this.checked)spinTimer=setInterval(function(){yaw+=0.03;draw()},50)};
  var g=$("vehGl"),drag=null;
  g.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};g.setPointerCapture(e.pointerId)});
- g.addEventListener("pointermove",function(e){if(!drag)return;yaw+=(e.clientX-drag.x)*0.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw()});
+ g.addEventListener("pointermove",function(e){if(!drag)return;
+  yaw+=(e.clientX-drag.x)*0.01;
+  pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag.y)*0.01));
+  drag={x:e.clientX,y:e.clientY};draw()});
  g.addEventListener("pointerup",function(){drag=null});
- g.addEventListener("wheel",function(e){e.preventDefault();dist=Math.max(1.8,Math.min(16,dist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
+ g.addEventListener("wheel",function(e){e.preventDefault();
+  dist=Math.max(1.8,Math.min(16,dist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
+ syncObjUI();renderHist();
 }
+
 function initGl(){
  var g=$("vehGl");gl=g.getContext("webgl2",{preserveDrawingBuffer:true})||g.getContext("webgl",{preserveDrawingBuffer:true});if(!gl){status("WebGL unavailable.");return}
  gl.getExtension("OES_element_index_uint");
@@ -1532,7 +2351,7 @@ function draw(){
   if(texDirty&&(!drawing||performance.now()-lastTexUp>60)){lastTexUp=performance.now();gl.bindTexture(gl.TEXTURE_2D,targetTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);texDirty=false}
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,composite());texDirty=false}
   model.geoms.forEach(function(geo){
    gl.bindBuffer(gl.ARRAY_BUFFER,geo.posBuf);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);
    gl.bindBuffer(gl.ARRAY_BUFFER,geo.uvBuf);gl.enableVertexAttribArray(loc.uv);gl.vertexAttribPointer(loc.uv,2,gl.FLOAT,false,0,0);
@@ -1718,10 +2537,10 @@ async function loadVehicle(id){
   model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half,bounds:{lo:lo,hi:hi,ctr:ctr,dim:dim,flip:flip}};
   model.parts=buildParts(rawGeoms,hide,meta.target,model.bounds,half,id);
   yaw=-0.7;pitch=0.32;dist=fitDist();
-  hist=[];histLabels=[];redoStack=[];renderHist();drawTemplate();
+  hist=[];redoStack=[];objs=[];selObj=-1;curLabel="Template";curTime=Date.now();panelSel=null;panelImgLayers=0;adjBase=null;drawTemplate();buildPanelChips();renderObjs();renderHist();
   try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave3:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
-  $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;
+  $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;$("vehGlStatus").textContent="Drag to rotate · scroll to zoom";
   draw();
  }catch(e){status("Could not load vehicle "+id+": "+e.message)}
 }
