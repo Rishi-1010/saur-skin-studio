@@ -1181,7 +1181,11 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 .skin-card{flex-direction:row;align-items:center;gap:10px;min-height:92px}
 .skin-card .sthumb{width:40px;height:76px;object-fit:contain;object-position:center bottom;border-radius:8px;background:rgba(127,127,127,.12);flex:0 0 auto}
 .skin-card .smeta{display:flex;flex-direction:column;gap:1px;min-width:0}
-/* Skin Designing | Vehicle Designing tabs (scaffolding) */
+.veh-grid{max-height:420px}
+.veh-card{min-height:86px}
+.veh-card .vthumb{width:74px;height:56px;object-fit:contain;border-radius:8px;background:rgba(127,127,127,.12);flex:0 0 auto}
+.veh-card .vsub{color:var(--muted);font-size:12px;font-weight:600}
+/* Skin Designing | Vehicle Designing tabs */
 .design-tabs{display:flex;gap:6px;margin:14px 0 4px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-width:560px}
 .design-tabs button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:800;font-size:15px;cursor:pointer}
 .design-tabs button[aria-selected="true"]{background:var(--accent);color:#fff9f2}
@@ -1216,9 +1220,17 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
     <button type="button" role="tab" data-design-tab="vehicle" aria-selected="false">Vehicle Designing</button>
   </nav>
   <section id="vehicleSection" aria-label="Vehicle Designing">
-    <div class="panel vehicle-soon">
-      <h2>Vehicle <span>Designing</span></h2>
-      <p>Coming soon. Vehicle paintjob templates and live preview will open here.</p>
+    <div class="sec-head"><h2><b>1.</b> Vehicle</h2></div>
+    <div class="panel">
+      <div class="searchrow">
+        <input type="search" id="vehSearch" placeholder="Search ID or name…" aria-label="Search vehicles">
+        <div class="chips" id="vehCatChips" role="group" aria-label="Vehicle categories"></div>
+        <p class="search-note" id="vehSearchNote" aria-live="polite"></p>
+      </div>
+      <div class="skin-grid veh-grid" id="vehGrid"></div>
+      <div class="selected-bar">
+        <div class="sel-text">Selected: <strong id="vehSelLabel">—</strong> <span class="small" id="vehSelSub"></span></div>
+      </div>
     </div>
   </section>
   <nav class="steps-bar" aria-label="Steps">
@@ -9083,6 +9095,69 @@ loadExactForSkin({template:true});
   apply(current(),false);
   window.SaurTheme={toggle:function(){choose(current()==="dark"?"light":"dark");},
     set:choose,get:current};
+})();
+</script>
+<script>
+/* Vehicle Designing selection */
+(function(){
+var VEHICLES=[[400,"Landstalker","landstal","Trucks & vans","12"],[401,"Bravura","bravura","Cars","02"],[402,"Buffalo","buffalo","Street racers","0a"],[403,"Linerunner","linerun","Trucks & vans","d1"],[404,"Perennial","peren","Trucks & vans","bc"],[405,"Sentinel","sentinel","Cars","91"],[406,"Dumper","dumper","Trucks & vans","53"],[408,"Trashmaster","trash","Trucks & vans","6e"],[409,"Stretch","stretch","Cars","8a"],[410,"Manana","manana","Cars","50"],[411,"Infernus","infernus","Street racers","d2"],[412,"Voodoo","voodoo","Lowriders","1e"],[413,"Pony","pony","Trucks & vans","b1"],[414,"Mule","mule","Trucks & vans","e7"],[415,"Cheetah","cheetah","Street racers","9e"],[416,"Ambulance","ambulan","Emergency","2e"],[418,"Moonbeam","moonbeam","Trucks & vans","5d"],[419,"Esperanto","esperant","Cars","aa"],[420,"Taxi","taxi","Cars","a6"],[421,"Washington","washing","Cars","20"],[422,"Bobcat","bobcat","Trucks & vans","93"],[425,"Hunter","hunter","Aircraft","4b"],[426,"Premier","premier","Cars","9d"],[427,"Enforcer","enforcer","Emergency","e4"],[428,"Securicar","securica","Emergency","12"],[429,"Banshee","banshee","Street racers","d3"],[431,"Bus","bus","Trucks & vans","43"],[432,"Rhino","rhino","Emergency","c2"],[433,"Barracks","barracks","Emergency","d2"],[434,"Hotknife","hotknife","Street racers","16"],[435,"Trailer 1","artict1","Other","12"],[436,"Previon","previon","Cars","7a"],[437,"Coach","coach","Trucks & vans","9d"],[438,"Cabbie","cabbie","Trucks & vans","05"],[439,"Stallion","stallion","Cars","73"],[440,"Rumpo","rumpo","Trucks & vans","9f"],[441,"RC Bandit","rcbandit","Other","da"],[442,"Romero","romero","Trucks & vans","73"],[444,"Monster","monster","Other","13"],[445,"Admiral","admiral","Cars","d1"],[448,"Pizzaboy","pizzaboy","Bikes","b7"],[451,"Turismo","turismo","Street racers","2c"],[454,"Tropic","tropic","Other","86"],[455,"Flatbed","flatbed","Trucks & vans","c2"],[456,"Yankee","yankee","Trucks & vans","80"],[458,"Solair","solair","Trucks & vans","71"],[459,"Berkley's RC Van","topfun","Trucks & vans","c7"],[461,"PCJ-600","pcj600","Bikes","75"],[462,"Faggio","faggio","Bikes","4d"],[463,"Freeway","freeway","Bikes","bf"],[466,"Glendale","glendale","Cars","b2"],[467,"Oceanic","oceanic","Cars","f4"],[468,"Sanchez","sanchez","Bikes","52"],[469,"Sparrow","sparrow","Aircraft","c5"],[470,"Patriot","patriot","Emergency","12"],[471,"Quadbike","quad","Bikes","69"],[474,"Hermes","hermes","Cars","0d"],[475,"Sabre","sabre","Street racers","e7"],[477,"ZR-350","zr350","Street racers","7d"],[478,"Walton","walton","Cars","bc"],[479,"Regina","regina","Trucks & vans","5f"],[480,"Comet","comet","Street racers","99"],[482,"Burrito","burrito","Trucks & vans","e0"],[483,"Camper","camper","Trucks & vans","bd"],[487,"Maverick","maverick","Aircraft","73"],[489,"Rancher","rancher","Trucks & vans","3c"],[490,"FBI Rancher","fbiranch","Emergency","a3"],[491,"Virgo","virgo","Cars","41"],[492,"Greenwood","greenwoo","Cars","b6"],[494,"Hotring Racer","hotring","Street racers","26"],[495,"Sandking","sandking","Trucks & vans","64"],[496,"Blista Compact","blistac","Cars","00"],[497,"Police Maverick","polmav","Aircraft","fc"],[498,"Boxville","boxville","Trucks & vans","09"],[499,"Benson","benson","Trucks & vans","bd"],[500,"Mesa","mesa","Trucks & vans","cc"],[502,"Hotring Racer 2","hotrina","Street racers","49"],[503,"Hotring Racer 3","hotrinb","Street racers","e1"],[504,"Bloodring Banger","bloodra","Street racers","21"],[505,"Rancher Lure","rnchlure","Trucks & vans","47"],[506,"Super GT","supergt","Street racers","a2"],[507,"Elegant","elegant","Cars","8e"],[514,"Tanker","petro","Trucks & vans","a0"],[515,"Roadtrain","rdtrain","Trucks & vans","fb"],[516,"Nebula","nebula","Cars","ea"],[517,"Majestic","majestic","Cars","80"],[518,"Buccaneer","buccanee","Cars","ef"],[519,"Shamal","shamal","Aircraft","be"],[520,"Hydra","hydra","Aircraft","9d"],[521,"FCR-900","fcr900","Bikes","0a"],[522,"NRG-500","nrg500","Bikes","b5"],[523,"HPV1000","copbike","Emergency","d8"],[525,"Towtruck","towtruck","Trucks & vans","52"],[526,"Fortune","fortune","Cars","bf"],[527,"Cadrona","cadrona","Cars","b9"],[528,"FBI Truck","fbitruck","Emergency","c8"],[529,"Willard","willard","Trucks & vans","b1"],[533,"Feltzer","feltzer","Cars","42"],[534,"Remington","remingtn","Lowriders","ba"],[535,"Slamvan","slamvan","Lowriders","96"],[536,"Blade","blade","Lowriders","ad"],[540,"Vincent","vincent","Cars","f1"],[541,"Bullet","bullet","Street racers","7a"],[542,"Clover","clover","Street racers","c4"],[543,"Sadler","sadler","Trucks & vans","37"],[544,"Fire Truck Ladder","firela","Emergency","9f"],[545,"Hustler","hustler","Cars","3f"],[546,"Intruder","intruder","Cars","92"],[547,"Primo","primo","Cars","45"],[548,"Cargobob","cargobob","Aircraft","dc"],[549,"Tampa","tampa","Cars","30"],[550,"Sunrise","sunrise","Cars","79"],[551,"Merit","merit","Cars","7d"],[552,"Utility Van","utility","Trucks & vans","58"],[554,"Yosemite","yosemite","Trucks & vans","7a"],[555,"Windsor","windsor","Street racers","2d"],[556,"Monster 2","monstera","Other","b1"],[557,"Monster 3","monsterb","Other","52"],[558,"Uranus","uranus","Street racers","ec"],[559,"Jester","jester","Street racers","e0"],[560,"Sultan","sultan","Street racers","f4"],[561,"Stratum","stratum","Street racers","ba"],[562,"Elegy","elegy","Street racers","ea"],[563,"Raindance","raindanc","Aircraft","5c"],[564,"RC Tiger","rctiger","Other","37"],[565,"Flash","flash","Street racers","74"],[566,"Tahoma","tahoma","Cars","69"],[567,"Savanna","savanna","Lowriders","e5"],[572,"Mower","mower","Other","a5"],[573,"Dune","duneride","Trucks & vans","aa"],[575,"Broadway","broadway","Lowriders","c0"],[576,"Tornado","tornado","Lowriders","40"],[577,"AT-400","at400","Aircraft","42"],[579,"Huntley","huntley","Trucks & vans","1c"],[580,"Stafford","stafford","Cars","e9"],[581,"BF-400","bf400","Bikes","a6"],[585,"Emperor","emperor","Cars","c5"],[586,"Wayfarer","wayfarer","Bikes","c4"],[587,"Euros","euros","Street racers","e3"],[589,"Club","club","Street racers","50"],[593,"Dodo","dodo","Aircraft","fc"],[596,"Police LS","copcarla","Emergency","64"],[597,"Police SF","copcarsf","Emergency","5b"],[598,"Police LV","copcarvg","Emergency","11"],[599,"Police Ranger","copcarru","Emergency","99"],[600,"Picador","picador","Trucks & vans","15"],[601,"S.W.A.T.","swatvan","Emergency","48"],[602,"Alpha","alpha","Street racers","a8"],[603,"Phoenix","phoenix","Street racers","c1"],[604,"Glendale Damaged","glenshit","Cars","1c"],[605,"Sadler Damaged","sadlshit","Trucks & vans","6a"],[609,"Boxville Mission","boxburg","Trucks & vans","6e"]];
+var VEH_POPULAR=[520,551,546,411,562,560,559,401,458,516,502,451,526,602,479,565,561,558,429,415,506,541,536,567,535,534,575,576];
+var VEH_PJ={520:208,551:194,546:189,411:159,401:39,458:39,516:28,502:23,560:21,451:17,526:17,602:17,479:14,562:9,565:3,567:1};
+var VEH_CATS=["Popular","All vehicles","Street racers","Lowriders","Cars","Bikes","Aircraft","Emergency","Trucks & vans","Other"];
+var vehCat="Popular",vehSel=null;
+try{vehSel=parseInt(localStorage.getItem("saur-vehicle-selected")||"",10)||null;}catch(e){}
+function $(id){return document.getElementById(id);}
+function vehThumb(v){var fn=v[2].charAt(0).toUpperCase()+v[2].slice(1)+".png";return "https://wiki.multitheftauto.com/images/"+v[4][0]+"/"+v[4]+"/"+fn;}
+function renderVehCats(){
+  var box=$("vehCatChips");if(!box)return;box.innerHTML="";
+  VEH_CATS.forEach(function(c){
+    var b=document.createElement("button");b.type="button";b.className="chip"+(c===vehCat?" on":"");b.textContent=c;
+    b.addEventListener("click",function(){vehCat=c;renderVehCats();renderVehicles();});
+    box.appendChild(b);
+  });
+}
+function renderVehicles(){
+  var grid=$("vehGrid");if(!grid)return;
+  var q=($("vehSearch").value||"").trim().toLowerCase();
+  var list=VEHICLES.filter(function(v){
+    if(vehCat==="Popular"&&VEH_POPULAR.indexOf(v[0])<0)return false;
+    if(vehCat!=="Popular"&&vehCat!=="All vehicles"&&v[3]!==vehCat)return false;
+    if(!q)return true;
+    return String(v[0])===q||v[1].toLowerCase().indexOf(q)>=0||v[2].indexOf(q)>=0;
+  });
+  if(vehCat==="Popular"&&!q)list.sort(function(a,b){return VEH_POPULAR.indexOf(a[0])-VEH_POPULAR.indexOf(b[0]);});
+  var note=$("vehSearchNote");
+  if(note)note.textContent=q?("Searching in "+vehCat+": "+list.length+" match"+(list.length===1?"":"es")+"."):"";
+  grid.innerHTML="";
+  if(!list.length){grid.innerHTML='<p class="small">No vehicle matches that. Try an ID like 562, or a name like Elegy.</p>';}
+  list.forEach(function(v){
+    var b=document.createElement("button");b.type="button";
+    b.className="skin-card veh-card"+(vehSel===v[0]?" on":"");
+    b.setAttribute("aria-pressed",vehSel===v[0]?"true":"false");
+    b.title=v[2];
+    b.innerHTML='<img class="vthumb" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="smeta"><span class="sid">'+v[0]+'</span><span class="sname"></span><span class="vsub"></span></span>';
+    b.querySelector(".sname").textContent=v[1];
+    b.querySelector(".vsub").textContent=VEH_PJ[v[0]]?(VEH_PJ[v[0]]+" paintjobs"):"";
+    var th=b.querySelector(".vthumb");
+    th.onerror=function(){th.remove();};
+    th.src=vehThumb(v);
+    b.addEventListener("click",function(){
+      vehSel=(vehSel===v[0]?null:v[0]);
+      try{if(vehSel)localStorage.setItem("saur-vehicle-selected",String(vehSel));else localStorage.removeItem("saur-vehicle-selected");}catch(e){}
+      renderVehicles();
+    });
+    grid.appendChild(b);
+  });
+  var sel=null;VEHICLES.forEach(function(v){if(v[0]===vehSel)sel=v;});
+  $("vehSelLabel").textContent=sel?("ID "+sel[0]+" · "+sel[1]):"—";
+  $("vehSelSub").textContent=sel?"Design editor opens here next.":"Pick a vehicle.";
+}
+function initVehicles(){
+  if(!$("vehGrid"))return;
+  renderVehCats();renderVehicles();
+  $("vehSearch").addEventListener("input",renderVehicles);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initVehicles);else initVehicles();
 })();
 </script>
 </body>
