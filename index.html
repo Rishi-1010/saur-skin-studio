@@ -1279,7 +1279,11 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 var SUPPORTED={520:1,551:1,546:1,411:1,562:1,560:1,559:1};
 var $=function(id){return document.getElementById(id)};
 var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],curId=null,model=null,templateImg=null;
-var gl,prog,loc={},yaw=0.7,pitch=0.35,dist=1,targetTex=null,texDirty=true,raf=0;
+var gl,prog,loc={},yaw=-0.7,pitch=0.32,dist=7,targetTex=null,texDirty=true,raf=0;
+/* raw GTA: x=width(right+), y=length(front+), z=up; some SAUR packs store z flipped */
+var FLIPZ={551:1,546:1},HIDE={562:[14],559:[33]};
+/* these packs contain one wheel geometry only (game clones it): geom index + rear axle centre (raw y) */
+var WHEEL={562:{g:0,rear:-1.58},560:{g:14,rear:-1.58},559:{g:41,rear:-1.32}};
 function status(t){$("vehEdStatus").textContent=t}
 function pushHist(){hist.push(canvas.toDataURL("image/png"));if(hist.length>25)hist.shift()}
 function markDirty(){texDirty=true;draw()}
@@ -1302,40 +1306,64 @@ function initCanvas(){
  $("vehTemplate").onclick=function(){pushHist();drawTemplate()};
  $("vehImg").onchange=function(e){var f=e.target.files[0];if(!f)return;pushHist();createImageBitmap(f).then(function(bm){var s=Math.min(1024/bm.width,1024/bm.height);ctx.drawImage(bm,(1024-bm.width*s)/2,(1024-bm.height*s)/2,bm.width*s,bm.height*s);markDirty()})};
  $("vehExport").onclick=function(){canvas.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+".jpg";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},"image/jpeg",0.92)};
- document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){var v=b.dataset.vview;yaw=v==="side"?0:v==="front"?Math.PI/2:v==="rear"?-Math.PI/2:0.7;pitch=v==="top"?1.35:0.3;draw()}});
- $("vehZoomIn").onclick=function(){dist=Math.max(0.45,dist*0.85);draw()};
- $("vehZoomOut").onclick=function(){dist=Math.min(2.5,dist*1.18);draw()};
+ document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){var v=b.dataset.vview;
+  if(v==="side"){yaw=0;pitch=0.16}else if(v==="front"){yaw=-Math.PI/2;pitch=0.16}else if(v==="rear"){yaw=Math.PI/2;pitch=0.16}else{yaw=Math.PI/2;pitch=1.42}
+  dist=fitDist();draw()}});
+ $("vehZoomIn").onclick=function(){dist=Math.max(1.8,dist*0.85);draw()};
+ $("vehZoomOut").onclick=function(){dist=Math.min(16,dist*1.18);draw()};
  var g=$("vehGl"),drag=null;
  g.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};g.setPointerCapture(e.pointerId)});
- g.addEventListener("pointermove",function(e){if(!drag)return;yaw+=(e.clientX-drag.x)*0.01;pitch=Math.max(-0.2,Math.min(1.45,pitch+(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw()});
+ g.addEventListener("pointermove",function(e){if(!drag)return;yaw+=(e.clientX-drag.x)*0.01;pitch=Math.max(-0.1,Math.min(1.5,pitch+(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw()});
  g.addEventListener("pointerup",function(){drag=null});
- g.addEventListener("wheel",function(e){e.preventDefault();dist=Math.max(0.45,Math.min(2.5,dist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
+ g.addEventListener("wheel",function(e){e.preventDefault();dist=Math.max(1.8,Math.min(16,dist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
 }
 function initGl(){
  var g=$("vehGl");gl=g.getContext("webgl2")||g.getContext("webgl");if(!gl){status("WebGL unavailable.");return}
  gl.getExtension("OES_element_index_uint");
  var vs="attribute vec3 p;attribute vec2 uv;uniform mat4 m;varying vec2 v;varying vec3 wp;void main(){v=uv;wp=p;gl_Position=m*vec4(p,1.);}";
- var fs="precision mediump float;uniform sampler2D t;uniform vec4 c;uniform float use;varying vec2 v;varying vec3 wp;void main(){vec4 b=use>.5?texture2D(t,v):c;if(b.a<.04)discard;float sh=.82+.18*clamp(wp.z,0.,1.);gl_FragColor=vec4(b.rgb*sh,b.a);}";
+ var fs="precision mediump float;uniform sampler2D t;uniform vec4 c;uniform float use;varying vec2 v;varying vec3 wp;void main(){vec4 b=use>.5?texture2D(t,v):c;if(b.a<.04)discard;float sh=.76+.24*clamp(wp.y*.7+.5,0.,1.);gl_FragColor=vec4(b.rgb*sh,b.a);}";
  function sh(ty,s){var o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o}
  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
  ["p","uv"].forEach(function(n){loc[n]=gl.getAttribLocation(prog,n)});["m","t","c","use"].forEach(function(n){loc[n]=gl.getUniformLocation(prog,n)});
- gl.enable(gl.DEPTH_TEST);targetTex=gl.createTexture();
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);targetTex=gl.createTexture();
 }
 function matMul(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
+/* model space: X=front(+), Y=up, Z=vehicle right. Camera looks down -Z. */
+function rotPt(x,y,z,yw,pt){var cy=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pt),sp=Math.sin(pt);
+ var x1=cy*x+sy*z,z1=-sy*x+cy*z;return[x1,cp*y-sp*z1,sp*y+cp*z1]}
+function fitDist(){if(!model||!model.half)return 7;var h=model.half,tanV=Math.tan(0.42),need=3;
+ for(var i=0;i<8;i++){var p=rotPt((i&1?h[0]:-h[0]),(i&2?h[1]:-h[1]),(i&4?h[2]:-h[2]),yaw,pitch);
+  need=Math.max(need,p[2]+Math.abs(p[0])/(0.9*tanV),p[2]+Math.abs(p[1])/(0.9*tanV))}
+ return Math.min(16,need)}
 function mvp(){
  var g=$("vehGl"),asp=g.width/Math.max(1,g.height),f=1/Math.tan(0.42),near=0.1,far=100;
  var persp=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
  var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
- /* vehicle raw: x width, y length, z up -> view x, z, y */
- var rot=new Float32Array([cy,0,sy,0, -sp*sy,cp,sp*cy,0, -cp*sy,-sp,cp*cy,0, 0,0,-7.5*dist,1]);
- return matMul(persp,rot);
+ var ry=new Float32Array([cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1]);
+ var rx=new Float32Array([1,0,0,0, 0,cp,sp,0, 0,-sp,cp,0, 0,0,-dist,1]);
+ return matMul(persp,matMul(rx,ry));
+}
+function drawGround(){
+ if(!model||!model.half)return;var h=model.half,gy=-h[1]-0.01,ex=h[0]+0.55,ez=h[2]+0.55,pts=[],i,t;
+ for(i=-Math.floor(ex*2);i<=Math.floor(ex*2);i++){pts.push(i/2,gy,-ez,i/2,gy,ez)}
+ for(i=-Math.floor(ez*2);i<=Math.floor(ez*2);i++){pts.push(-ex,gy,i/2,ex,gy,i/2)}
+ var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STREAM_DRAW);
+ gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);
+ gl.disableVertexAttribArray(loc.uv);gl.vertexAttrib2f(loc.uv,0,0);
+ gl.uniform1f(loc.use,0);gl.uniform4f(loc.c,0.55,0.62,0.72,0.28);
+ gl.drawArrays(gl.LINES,0,pts.length/3);gl.deleteBuffer(buf);
+ /* soft contact shadow */
+ var sp=[0,gy+0.005,0];for(i=0;i<=40;i++){t=i/40*Math.PI*2;sp.push(Math.cos(t)*h[0]*1.02,gy+0.005,Math.sin(t)*h[2]*1.15)}
+ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sp),gl.STREAM_DRAW);
+ gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);gl.uniform4f(loc.c,0,0,0,0.4);
+ gl.drawArrays(gl.TRIANGLE_FAN,0,sp.length/3);gl.deleteBuffer(buf);
 }
 function draw(){
  if(!gl||!model)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
   var g=$("vehGl"),r=g.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
   g.width=Math.max(300,r.width*dpr);g.height=g.width;gl.viewport(0,0,g.width,g.height);
   gl.clearColor(0.08,0.09,0.11,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(loc.m,false,mvp());
+  gl.uniformMatrix4fv(loc.m,false,mvp());drawGround();
   if(texDirty){gl.bindTexture(gl.TEXTURE_2D,targetTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -1362,22 +1390,50 @@ async function loadVehicle(id){
   var b64=await res.text();var bin=atob(b64.trim());var gz=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)gz[i]=bin.charCodeAt(i);var buf=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   var dv=new DataView(buf),hlen=dv.getUint32(0,true);
   var meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hlen)));
-  var base=4+hlen,off=base,geoms=[],uvGuide=[],allMn=[1e9,1e9,1e9],allMx=[-1e9,-1e9,-1e9];
-  meta.geoms.forEach(function(g){for(var a=0;a<3;a++){allMn[a]=Math.min(allMn[a],g.mn[a]);allMx[a]=Math.max(allMx[a],g.mx[a])}});
-  var center=allMn.map(function(v,a){return(v+allMx[a])/2}),scale=4.6/Math.max(allMx[0]-allMn[0],allMx[1]-allMn[1],allMx[2]-allMn[2]);
-  meta.geoms.forEach(function(g){
+  var base=4+hlen,off=base,geoms=[],uvGuide=[],hide=HIDE[id]||[],flip=FLIPZ[id]?-1:1;
+  /* pass 1: decode raw vertices, robust bounds (0.1%-99.9%) so stray parts don't shrink the vehicle */
+  var rawGeoms=[],axes=[[],[],[]];
+  meta.geoms.forEach(function(g,gi){
    var pos16=new Int16Array(buf.slice(off,off+g.vc*6));off+=g.vc*6;
    var uv16=new Int16Array(buf.slice(off,off+g.vc*4));off+=g.vc*4;
-   var pos=new Float32Array(g.vc*3),uv=new Float32Array(g.vc*2);
-   for(var v=0;v<g.vc;v++){for(var a=0;a<3;a++){var raw=g.mn[a]+(pos16[v*3+a]+32767)/65534*(g.mx[a]-g.mn[a]);pos[v*3+a]=(raw-center[a])*scale}
-    uv[v*2]=uv16[v*2]/4096;uv[v*2+1]=uv16[v*2+1]/4096}
+   var raw=new Float32Array(g.vc*3),uv=new Float32Array(g.vc*2);
+   for(var v=0;v<g.vc;v++){for(var a=0;a<3;a++){raw[v*3+a]=g.mn[a]+(pos16[v*3+a]+32767)/65534*(g.mx[a]-g.mn[a])}
+    uv[v*2]=uv16[v*2]/4096;uv[v*2+1]=uv16[v*2+1]/4096;
+    if(hide.indexOf(gi)<0){axes[0].push(raw[v*3]);axes[1].push(raw[v*3+1]);axes[2].push(flip*raw[v*3+2])}}
+   var meshes=g.meshes.map(function(m){var idx=new Uint32Array(buf.slice(off,off+m.ic*4));off+=m.ic*4;
+    if(m.mat===meta.target&&hide.indexOf(gi)<0)uvGuide.push({uv:uv,idx:idx});
+    return{mat:m.mat,color:m.color,ic:m.ic,idx:idx}});
+   rawGeoms.push({raw:raw,uv:uv,meshes:meshes,vc:g.vc});
+  });
+  var lo=[],hi=[];
+  for(var a=0;a<3;a++){axes[a].sort(function(x,y){return x-y});
+   lo[a]=axes[a][Math.floor(axes[a].length*0.001)];hi[a]=axes[a][Math.floor(axes[a].length*0.999)]}
+  /* axes: 0=width,1=length(front+),2=up. Centre width/length, ground = lowest point. */
+  var dim=[hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]],scale=4.5/Math.max(dim[0],dim[1]);
+  var ctr=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2];
+  var half=[dim[1]*scale/2,dim[2]*scale/2,dim[0]*scale/2]; /* model X=front,Y=up,Z=right */
+  function toModel(raw,dx,dz){var pos=new Float32Array(raw.length);
+   for(var v=0;v<raw.length/3;v++){pos[v*3]=(raw[v*3+1]-ctr[1])*scale+(dx||0);
+    pos[v*3+1]=(flip*raw[v*3+2]-ctr[2])*scale;
+    pos[v*3+2]=((raw[v*3]-ctr[0])*scale)*(dz||1)}
+   return pos}
+  function addGeom(raw,uv,meshes,dx,dz){
+   var pos=toModel(raw,dx,dz);
    var posBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,posBuf);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
    var uvBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
-   var meshes=g.meshes.map(function(m){var idx=new Uint32Array(buf.slice(off,off+m.ic*4));off+=m.ic*4;
-    var idxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
-    if(m.mat===meta.target)uvGuide.push({uv:uv,idx:idx});return{mat:m.mat,color:m.color,ic:m.ic,idxBuf:idxBuf}});
-   geoms.push({posBuf:posBuf,uvBuf:uvBuf,meshes:meshes});
-  });
+   var ms=meshes.map(function(m){var idxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.idx,gl.STATIC_DRAW);return{mat:m.mat,color:m.color,ic:m.ic,idxBuf:idxBuf}});
+   geoms.push({posBuf:posBuf,uvBuf:uvBuf,meshes:ms});
+  }
+  rawGeoms.forEach(function(g,gi){if(hide.indexOf(gi)<0)addGeom(g.raw,g.uv,g.meshes,0,1)});
+  var wc=WHEEL[id];
+  if(wc&&rawGeoms[wc.g]){var wg=rawGeoms[wc.g],sumY=0;
+   for(var v=0;v<wg.vc;v++)sumY+=wg.raw[v*3+1];
+   var axleDx=(wc.rear-sumY/wg.vc)*scale;
+   addGeom(wg.raw,wg.uv,wg.meshes,0,-1);        /* other side, front axle */
+   addGeom(wg.raw,wg.uv,wg.meshes,axleDx,1);    /* same side, rear axle */
+   addGeom(wg.raw,wg.uv,wg.meshes,axleDx,-1);   /* other side, rear axle */
+  }
   var textures={};templateImg=null;
   for(var i=0;i<meta.textures.length;i++){var t=meta.textures[i];
    var blob=new Blob([new Uint8Array(buf,base+t.off,t.len)],{type:"image/webp"});
@@ -1387,7 +1443,8 @@ async function loadVehicle(id){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);textures[t.name]=tx;}
-  model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide};
+  model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half};
+  yaw=-0.7;pitch=0.32;dist=fitDist();
   hist=[];drawTemplate();
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;
