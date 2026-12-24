@@ -1272,12 +1272,12 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
    <button type="button" id="vehBlank">Blank</button>
   </div>
   <div class="veh-flow">
-   <div class="veh-canvas-wrap"><b>Template canvas · 1024×1024</b><div class="veh-canvas-stack"><canvas id="vehCanvas" width="1024" height="1024"></canvas><canvas id="vehOverlay" width="1024" height="1024"></canvas></div><p class="small">Paint stays inside the blueprint panels. Labels show each panel; headlights, windows and wheels are not paintable and are labelled in the 3D preview. Guides not exported. Sides may mirror — check text on both sides in preview.</p><div class="veh-hist" id="vehHist" aria-label="History"></div></div>
+   <div class="veh-canvas-wrap"><b>Template canvas · 1024×1024</b><div class="veh-canvas-stack"><canvas id="vehCanvas" width="1024" height="1024"></canvas><canvas id="vehOverlay" width="1024" height="1024"></canvas></div><p class="small">Paint stays inside the blueprint panels. Labels show each panel; headlights, windows and wheels are not paintable — use Labels under the 3D preview to show them. Guides not exported. Sides may mirror — check text on both sides in preview.</p><div class="veh-hist" id="vehHist" aria-label="History"></div></div>
    <div class="veh-prev-wrap"><b>Live 3D preview</b><div class="veh-prev-stack"><canvas id="vehGl"></canvas><canvas id="vehPartOverlay"></canvas></div>
     <div class="veh-tools">
      <button type="button" data-vview="side">Side</button><button type="button" data-vview="front">Front</button>
      <button type="button" data-vview="rear">Rear</button><button type="button" data-vview="top">Top</button><button type="button" data-vview="bottom">Bottom</button>
-     <button type="button" id="vehZoomOut">−</button><button type="button" id="vehZoomIn">+</button>
+     <button type="button" id="vehZoomOut">−</button><button type="button" id="vehZoomIn">+</button><button type="button" id="vehLabels" aria-pressed="false">Labels</button>
     </div><p class="small">Drag to rotate · scroll to zoom</p></div>
   </div>
   <div class="veh-tools"><button type="button" id="vehExport" class="on">Export JPG</button><button type="button" id="vehExportPng">PNG</button><button type="button" id="vehProject">Save project</button><label class="btn" for="vehProjectFile">Open project</label><input type="file" id="vehProjectFile" accept=".json,application/json" hidden><button type="button" id="vehFull">Full screen</button><button type="button" id="vehShare">Share preview</button><span class="small" id="vehExportNote"></span></div>
@@ -1288,7 +1288,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 (function(){
 var SUPPORTED={520:1,551:1,546:1,411:1,562:1,560:1,559:1};
 var $=function(id){return document.getElementById(id)};
-var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,meshOn=false,pendingImg=null,saveTimer=0,clipPath=null,clipActive=false;
+var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,meshOn=false,labelsOn=false,pendingImg=null,saveTimer=0,clipPath=null,clipActive=false;
 var MIDNIGHT="#191970"; /* default car colour, every vehicle */
 function buildClip(){clipPath=null;if(!model||!model.uvGuide)return;var pth=new Path2D();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){var pts=[];for(var k=0;k<3;k++){var v=g.idx[i+k];pts.push([g.uv[v*2]*1024,g.uv[v*2+1]*1024])}for(var ox=-1024;ox<=1024;ox+=1024)for(var oy=-1024;oy<=1024;oy+=1024){var xs=pts.map(function(q){return q[0]+ox}),ys=pts.map(function(q){return q[1]+oy});if(Math.max.apply(null,xs)<0||Math.min.apply(null,xs)>1024||Math.max.apply(null,ys)<0||Math.min.apply(null,ys)>1024)continue;pth.moveTo(xs[0],ys[0]);pth.lineTo(xs[1],ys[1]);pth.lineTo(xs[2],ys[2]);pth.closePath()}}});clipPath=pth}
 function clipOn(){if(clipPath&&!clipActive){ctx.save();ctx.clip(clipPath);clipActive=true}}
@@ -1452,6 +1452,7 @@ function initCanvas(){
  $("vehRedo").onclick=function(){var d=redoStack.pop();if(!d)return;hist.push(snapshot());restore(d);renderHist()};
  $("vehGuides").onclick=function(){guidesOn=!guidesOn;this.classList.toggle("on",guidesOn);this.setAttribute("aria-pressed",guidesOn);drawGuides();draw()};
  $("vehMesh").onclick=function(){meshOn=!meshOn;this.classList.toggle("on",meshOn);this.setAttribute("aria-pressed",meshOn);drawGuides()};
+ $("vehLabels").onclick=function(){labelsOn=!labelsOn;this.classList.toggle("on",labelsOn);this.setAttribute("aria-pressed",labelsOn);draw()};
  $("vehFull").onclick=function(){var el=$("vehEditor");if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen();setTimeout(draw,350)};
  document.addEventListener("fullscreenchange",function(){setTimeout(draw,200)});
  function download(type,ext){canvas.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+"."+ext;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},type,0.92)}
@@ -1628,7 +1629,7 @@ function drawPartLabels(){
  var w=Math.max(50,Math.round(r.width)),h=Math.max(50,Math.round(r.height));
  if(ov.width!==Math.round(w*dpr)){ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr)}
  var o=ov.getContext("2d");o.setTransform(dpr,0,0,dpr,0,0);o.clearRect(0,0,w,h);
- if(!guidesOn||!model||!model.parts)return;
+ if(!labelsOn||!model||!model.parts)return;
  var pr=projShift(),placed=[];
  o.font="600 11px Arial";o.textAlign="center";o.textBaseline="middle";
  model.parts.forEach(function(part){
