@@ -1211,6 +1211,40 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 .adm-sections{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);font-weight:700}
 .adm-sections select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;padding:0 8px}
 </style>
+
+<style id="ui-overhaul">
+:root{--radius:16px}
+.wrap{max-width:1600px}
+.hero{margin:4px 0 12px;align-items:center}
+.hero h1{font-size:clamp(30px,3.6vw,44px)}
+.design-tabs{max-width:720px;margin:10px 0 18px;border-radius:16px;padding:6px}
+.design-tabs button{min-height:50px;font-size:16px;border-radius:12px}
+.panel{border-radius:16px;box-shadow:0 6px 24px rgba(60,45,25,.07)}
+.sec-head h2{font-size:30px}
+.btn,.chip{min-height:42px;border-radius:11px}
+.skin-grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;max-height:348px;padding:2px 6px 6px 2px}
+.skin-card{min-height:112px;padding:10px;overflow:visible}
+.skin-card .sthumb{width:56px;height:104px}
+.skin-card .sname,.veh-card .sname{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+.veh-card{min-height:112px}
+.veh-card .vthumb{width:112px;height:76px}
+#zenCornerBtn,#vehZenCorner,#vehFull{display:none!important}
+.editor-grid,.veh-editor-grid{align-items:start}
+.preview-col{position:sticky;top:76px;height:calc(100dvh - 92px);max-height:920px}
+.preview-col .panel{display:flex;flex-direction:column;height:100%}
+.preview-col .gl-wrap{flex:1 1 auto;min-height:320px}
+.veh-editor-grid{--veh-preview-w:540px}
+#vehEditor .preview-col .gl-wrap{aspect-ratio:16/10;flex:none;width:100%;min-height:0}
+#vehEditor .preview-col{height:auto}
+.veh-part-label,.part-label{opacity:.62;font-size:11px!important;padding:2px 7px!important;backdrop-filter:blur(3px)}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li{padding:10px 12px;border:1px solid var(--line);border-radius:12px;line-height:1.45;background:rgba(127,127,127,.05)}
+.check li.ok{border-color:rgba(82,112,102,.45)}
+.check li.warn,.check li.bad{border-color:rgba(180,83,9,.5)}
+.flow li{margin:8px 0;line-height:1.5}
+@media(max-width:1100px){.veh-editor-grid{--veh-preview-w:460px}}
+@media(max-width:900px){.preview-col{position:static;height:auto;max-height:none}.preview-col .gl-wrap{min-height:340px}.skin-grid{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));max-height:320px}.veh-card .vthumb{width:92px;height:64px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -10533,6 +10567,20 @@ function initVehicles(){
   setVehPickerOpen(!vehSel); /* preselected vehicle: collapsed, Change vehicle stays visible */
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initVehicles);else initVehicles();
+})();
+</script>
+
+<script id="ui-overhaul-js">
+(function(){
+ var h1=document.querySelector('.hero h1');
+ function heading(){if(!h1)return;var v=document.body.classList.contains('vehicle-mode');h1.innerHTML=v?'Design your <span>vehicle</span>':'Design your <span>skin</span>';document.title=v?'SAUR Vehicle Studio':'SAUR Skin Studio';}
+ new MutationObserver(heading).observe(document.body,{attributes:true,attributeFilter:['class']});heading();
+ var note=document.getElementById('vehExportNote');
+ if(note&&!document.getElementById('vehCheck')){
+  var ul=document.createElement('ul');ul.className='check';ul.id='vehCheck';
+  ul.innerHTML='<li class="ok"><b>1024×1024 JPG</b> — exact paintjob size.</li><li><b>Check all sides</b> in 3D preview — text may mirror.</li><li><b>Paint stays inside panels</b> — guides/labels are not exported.</li>';
+  note.after(ul);
+ }
 })();
 </script>
 </body>
