@@ -1245,6 +1245,24 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 @media(max-width:1100px){.veh-editor-grid{--veh-preview-w:460px}}
 @media(max-width:900px){.preview-col{position:static;height:auto;max-height:none}.preview-col .gl-wrap{min-height:340px}.skin-grid{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));max-height:320px}.veh-card .vthumb{width:92px;height:64px}}
 </style>
+<style id="ui-fix2">
+/* final UI repair: fit, catalogs, header, checklist, contrast */
+:root{--muted:#5f594d}html[data-theme="dark"]{--muted:#c9c2b2}
+.hero{flex-wrap:nowrap;gap:12px;align-items:center}.hero>div:first-child{flex:1 1 auto;min-width:0}.hero h1{white-space:nowrap}.maker-credit,.theme-toggle,.user-chip{flex:0 0 auto}.design-tabs{width:min(720px,100%)}
+.steps-skin{display:none!important}
+.skin-grid,.veh-grid{max-height:368px!important;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;padding:4px 6px 4px 2px;scroll-padding-top:4px}
+.skin-card,.veh-card{scroll-snap-align:start;overflow:visible!important}
+.editor,.veh-editor-grid{align-items:stretch!important}.stage-col{height:100%;min-height:0}.stage-wrap{flex:1 1 auto;min-height:0;display:flex}.stage-inner{margin:auto!important}
+#vehStageInner{width:auto}
+.preview-col .gl-wrap{min-height:420px}
+.mini-bar,.steps-bar{background:var(--panel)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1}
+html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:#2e2d2a!important}
+.colour-row{grid-template-columns:64px minmax(104px,1fr)!important}.colour-row .hex-input,.hex-input{width:104px!important;min-width:104px;flex:0 0 104px}
+.check li{display:flex!important;align-items:flex-start;gap:9px}.check .ic{flex:0 0 24px;margin-top:1px}
+#vehExportNote{display:none!important}
+@media(max-width:900px){.preview-col .gl-wrap{min-height:380px}.stage-col{height:auto}.skin-grid,.veh-grid{max-height:368px!important}}
+@media(max-width:640px){.hero{flex-wrap:wrap}.hero h1{font-size:30px}.maker-credit{order:0;margin:0}.colour-row{grid-template-columns:56px minmax(104px,1fr)!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2296,13 +2314,20 @@ function initCanvas(){
   if(e.key==="]"){$("vehSize").value=Math.min(160,+$("vehSize").value+4);$("vehSizeOut").textContent=$("vehSize").value}});
 
  /* canvas zoom + splitter (same as skin) */
- function setCanvasZoom(z){
-  canvasZoom=Math.max(0.5,Math.min(3,z));
-  $("vehStageInner").style.width=(canvasZoom*100)+"%";
-  $("vehCanvasZoomLabel").textContent=Math.round(canvasZoom*100)+"%"}
+ var vehAtFit=true;
+ function vehFitZoom(){var w=$("vehStageWrap");if(!w)return 1;return Math.max(.2,Math.min((w.clientWidth-26)/1024,(w.clientHeight-26)/1024))}
+ function setCanvasZoom(z,fit){
+  vehAtFit=!!fit;canvasZoom=Math.max(.2,Math.min(3,z));
+  $("vehStageInner").style.width=Math.floor(1024*canvasZoom)+"px";
+  $("vehCanvasZoomLabel").textContent=Math.round(canvasZoom*100)+"%";
+  $("vehCanvasZoomFit").classList.toggle("on",vehAtFit);
+  var w=$("vehStageWrap");if(fit&&w){w.scrollTop=0;w.scrollLeft=0}}
+ function vehFit(){setCanvasZoom(vehFitZoom(),true)}
  $("vehCanvasZoomIn").onclick=function(){setCanvasZoom(canvasZoom*1.25)};
  $("vehCanvasZoomOut").onclick=function(){setCanvasZoom(canvasZoom/1.25)};
- $("vehCanvasZoomFit").onclick=function(){setCanvasZoom(1)};
+ $("vehCanvasZoomFit").onclick=vehFit;
+ if(window.ResizeObserver)new ResizeObserver(function(){if(vehAtFit)vehFit()}).observe($("vehStageWrap"));
+ setTimeout(vehFit,0);
  var split=$("vehSplitter"),splitDrag=null;
  split.addEventListener("pointerdown",function(e){
   splitDrag={x:e.clientX,w:parseInt(getComputedStyle($("vehEditorGrid")).getPropertyValue("--veh-preview-w"))||352};
@@ -2594,7 +2619,7 @@ async function loadVehicle(id){
   try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave3:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;$("vehGlStatus").textContent="Drag to rotate · scroll to zoom";
-  draw();vehCanvasLoading(false);
+  vehFit();draw();vehCanvasLoading(false);
  }catch(e){vehCanvasLoading(false);status("Could not load vehicle "+id+": "+e.message)}
 }
 function selectedId(){var m=($("vehSelLabel").textContent||"").match(/ID (\d+)/);return m?+m[1]:null}
