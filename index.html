@@ -1237,7 +1237,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 #vehEditor{display:none!important}body.vehicle-mode #vehEditor:not([hidden]){display:block!important}.veh-editor{margin-top:18px}.veh-flow{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.veh-flow{grid-template-columns:1fr}}
 .veh-canvas-wrap,.veh-prev-wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px}
 #vehCanvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#fff;touch-action:none;cursor:crosshair}
-#vehGl{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:linear-gradient(180deg,#2b2f36,#14171c);touch-action:none;cursor:grab}
+#vehGl{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#ffffff;touch-action:none;cursor:grab}
 .veh-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
 .veh-tools button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-weight:700;padding:0 12px;cursor:pointer}
 .veh-tools button.on{background:var(--accent);color:#fff9f2}
@@ -1264,7 +1264,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
    <label class="btn" for="vehImg">Add image</label><input type="file" id="vehImg" accept="image/*" hidden>
    <button type="button" id="vehUndo">Undo</button>
    <button type="button" id="vehRedo">Redo</button>
-   <button type="button" id="vehGuides" class="on" aria-pressed="true">Guides</button>
+   <button type="button" id="vehGuides" aria-pressed="false">Guides</button>
    <label class="small">Opacity <input type="range" id="vehOpacity" min="10" max="100" value="100"></label>
    <button type="button" id="vehTemplate">Template</button>
    <button type="button" id="vehBlank">Blank</button>
@@ -1286,10 +1286,12 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 (function(){
 var SUPPORTED={520:1,551:1,546:1,411:1,562:1,560:1,559:1};
 var $=function(id){return document.getElementById(id)};
-var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,pendingImg=null,saveTimer=0;
-var gl,prog,loc={},yaw=-0.7,pitch=0.32,dist=7,targetTex=null,texDirty=true,raf=0;
+var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=false,pendingImg=null,saveTimer=0;
+var gl,prog,loc={},yaw=-0.7,pitch=0.32,dist=7,targetTex=null,texDirty=true,raf=0,lastTexUp=0;
 /* raw GTA: x=width(right+), y=length(front+), z=up; some SAUR packs store z flipped */
-var FLIPZ={551:1,546:1},HIDE={562:[14],559:[33]};
+var FLIPZ={551:1,546:1},HIDE={562:[8,9,11,13,14,15,16],559:[1,2,6,7,11,12,24,25,26,33],411:[5,15,18,20,21,24,26,28,30,31,34,35],551:[12],546:[2,13,17,23,27,29,32,33,44,45,50,53,54,77,82]};
+/* duplicate body shells textured with a colour-palette (green/pink squares in game = primary/secondary colour), not paintjob: hide so canvas texture shows */
+var HIDEMAT={562:{cor:1}};
 /* these packs contain one wheel geometry only (game clones it): geom index + rear axle centre (raw y) */
 /* rear axle = wheel-arch centre measured from body side profile (front wheel centre: 551:1.29, 562:1.66, 560:1.66, 559:1.21) */
 var WHEEL={551:{g:0,rear:-1.6},562:{g:0,rear:-1.24},560:{g:14,rear:-1.4},559:{g:41,rear:-1.42}};
@@ -1298,13 +1300,13 @@ function snapshot(){return canvas.toDataURL("image/jpeg",0.85)}
 function renderHist(){var box=$("vehHist");if(!box)return;box.innerHTML="";hist.forEach(function(d,i){var b=document.createElement("button");b.type="button";b.title=histLabels[i]||("Step "+(i+1));var im=document.createElement("img");im.src=d;b.appendChild(im);b.onclick=function(){jumpHist(i)};box.appendChild(b)})}
 function jumpHist(i){var d=hist[i];if(!d)return;redoStack.push(snapshot());hist=hist.slice(0,i);histLabels=histLabels.slice(0,i);restore(d);renderHist()}
 function restore(d){var im=new Image();im.onload=function(){ctx.globalAlpha=1;ctx.drawImage(im,0,0,1024,1024);markDirty();autosave()};im.src=d}
-function pushHist(label){hist.push(snapshot());histLabels.push(label||tool);if(hist.length>30){hist.shift();histLabels.shift()}redoStack=[];renderHist()}
-function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{localStorage.setItem("saur-veh-autosave:"+curId,JSON.stringify({t:Date.now(),img:snapshot()}))}catch(e){}},600)}
-function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("2d");o.clearRect(0,0,1024,1024);if(!guidesOn||!model||!model.uvGuide)return;o.strokeStyle="rgba(0,200,255,.45)";o.lineWidth=1.5;o.beginPath();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){for(var k=0;k<3;k++){var v=g.idx[i+k],x=((g.uv[v*2]%1)+1)%1*1024,y=((g.uv[v*2+1]%1)+1)%1*1024;if(k===0)o.moveTo(x,y);else o.lineTo(x,y)}o.closePath()}});o.stroke();
+function pushHist(label){hist.push(snapshot());histLabels.push(label||tool);if(hist.length>15){hist.shift();histLabels.shift()}redoStack=[];renderHist()}
+function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{localStorage.setItem("saur-veh-autosave:"+curId,JSON.stringify({t:Date.now(),img:snapshot()}))}catch(e){}},2500)}
+function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("2d");o.clearRect(0,0,1024,1024);if(!guidesOn&&!lassoPts.length)return;if(guidesOn&&model&&model.uvGuide){if(!model.guidePath){var pth=new Path2D(),step=model.uvGuide.reduce(function(a,g){return a+g.idx.length/3},0)>6000?3:1;model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3*step){for(var k=0;k<3;k++){var v=g.idx[i+k],x=((g.uv[v*2]%1)+1)%1*1024,y=((g.uv[v*2+1]%1)+1)%1*1024;if(k===0)pth.moveTo(x,y);else pth.lineTo(x,y)}pth.closePath()}});model.guidePath=pth}o.strokeStyle="rgba(0,160,220,.5)";o.lineWidth=1.5;o.stroke(model.guidePath)}
  if(lassoPts.length){o.strokeStyle="#ffcf3f";o.lineWidth=3;o.setLineDash([10,7]);o.beginPath();lassoPts.forEach(function(pt,i){i?o.lineTo(pt.x,pt.y):o.moveTo(pt.x,pt.y)});o.stroke();o.setLineDash([]);lassoPts.forEach(function(pt){o.fillStyle="#ffcf3f";o.beginPath();o.arc(pt.x,pt.y,7,0,7);o.fill()})}}
-function markDirty(){texDirty=true;draw();drawGuides();autosave()}
+function markDirty(){texDirty=true;draw();autosave()}
 function fillAll(c){ctx.fillStyle=c;ctx.fillRect(0,0,1024,1024);markDirty()}
-function drawTemplate(){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,1024,1024);if(templateImg){ctx.drawImage(templateImg,0,0,1024,1024);try{var im=ctx.getImageData(0,0,1024,1024),d=im.data;for(var i=0;i<d.length;i+=4){if(d[i]<24&&d[i+1]<24&&d[i+2]<24){d[i]=255;d[i+1]=255;d[i+2]=255}}ctx.putImageData(im,0,0)}catch(e){}markDirty();return}ctx.fillStyle="#ffffff";ctx.fillRect(0,0,1024,1024);if(model&&model.uvGuide){ctx.strokeStyle="rgba(20,30,45,.35)";ctx.lineWidth=1;ctx.beginPath();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){for(var k=0;k<3;k++){var v=g.idx[i+k],x=((g.uv[v*2]%1)+1)%1*1024,y=((g.uv[v*2+1]%1)+1)%1*1024;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath()}});ctx.stroke()}markDirty()}
+function drawTemplate(){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,1024,1024);if(templateImg){ctx.drawImage(templateImg,0,0,1024,1024);try{var im=ctx.getImageData(0,0,1024,1024),d=im.data;for(var i=0;i<d.length;i+=4){if(d[i]<24&&d[i+1]<24&&d[i+2]<24){d[i]=255;d[i+1]=255;d[i+2]=255}}ctx.putImageData(im,0,0)}catch(e){}markDirty();return}ctx.fillStyle="#ffffff";ctx.fillRect(0,0,1024,1024);/* white canvas; panel guides are overlay-only (Guides button), never baked in */markDirty()}
 function pos(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1024,y:(e.clientY-r.top)/r.height*1024}}
 function stamp(p){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize").value;ctx.fillStyle=tool==="eraser"?"#ffffff":$("vehColor").value;ctx.beginPath();ctx.arc(p.x,p.y,s/2,0,7);ctx.fill()}
 function line(a,b){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize").value;ctx.strokeStyle=tool==="eraser"?"#ffffff":$("vehColor").value;ctx.lineWidth=s;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
@@ -1320,7 +1322,7 @@ function initCanvas(){
   if(tool==="text"){var t=$("vehText").value.trim();if(!t)return;ctx.globalAlpha=+$("vehOpacity").value/100;ctx.fillStyle=$("vehColor").value;ctx.font="900 "+Math.max(28,+$("vehSize").value*3)+"px Arial";ctx.textAlign="center";ctx.fillText(t,p.x,p.y);markDirty();return}
   drawing=true;last=p;stamp(p);markDirty();canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);line(last,p);last=p;markDirty()});
- canvas.addEventListener("pointerup",function(){drawing=false});
+ canvas.addEventListener("pointerup",function(){drawing=false;texDirty=true;draw()});
  $("vehUndo").onclick=function(){var d=hist.pop();histLabels.pop();if(!d)return;redoStack.push(snapshot());restore(d);renderHist()};
  $("vehRedo").onclick=function(){var d=redoStack.pop();if(!d)return;hist.push(snapshot());restore(d);renderHist()};
  $("vehGuides").onclick=function(){guidesOn=!guidesOn;this.classList.toggle("on",guidesOn);this.setAttribute("aria-pressed",guidesOn);drawGuides()};
@@ -1330,7 +1332,7 @@ function initCanvas(){
  $("vehExportPng").onclick=function(){download("image/png","png")};
  $("vehProject").onclick=function(){var blob=new Blob([JSON.stringify({vehicle:curId,img:snapshot(),savedAt:new Date().toISOString()})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saur-vehicle-"+(curId||"paintjob")+"-project.json";a.click()};
  $("vehProjectFile").onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){var j=JSON.parse(t);if(j.img){pushHist("Open project");restore(j.img);status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+".")}}) };
- $("vehShare").onclick=function(){status("Creating share preview…");var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");var glc=$("vehGl"),thumb=null;try{var tc=document.createElement("canvas");tc.width=1200;tc.height=630;var tx=tc.getContext("2d");tx.fillStyle="#0b0f16";tx.fillRect(0,0,1200,630);var sc=Math.min(1200/glc.width,630/glc.height);tx.drawImage(glc,(1200-glc.width*sc)/2,(630-glc.height*sc)/2,glc.width*sc,glc.height*sc);thumb=tc.toDataURL("image/jpeg",0.85)}catch(e){}
+ $("vehShare").onclick=function(){status("Creating share preview…");var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");var glc=$("vehGl"),thumb=null;try{var tc=document.createElement("canvas");tc.width=1200;tc.height=630;var tx=tc.getContext("2d");tx.fillStyle="#ffffff";tx.fillRect(0,0,1200,630);var sc=Math.min(1200/glc.width,630/glc.height);tx.drawImage(glc,(1200-glc.width*sc)/2,(630-glc.height*sc)/2,glc.width*sc,glc.height*sc);thumb=tc.toDataURL("image/jpeg",0.85)}catch(e){}
   fetch("https://saur-radio-output.vercel.app/api/share",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({texture:snapshot(),model:"vehicle-"+curId,mode:"vehicle",skinId:null,vehicleId:curId,perspective:{yaw:yaw,pitch:pitch,dist:dist},thumb:thumb,code:null,expiryDays:7})}).then(function(r){return r.json()}).then(function(j){var url=j.url||j.link;if(url){url=url.replace("https://saur-radio-output.vercel.app/p/","https://saur-skin-studio.vercel.app/p/");if(navigator.clipboard)navigator.clipboard.writeText(url);status("Share link copied: "+url)}else status("Share failed: "+(j.error||"sign in / vehicle access needed"))}).catch(function(e){status("Share failed: "+e.message)})};
  $("vehBlank").onclick=function(){pushHist();fillAll($("vehColor").value)};
  $("vehTemplate").onclick=function(){pushHist();drawTemplate()};
@@ -1393,24 +1395,24 @@ function drawGround(){
  var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STREAM_DRAW);
  gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);
  gl.disableVertexAttribArray(loc.uv);gl.vertexAttrib2f(loc.uv,0,0);
- gl.uniform1f(loc.use,0);gl.uniform4f(loc.c,0.55,0.62,0.72,0.28);
+ gl.uniform1f(loc.use,0);gl.uniform4f(loc.c,0.75,0.78,0.82,0.5);
  gl.drawArrays(gl.LINES,0,pts.length/3);gl.deleteBuffer(buf);
  /* soft contact shadow */
  var sp=[0,gy+0.005,0];for(i=0;i<=40;i++){t=i/40*Math.PI*2;sp.push(Math.cos(t)*h[0]*1.02,gy+0.005,Math.sin(t)*h[2]*1.15)}
  buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sp),gl.STREAM_DRAW);
- gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);gl.uniform4f(loc.c,0,0,0,0.4);
+ gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);gl.uniform4f(loc.c,0,0,0,0.16);
  gl.drawArrays(gl.TRIANGLE_FAN,0,sp.length/3);gl.deleteBuffer(buf);
 }
 function draw(){
  if(!gl||!model)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
-  var g=$("vehGl"),r=g.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
-  g.width=Math.max(300,r.width*dpr);g.height=g.width;gl.viewport(0,0,g.width,g.height);
-  gl.clearColor(0.08,0.09,0.11,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  var g=$("vehGl"),r=g.getBoundingClientRect(),dpr=Math.min(1.5,devicePixelRatio||1);
+  var gw=Math.max(300,Math.round(r.width*dpr));if(g.width!==gw){g.width=gw;g.height=gw}gl.viewport(0,0,g.width,g.height);
+  gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(loc.m,false,mvp());drawGround();
-  if(texDirty){gl.bindTexture(gl.TEXTURE_2D,targetTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  if(texDirty&&(!drawing||performance.now()-lastTexUp>60)){lastTexUp=performance.now();gl.bindTexture(gl.TEXTURE_2D,targetTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);gl.generateMipmap(gl.TEXTURE_2D);texDirty=false}
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);texDirty=false}
   model.geoms.forEach(function(geo){
    gl.bindBuffer(gl.ARRAY_BUFFER,geo.posBuf);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);
    gl.bindBuffer(gl.ARRAY_BUFFER,geo.uvBuf);gl.enableVertexAttribArray(loc.uv);gl.vertexAttribPointer(loc.uv,2,gl.FLOAT,false,0,0);
@@ -1418,7 +1420,7 @@ function draw(){
     var isTarget=mesh.mat===model.target,tex=isTarget?targetTex:model.textures[mesh.mat];
     gl.uniform1f(loc.use,tex?1:0);
     if(tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(loc.t,0)}
-    var c=mesh.color||[200,200,200,255];gl.uniform4f(loc.c,c[0]/255,c[1]/255,c[2]/255,(c[3]==null?255:c[3])/255);
+    var c=mesh.color||[200,200,200,255];if(!tex&&((c[0]===60&&c[1]===255&&c[2]===0)||(c[0]===255&&c[1]===0&&c[2]===175)))c=[235,235,235,255];gl.uniform4f(loc.c,c[0]/255,c[1]/255,c[2]/255,(c[3]==null?255:c[3])/255);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.idxBuf);gl.drawElements(gl.TRIANGLES,mesh.ic,gl.UNSIGNED_INT,0);
    });
   });
@@ -1464,7 +1466,7 @@ async function loadVehicle(id){
    var pos=toModel(raw,dx,dz);
    var posBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,posBuf);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
    var uvBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
-   var ms=meshes.map(function(m){var idxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+   var ms=meshes.filter(function(m){return !(HIDEMAT[id]&&HIDEMAT[id][m.mat])}).map(function(m){var idxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.idx,gl.STATIC_DRAW);return{mat:m.mat,color:m.color,ic:m.ic,idxBuf:idxBuf}});
    geoms.push({posBuf:posBuf,uvBuf:uvBuf,meshes:ms});
   }
@@ -5323,7 +5325,7 @@ function restoreGlPov(){
 var lastGlTime=0;
 function glFrame(now){
   requestAnimationFrame(glFrame);
-  if(!gl)return;
+  if(!gl||document.body.classList.contains("vehicle-mode"))return;
   var dt=Math.min(50,now-(lastGlTime||now));lastGlTime=now;
   if($("glSpin").checked&&glModel)cam.tYaw+=dt*0.045;
   var dy=((cam.tYaw-cam.yaw+540)%360)-180;
