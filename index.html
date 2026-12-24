@@ -1234,7 +1234,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
     </div>
   </section>
 <style>
-.veh-editor{margin-top:18px}.veh-flow{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.veh-flow{grid-template-columns:1fr}}
+#vehEditor{display:none!important}body.vehicle-mode #vehEditor:not([hidden]){display:block!important}.veh-editor{margin-top:18px}.veh-flow{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.veh-flow{grid-template-columns:1fr}}
 .veh-canvas-wrap,.veh-prev-wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px}
 #vehCanvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#888;touch-action:none;cursor:crosshair}
 #vehGl{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:linear-gradient(180deg,#2b2f36,#14171c);touch-action:none;cursor:grab}
@@ -1284,10 +1284,10 @@ function status(t){$("vehEdStatus").textContent=t}
 function pushHist(){hist.push(canvas.toDataURL("image/png"));if(hist.length>25)hist.shift()}
 function markDirty(){texDirty=true;draw()}
 function fillAll(c){ctx.fillStyle=c;ctx.fillRect(0,0,1024,1024);markDirty()}
-function drawTemplate(){if(templateImg){ctx.drawImage(templateImg,0,0,1024,1024);markDirty()}else fillAll("#20242a")}
+function drawTemplate(){if(templateImg){ctx.drawImage(templateImg,0,0,1024,1024);markDirty();return}ctx.fillStyle="#cfd6de";ctx.fillRect(0,0,1024,1024);if(model&&model.uvGuide){ctx.strokeStyle="rgba(20,30,45,.35)";ctx.lineWidth=1;ctx.beginPath();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){for(var k=0;k<3;k++){var v=g.idx[i+k],x=((g.uv[v*2]%1)+1)%1*1024,y=((g.uv[v*2+1]%1)+1)%1*1024;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath()}});ctx.stroke()}markDirty()}
 function pos(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1024,y:(e.clientY-r.top)/r.height*1024}}
-function stamp(p){var s=+$("vehSize").value;ctx.fillStyle=tool==="eraser"?"#20242a":$("vehColor").value;ctx.beginPath();ctx.arc(p.x,p.y,s/2,0,7);ctx.fill()}
-function line(a,b){var s=+$("vehSize").value;ctx.strokeStyle=tool==="eraser"?"#20242a":$("vehColor").value;ctx.lineWidth=s;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+function stamp(p){var s=+$("vehSize").value;ctx.fillStyle=tool==="eraser"?"#cfd6de":$("vehColor").value;ctx.beginPath();ctx.arc(p.x,p.y,s/2,0,7);ctx.fill()}
+function line(a,b){var s=+$("vehSize").value;ctx.strokeStyle=tool==="eraser"?"#cfd6de":$("vehColor").value;ctx.lineWidth=s;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
 function initCanvas(){
  canvas=$("vehCanvas");ctx=canvas.getContext("2d");fillAll("#20242a");
  document.querySelectorAll("[data-vtool]").forEach(function(b){b.onclick=function(){tool=b.dataset.vtool;document.querySelectorAll("[data-vtool]").forEach(function(x){x.classList.toggle("on",x===b)})}});
@@ -1362,20 +1362,20 @@ async function loadVehicle(id){
   var b64=await res.text();var bin=atob(b64.trim());var gz=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)gz[i]=bin.charCodeAt(i);var buf=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   var dv=new DataView(buf),hlen=dv.getUint32(0,true);
   var meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hlen)));
-  var base=4+hlen,off=base,geoms=[],allMn=[1e9,1e9,1e9],allMx=[-1e9,-1e9,-1e9];
+  var base=4+hlen,off=base,geoms=[],uvGuide=[],allMn=[1e9,1e9,1e9],allMx=[-1e9,-1e9,-1e9];
   meta.geoms.forEach(function(g){for(var a=0;a<3;a++){allMn[a]=Math.min(allMn[a],g.mn[a]);allMx[a]=Math.max(allMx[a],g.mx[a])}});
   var center=allMn.map(function(v,a){return(v+allMx[a])/2}),scale=4.6/Math.max(allMx[0]-allMn[0],allMx[1]-allMn[1],allMx[2]-allMn[2]);
   meta.geoms.forEach(function(g){
-   var pos16=new Int16Array(buf,off,g.vc*3);off+=g.vc*6;
-   var uv16=new Int16Array(buf,off,g.vc*2);off+=g.vc*4;
+   var pos16=new Int16Array(buf.slice(off,off+g.vc*6));off+=g.vc*6;
+   var uv16=new Int16Array(buf.slice(off,off+g.vc*4));off+=g.vc*4;
    var pos=new Float32Array(g.vc*3),uv=new Float32Array(g.vc*2);
    for(var v=0;v<g.vc;v++){for(var a=0;a<3;a++){var raw=g.mn[a]+(pos16[v*3+a]+32767)/65534*(g.mx[a]-g.mn[a]);pos[v*3+a]=(raw-center[a])*scale}
     uv[v*2]=uv16[v*2]/4096;uv[v*2+1]=uv16[v*2+1]/4096}
    var posBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,posBuf);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
    var uvBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
-   var meshes=g.meshes.map(function(m){var idx=new Uint32Array(buf,off,m.ic);off+=m.ic*4;
+   var meshes=g.meshes.map(function(m){var idx=new Uint32Array(buf.slice(off,off+m.ic*4));off+=m.ic*4;
     var idxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
-    return{mat:m.mat,color:m.color,ic:m.ic,idxBuf:idxBuf}});
+    if(m.mat===meta.target)uvGuide.push({uv:uv,idx:idx});return{mat:m.mat,color:m.color,ic:m.ic,idxBuf:idxBuf}});
    geoms.push({posBuf:posBuf,uvBuf:uvBuf,meshes:meshes});
   });
   var textures={};templateImg=null;
@@ -1387,7 +1387,7 @@ async function loadVehicle(id){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);textures[t.name]=tx;}
-  model={target:meta.target,geoms:geoms,textures:textures};
+  model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide};
   hist=[];drawTemplate();
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;
@@ -1399,7 +1399,7 @@ function init(){
  if(!$("vehGrid"))return;initCanvas();initGl();
  var last=null;
  function check(){var id=selectedId();if(id&&id!==last){last=id;loadVehicle(id)}if(!id){last=null;$("vehEditor").hidden=true}}
- new MutationObserver(check).observe($("vehSelLabel"),{childList:true,characterData:true,subtree:true});
+ new MutationObserver(check).observe($("vehSelLabel"),{childList:true,characterData:true,subtree:true});new MutationObserver(function(){if(document.body.classList.contains("vehicle-mode"))draw()}).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",function(){draw()});
  check();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
