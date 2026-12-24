@@ -1228,7 +1228,6 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 .skin-card .sname,.veh-card .sname{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
 .veh-card{min-height:112px}
 .veh-card .vthumb{width:112px;height:76px}
-#zenCornerBtn,#vehZenCorner,#vehFull{display:none!important}
 .editor-grid,.veh-editor-grid{align-items:start}
 .preview-col{position:sticky;top:76px;height:calc(100dvh - 92px);max-height:920px}
 .preview-col .panel{display:flex;flex-direction:column;height:100%}
@@ -1249,7 +1248,6 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 /* final UI repair: fit, catalogs, header, checklist, contrast */
 :root{--muted:#5f594d}html[data-theme="dark"]{--muted:#c9c2b2}
 .hero{flex-wrap:nowrap;gap:12px;align-items:center}.hero>div:first-child{flex:1 1 auto;min-width:0}.hero h1{white-space:nowrap}.maker-credit,.theme-toggle,.user-chip{flex:0 0 auto}.design-tabs{width:min(720px,100%)}
-.steps-skin{display:none!important}
 .skin-grid,.veh-grid{max-height:368px!important;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;padding:4px 6px 4px 2px;scroll-padding-top:4px}
 .skin-card,.veh-card{scroll-snap-align:start;overflow:visible!important}
 .editor,.veh-editor-grid{align-items:stretch!important}.stage-col{height:100%;min-height:0}.stage-wrap{flex:1 1 auto;min-height:0;display:flex}.stage-inner{margin:auto!important}
@@ -1259,9 +1257,25 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:#2e2d2a!important}
 .colour-row{grid-template-columns:64px minmax(104px,1fr)!important}.colour-row .hex-input,.hex-input{width:104px!important;min-width:104px;flex:0 0 104px}
 .check li{display:flex!important;align-items:flex-start;gap:9px}.check .ic{flex:0 0 24px;margin-top:1px}
-#vehExportNote{display:none!important}
 @media(max-width:900px){.preview-col .gl-wrap{min-height:380px}.stage-col{height:auto}.skin-grid,.veh-grid{max-height:368px!important}}
 @media(max-width:640px){.hero{flex-wrap:wrap}.hero h1{font-size:30px}.maker-credit{order:0;margin:0}.colour-row{grid-template-columns:56px minmax(104px,1fr)!important}}
+</style>
+<style id="ui-fix3">
+/* vehFit/catalog/header/export/label repair */
+.design-tabs{width:100%!important;max-width:none!important}
+.skin-grid{max-height:402px!important;scroll-snap-type:y mandatory}
+.veh-grid{max-height:366px!important;scroll-snap-type:y mandatory}
+.skin-card{height:124px;min-height:124px}
+.veh-card{height:112px;min-height:112px}
+.veh-card .vthumb{width:88px;height:64px}
+.skin-card .smeta,.veh-card .smeta{min-width:0}
+.skin-card .sname,.veh-card .sname,.veh-card .vsub{overflow-wrap:anywhere}
+.grid2>.panel{min-width:0}
+.check li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.flow li{overflow-wrap:anywhere}
+.veh-export-sec .row .btn,#export .row .btn{min-width:0;white-space:normal;line-height:1.25}
+.veh-part-label,.part-label{opacity:1!important}
+@media(max-width:900px){.skin-grid{max-height:402px!important}.veh-grid{max-height:366px!important}}
 </style>
 </head>
 <body>
@@ -1552,7 +1566,6 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
    </div>
    <div class="stage-wrap veh-stage-wrap" id="vehStageWrap">
     <div class="canvas-loading" id="vehCanvasLoading" role="status" aria-live="polite"><div class="spinner"></div><span>Loading vehicle…</span></div>
-    <button class="zen-btn" id="vehZenCorner" type="button" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; Full screen</button>
     <div class="stage-inner" id="vehStageInner">
      <div class="stage veh-stage" id="vehStage">
       <canvas id="vehCanvas" width="1024" height="1024" aria-label="Vehicle paintjob canvas"></canvas>
@@ -1613,7 +1626,7 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
   <div class="grid2">
    <div class="panel">
     <h3>Download</h3>
-    <p class="small" id="vehExportNote">1024×1024 JPG</p>
+    <ul class="check" id="vehCheck"><li class="ok"><span class="ic">✓</span><span><b>1024×1024 JPG</b> — exact paintjob size.</span></li><li><span class="ic">!</span><span><b>Check all sides</b> in the 3D preview — text may mirror.</span></li><li><span class="ic">✓</span><span><b>Paint stays inside panels</b> — guides and labels are not exported.</span></li></ul>
     <div class="row" style="margin-top:14px">
      <button class="btn primary" id="vehExport" type="button">Download JPG</button>
      <button class="btn" id="vehExportPng" type="button">PNG</button>
@@ -1622,7 +1635,6 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
      <button class="btn" id="vehProject" type="button">Save project</button>
      <label class="btn" for="vehProjectFile">Open project</label>
      <input type="file" id="vehProjectFile" accept=".json,application/json" hidden>
-     <button class="btn" id="vehFull" type="button">Full screen</button>
     </div>
     <p class="small" id="vehAutosaveStatus" aria-live="polite"></p>
    </div>
@@ -1867,7 +1879,10 @@ function line(a,b){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize"
 var objs=[],selObj=-1,objDrag=null,selMode="poly",selClosed=false,gridOn=false;
 var curLabel="Template",curTime=Date.now(),compCanvas=null,flatTimer=0;
 var panelSel=null,patternSel="solid",panelImg=null,panelImgLayers=0,imgFit="cover";
-var adjBase=null,adjTimer=0,spinTimer=0,canvasZoom=1;
+var adjBase=null,adjTimer=0,spinTimer=0,canvasZoom=1,vehAtFit=true;
+function vehFitZoom(){var w=$("vehStageWrap");if(!w||!w.clientWidth||!w.clientHeight)return canvasZoom||1;return Math.max(.2,Math.min((w.clientWidth-26)/1024,(w.clientHeight-26)/1024))}
+function setCanvasZoom(z,fit){vehAtFit=!!fit;canvasZoom=Math.max(.2,Math.min(3,z));var inner=$("vehStageInner"),label=$("vehCanvasZoomLabel"),fitBtn=$("vehCanvasZoomFit"),w=$("vehStageWrap");if(inner)inner.style.width=Math.floor(1024*canvasZoom)+"px";if(label)label.textContent=Math.round(canvasZoom*100)+"%";if(fitBtn)fitBtn.classList.toggle("on",vehAtFit);if(fit&&w){w.scrollTop=0;w.scrollLeft=0}}
+function vehFit(){setCanvasZoom(vehFitZoom(),true)}
 function composite(){if(!compCanvas){compCanvas=document.createElement("canvas");compCanvas.width=1024;compCanvas.height=1024}
  var c=compCanvas.getContext("2d");c.globalAlpha=1;c.drawImage(canvas,0,0);
  var oc=$("vehObjCanvas");if(oc)c.drawImage(oc,0,0);return compCanvas}
@@ -2242,15 +2257,13 @@ function initCanvas(){
  function syncZen(){
   var on=document.fullscreenElement===$("vehEditor");
   $("vehEditor").classList.toggle("veh-zen",on);
-  [$("vehZenBtn"),$("vehZenCorner")].forEach(function(b){
-   b.setAttribute("aria-pressed",on?"true":"false");
-   b.innerHTML=on?(b.id==="vehZenCorner"?"&#10005; Exit":"&#10005; <span class=\"mini-txt\">Exit</span>"):
-    (b.id==="vehZenCorner"?"&#9974; Full screen":"&#9974; <span class=\"mini-txt\">Full screen</span>")});
+  var zb=$("vehZenBtn");if(zb){zb.setAttribute("aria-pressed",on?"true":"false");
+   zb.innerHTML=on?"&#10005; <span class=\"mini-txt\">Exit</span>":"&#9974; <span class=\"mini-txt\">Full screen</span>"}
   setTimeout(draw,250)}
  function toggleZen(){
   if(document.fullscreenElement)document.exitFullscreen();
   else if($("vehEditor").requestFullscreen)$("vehEditor").requestFullscreen()}
- $("vehZenBtn").onclick=toggleZen;$("vehZenCorner").onclick=toggleZen;$("vehFull").onclick=toggleZen;
+ $("vehZenBtn").onclick=toggleZen;
  document.addEventListener("fullscreenchange",syncZen);
  $("vehPreviewFull").onclick=function(){
   var el=$("vehPreviewPanel");
@@ -2314,15 +2327,6 @@ function initCanvas(){
   if(e.key==="]"){$("vehSize").value=Math.min(160,+$("vehSize").value+4);$("vehSizeOut").textContent=$("vehSize").value}});
 
  /* canvas zoom + splitter (same as skin) */
- var vehAtFit=true;
- function vehFitZoom(){var w=$("vehStageWrap");if(!w)return 1;return Math.max(.2,Math.min((w.clientWidth-26)/1024,(w.clientHeight-26)/1024))}
- function setCanvasZoom(z,fit){
-  vehAtFit=!!fit;canvasZoom=Math.max(.2,Math.min(3,z));
-  $("vehStageInner").style.width=Math.floor(1024*canvasZoom)+"px";
-  $("vehCanvasZoomLabel").textContent=Math.round(canvasZoom*100)+"%";
-  $("vehCanvasZoomFit").classList.toggle("on",vehAtFit);
-  var w=$("vehStageWrap");if(fit&&w){w.scrollTop=0;w.scrollLeft=0}}
- function vehFit(){setCanvasZoom(vehFitZoom(),true)}
  $("vehCanvasZoomIn").onclick=function(){setCanvasZoom(canvasZoom*1.25)};
  $("vehCanvasZoomOut").onclick=function(){setCanvasZoom(canvasZoom/1.25)};
  $("vehCanvasZoomFit").onclick=vehFit;
@@ -2618,7 +2622,7 @@ async function loadVehicle(id){
   hist=[];redoStack=[];objs=[];selObj=-1;curLabel="Template";curTime=Date.now();panelSel=null;panelImgLayers=0;adjBase=null;drawTemplate();buildPanelChips();renderObjs();renderHist();
   try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave3:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
-  $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;$("vehGlStatus").textContent="Drag to rotate · scroll to zoom";
+  $("vehGlStatus").textContent="Drag to rotate · scroll to zoom";
   vehFit();draw();vehCanvasLoading(false);
  }catch(e){vehCanvasLoading(false);status("Could not load vehicle "+id+": "+e.message)}
 }
@@ -2638,7 +2642,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     <a href="#template"><b>2</b> JPG</a>
     <a href="#edit"><b>3</b> Design</a>
     <a href="#export"><b>4</b> Export</a>
-    <span class="steps-skin" id="stepsSkin">ID 105 · Grove Street 1</span>
   </nav>
 
   <section id="pick">
@@ -2956,7 +2959,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         </div>
         <div class="stage-wrap" id="stageWrap">
           <div class="canvas-loading" id="canvasLoading" role="status" aria-live="polite"><div class="spinner"></div><span>Loading skin…</span></div>
-          <button class="zen-btn" id="zenCornerBtn" type="button" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; Full screen</button>
           <div class="stage-inner" id="stageInner">
             <div class="stage" id="stage">
               <canvas id="baseCanvas" width="1024" height="1024"></canvas>
@@ -3055,7 +3057,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           <li>Preview in-game with <b>/stp</b>.</li>
           <li>Paste link in the donation panel.</li>
         </ol>
-        <div class="status warn"><b>Change-once:</b> check carefully before submitting.</div>
       </div>
     </div>
   </section>
@@ -3681,7 +3682,7 @@ function applySelectSkin(s,opts){
   
   if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas){imgGhostCanvas=null;renderOverlay();markGlTextureDirty();}
   $("selLabel").textContent="ID "+s.id+" — "+s.name;
-  $("stepsSkin").textContent="ID "+s.id+" · "+s.name;
+  
   $("selSub").textContent="";
   
   renderSkins();updateCheck();
@@ -3712,7 +3713,7 @@ function deselectSkin(){
   document.body.classList.add("no-skin");
   $("selLabel").textContent="None — pick a skin";
   $("selSub").textContent="";
-  $("stepsSkin").textContent="No skin selected";
+  
   
   $("noSkinPrompt").hidden=false;
   clearCustomState();
@@ -4222,7 +4223,7 @@ function restore(snap,opts){
   var found=SKINS.filter(function(s){return s.id===snap.skinId;})[0];
   if(found)selectSkin(found,{auto:false});
   else if(snap.skinId==null){skin=null;document.body.classList.add("no-skin");$("noSkinPrompt").hidden=false;
-    $("selLabel").textContent="None — pick a skin";$("selSub").textContent="";$("stepsSkin").textContent="No skin selected";
+    $("selLabel").textContent="None — pick a skin";$("selSub").textContent="";
     setPickerOpen(true);renderSkins();}
   if(!opts.keepCustom)clearCustomState();
   templateLoaded=snap.templateLoaded;templateName=snap.templateName||"";templateFor=snap.templateFor||null;baseSrcData=snap.baseSrcData;
@@ -4483,7 +4484,7 @@ function syncSelUI(){
   if(drawing)$("selCloseShape").disabled=polyPts.length<3;
   $("selHint").innerHTML=drawing
     ?(polyHoverClose
-      ?"<b>Click to close the shape ✓</b> ("+polyPts.length+" points)"
+      ?"<b>Click to close the shape</b> ("+polyPts.length+" points)"
       :"<b>"+polyPts.length+" point"+(polyPts.length===1?"":"s")+" placed.</b> Click to add the next point — straight lines join them. "+
         (polyPts.length>=3?"Click the <b>first point</b>, double-click or press <kbd>Enter</kbd> to finish. ":"Add at least 3 points. ")+
         "<kbd>Backspace</kbd> removes the last point, <kbd>Esc</kbd> cancels.")
@@ -5332,7 +5333,7 @@ function analyse(){
 function checkItems(){
   if(!skin)return[{ok:false,html:"<b>Pick a skin.</b>"}];
   var a=analyse(),items=[];
-  items.push({ok:W<=1024&&H<=1024,html:"<b>"+W+"×"+H+"</b> ✓"});
+  items.push({ok:W<=1024&&H<=1024,html:"<b>"+W+"×"+H+"</b>"});
   if(customModel&&customModel.dffName){
     /* Custom .dff (+ maybe .txd): the checklist names the uploaded files,
        never the previously selected skin's model/template. */
@@ -5344,20 +5345,20 @@ function checkItems(){
     if(customModel.missingTextures&&customModel.missingTextures.length&&(customModel.txdName||uploadedTextureName)){
       items.push({ok:false,html:"<b>Missing textures:</b> "+esc(customModel.missingTextures.join(", "))});
     }
-    items.push({ok:true,html:"<b>Custom 3D</b> ✓"});
+    items.push({ok:true,html:"<b>Custom 3D</b>"});
     if(customModel.textureCount>1&&customModel.txdName){
       items.push({ok:true,html:"<b>Multi-texture:</b> main texture exports."});
     }
   }else if(customModel&&customModel.txdName&&!customModel.dffName){
     items.push({ok:false,html:"<b>"+esc(customModel.txdName)+"</b> needs its .dff."});
     items.push(modelState.status==="ready"&&modelState.model===skin.model
-      ?{ok:true,html:"<b>3D</b> ✓"}
+      ?{ok:true,html:"<b>3D</b>"}
       :{ok:false,html:"<b>3D not loaded.</b>"});
   }else{
     items.push(uploadedTextureName&&templateLoaded
       ?{ok:true,html:"<b>Your JPG loaded</b> ("+esc(uploadedTextureName)+")"}
       :templateLoaded
-      ?{ok:true,html:"<b>Template</b> ("+esc(templateName)+") ✓"}
+      ?{ok:true,html:"<b>Template</b> ("+esc(templateName)+")"}
       :{ok:false,html:"<b>Blank guide</b> — load a JPG."});
     items.push(modelState.status==="ready"&&modelState.model===skin.model
       ?{ok:true,html:skin.model==="cj"
@@ -5372,7 +5373,7 @@ function checkItems(){
       :"<b>Design ready.</b>"});
   items.push((a.dominant>0.92&&a.distinct<10)
     ?{ok:false,html:"<b>Almost single-colour</b> — add detail."}
-    :{ok:true,html:"<b>Colour variety</b> ✓"});
+    :{ok:true,html:"<b>Colour variety</b>"});
   items.push({ok:false,html:"<b>Change-once</b> — check front, back, arms."});
   return items;
 }
@@ -10336,11 +10337,10 @@ loadExactForSkin({template:true});
   var zen=false;
   function syncZen(){
     document.body.classList.toggle("zen",zen);
-    ["zenBtn","zenCornerBtn"].forEach(function(id){
+    ["zenBtn"].forEach(function(id){
       var b=document.getElementById(id);if(!b)return;
       b.setAttribute("aria-pressed",zen?"true":"false");
       b.innerHTML=zen?"&#10005; <span class=\"mini-txt\">Exit</span>":"&#9974; <span class=\"mini-txt\">Full screen</span>";
-      if(id==="zenCornerBtn")b.innerHTML=zen?"&#10005; Exit":"&#9974; Full screen";
     });
     setTimeout(function(){applySplit();window.dispatchEvent(new Event("resize"));},60);
   }
@@ -10354,7 +10354,7 @@ loadExactForSkin({template:true});
       try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
     }
   }
-  ["zenBtn","zenCornerBtn"].forEach(function(id){
+  ["zenBtn"].forEach(function(id){
     var b=document.getElementById(id);
     if(b)b.addEventListener("click",function(){setZen(!zen);});
   });
@@ -10600,12 +10600,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  var h1=document.querySelector('.hero h1');
  function heading(){if(!h1)return;var v=document.body.classList.contains('vehicle-mode');h1.innerHTML=v?'Design your <span>vehicle</span>':'Design your <span>skin</span>';document.title=v?'SAUR Vehicle Studio':'SAUR Skin Studio';}
  new MutationObserver(heading).observe(document.body,{attributes:true,attributeFilter:['class']});heading();
- var note=document.getElementById('vehExportNote');
- if(note&&!document.getElementById('vehCheck')){
-  var ul=document.createElement('ul');ul.className='check';ul.id='vehCheck';
-  ul.innerHTML='<li class="ok"><b>1024×1024 JPG</b> — exact paintjob size.</li><li><b>Check all sides</b> in 3D preview — text may mirror.</li><li><b>Paint stays inside panels</b> — guides/labels are not exported.</li>';
-  note.after(ul);
- }
 })();
 </script>
 </body>
