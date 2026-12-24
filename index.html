@@ -1184,6 +1184,7 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 .veh-grid{max-height:264px}
 .veh-card{min-height:92px}
 /* Picker dropdown toggle: arrow rotates, Change button stays outside collapsible body */
+.picker-head{display:flex;align-items:center;gap:10px}.picker-head .picker-toggle{margin-left:auto;flex:0 0 auto}
 .picker-toggle{gap:8px}
 .picker-toggle .chev{display:inline-flex;transition:transform .32s cubic-bezier(.4,0,.2,1)}
 .picker-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
@@ -1230,7 +1231,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
     <button type="button" role="tab" data-design-tab="vehicle" aria-selected="false">Vehicle Designing</button>
   </nav>
   <section id="vehicleSection" aria-label="Vehicle Designing">
-    <div class="sec-head"><h2><b>1.</b> Vehicle</h2></div>
+    <div class="sec-head picker-head"><h2><b>1.</b> Vehicle</h2><button class="btn picker-toggle" id="toggleVehPicker" type="button" aria-expanded="true" aria-controls="vehPickerBody"><span class="picker-toggle-label">Hide vehicles</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button></div>
     <div class="panel">
       <div id="vehPickerBody">
       <div class="searchrow">
@@ -1242,7 +1243,6 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
       </div>
       <div class="selected-bar">
         <div class="sel-text">Selected: <strong id="vehSelLabel">—</strong> <span class="small" id="vehSelSub"></span></div>
-        <button class="btn picker-toggle" id="toggleVehPicker" type="button" aria-expanded="true" aria-controls="vehPickerBody"><span class="picker-toggle-label">Hide vehicles</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
       </div>
     </div>
   </section>
@@ -2580,7 +2580,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   </nav>
 
   <section id="pick">
-    <div class="sec-head"><h2><b>1.</b> Skin</h2></div>
+    <div class="sec-head picker-head"><h2><b>1.</b> Skin</h2><button class="btn picker-toggle" id="togglePicker" type="button" aria-expanded="true" aria-controls="pickerBody"><span class="picker-toggle-label">Hide skins</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button></div>
     <div class="panel">
       <div id="pickerBody">
       <div class="searchrow">
@@ -2592,7 +2592,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       </div>
       <div class="selected-bar">
         <div class="sel-text">Selected: <strong id="selLabel">—</strong> <span class="small" id="selSub"></span></div>
-        <button class="btn picker-toggle" id="togglePicker" type="button" aria-expanded="true" aria-controls="pickerBody"><span class="picker-toggle-label">Hide skins</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
 
       </div>
       <div class="no-skin-prompt" id="noSkinPrompt" hidden><b>Pick a skin.</b></div>
