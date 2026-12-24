@@ -1589,7 +1589,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 <script>
 /* Vehicle editor: exact CustomCars DFF/TXD, compact packs in /vehicles/ */
 (function(){
-var SUPPORTED={520:1,551:1,546:1,411:1,562:1,560:1,559:1};
+var SUPPORTED={400:1,402:1,403:1,404:1,405:1,408:1,409:1,411:1,412:1,413:1,414:1,418:1,420:1,421:1,422:1,426:1,431:1,433:1,434:1,437:1,438:1,440:1,442:1,444:1,445:1,455:1,456:1,459:1,461:1,462:1,463:1,467:1,468:1,470:1,471:1,474:1,475:1,477:1,478:1,482:1,483:1,489:1,492:1,495:1,498:1,499:1,500:1,502:1,505:1,507:1,514:1,515:1,516:1,517:1,518:1,520:1,521:1,522:1,525:1,526:1,527:1,529:1,533:1,535:1,536:1,540:1,542:1,543:1,545:1,546:1,549:1,550:1,551:1,552:1,554:1,555:1,556:1,558:1,559:1,560:1,561:1,562:1,565:1,566:1,567:1,573:1,575:1,576:1,579:1,581:1,586:1,589:1,600:1,604:1,609:1};
 var $=function(id){return document.getElementById(id)};
 var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,meshOn=false,labelsOn=false,saveTimer=0,clipPath=null,clipActive=false;
 var MIDNIGHT="#191970"; /* default car colour, every vehicle */
@@ -1805,7 +1805,7 @@ function fillAll(c){clipOff();ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024
 function drawTemplate(){clipOff();buildClip();ctx.globalAlpha=1;ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);
  /* Default: midnight blue car, only inside blueprint UV panels; outside stays black.
     Real TXD template image is not drawn (it brought white BG / white car). */
- clipOn();ctx.fillStyle=MIDNIGHT;ctx.fillRect(0,0,1024,1024);clipOff();
+ if(clipPath){clipOn();ctx.fillStyle=MIDNIGHT;ctx.fillRect(0,0,1024,1024);clipOff()}else{ctx.fillStyle=MIDNIGHT;ctx.fillRect(0,0,1024,1024)}
  markDirty();drawGuides()}
 function pos(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1024,y:(e.clientY-r.top)/r.height*1024}}
 function stamp(p){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize").value;ctx.fillStyle=tool==="eraser"?MIDNIGHT:$("vehColor").value;ctx.beginPath();ctx.arc(p.x,p.y,s/2,0,7);ctx.fill()}
@@ -2489,7 +2489,10 @@ function drawPartLabels(){
 function vehCanvasLoading(on){var el=$("vehCanvasLoading");if(el)el.classList.toggle("show",!!on);}
 async function loadVehicle(id){
  curId=id;$("vehEditor").hidden=false;
- if(!SUPPORTED[id]){vehCanvasLoading(false);status("Vehicle "+id+" editor coming next — popular vehicles first: Hydra, Merit, Intruder, Infernus, Elegy, Sultan, Jester.");model=null;return}
+ if(!SUPPORTED[id]){vehCanvasLoading(false);model=null;clipPath=null;
+  if(ctx){ctx.globalAlpha=1;ctx.fillStyle="#101827";ctx.fillRect(0,0,1024,1024);ctx.fillStyle="#ffb020";ctx.font="700 44px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("Vehicle "+id,512,470);ctx.fillStyle="#e8eef7";ctx.font="400 34px system-ui,sans-serif";ctx.fillText("is discontinued in SAUR",512,530);ctx.fillText("Pick a continued vehicle to design.",512,585)}
+  var ov=$("vehOverlay");if(ov)ov.getContext("2d").clearRect(0,0,1024,1024);
+  status("Vehicle "+id+" is discontinued — pick a continued vehicle.");return}
  vehCanvasLoading(true);
  status("Loading exact SAUR vehicle "+id+"…");
  try{
@@ -2497,7 +2500,7 @@ async function loadVehicle(id){
   var b64=await res.text();var bin=atob(b64.trim());var gz=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)gz[i]=bin.charCodeAt(i);var buf=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   var dv=new DataView(buf),hlen=dv.getUint32(0,true);
   var meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hlen)));
-  var base=4+hlen,off=base,geoms=[],uvGuide=[],hide=HIDE[id]||[],flip=FLIPZ[id]?-1:1;
+  var base=4+hlen,off=base,geoms=[],uvGuide=[],hide=meta.baked?[]:(HIDE[id]||[]),flip=meta.baked?1:(FLIPZ[id]?-1:1);
   /* pass 1: decode raw vertices, robust bounds (0.1%-99.9%) so stray parts don't shrink the vehicle */
   var rawGeoms=[],axes=[[],[],[]];
   meta.geoms.forEach(function(g,gi){
@@ -2528,12 +2531,12 @@ async function loadVehicle(id){
    var pos=toModel(raw,dx,dz);
    var posBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,posBuf);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
    var uvBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
-   var ms=meshes.filter(function(m){return !(HIDEMAT[id]&&HIDEMAT[id][m.mat])}).map(function(m){var idxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
+   var ms=meshes.filter(function(m){return meta.baked||!(HIDEMAT[id]&&HIDEMAT[id][m.mat])}).map(function(m){var idxBuf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idxBuf);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.idx,gl.STATIC_DRAW);return{mat:m.mat,color:m.color,ic:m.ic,idxBuf:idxBuf}});
    geoms.push({posBuf:posBuf,uvBuf:uvBuf,meshes:ms});
   }
   rawGeoms.forEach(function(g,gi){if(hide.indexOf(gi)<0)addGeom(g.raw,g.uv,g.meshes,0,1)});
-  var wc=WHEEL[id];
+  var wc=meta.baked?null:WHEEL[id];
   if(wc&&rawGeoms[wc.g]){var wg=rawGeoms[wc.g],sumY=0;
    for(var v=0;v<wg.vc;v++)sumY+=wg.raw[v*3+1];
    var axleDx=(wc.rear-sumY/wg.vc)*scale;
@@ -3024,7 +3027,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
       <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Account">
         <button type="button" role="tab" data-auth-tab="login" aria-selected="true">Sign in</button>
-        <button type="button" role="tab" data-auth-tab="register" aria-selected="false">Request access</button>
+        <button type="button" role="tab" data-auth-tab="register" aria-selected="false">Sign up</button>
         <!-- Admin tab stays hidden from designers; it is only revealed
              when the page is opened via the owner's private admin URL. -->
         <button type="button" role="tab" data-auth-tab="admin" aria-selected="false" hidden>Admin</button>
@@ -3039,7 +3042,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           <button class="auth-eye" type="button" data-eye="loginPassword" aria-label="Show password">Show</button>
         </div>
         <button class="btn primary auth-submit" id="loginSubmit" type="submit">Sign in</button>
-        <p class="auth-switch">No account yet? <button type="button" data-goto-tab="register">Request access</button></p>
+        <p class="auth-switch">No account yet? <button type="button" data-goto-tab="register">Sign up</button></p>
       </form>
 
       <form class="auth-form" id="authRegisterForm" autocomplete="on" hidden>
@@ -9592,7 +9595,7 @@ loadExactForSkin({template:true});
   /* ---------- tabs ---------- */
   var TAB_COPY={
     login:{title:"Designer sign in",sub:"Sign in with your approved designer account."},
-    register:{title:"Request access",sub:"Register once — the admin approves each designer before they can sign in."},
+    register:{title:"Sign up",sub:"Register once — the admin approves each designer before they can sign in."},
     admin:{title:"Admin sign in",sub:"Approve, reject and revoke designer access from the dashboard."}
   };
   function setTab(tab){
