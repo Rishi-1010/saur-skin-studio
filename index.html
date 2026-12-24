@@ -7612,7 +7612,28 @@ function shareBuildPayload(code,expiryDays){
     pitch:Math.round(cam.tPitch*10)/10,
     zoom:cam.focusBaseDist?Math.round((cam.tDist/cam.focusBaseDist)*1000)/1000:1
   };
+  /* Discord/OG embed thumbnail: snapshot of the live 3D preview on a
+     dark card (1200x630). Public links only — for code-protected links
+     no image is sent at all, so the skin can't leak in an unfurl. */
+  var thumb=null;
+  if(!code){
+    try{
+      var glc=$("glCanvas");
+      if(glc&&glc.width>10&&glc.height>10){
+        var tc=document.createElement("canvas");tc.width=1200;tc.height=630;
+        var tx=tc.getContext("2d");
+        tx.fillStyle="#0b0f16";tx.fillRect(0,0,1200,630);
+        var sc=Math.min(1200/glc.width,630/glc.height);
+        var dw=glc.width*sc,dh=glc.height*sc;
+        tx.drawImage(glc,(1200-dw)/2,(630-dh)/2,dw,dh);
+        thumb=tc.toDataURL("image/jpeg",0.85);
+        if(thumb.length>900000)thumb=tc.toDataURL("image/jpeg",0.6);
+        if(thumb.length>900000)thumb=null;
+      }
+    }catch(e){thumb=null;}
+  }
   return {
+    thumb:thumb,
     texture:composite().toDataURL("image/jpeg",0.92),
     model:skin?skin.model:null,
     skinId:skin?skin.id:null,
