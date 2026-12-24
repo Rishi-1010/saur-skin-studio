@@ -1330,20 +1330,27 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
 #vehPartOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .veh-view-row{grid-template-columns:repeat(5,minmax(0,1fr))}
 .veh-view-row .btn{padding:7px 2px;font-size:13.5px}
-.veh-view-row2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+.veh-view-row2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+.veh-view-row2 .btn{flex:0 0 auto}
 .veh-view-row2 .btn{min-height:42px;padding:7px 4px}
 .veh-view-row2 .btn.on{background:var(--accent);color:#fff9f2;border-color:var(--accent)}
 .veh-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:5px}
 .vswatch{height:33px;min-height:33px;border-radius:9px;border:2px solid rgba(60,45,25,.25);padding:0;cursor:pointer}
 .vswatch.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .veh-editor:fullscreen{background:var(--bg);overflow:auto;padding:14px}
-#vehPreviewPanel:fullscreen,#vehPreviewPanel:-webkit-full-screen,#vehPreviewPanel.fs-expanded{width:100%;height:100%;border:0;border-radius:0;padding:14px clamp(12px,2.5vw,30px) max(env(safe-area-inset-bottom,0px),14px);background:radial-gradient(900px 500px at 50% -10%,rgba(178,84,47,.14),transparent 60%),var(--bg);display:flex;flex-direction:column;overflow:hidden}
-#vehEditor #vehPreviewPanel:fullscreen .gl-wrap,#vehEditor #vehPreviewPanel:-webkit-full-screen .gl-wrap,#vehEditor #vehPreviewPanel.fs-expanded .gl-wrap{flex:1 1 auto;min-height:0;aspect-ratio:auto;width:100%}
-#vehPreviewPanel.fs-expanded{position:fixed;inset:0;z-index:90}
-#vehPreviewPanel:fullscreen .view-row .btn,#vehPreviewPanel.fs-expanded .view-row .btn,#vehPreviewPanel:fullscreen .veh-view-row2 .btn,#vehPreviewPanel.fs-expanded .veh-view-row2 .btn{min-height:48px;font-size:15px}
-#vehGl{cursor:grab}#vehGl:active{cursor:grabbing}
+/* Fullscreen vehicle preview: compact centred controls, never stretched */
+#vehPreviewPanel:fullscreen .veh-gl-wrap,#vehPreviewPanel:-webkit-full-screen .veh-gl-wrap{aspect-ratio:auto!important;flex:1 1 auto!important;min-height:0!important;width:100%}
+#vehPreviewPanel:fullscreen .veh-view-row,#vehPreviewPanel:-webkit-full-screen .veh-view-row,
+#vehPreviewPanel:fullscreen .veh-view-row2,#vehPreviewPanel:-webkit-full-screen .veh-view-row2,
+.veh-editor.veh-zen .veh-view-row,.veh-editor.veh-zen .veh-view-row2{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:auto;max-width:min(680px,100%);margin:8px auto 0;gap:6px}
+#vehPreviewPanel:fullscreen .veh-view-row .btn,#vehPreviewPanel:-webkit-full-screen .veh-view-row .btn,
+#vehPreviewPanel:fullscreen .veh-view-row2 .btn,#vehPreviewPanel:-webkit-full-screen .veh-view-row2 .btn,
+.veh-editor.veh-zen .veh-view-row .btn,.veh-editor.veh-zen .veh-view-row2 .btn{flex:0 0 auto;width:auto;min-width:0;min-height:40px;padding:7px 16px;font-size:14.5px}
+#vehPreviewPanel:fullscreen .focus-head,#vehPreviewPanel:-webkit-full-screen .focus-head,
+#vehPreviewPanel:fullscreen .gl-controls-foot,#vehPreviewPanel:-webkit-full-screen .gl-controls-foot{width:auto;max-width:min(680px,100%);margin-left:auto;margin-right:auto}
+.veh-rot-btn{font-size:17px!important;line-height:1;padding:7px 14px!important}
 .veh-editor.veh-zen .creator,.veh-editor.veh-zen .toolbox,.veh-editor.veh-zen .below-editor,.veh-editor.veh-zen .veh-export-sec,.veh-editor.veh-zen>.sec-head{display:none!important}
-.veh-editor.veh-zen .veh-editor-grid{grid-template-columns:minmax(0,1fr) 14px var(--veh-preview-w,clamp(340px,38vw,620px));grid-template-areas:"stage split preview";height:calc(100dvh - 110px)}
+.veh-editor.veh-zen .veh-editor-grid{grid-template-columns:minmax(0,1fr) 14px var(--veh-preview-w,380px);grid-template-areas:"stage split preview";height:calc(100dvh - 110px)}
 .veh-flat-canvas{width:min(512px,100%);aspect-ratio:1;background:#000;border-radius:10px;border:1px solid var(--line)}
 @media(max-width:900px){
  .veh-editor-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "preview" "tools";height:auto;min-height:0}
@@ -1604,8 +1611,8 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
      <button class="btn" type="button" data-vview="bottom">Bottom</button>
     </div>
     <div class="veh-view-row2">
-     <button class="btn" type="button" id="vehRotLeft" aria-label="Rotate preview left" title="Rotate left">&#9664;</button>
-     <button class="btn" type="button" id="vehRotRight" aria-label="Rotate preview right" title="Rotate right">&#9654;</button>
+     <button class="btn veh-rot-btn" type="button" id="vehRotLeft" aria-label="Rotate vehicle left 15 degrees" title="Rotate left 15° (←)">&#9664;</button>
+     <button class="btn veh-rot-btn" type="button" id="vehRotRight" aria-label="Rotate vehicle right 15 degrees" title="Rotate right 15° (→)">&#9654;</button>
      <button class="btn" type="button" id="vehZoomOut" aria-label="Zoom preview out" title="Zoom out">&minus;</button>
      <button class="btn" type="button" id="vehZoomIn" aria-label="Zoom preview in" title="Zoom in">+</button>
      <button class="btn" type="button" id="vehResetView" title="Reset view">&#10227;</button>
@@ -1613,7 +1620,7 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
     </div>
     <div class="gl-controls-foot">
      <label class="toggle"><input type="checkbox" id="vehSpin"> Auto-rotate</label>
-     <div class="gl-status" id="vehGlStatus">Drag to rotate · scroll to zoom</div>
+     <div class="gl-status" id="vehGlStatus">Drag or ← → to rotate · scroll to zoom</div>
     </div>
    </div>
   </div>
@@ -1667,7 +1674,7 @@ var MIDNIGHT="#191970"; /* default car colour, every vehicle */
 function buildClip(){clipPath=null;if(!model||!model.uvGuide)return;var pth=new Path2D();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){var pts=[];for(var k=0;k<3;k++){var v=g.idx[i+k];pts.push([g.uv[v*2]*1024,g.uv[v*2+1]*1024])}for(var ox=-1024;ox<=1024;ox+=1024)for(var oy=-1024;oy<=1024;oy+=1024){var xs=pts.map(function(q){return q[0]+ox}),ys=pts.map(function(q){return q[1]+oy});if(Math.max.apply(null,xs)<0||Math.min.apply(null,xs)>1024||Math.max.apply(null,ys)<0||Math.min.apply(null,ys)>1024)continue;pth.moveTo(xs[0],ys[0]);pth.lineTo(xs[1],ys[1]);pth.lineTo(xs[2],ys[2]);pth.closePath()}}});clipPath=pth}
 function clipOn(){if(clipPath&&!clipActive){ctx.save();ctx.clip(clipPath);clipActive=true}}
 function clipOff(){if(clipActive){ctx.restore();clipActive=false}}
-var gl,prog,loc={},yaw=-0.7,pitch=0.32,dist=7,tYaw=-0.7,tPitch=0.32,tDist=7,targetTex=null,texDirty=true,raf=0,lastTexUp=0,lastFrame=0;
+var gl,prog,loc={},yaw=-0.7,pitch=0.32,dist=7,targetTex=null,texDirty=true,raf=0,lastTexUp=0;
 /* raw GTA: x=width(right+), y=length(front+), z=up; some SAUR packs store z flipped */
 var FLIPZ={551:1,546:1},HIDE={562:[8,9,11,13,14,15,16],559:[1,2,6,7,11,12,24,25,26,33],411:[5,15,18,20,21,24,26,28,30,31,34,35],551:[12],546:[2,13,17,23,27,29,32,33,44,45,50,53,54,77,82]};
 /* duplicate body shells textured with a colour-palette (green/pink squares in game = primary/secondary colour), not paintjob: hide so canvas texture shows */
@@ -2266,28 +2273,17 @@ function initCanvas(){
   $("vehEditor").classList.toggle("veh-zen",on);
   var zb=$("vehZenBtn");if(zb){zb.setAttribute("aria-pressed",on?"true":"false");
    zb.innerHTML=on?"&#10005; <span class=\"mini-txt\">Exit</span>":"&#9974; <span class=\"mini-txt\">Full screen</span>"}
-  [0,120,400].forEach(function(ms){setTimeout(draw,ms)})}
+  setTimeout(draw,250)}
  function toggleZen(){
   if(document.fullscreenElement)document.exitFullscreen();
   else if($("vehEditor").requestFullscreen)$("vehEditor").requestFullscreen()}
  $("vehZenBtn").onclick=toggleZen;
  document.addEventListener("fullscreenchange",syncZen);
- function syncVehFs(){
-  var el=$("vehPreviewPanel"),on=document.fullscreenElement===el||document.webkitFullscreenElement===el||el.classList.contains("fs-expanded");
-  var b=$("vehPreviewFull");b.setAttribute("aria-pressed",on?"true":"false");
-  var lab=b.querySelector("span");if(lab)lab.textContent=on?"Exit":"Full";
-  [0,120,400].forEach(function(ms){setTimeout(draw,ms)})}
- document.addEventListener("fullscreenchange",syncVehFs);
- document.addEventListener("webkitfullscreenchange",syncVehFs);
  $("vehPreviewFull").onclick=function(){
   var el=$("vehPreviewPanel");
-  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
-  if(el.classList.contains("fs-expanded")){el.classList.remove("fs-expanded");syncVehFs();return}
-  var req=el.requestFullscreen||el.webkitRequestFullscreen;
-  if(req){var r=req.call(el);if(r&&r.catch)r.catch(function(){el.classList.add("fs-expanded");syncVehFs()});
-   setTimeout(function(){if(!document.fullscreenElement&&!document.webkitFullscreenElement){el.classList.add("fs-expanded");syncVehFs()}},450)}
-  else{el.classList.add("fs-expanded");syncVehFs()}
-  syncVehFs()};
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(el.requestFullscreen)el.requestFullscreen();
+  setTimeout(draw,300)};
 
  /* export / project / share */
  function download(type,ext){composite().toBlob(function(b){var a=document.createElement("a");
@@ -2319,7 +2315,7 @@ function initCanvas(){
   fetch("https://saur-radio-output.vercel.app/api/share",{method:"POST",
    headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
    body:JSON.stringify({texture:snapshot2(),model:"vehicle-"+curId,mode:"vehicle",skinId:null,
-    vehicleId:curId,perspective:{yaw:tYaw,pitch:tPitch,dist:tDist},thumb:thumb,code:null,expiryDays:7})})
+    vehicleId:curId,perspective:{yaw:yaw,pitch:pitch,dist:dist},thumb:thumb,code:null,expiryDays:7})})
   .then(function(r){return r.json()}).then(function(j){var url=j.url||j.link;
    if(url){url=url.replace("https://saur-radio-output.vercel.app/p/","https://saur-skin-studio.vercel.app/p/");
     if(navigator.clipboard)navigator.clipboard.writeText(url);status("Share link copied: "+url)}
@@ -2336,9 +2332,16 @@ function initCanvas(){
    e.shiftKey?$("vehRedo").click():$("vehUndo").click();return}
   if(e.key==="Enter"&&tool==="lasso"&&lassoPts.length>2){selClosed=true;syncSelUI();return}
   if(e.key==="Backspace"&&tool==="lasso"&&lassoPts.length){e.preventDefault();lassoPts.pop();selClosed=false;syncSelUI();return}
-  if(e.key==="Escape"&&$("vehPreviewPanel").classList.contains("fs-expanded")){$("vehPreviewPanel").classList.remove("fs-expanded");syncVehFs();return}
   if(e.key==="Escape"&&lassoPts.length){lassoPts=[];selClosed=false;syncSelUI();return}
   if((e.key==="Delete"||e.key==="Backspace")&&selObj>=0){objs.splice(selObj,1);selObj=-1;renderObjs();return}
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){
+   /* splitter keeps its own arrow handling when focused */
+   if(document.activeElement===$("vehSplitter"))return;
+   e.preventDefault();
+   if(e.key==="ArrowLeft")tapRotate(-1);
+   else if(e.key==="ArrowRight")tapRotate(1);
+   else animateView(yaw,Math.max(-1.5,Math.min(1.5,pitch+(e.key==="ArrowUp"?1:-1)*Math.PI/12)),null);
+   return}
   var map={b:"brush",e:"eraser",f:"fill",l:"lasso",i:"pick",v:"move",h:"hand"};
   var t=map[e.key.toLowerCase()];if(t){setTool(t);if(t==="lasso")openAcc("veh-options");return}
   if(e.key.toLowerCase()==="t"){openAcc("veh-text");$("vehAddText").click();return}
@@ -2366,47 +2369,47 @@ function initCanvas(){
   if(e.key==="ArrowLeft"){$("vehEditorGrid").style.setProperty("--veh-preview-w",Math.min(560,w+16)+"px");draw()}
   if(e.key==="ArrowRight"){$("vehEditorGrid").style.setProperty("--veh-preview-w",Math.max(260,w-16)+"px");draw()}});
 
- /* preview controls */
+ /* preview controls: smooth animated moves, like skin */
+ var viewAnim=0;
+ function animateView(ty,tp,td){
+  cancelAnimationFrame(viewAnim);
+  var sy=yaw,sp=pitch,sd=dist,t0=performance.now(),dur=420;
+  var dy=((ty-sy+Math.PI*3)%(Math.PI*2))-Math.PI; /* shortest way round */
+  function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+   yaw=sy+dy*e;pitch=sp+(tp-sp)*e;if(td)dist=sd+(td-sd)*e;draw();
+   if(k<1)viewAnim=requestAnimationFrame(step)}
+  viewAnim=requestAnimationFrame(step)}
+ function tapRotate(dir){ /* one tap = smooth 15 degrees */
+  document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.remove("on")});
+  animateView(yaw+dir*Math.PI/12,pitch,null)}
+ $("vehRotLeft").onclick=function(){tapRotate(-1)};
+ $("vehRotRight").onclick=function(){tapRotate(1)};
  document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){
-  var v=b.dataset.vview;
+  var v=b.dataset.vview,ty,tp;
   document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.toggle("on",x===b)});
   $("vehFocusNow").textContent=b.textContent+" view";
-  var ty,tp;
   if(v==="side"){ty=0;tp=0.16}else if(v==="front"){ty=-Math.PI/2;tp=0.16}
   else if(v==="rear"){ty=Math.PI/2;tp=0.16}
   else if(v==="bottom"){ty=Math.PI/2;tp=-1.42}
   else{ty=Math.PI/2;tp=1.42}
-  tYaw=ty+Math.PI*2*Math.round((tYaw-ty)/(Math.PI*2));tPitch=tp;
-  tDist=fitDist(ty,tp);draw()}});
- $("vehRotLeft").onclick=function(){tYaw-=Math.PI/4;clearViewBtns();draw()};
- $("vehRotRight").onclick=function(){tYaw+=Math.PI/4;clearViewBtns();draw()};
- function clearViewBtns(){document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.remove("on")})}
- $("vehZoomIn").onclick=function(){tDist=Math.max(1.8,tDist*0.82);draw()};
- $("vehZoomOut").onclick=function(){tDist=Math.min(16,tDist*1.22);draw()};
- $("vehResetView").onclick=function(){tYaw=-0.7+Math.PI*2*Math.round((tYaw+0.7)/(Math.PI*2));tPitch=0.32;tDist=fitDist(-0.7,0.32);
+  animateView(ty,tp,fitDistAt(ty,tp))}});
+ $("vehZoomIn").onclick=function(){animateView(yaw,pitch,Math.max(1.8,dist*0.85))};
+ $("vehZoomOut").onclick=function(){animateView(yaw,pitch,Math.min(16,dist*1.18))};
+ $("vehResetView").onclick=function(){
   document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.remove("on")});
-  $("vehFocusNow").textContent="3/4 view";draw()};
- $("vehSpin").onchange=function(){draw()};
- var g=$("vehGl"),pointers={},lastPinch=0;
- g.addEventListener("pointerdown",function(e){g.setPointerCapture(e.pointerId);pointers[e.pointerId]={x:e.clientX,y:e.clientY}});
- g.addEventListener("pointermove",function(e){
-  var prev=pointers[e.pointerId];if(!prev)return;
-  var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
-  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
-  var ids=Object.keys(pointers);
-  if(ids.length===2){
-   var a=pointers[ids[0]],b=pointers[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
-   if(lastPinch)tDist=Math.max(1.8,Math.min(16,tDist*lastPinch/d));
-   lastPinch=d;
-  }else{
-   tYaw+=dx*0.008;
-   tPitch=Math.max(-1.5,Math.min(1.5,tPitch+dy*0.005));
-   clearViewBtns();
-  }
-  draw()});
- ["pointerup","pointercancel"].forEach(function(ev){g.addEventListener(ev,function(e){delete pointers[e.pointerId];lastPinch=0})});
+  $("vehFocusNow").textContent="3/4 view";animateView(-0.7,0.32,fitDistAt(-0.7,0.32))};
+ $("vehSpin").onchange=function(){
+  clearInterval(spinTimer);
+  if(this.checked)spinTimer=setInterval(function(){yaw+=0.03;draw()},50)};
+ var g=$("vehGl"),drag=null;
+ g.addEventListener("pointerdown",function(e){cancelAnimationFrame(viewAnim);drag={x:e.clientX,y:e.clientY};g.setPointerCapture(e.pointerId)});
+ g.addEventListener("pointermove",function(e){if(!drag)return;
+  yaw+=(e.clientX-drag.x)*0.01;
+  pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag.y)*0.01));
+  drag={x:e.clientX,y:e.clientY};draw()});
+ g.addEventListener("pointerup",function(){drag=null});
  g.addEventListener("wheel",function(e){e.preventDefault();
-  tDist=Math.max(1.8,Math.min(16,tDist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
+  dist=Math.max(1.8,Math.min(16,dist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
  syncObjUI();renderHist();
 }
 
@@ -2424,10 +2427,12 @@ function matMul(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;
 /* model space: X=front(+), Y=up, Z=vehicle right. Camera looks down -Z. */
 function rotPt(x,y,z,yw,pt){var cy=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pt),sp=Math.sin(pt);
  var x1=cy*x+sy*z,z1=-sy*x+cy*z;return[x1,cp*y-sp*z1,sp*y+cp*z1]}
-function fitDist(yw,pt){if(!model||!model.half)return 7;var h=model.half,tanV=Math.tan(0.42),need=3;
- for(var i=0;i<8;i++){var p=rotPt((i&1?h[0]:-h[0]),(i&2?h[1]:-h[1]),(i&4?h[2]:-h[2]),yw==null?tYaw:yw,pt==null?tPitch:pt);
-  need=Math.max(need,p[2]+Math.abs(p[0])/(0.96*tanV),p[2]+Math.abs(p[1])/(0.96*tanV))}
+function fitDistAt(yw,pt){if(!model||!model.half)return 7;var h=model.half,tanV=Math.tan(0.42),need=2.2;
+ var g=$("vehGl"),asp=Math.max(0.4,(g.clientWidth||g.width)/Math.max(1,g.clientHeight||g.height));
+ for(var i=0;i<8;i++){var p=rotPt((i&1?h[0]:-h[0]),(i&2?h[1]:-h[1]),(i&4?h[2]:-h[2]),yw,pt);
+  need=Math.max(need,p[2]+Math.abs(p[0])/(0.985*tanV*asp),p[2]+Math.abs(p[1])/(0.985*tanV))}
  return Math.min(16,need)}
+function fitDist(){return fitDistAt(yaw,pitch)}
 function mvp(){
  var near=0.1,far=100,pr=projShift();
  var persp=new Float32Array([pr.f/pr.asp,0,0,0,0,pr.f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
@@ -2452,19 +2457,8 @@ function drawGround(){
  gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);gl.uniform4f(loc.c,0,0,0,0.16);
  gl.drawArrays(gl.TRIANGLE_FAN,0,sp.length/3);gl.deleteBuffer(buf);
 }
-function vehFrame(now){
- raf=requestAnimationFrame(vehFrame);
- var dt=Math.min(50,now-(lastFrame||now));lastFrame=now;
- if(!gl||!model||document.hidden||!document.body.classList.contains("vehicle-mode"))return;
- var spin=$("vehSpin");if(spin&&spin.checked)tYaw+=dt*0.00075;
- var k=1-Math.pow(0.84,dt/16.7); /* same easing feel as skin designer (0.16/frame) */
- var dy=((tYaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
- yaw+=dy*k;pitch+=(tPitch-pitch)*k;dist+=(tDist-dist)*k;
- if(Math.abs(dy)>0.0004||Math.abs(tPitch-pitch)>0.0004||Math.abs(tDist-dist)>0.001||texDirty||(spin&&spin.checked))drawNow();
-}
-function draw(){if(!raf)raf=requestAnimationFrame(vehFrame);else drawNow()}
-function drawNow(){
- if(!gl||!model)return;{
+function draw(){
+ if(!gl||!model)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
   var g=$("vehGl"),r=g.getBoundingClientRect(),dpr=Math.min(1.5,devicePixelRatio||1);
   var gw=Math.max(300,Math.round(r.width*dpr)),gh=Math.max(200,Math.round(r.height*dpr));
   if(g.width!==gw||g.height!==gh){g.width=gw;g.height=gh}gl.viewport(0,0,g.width,g.height);
@@ -2486,7 +2480,7 @@ function drawNow(){
    });
   });
   drawPartLabels();
- }
+ });
 }
 
 /* Identifiable non-paintable parts (headlights, windows, wheels...) from material
@@ -2663,11 +2657,11 @@ async function loadVehicle(id){
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);textures[t.name]=tx;}
   model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half,bounds:{lo:lo,hi:hi,ctr:ctr,dim:dim,flip:flip}};
   model.parts=buildParts(rawGeoms,hide,meta.target,model.bounds,half,id);
-  yaw=tYaw=-0.7;pitch=tPitch=0.32;dist=tDist=fitDist(-0.7,0.32);
+  yaw=-0.7;pitch=0.32;dist=fitDist();
   hist=[];redoStack=[];objs=[];selObj=-1;curLabel="Template";curTime=Date.now();panelSel=null;panelImgLayers=0;adjBase=null;drawTemplate();buildPanelChips();renderObjs();renderHist();
   try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave3:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
-  $("vehGlStatus").textContent="Drag to rotate · scroll to zoom";
+  $("vehGlStatus").textContent="Drag or ← → to rotate · scroll to zoom";
   vehFit();draw();vehCanvasLoading(false);
  }catch(e){vehCanvasLoading(false);status("Could not load vehicle "+id+": "+e.message)}
 }
