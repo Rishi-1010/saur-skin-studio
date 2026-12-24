@@ -2951,6 +2951,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
               <label class="toggle"><input type="checkbox" id="preserveFace" checked> Keep face</label>
               <label class="toggle"><input type="checkbox" id="preserveShading" checked> Shading</label>
               <label class="toggle"><input type="checkbox" id="tapPaint"> Tap 3D to paint</label>
+              <label class="toggle"><input type="checkbox" id="partLockToggle"> Lock paint to part</label>
             </div>
             <div class="row" style="margin-top:6px">
               <button class="btn primary" id="zoneApply" type="button">Paint</button>
@@ -3746,6 +3747,7 @@ function applySelectSkin(s,opts){
 }
 function deselectSkin(){
   if(!skin)return;
+  partLock=null;var plt=$("partLockToggle");if(plt)plt.checked=false;
   pushHistory(null,"Skin removed"); /* design is in Undo history if this was a mis-tap */
   loadToken++;   /* cancel any model/template load still in flight */
   skin=null;
@@ -3828,11 +3830,143 @@ function setCanvasSize(w,h,keepPaint){
   redrawBase();renderAll();fitZoom();
   if(typeof refreshImgGhost==="function")refreshImgGhost();
 }
+
+/* ---------- Blueprint clip (like Vehicle Designing) ----------
+   Paint, text/image layers and an uploaded skin JPG may only land inside
+   the selected skin model's real UV panels. The clip is built from the
+   exact .dff triangles that use the editable (main) texture, so it works
+   for every skin, CJ's composite sections and a custom .dff whose main
+   material is known. Until that model is ready there is no clip (never
+   clip with the previous skin's panels). When a body part is selected
+   (Paint by part chip / tap on the 3D model) paint and image layers lock
+   to that part's panels only, until the lock is unticked. */
+var skinClipCache={key:null,path:null,mask:null};
+var partLock=null; /* zone key or null */
+function skinClipReady(){
+  return !!(skin&&typeof glParsedDff!=="undefined"&&glParsedDff&&modelState&&
+    modelState.status==="ready"&&modelState.mainTexture&&
+    (customModel&&customModel.dffName?modelState.model==="custom":modelState.model===skin.model));
+}
+function skinClipKey(){
+  if(!skinClipReady())return null;
+  return (customModel&&customModel.dffName?"custom:"+customModel.dffName:skin.model)+
+    "|"+modelState.mainTexture+"|"+W+"x"+H+"|"+(glParsedDff.__skinClipSeq||0);
+}
+function addUvTri(path,uv){
+  var cu=(uv[0][0]+uv[1][0]+uv[2][0])/3,cv=(uv[0][1]+uv[1][1]+uv[2][1])/3;
+  var su=-Math.floor(cu),sv=-Math.floor(cv),pts=[];
+  for(var k=0;k<3;k++)pts.push([(uv[k][0]+su)*W,(uv[k][1]+sv)*H]);
+  var bw=Math.max(pts[0][0],pts[1][0],pts[2][0])-Math.min(pts[0][0],pts[1][0],pts[2][0]);
+  var bh=Math.max(pts[0][1],pts[1][1],pts[2][1])-Math.min(pts[0][1],pts[1][1],pts[2][1]);
+  if(bw>W*0.6||bh>H*0.6)return; /* wrap-seam artefact, not a real panel */
+  /* Normalise winding: mirrored limbs share UV space with opposite
+     winding, and a nonzero clip would cancel those panels into holes. */
+  var area=(pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[2][0]-pts[0][0])*(pts[1][1]-pts[0][1]);
+  if(area<0){var t=pts[1];pts[1]=pts[2];pts[2]=t;}
+  for(var ox=-W;ox<=W;ox+=W)for(var oy=-H;oy<=H;oy+=H){
+    var xs=[pts[0][0]+ox,pts[1][0]+ox,pts[2][0]+ox],ys=[pts[0][1]+oy,pts[1][1]+oy,pts[2][1]+oy];
+    if(Math.max(xs[0],xs[1],xs[2])<0||Math.min(xs[0],xs[1],xs[2])>W||
+       Math.max(ys[0],ys[1],ys[2])<0||Math.min(ys[0],ys[1],ys[2])>H)continue;
+    path.moveTo(xs[0],ys[0]);path.lineTo(xs[1],ys[1]);path.lineTo(xs[2],ys[2]);path.closePath();
+  }
+}
+function buildSkinClip(){
+  var key=skinClipKey();
+  if(!key){skinClipCache={key:null,path:null,mask:null};return null;}
+  if(skinClipCache.key===key&&skinClipCache.path)return skinClipCache;
+  var mainLower=modelState.mainTexture.trim().toLowerCase(),anyLive=false,largest=null,perGeom=[];
+  dffDisplayGeometries(glParsedDff).forEach(function(g){
+    var entries=g.meshes.map(function(mesh){
+      var mat=g.materials[mesh.materialIndex]||{};
+      var e={mesh:mesh,texName:(mat.textureName||"").trim().toLowerCase(),live:false};
+      if(e.texName&&e.texName===mainLower){e.live=true;anyLive=true;}
+      if(!largest||mesh.indices.length>largest.mesh.indices.length)largest=e;
+      return e;
+    });
+    perGeom.push({g:g,entries:entries});
+  });
+  if(!anyLive&&largest&&!(customModel&&customModel.dffName))largest.live=true;
+  if(!anyLive){skinClipCache={key:key,path:null,mask:null};return skinClipCache;}
+  var path=new Path2D();
+  perGeom.forEach(function(pg){
+    pg.entries.forEach(function(e){
+      if(!e.live)return;
+      var g=pg.g,idx=e.mesh.indices;
+      for(var i=0;i+2<idx.length;i+=3){
+        var uv=[];
+        for(var k=0;k<3;k++){var vi=idx[i+k];uv.push([g.uvs[vi*2],g.uvs[vi*2+1]]);}
+        addUvTri(path,uv);
+      }
+    });
+  });
+  var mask=document.createElement("canvas");mask.width=W;mask.height=H;
+  var mx=mask.getContext("2d");mx.fillStyle="#ffffff";mx.fill(path);
+  skinClipCache={key:key,path:path,mask:mask};
+  return skinClipCache;
+}
+function skinClipPath(){var c=buildSkinClip();return c?c.path:null;}
+/* selected body part panels only (Paint by part / 3D tap lock) */
+var partClipCache={key:null,path:null};
+function partClipPath(){
+  if(!partLock||partLock==="outfit"||!skinClipReady())return null;
+  if(typeof liveTriangles!=="function")return null;
+  var data=liveTriangles();if(!data)return null;
+  var key=data.key+"|"+partLock+"|"+W+"x"+H+"|"+(glParsedDff.__skinClipSeq||0);
+  if(partClipCache.key===key)return partClipCache.path;
+  var zones=partLock==="torso"?["torsoFront","torsoBack"]:[partLock];
+  var path=new Path2D(),any=false;
+  zones.forEach(function(z){
+    (data.zoneTris[z]||[]).forEach(function(tri){addUvTri(path,tri.uv);any=true;});
+  });
+  partClipCache={key:key,path:any?path:null};
+  return partClipCache.path;
+}
+/* clip for new paint / image work: locked part wins, else whole blueprint */
+function paintClipPath(){return partClipPath()||skinClipPath();}
+function clipCtxTo(ctx,path){if(path)ctx.clip(path);}
+/* When the exact model (re)loads, re-clip the base (template or uploaded
+   JPG) and remove any paint that sits outside the panels, so the flat
+   canvas, preview and export all agree. Cheap when nothing changed. */
+var skinClipAppliedKey=null;
+function refreshSkinClip(){
+  var key=skinClipKey();
+  if(key===skinClipAppliedKey)return;
+  skinClipAppliedKey=key;
+  if(!key)return; /* model loading / no main texture: leave design alone */
+  var c=buildSkinClip();
+  redrawBase();
+  if(c&&c.mask){
+    pctx.save();pctx.globalCompositeOperation="destination-in";
+    pctx.globalAlpha=1;pctx.drawImage(c.mask,0,0);pctx.restore();
+  }
+  renderAll();
+}
+function maskPaintOutsidePanels(){
+  var c=buildSkinClip();
+  if(c&&c.mask){pctx.save();pctx.globalCompositeOperation="destination-in";
+    pctx.globalAlpha=1;pctx.drawImage(c.mask,0,0);pctx.restore();}
+}
+function setPartLock(zone,announce){
+  partLock=(zone&&zone!=="outfit")?zone:null;
+  var t=$("partLockToggle");if(t)t.checked=!!partLock;
+  renderAll();
+  if(announce&&typeof creatorStatus==="function")
+    creatorStatus(partLock
+      ?"<b>"+esc(ZONE_LABEL[partLock]||partLock)+"</b> locked — brush, fill and images now stay inside this part only. Untick “Lock paint to part” to paint everywhere."
+      :"Part lock off — paint stays inside the skin's panels, on any part.",true);
+}
+
 function redrawBase(){
   bctx.save();bctx.globalCompositeOperation="source-over";bctx.globalAlpha=1;
   if(baseSrc){
+    /* Uploaded skin JPG / template: clipped to the selected model's UV
+       panels, black outside like the vehicle blueprint. CJ's own labelled
+       composite keeps its gutter labels; an uploaded sheet on CJ clips. */
+    var clip=(skin&&skin.model==="cj"&&!uploadedTextureName)?null:skinClipPath();
+    if(clip){bctx.fillStyle="#000000";bctx.fillRect(0,0,W,H);bctx.save();bctx.clip(clip);}
     bctx.filter="hue-rotate("+adj.hue+"deg) saturate("+adj.sat+"%) brightness("+adj.bright+"%)";
     bctx.drawImage(baseSrc,0,0,W,H);bctx.filter="none";
+    if(clip)bctx.restore();
   }else{
     bctx.fillStyle="#ddd5c2";bctx.fillRect(0,0,W,H);
     bctx.fillStyle="rgba(255,255,255,.35)";bctx.fillRect(0,0,W,H/2);
@@ -3841,7 +3975,7 @@ function redrawBase(){
     bctx.font="500 "+Math.round(W*0.026)+"px 'Public Sans',sans-serif";
     bctx.fillText("Load a skin JPG",W/2,H/2+W*0.045);
   }
-  if(adj.tintStrength>0){bctx.globalCompositeOperation="overlay";bctx.globalAlpha=adj.tintStrength/100;bctx.fillStyle=adj.tint;bctx.fillRect(0,0,W,H);}
+  if(adj.tintStrength>0){var tc=(baseSrc&&skin&&skin.model==="cj"&&!uploadedTextureName)?null:skinClipPath();bctx.save();clipCtxTo(bctx,tc);bctx.globalCompositeOperation="overlay";bctx.globalAlpha=adj.tintStrength/100;bctx.fillStyle=adj.tint;bctx.fillRect(0,0,W,H);bctx.restore();}
   bctx.restore();
 }
 /* ---------- Upload a ready skin texture (JPG/PNG/WebP sheet) ----------
@@ -4293,7 +4427,7 @@ function restore(snap,opts){
     $("stage").style.aspectRatio=W+"/"+H;
     $("canvasLabel").textContent=W+" × "+H;
     fitZoom();
-    var pimg=new Image();pimg.onload=function(){if(sessionGen!==designSessionGeneration)return;pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0,W,H);redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
+    var pimg=new Image();pimg.onload=function(){if(sessionGen!==designSessionGeneration)return;pctx.clearRect(0,0,W,H);pctx.drawImage(pimg,0,0,W,H);maskPaintOutsidePanels();redrawBase();renderAll();if(typeof refreshImgGhost==="function")refreshImgGhost();};
     pimg.src=snap.paint;
   };
   if(baseSrcData){var bi=new Image();bi.onload=function(){if(sessionGen!==designSessionGeneration)return;baseSrc=bi;finish();};bi.src=baseSrcData;}
@@ -4314,7 +4448,8 @@ function objBBox(o){
 function renderObjects(){
   octx.clearRect(0,0,W,H);
   objects.forEach(function(o){
-    octx.save();octx.translate(o.x,o.y);octx.rotate((o.rotation||0)*Math.PI/180);
+    octx.save();clipCtxTo(octx,o.type==="image"?paintClipPath():skinClipPath());
+    octx.translate(o.x,o.y);octx.rotate((o.rotation||0)*Math.PI/180);
     /* Back-zone text: the torso-back UVs mirror left/right when viewed from
        behind, so paint it flipped on the flat texture — it then reads
        left-to-right on the 3D model's back (and in-game). Front text is
@@ -4659,18 +4794,18 @@ function lassoMaskCanvas(){
    with a soft edge when feather is above 0 */
 function paintInsideSelection(drawFn){
   if(lassoFeather<=0){
-    pctx.save();lassoPath(pctx,lassoPts);pctx.clip();drawFn(pctx);pctx.restore();
+    pctx.save();clipCtxTo(pctx,paintClipPath());lassoPath(pctx,lassoPts);pctx.clip();drawFn(pctx);pctx.restore();
     return;
   }
   var tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
   var tx=tmp.getContext("2d");drawFn(tx);
   tx.globalCompositeOperation="destination-in";
   tx.drawImage(lassoMaskCanvas(),0,0);
-  pctx.drawImage(tmp,0,0);
+  pctx.save();clipCtxTo(pctx,paintClipPath());pctx.drawImage(tmp,0,0);pctx.restore();
 }
 function eraseInsideSelection(){
   if(lassoFeather<=0){
-    pctx.save();lassoPath(pctx,lassoPts);pctx.clip();
+    pctx.save();clipCtxTo(pctx,paintClipPath());lassoPath(pctx,lassoPts);pctx.clip();
     pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;
     pctx.fillRect(0,0,W,H);pctx.restore();
     return;
@@ -4721,8 +4856,9 @@ $("selImgFile").addEventListener("change",function(e){
 });
 function renderOverlay(){
   vctx.clearRect(0,0,W,H);
-  if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas&&imgGhostCanvas.width===W&&imgGhostCanvas.height===H)
-    vctx.drawImage(imgGhostCanvas,0,0);
+  if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas&&imgGhostCanvas.width===W&&imgGhostCanvas.height===H){
+    vctx.save();clipCtxTo(vctx,skinClipPath());vctx.drawImage(imgGhostCanvas,0,0);vctx.restore();
+  }
   if($("gridToggle").checked){
     vctx.save();vctx.strokeStyle="rgba(82,112,102,.35)";vctx.lineWidth=Math.max(1,W/512);
     for(var i=1;i<8;i++){vctx.beginPath();vctx.moveTo(W*i/8,0);vctx.lineTo(W*i/8,H);vctx.stroke();vctx.beginPath();vctx.moveTo(0,H*i/8);vctx.lineTo(W,H*i/8);vctx.stroke();}
@@ -4967,7 +5103,7 @@ $("objDel").onclick=function(){var o=selectedObj();if(!o)return;pushHistory(null
 function flattenSelectedImage(){
   var o=selectedObj();if(!o||o.type!=="image"||!o.img)return;
   pushHistory(null,"Fixed image in place");
-  pctx.save();pctx.translate(o.x,o.y);pctx.rotate((o.rotation||0)*Math.PI/180);
+  pctx.save();clipCtxTo(pctx,paintClipPath());pctx.translate(o.x,o.y);pctx.rotate((o.rotation||0)*Math.PI/180);
   if(o.flipX)pctx.scale(-1,1);
   pctx.globalAlpha=(o.opacity==null?100:o.opacity)/100;
   pctx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);pctx.restore();
@@ -5036,7 +5172,7 @@ function placeAt(p){
     objects.push(o);selectedId=o.id;
     setTimeout(function(){try{$("objText").focus({preventScroll:true});}catch(e){}$("objText").select();},60);
   }else if(placing.type==="stripes"){
-    pctx.save();pctx.globalAlpha=1;pctx.fillStyle=color;
+    pctx.save();clipCtxTo(pctx,paintClipPath());pctx.globalAlpha=1;pctx.fillStyle=color;
     var sw=W*0.62,sh=Math.max(10,H*0.022);
     pctx.fillRect(p.x-sw/2,p.y-sh,sw,sh);pctx.fillRect(p.x-sw/2,p.y+sh*0.7,sw,sh*0.55);
     pctx.restore();
@@ -5065,6 +5201,7 @@ function strokeSegment(a,b){
   };
   if(tool==="eraser"){pctx.globalCompositeOperation="destination-out";pctx.globalAlpha=1;pctx.strokeStyle="rgba(0,0,0,1)";pctx.fillStyle="rgba(0,0,0,1)";}
   else{pctx.globalCompositeOperation="source-over";pctx.globalAlpha=alpha;pctx.strokeStyle=color;}
+  clipCtxTo(pctx,paintClipPath());
   if(lassoHas()){lassoPath(pctx,lassoPts);pctx.clip();}
   draw(a,b);
   if(tool==="eraser"){
@@ -5080,6 +5217,8 @@ function strokeSegment(a,b){
   pctx.restore();
 }
 function floodFill(p){
+  var fclip=paintClipPath();
+  if(fclip&&!pctx.isPointInPath(fclip,p.x,p.y))return; /* clicked outside the panels */
   var comp=document.createElement("canvas");comp.width=W;comp.height=H;
   var cx=comp.getContext("2d");cx.drawImage(baseC,0,0);cx.drawImage(paintC,0,0);
   var img=cx.getImageData(0,0,W,H),d=img.data;
@@ -5107,8 +5246,8 @@ function floodFill(p){
     return Math.abs(d[i]-target[0])<=tol&&Math.abs(d[i+1]-target[1])<=tol&&Math.abs(d[i+2]-target[2])<=tol;
   }
   tx.putImageData(out,0,0);
-  pctx.save();if(lassoHas()){lassoPath(pctx,lassoPts);pctx.clip();}pctx.drawImage(tmp,0,0);pctx.restore();
-  if($("mirrorToggle").checked){pctx.save();if(lassoHas()){lassoPath(pctx,lassoPts);pctx.clip();}pctx.translate(W,0);pctx.scale(-1,1);pctx.drawImage(tmp,0,0);pctx.restore();}
+  pctx.save();clipCtxTo(pctx,fclip);if(lassoHas()){lassoPath(pctx,lassoPts);pctx.clip();}pctx.drawImage(tmp,0,0);pctx.restore();
+  if($("mirrorToggle").checked){pctx.save();clipCtxTo(pctx,fclip);if(lassoHas()){lassoPath(pctx,lassoPts);pctx.clip();}pctx.translate(W,0);pctx.scale(-1,1);pctx.drawImage(tmp,0,0);pctx.restore();}
 }
 function hexRgb(hex){var n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
 function pickColor(p){
@@ -5351,7 +5490,8 @@ $("adjReset").onclick=function(){pushHistory(null,"Reset recolour");adj={hue:0,s
 function composite(){
   var c=document.createElement("canvas");c.width=W;c.height=H;
   var x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
-  x.drawImage(baseC,0,0);x.drawImage(paintC,0,0);x.drawImage(objC,0,0);
+  x.drawImage(baseC,0,0);
+  x.save();clipCtxTo(x,skinClipPath());x.drawImage(paintC,0,0);x.drawImage(objC,0,0);x.restore();
   return c;
 }
 function analyse(){
@@ -5424,7 +5564,7 @@ function renderCheck(el){
     el.appendChild(li);
   });
 }
-function updateCheck(){renderCheck($("liveCheck"));}
+function updateCheck(){refreshSkinClip();renderCheck($("liveCheck"));}
 function download(canvas,type,name){
   canvas.toBlob(function(blob){
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
@@ -6318,8 +6458,10 @@ function uploadLiveTexture(){
   texCanvas.width=W;texCanvas.height=H;
   var x=texCanvas.getContext("2d");
   x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
-  x.drawImage(baseC,0,0);x.drawImage(paintC,0,0);x.drawImage(objC,0,0);
+  x.drawImage(baseC,0,0);
+  x.save();clipCtxTo(x,skinClipPath());x.drawImage(paintC,0,0);x.drawImage(objC,0,0);
   if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas&&imgGhostCanvas.width===W&&imgGhostCanvas.height===H)x.drawImage(imgGhostCanvas,0,0);
+  x.restore();
   gl.bindTexture(gl.TEXTURE_2D,liveTex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); /* RW UV v=0 is texture top */
   var pot=(W&(W-1))===0&&(H&(H-1))===0;
@@ -6343,6 +6485,7 @@ function setGlModel(parsed,accessoryCanvases,mainTextureName,opts){
   if(!gl)return;
   clearGlModel();
   glParsedDff=parsed;lastAccessories=accessoryCanvases||{};
+  parsed.__skinClipSeq=(window.__skinClipSeq=(window.__skinClipSeq||0)+1);
   if(typeof invalidateZones==="function")invalidateZones();
   var pos=[],norm=[],uv=[],col=[],meshes=[],vertOffset=0;
   var min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
@@ -7768,7 +7911,7 @@ function paintZoneExact(ctx,zone,style){
         var mn=Math.min(w0,w1,w2);
         /* Dilation closes UV seams, but on a keep-face head it bleeds
            paint into the face texture — no dilation there. */
-        var dilate=(zone==="head"&&preserveFace)?0:-0.035;
+        var dilate=0; /* selected part only: no bleed into neighbouring panels */
         if(mn<dilate)continue;
         var a0=Math.max(0,w0),a1=Math.max(0,w1),a2=Math.max(0,w2),sum=a0+a1+a2||1;
         a0/=sum;a1/=sum;a2/=sum;
@@ -7894,7 +8037,7 @@ function applyOutfitNow(spec,label,opts){
       else paintZoneFallback(ctx,z,spec.zones[zone]);
     });
   });
-  pctx.putImageData(ctx.paint,0,0);
+  pctx.putImageData(ctx.paint,0,0);maskPaintOutsidePanels();
   /* Body-part paint must never delete text. A full outfit replaces the
      previous preset text only, and says so — never silently. */
   var removedPresetText=0;
@@ -8196,7 +8339,11 @@ function renderZoneUI(){
     var b=document.createElement("button");b.type="button";
     b.className="zone-btn"+(selectedZone===z[0]?" on":"");b.textContent=z[1];
     b.setAttribute("aria-pressed",selectedZone===z[0]?"true":"false");
-    b.onclick=function(){selectedZone=z[0];renderZoneUI();};
+    b.onclick=function(){
+      if(z[0]==="outfit"){selectedZone=z[0];renderZoneUI();setPartLock(null,true);return;}
+      if(partLock===z[0]){renderZoneUI();setPartLock(null,true);return;}
+      selectedZone=z[0];renderZoneUI();setPartLock(z[0],true);
+    };
     row.appendChild(b);
   });
   var pc=$("patternChips");pc.innerHTML="";
@@ -8218,6 +8365,7 @@ function applyZonePaint(){
   applyOutfit(spec,ZONE_LABEL[selectedZone]+" painted",{keepText:true});
 }
 $("zoneApply").onclick=applyZonePaint;
+$("partLockToggle").addEventListener("change",function(){setPartLock(this.checked?selectedZone:null,true);});
 $("clearPaint").onclick=function(){
   pushHistory(null,"Cleared paint");pctx.clearRect(0,0,W,H);
   if(typeof imgLayers!=="undefined"){imgLayers=[];renderImgLayers();}
@@ -8304,8 +8452,8 @@ function imgZoneGroups(zone,opts){
     Object.keys(buckets).forEach(function(key){
       var list=buckets[key];if(!list.length)return;
       var mask=document.createElement("canvas");mask.width=W;mask.height=H;
-      var mx=mask.getContext("2d");mx.fillStyle="#fff";mx.strokeStyle="#fff";
-      mx.lineWidth=2;mx.lineJoin="round";
+      var mx=mask.getContext("2d");mx.fillStyle="#fff";
+      var maskPath=new Path2D();
       var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9,drew=false;
       list.forEach(function(tri){
         if(zone==="head"&&opts.keepFace&&tri.face)return;
@@ -8317,13 +8465,17 @@ function imgZoneGroups(zone,opts){
           pts.push([px,py]);
           if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py;
         }
-        mx.beginPath();mx.moveTo(pts[0][0],pts[0][1]);
-        mx.lineTo(pts[1][0],pts[1][1]);mx.lineTo(pts[2][0],pts[2][1]);
-        mx.closePath();mx.fill();
-        if(!(zone==="head"&&opts.keepFace))mx.stroke(); /* stroke dilates seams; skip on keep-face head so it cannot bleed onto the face */
+        /* exact selected-part mask: one normalised-winding union fill,
+           so seams close without bleeding outside the part */
+        var marea=(pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[2][0]-pts[0][0])*(pts[1][1]-pts[0][1]);
+        var mp=marea<0?[pts[0],pts[2],pts[1]]:pts;
+        maskPath.moveTo(mp[0][0],mp[0][1]);
+        maskPath.lineTo(mp[1][0],mp[1][1]);maskPath.lineTo(mp[2][0],mp[2][1]);
+        maskPath.closePath();
         drew=true;
       });
       if(!drew)return;
+      mx.fill(maskPath);
       var bx=Math.max(0,Math.floor(minX)),by=Math.max(0,Math.floor(minY));
       var bw=Math.min(W,Math.ceil(maxX))-bx,bh=Math.min(H,Math.ceil(maxY))-by;
       if(bw<4||bh<4)return;
@@ -8532,7 +8684,7 @@ $("imgApply").onclick=function(){
   var zonesLabel=built.zones.map(function(z){return ZONE_LABEL[z];}).join(" + ");
   imgLayers.push({name:imgState.name,zonesLabel:zonesLabel,
     thumb:thumbC.toDataURL("image/png"),beforePaint:paintC.toDataURL()});
-  pctx.drawImage(built.canvas,0,0);
+  pctx.save();clipCtxTo(pctx,skinClipPath());pctx.drawImage(built.canvas,0,0);pctx.restore();
   activePreset=null;renderPresets();
   $("imgPreviewOn").checked=false; /* baked in — don't double-draw the ghost */
   imgGhostCanvas=null;
@@ -8560,7 +8712,7 @@ function removeLastImgLayer(){
   var im=new Image();
   im.onload=function(){
     if(sessionGen!==designSessionGeneration)return;
-    pctx.clearRect(0,0,W,H);pctx.drawImage(im,0,0,W,H);
+    pctx.clearRect(0,0,W,H);pctx.drawImage(im,0,0,W,H);maskPaintOutsidePanels();
     renderAll();renderImgLayers();refreshImgGhost();
   };
   im.src=l.beforePaint;
@@ -8651,6 +8803,7 @@ function pickZoneAt(clientX,clientY){
     if(!hit)return;
     selectedZone=hit.zone==="hands"?"arms":hit.zone;
     renderZoneUI();
+    if($("paneImage").hidden)setPartLock(selectedZone,false);
     if(!$("paneImage").hidden){
       var iz=hit.zone==="hands"?"arms":hit.zone;
       if(ZONE_LABEL[iz]&&iz!=="outfit"){toggleImgZone(iz);
