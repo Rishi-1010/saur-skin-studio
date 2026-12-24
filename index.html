@@ -1274,7 +1274,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
    <div class="veh-prev-wrap"><b>Live 3D preview</b><canvas id="vehGl"></canvas>
     <div class="veh-tools">
      <button type="button" data-vview="side">Side</button><button type="button" data-vview="front">Front</button>
-     <button type="button" data-vview="rear">Rear</button><button type="button" data-vview="top">Top</button>
+     <button type="button" data-vview="rear">Rear</button><button type="button" data-vview="top">Top</button><button type="button" data-vview="bottom">Bottom</button>
      <button type="button" id="vehZoomOut">−</button><button type="button" id="vehZoomIn">+</button>
     </div><p class="small">Drag to rotate · scroll to zoom</p></div>
   </div>
@@ -1342,13 +1342,13 @@ function initCanvas(){
   if(e.key==="Escape"&&lassoPts.length){lassoPts=[];drawGuides()}
   if(e.key==="[")$("vehSize").value=Math.max(2,+$("vehSize").value-4);if(e.key==="]")$("vehSize").value=Math.min(90,+$("vehSize").value+4)});
  document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){var v=b.dataset.vview;
-  if(v==="side"){yaw=0;pitch=0.16}else if(v==="front"){yaw=-Math.PI/2;pitch=0.16}else if(v==="rear"){yaw=Math.PI/2;pitch=0.16}else{yaw=Math.PI/2;pitch=1.42}
+  if(v==="side"){yaw=0;pitch=0.16}else if(v==="front"){yaw=-Math.PI/2;pitch=0.16}else if(v==="rear"){yaw=Math.PI/2;pitch=0.16}else if(v==="bottom"){yaw=Math.PI/2;pitch=-1.42}else{yaw=Math.PI/2;pitch=1.42}
   dist=fitDist();draw()}});
  $("vehZoomIn").onclick=function(){dist=Math.max(1.8,dist*0.85);draw()};
  $("vehZoomOut").onclick=function(){dist=Math.min(16,dist*1.18);draw()};
  var g=$("vehGl"),drag=null;
  g.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};g.setPointerCapture(e.pointerId)});
- g.addEventListener("pointermove",function(e){if(!drag)return;yaw+=(e.clientX-drag.x)*0.01;pitch=Math.max(-0.1,Math.min(1.5,pitch+(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw()});
+ g.addEventListener("pointermove",function(e){if(!drag)return;yaw+=(e.clientX-drag.x)*0.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY};draw()});
  g.addEventListener("pointerup",function(){drag=null});
  g.addEventListener("wheel",function(e){e.preventDefault();dist=Math.max(1.8,Math.min(16,dist*(e.deltaY>0?1.1:0.9)));draw()},{passive:false});
 }
@@ -1387,7 +1387,7 @@ function mvp(){
  return matMul(persp,matMul(rx,ry));
 }
 function drawGround(){
- if(!model||!model.half)return;var h=model.half,gy=-h[1]-0.01,ex=h[0]+0.55,ez=h[2]+0.55,pts=[],i,t;
+ if(!model||!model.half||pitch<=0.02)return;var h=model.half,gy=-h[1]-0.01,ex=h[0]+0.55,ez=h[2]+0.55,pts=[],i,t;
  for(i=-Math.floor(ex*2);i<=Math.floor(ex*2);i++){pts.push(i/2,gy,-ez,i/2,gy,ez)}
  for(i=-Math.floor(ez*2);i<=Math.floor(ez*2);i++){pts.push(-ex,gy,i/2,ex,gy,i/2)}
  var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STREAM_DRAW);
