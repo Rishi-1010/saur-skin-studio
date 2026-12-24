@@ -1242,6 +1242,9 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 .veh-tools button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-weight:700;padding:0 12px;cursor:pointer}
 .veh-tools button.on{background:var(--accent);color:#fff9f2}
 .veh-tools input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.veh-canvas-stack{position:relative}#vehOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px}
+.veh-hist{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.veh-hist button{flex:0 0 auto;padding:2px;border:2px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}.veh-hist img{width:52px;height:52px;object-fit:cover;border-radius:6px;display:block}
+#vehEditor:fullscreen{background:var(--bg);overflow:auto;padding:14px}
 .veh-tools input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:0 10px}
 </style>
 <section class="veh-editor" id="vehEditor" hidden>
@@ -1253,16 +1256,21 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
    <button type="button" data-vtool="eraser">Eraser</button>
    <button type="button" data-vtool="fill">Fill</button>
    <button type="button" data-vtool="text">Text</button>
+   <button type="button" data-vtool="lasso">Lasso</button>
+   <button type="button" data-vtool="pick">Pick</button>
    <input type="color" id="vehColor" value="#00c8ff" aria-label="Colour">
    <label class="small">Size <input type="range" id="vehSize" min="2" max="90" value="24"></label>
    <input type="text" id="vehText" placeholder="Text, then tap canvas" aria-label="Text">
    <label class="btn" for="vehImg">Add image</label><input type="file" id="vehImg" accept="image/*" hidden>
    <button type="button" id="vehUndo">Undo</button>
+   <button type="button" id="vehRedo">Redo</button>
+   <button type="button" id="vehGuides" class="on" aria-pressed="true">Guides</button>
+   <label class="small">Opacity <input type="range" id="vehOpacity" min="10" max="100" value="100"></label>
    <button type="button" id="vehTemplate">Template</button>
    <button type="button" id="vehBlank">Blank</button>
   </div>
   <div class="veh-flow">
-   <div class="veh-canvas-wrap"><b>Template canvas · 1024×1024</b><canvas id="vehCanvas" width="1024" height="1024"></canvas></div>
+   <div class="veh-canvas-wrap"><b>Template canvas · 1024×1024</b><div class="veh-canvas-stack"><canvas id="vehCanvas" width="1024" height="1024"></canvas><canvas id="vehOverlay" width="1024" height="1024"></canvas></div><p class="small">Guides show paintjob panels (not exported). Sides may mirror — check text on both sides in preview.</p><div class="veh-hist" id="vehHist" aria-label="History"></div></div>
    <div class="veh-prev-wrap"><b>Live 3D preview</b><canvas id="vehGl"></canvas>
     <div class="veh-tools">
      <button type="button" data-vview="side">Side</button><button type="button" data-vview="front">Front</button>
@@ -1270,7 +1278,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
      <button type="button" id="vehZoomOut">−</button><button type="button" id="vehZoomIn">+</button>
     </div><p class="small">Drag to rotate · scroll to zoom</p></div>
   </div>
-  <div class="veh-tools"><button type="button" id="vehExport" class="on">Export JPG</button><span class="small" id="vehExportNote"></span></div>
+  <div class="veh-tools"><button type="button" id="vehExport" class="on">Export JPG</button><button type="button" id="vehExportPng">PNG</button><button type="button" id="vehProject">Save project</button><label class="btn" for="vehProjectFile">Open project</label><input type="file" id="vehProjectFile" accept=".json,application/json" hidden><button type="button" id="vehFull">Full screen</button><button type="button" id="vehShare">Share preview</button><span class="small" id="vehExportNote"></span></div>
  </div>
 </section>
 <script>
@@ -1278,7 +1286,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 (function(){
 var SUPPORTED={520:1,551:1,546:1,411:1,562:1,560:1,559:1};
 var $=function(id){return document.getElementById(id)};
-var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],curId=null,model=null,templateImg=null;
+var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,pendingImg=null,saveTimer=0;
 var gl,prog,loc={},yaw=-0.7,pitch=0.32,dist=7,targetTex=null,texDirty=true,raf=0;
 /* raw GTA: x=width(right+), y=length(front+), z=up; some SAUR packs store z flipped */
 var FLIPZ={551:1,546:1},HIDE={562:[14],559:[33]};
@@ -1286,27 +1294,53 @@ var FLIPZ={551:1,546:1},HIDE={562:[14],559:[33]};
 /* rear axle = wheel-arch centre measured from body side profile (front wheel centre: 551:1.29, 562:1.66, 560:1.66, 559:1.21) */
 var WHEEL={551:{g:0,rear:-1.6},562:{g:0,rear:-1.24},560:{g:14,rear:-1.4},559:{g:41,rear:-1.42}};
 function status(t){$("vehEdStatus").textContent=t}
-function pushHist(){hist.push(canvas.toDataURL("image/png"));if(hist.length>25)hist.shift()}
-function markDirty(){texDirty=true;draw()}
+function snapshot(){return canvas.toDataURL("image/jpeg",0.85)}
+function renderHist(){var box=$("vehHist");if(!box)return;box.innerHTML="";hist.forEach(function(d,i){var b=document.createElement("button");b.type="button";b.title=histLabels[i]||("Step "+(i+1));var im=document.createElement("img");im.src=d;b.appendChild(im);b.onclick=function(){jumpHist(i)};box.appendChild(b)})}
+function jumpHist(i){var d=hist[i];if(!d)return;redoStack.push(snapshot());hist=hist.slice(0,i);histLabels=histLabels.slice(0,i);restore(d);renderHist()}
+function restore(d){var im=new Image();im.onload=function(){ctx.globalAlpha=1;ctx.drawImage(im,0,0,1024,1024);markDirty();autosave()};im.src=d}
+function pushHist(label){hist.push(snapshot());histLabels.push(label||tool);if(hist.length>30){hist.shift();histLabels.shift()}redoStack=[];renderHist()}
+function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{localStorage.setItem("saur-veh-autosave:"+curId,JSON.stringify({t:Date.now(),img:snapshot()}))}catch(e){}},600)}
+function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("2d");o.clearRect(0,0,1024,1024);if(!guidesOn||!model||!model.uvGuide)return;o.strokeStyle="rgba(0,200,255,.45)";o.lineWidth=1.5;o.beginPath();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){for(var k=0;k<3;k++){var v=g.idx[i+k],x=((g.uv[v*2]%1)+1)%1*1024,y=((g.uv[v*2+1]%1)+1)%1*1024;if(k===0)o.moveTo(x,y);else o.lineTo(x,y)}o.closePath()}});o.stroke();
+ if(lassoPts.length){o.strokeStyle="#ffcf3f";o.lineWidth=3;o.setLineDash([10,7]);o.beginPath();lassoPts.forEach(function(pt,i){i?o.lineTo(pt.x,pt.y):o.moveTo(pt.x,pt.y)});o.stroke();o.setLineDash([]);lassoPts.forEach(function(pt){o.fillStyle="#ffcf3f";o.beginPath();o.arc(pt.x,pt.y,7,0,7);o.fill()})}}
+function markDirty(){texDirty=true;draw();drawGuides();autosave()}
 function fillAll(c){ctx.fillStyle=c;ctx.fillRect(0,0,1024,1024);markDirty()}
 function drawTemplate(){if(templateImg){ctx.drawImage(templateImg,0,0,1024,1024);markDirty();return}ctx.fillStyle="#cfd6de";ctx.fillRect(0,0,1024,1024);if(model&&model.uvGuide){ctx.strokeStyle="rgba(20,30,45,.35)";ctx.lineWidth=1;ctx.beginPath();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){for(var k=0;k<3;k++){var v=g.idx[i+k],x=((g.uv[v*2]%1)+1)%1*1024,y=((g.uv[v*2+1]%1)+1)%1*1024;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath()}});ctx.stroke()}markDirty()}
 function pos(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1024,y:(e.clientY-r.top)/r.height*1024}}
-function stamp(p){var s=+$("vehSize").value;ctx.fillStyle=tool==="eraser"?"#cfd6de":$("vehColor").value;ctx.beginPath();ctx.arc(p.x,p.y,s/2,0,7);ctx.fill()}
-function line(a,b){var s=+$("vehSize").value;ctx.strokeStyle=tool==="eraser"?"#cfd6de":$("vehColor").value;ctx.lineWidth=s;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+function stamp(p){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize").value;ctx.fillStyle=tool==="eraser"?"#cfd6de":$("vehColor").value;ctx.beginPath();ctx.arc(p.x,p.y,s/2,0,7);ctx.fill()}
+function line(a,b){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize").value;ctx.strokeStyle=tool==="eraser"?"#cfd6de":$("vehColor").value;ctx.lineWidth=s;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
 function initCanvas(){
  canvas=$("vehCanvas");ctx=canvas.getContext("2d");fillAll("#20242a");
  document.querySelectorAll("[data-vtool]").forEach(function(b){b.onclick=function(){tool=b.dataset.vtool;document.querySelectorAll("[data-vtool]").forEach(function(x){x.classList.toggle("on",x===b)})}});
- canvas.addEventListener("pointerdown",function(e){var p=pos(e);pushHist();
-  if(tool==="fill"){fillAll($("vehColor").value);return}
-  if(tool==="text"){var t=$("vehText").value.trim();if(!t)return;ctx.fillStyle=$("vehColor").value;ctx.font="900 "+Math.max(28,+$("vehSize").value*3)+"px Arial";ctx.textAlign="center";ctx.fillText(t,p.x,p.y);markDirty();return}
+ canvas.addEventListener("pointerdown",function(e){var p=pos(e);
+  if(tool==="pick"){var d=ctx.getImageData(Math.max(0,Math.min(1023,p.x|0)),Math.max(0,Math.min(1023,p.y|0)),1,1).data;$("vehColor").value="#"+[d[0],d[1],d[2]].map(function(v){return v.toString(16).padStart(2,"0")}).join("");status("Picked colour "+$("vehColor").value);return}
+  if(tool==="lasso"){if(lassoPts.length>2&&Math.hypot(p.x-lassoPts[0].x,p.y-lassoPts[0].y)<28){pushHist("Lasso fill");ctx.globalAlpha=+$("vehOpacity").value/100;ctx.fillStyle=$("vehColor").value;ctx.beginPath();lassoPts.forEach(function(pt,i){i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y)});ctx.closePath();ctx.fill();ctx.globalAlpha=1;lassoPts=[];markDirty();status("Lasso filled. Tap points for another, tap first point to close.");return}lassoPts.push(p);drawGuides();return}
+  if(pendingImg){pushHist("Image");var sc=+$("vehSize").value/50,w=pendingImg.width*sc,h=pendingImg.height*sc;ctx.globalAlpha=+$("vehOpacity").value/100;ctx.drawImage(pendingImg,p.x-w/2,p.y-h/2,w,h);ctx.globalAlpha=1;pendingImg=null;markDirty();status("Image placed.");return}
+  pushHist();
+  if(tool==="fill"){ctx.globalAlpha=+$("vehOpacity").value/100;fillAll($("vehColor").value);ctx.globalAlpha=1;return}
+  if(tool==="text"){var t=$("vehText").value.trim();if(!t)return;ctx.globalAlpha=+$("vehOpacity").value/100;ctx.fillStyle=$("vehColor").value;ctx.font="900 "+Math.max(28,+$("vehSize").value*3)+"px Arial";ctx.textAlign="center";ctx.fillText(t,p.x,p.y);markDirty();return}
   drawing=true;last=p;stamp(p);markDirty();canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);line(last,p);last=p;markDirty()});
  canvas.addEventListener("pointerup",function(){drawing=false});
- $("vehUndo").onclick=function(){var d=hist.pop();if(!d)return;var im=new Image();im.onload=function(){ctx.drawImage(im,0,0);markDirty()};im.src=d};
+ $("vehUndo").onclick=function(){var d=hist.pop();histLabels.pop();if(!d)return;redoStack.push(snapshot());restore(d);renderHist()};
+ $("vehRedo").onclick=function(){var d=redoStack.pop();if(!d)return;hist.push(snapshot());restore(d);renderHist()};
+ $("vehGuides").onclick=function(){guidesOn=!guidesOn;this.classList.toggle("on",guidesOn);this.setAttribute("aria-pressed",guidesOn);drawGuides()};
+ $("vehFull").onclick=function(){var el=$("vehEditor");if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen();setTimeout(draw,350)};
+ document.addEventListener("fullscreenchange",function(){setTimeout(draw,200)});
+ function download(type,ext){canvas.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+"."+ext;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},type,0.92)}
+ $("vehExportPng").onclick=function(){download("image/png","png")};
+ $("vehProject").onclick=function(){var blob=new Blob([JSON.stringify({vehicle:curId,img:snapshot(),savedAt:new Date().toISOString()})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="saur-vehicle-"+(curId||"paintjob")+"-project.json";a.click()};
+ $("vehProjectFile").onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){var j=JSON.parse(t);if(j.img){pushHist("Open project");restore(j.img);status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+".")}}) };
+ $("vehShare").onclick=function(){status("Creating share preview…");var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");var glc=$("vehGl"),thumb=null;try{var tc=document.createElement("canvas");tc.width=1200;tc.height=630;var tx=tc.getContext("2d");tx.fillStyle="#0b0f16";tx.fillRect(0,0,1200,630);var sc=Math.min(1200/glc.width,630/glc.height);tx.drawImage(glc,(1200-glc.width*sc)/2,(630-glc.height*sc)/2,glc.width*sc,glc.height*sc);thumb=tc.toDataURL("image/jpeg",0.85)}catch(e){}
+  fetch("https://saur-radio-output.vercel.app/api/share",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({texture:snapshot(),model:"vehicle-"+curId,skinId:null,vehicleId:curId,thumb:thumb,code:null,expiryDays:7})}).then(function(r){return r.json()}).then(function(j){var url=j.url||j.link;if(url){url=url.replace("https://saur-radio-output.vercel.app/p/","https://saur-skin-studio.vercel.app/p/");if(navigator.clipboard)navigator.clipboard.writeText(url);status("Share link copied: "+url)}else status("Share failed: "+(j.error||"sign in / vehicle access needed"))}).catch(function(e){status("Share failed: "+e.message)})};
  $("vehBlank").onclick=function(){pushHist();fillAll($("vehColor").value)};
  $("vehTemplate").onclick=function(){pushHist();drawTemplate()};
- $("vehImg").onchange=function(e){var f=e.target.files[0];if(!f)return;pushHist();createImageBitmap(f).then(function(bm){var s=Math.min(1024/bm.width,1024/bm.height);ctx.drawImage(bm,(1024-bm.width*s)/2,(1024-bm.height*s)/2,bm.width*s,bm.height*s);markDirty()})};
+ $("vehImg").onchange=function(e){var f=e.target.files[0];if(!f)return;createImageBitmap(f).then(function(bm){pendingImg=bm;status("Tap canvas to place image · Size slider = image scale · Opacity applies.")})};
  $("vehExport").onclick=function(){canvas.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+".jpg";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},"image/jpeg",0.92)};
+ document.addEventListener("keydown",function(e){if(!document.body.classList.contains("vehicle-mode"))return;if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?$("vehRedo").click():$("vehUndo").click();return}
+  var map={b:"brush",e:"eraser",f:"fill",t:"text",l:"lasso",i:"pick"};var t=map[e.key.toLowerCase()];if(t){var b=document.querySelector('[data-vtool="'+t+'"]');if(b)b.click()}
+  if(e.key==="Escape"&&lassoPts.length){lassoPts=[];drawGuides()}
+  if(e.key==="[")$("vehSize").value=Math.max(2,+$("vehSize").value-4);if(e.key==="]")$("vehSize").value=Math.min(90,+$("vehSize").value+4)});
  document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){var v=b.dataset.vview;
   if(v==="side"){yaw=0;pitch=0.16}else if(v==="front"){yaw=-Math.PI/2;pitch=0.16}else if(v==="rear"){yaw=Math.PI/2;pitch=0.16}else{yaw=Math.PI/2;pitch=1.42}
   dist=fitDist();draw()}});
@@ -1454,7 +1488,8 @@ async function loadVehicle(id){
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);textures[t.name]=tx;}
   model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half};
   yaw=-0.7;pitch=0.32;dist=fitDist();
-  hist=[];drawTemplate();
+  hist=[];histLabels=[];redoStack=[];renderHist();drawTemplate();
+  try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehExportNote").textContent="1024×1024 JPG for vehicle "+id;
   draw();
