@@ -7543,6 +7543,13 @@ function shareLoadLinks(){
     var list=raw?JSON.parse(raw):[];
     return Array.isArray(list)?list.filter(function(l){
       return l&&l.id&&l.url&&l.owner===autosaveOwner.id;
+    }).map(function(l){
+      /* Preview links moved to this domain; old radio-host links
+         still work, but show/copy the new host everywhere. */
+      l.url=String(l.url).replace(
+        "https://saur-radio-output.vercel.app/p/",
+        "https://saur-skin-studio.vercel.app/p/");
+      return l;
     }):[];
   }catch(e){return [];}
 }
@@ -7744,7 +7751,7 @@ function shareCreate(){
     $("shareResult").hidden=false;
     shareSetStatus(code
       ?"Link created. Send the link and your code separately — the viewer enters the code to see the preview only."
-      :"Link created. Anyone with this secret link sees the preview only — no site name, no editor.","good");
+      :"Link created. Anyone with this secret link sees the preview only — no editor access.","good");
     $("shareResultUrl").select();
   }).catch(function(e){
     if(autosaveOwner&&autosaveOwner.id===ownerId)

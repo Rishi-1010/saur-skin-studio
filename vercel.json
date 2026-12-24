@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/p/:id/thumb.jpg",
+      "destination": "https://saur-radio-output.vercel.app/p/:id/thumb.jpg"
+    },
+    {
+      "source": "/p/:id",
+      "destination": "https://saur-radio-output.vercel.app/p/:id"
+    },
+    {
+      "source": "/api/share/:id",
+      "destination": "https://saur-radio-output.vercel.app/api/share/:id"
+    }
+  ]
+}
