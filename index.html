@@ -1177,6 +1177,11 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 @media (max-width:900px){html[data-theme="dark"] .acc-head::before{background:#57544c}}
 
 </style>
+<style>
+.skin-card{flex-direction:row;align-items:center;gap:10px;min-height:92px}
+.skin-card .sthumb{width:40px;height:76px;object-fit:contain;object-position:center bottom;border-radius:8px;background:rgba(127,127,127,.12);flex:0 0 auto}
+.skin-card .smeta{display:flex;flex-direction:column;gap:1px;min-width:0}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2055,6 +2060,18 @@ function setActiveCat(c){
   activeCat=c;
   document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("on",x.textContent===c);});
 }
+
+/* Character thumbnails: MTA Wiki skin images (same source credited in footer).
+   Filename is Skinid<id>.jpg, except story skins which are Skin<id>.jpg;
+   MediaWiki stores files under md5(filename)[0]/md5(filename)[:2]/, so the
+   two-char hash prefix per ID is embedded below. Images load lazily. */
+var SKIN_THUMB_SPECIAL={266:1,268:1,269:1,270:1,271:1,290:1,291:1,292:1,293:1,294:1,295:1,296:1,297:1,298:1,299:1,301:1,302:1,303:1,304:1,305:1,306:1,307:1,308:1,312:1};
+var SKIN_THUMB_HASH="bcd36c993e62ce0667b33422bcbd1b044ed6502cf17d30630dab7106fcec02f98d9a6be99b7470afb368e0d599c14ca60da0461b261ec9d1d93d8997f5fc62365497a61eaa7e8eb71bd60224247dd31a36eef201f91da41cd14aeb196cfc03d60719a2f8bd572fc82ba268fa1be314186b32a351d417e91cb7481d5542eef0cb6cd1b9b5eb8b2d48ed1615ea5d2748e9760459aa96157332da3b172a7f776a1b00c14d2d1a20fb01839feeaf262841aedff5a7fdd67b83936cc1a24b2da543054794e672b1a3ed262fc3b82b8b74933588bd66557336feaef39c09c5710dfc177f7c1ca209de9c31d1933ac71de09099aee4c363b5eb272dd6033a697a0d4b28b3712ebb1ab3a63cb708c9d66d5f4863514987ae6a79ce731f9e57486e3812c75e1db140d234403f3f39db9036d160c2f24aa9b407900e5bec";
+function skinThumbUrl(id){
+  var fn=(SKIN_THUMB_SPECIAL[id]?"Skin":"Skinid")+id+".jpg";
+  var h=SKIN_THUMB_HASH.substr(id*2,2);
+  return "https://wiki.multitheftauto.com/images/"+h[0]+"/"+h+"/"+fn;
+}
 function renderSkins(){
   var q=$("skinSearch").value.trim().toLowerCase(),grid=$("skinGrid");grid.innerHTML="";
   var inCat=function(s){
@@ -2075,7 +2092,9 @@ function renderSkins(){
   if(!list.length){grid.innerHTML='<p class="small">No skin matches that. Try an ID number like 105, or a model like fam1.</p>';return;}
   list.slice(0,400).forEach(function(s){
     var b=document.createElement("button");b.type="button";b.className="skin-card"+(skin&&s.id===skin.id?" on":"");
-    b.innerHTML='<span class="sid">'+s.id+'</span><span class="sname"></span>'; b.title=s.model;
+    b.innerHTML='<img class="sthumb" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="smeta"><span class="sid">'+s.id+'</span><span class="sname"></span></span>'; b.title=s.model;
+    var th=b.querySelector(".sthumb");th.src=skinThumbUrl(s.id);
+    th.onerror=function(){th.remove();};
     b.querySelector(".sname").textContent=s.name;
     var isSel=skin&&s.id===skin.id;
     b.setAttribute("aria-pressed",isSel?"true":"false");
