@@ -1243,6 +1243,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 .veh-tools button.on{background:var(--accent);color:#fff9f2}
 .veh-tools input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .veh-canvas-stack{position:relative}#vehOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px}
+.veh-prev-stack{position:relative}#vehPartOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:10px}
 .veh-hist{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.veh-hist button{flex:0 0 auto;padding:2px;border:2px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}.veh-hist img{width:52px;height:52px;object-fit:cover;border-radius:6px;display:block}
 #vehEditor:fullscreen{background:var(--bg);overflow:auto;padding:14px}
 .veh-tools input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:0 10px}
@@ -1265,13 +1266,14 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
    <button type="button" id="vehUndo">Undo</button>
    <button type="button" id="vehRedo">Redo</button>
    <button type="button" id="vehGuides" class="on" aria-pressed="true">Guides</button>
+   <button type="button" id="vehMesh" aria-pressed="false">Mesh</button>
    <label class="small">Opacity <input type="range" id="vehOpacity" min="10" max="100" value="100"></label>
    <button type="button" id="vehTemplate">Template</button>
    <button type="button" id="vehBlank">Blank</button>
   </div>
   <div class="veh-flow">
-   <div class="veh-canvas-wrap"><b>Template canvas · 1024×1024</b><div class="veh-canvas-stack"><canvas id="vehCanvas" width="1024" height="1024"></canvas><canvas id="vehOverlay" width="1024" height="1024"></canvas></div><p class="small">Paint stays inside the blueprint panels. Guides not exported. Sides may mirror — check text on both sides in preview.</p><div class="veh-hist" id="vehHist" aria-label="History"></div></div>
-   <div class="veh-prev-wrap"><b>Live 3D preview</b><canvas id="vehGl"></canvas>
+   <div class="veh-canvas-wrap"><b>Template canvas · 1024×1024</b><div class="veh-canvas-stack"><canvas id="vehCanvas" width="1024" height="1024"></canvas><canvas id="vehOverlay" width="1024" height="1024"></canvas></div><p class="small">Paint stays inside the blueprint panels. Labels show each panel; headlights, windows and wheels are not paintable and are labelled in the 3D preview. Guides not exported. Sides may mirror — check text on both sides in preview.</p><div class="veh-hist" id="vehHist" aria-label="History"></div></div>
+   <div class="veh-prev-wrap"><b>Live 3D preview</b><div class="veh-prev-stack"><canvas id="vehGl"></canvas><canvas id="vehPartOverlay"></canvas></div>
     <div class="veh-tools">
      <button type="button" data-vview="side">Side</button><button type="button" data-vview="front">Front</button>
      <button type="button" data-vview="rear">Rear</button><button type="button" data-vview="top">Top</button><button type="button" data-vview="bottom">Bottom</button>
@@ -1286,7 +1288,7 @@ body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template
 (function(){
 var SUPPORTED={520:1,551:1,546:1,411:1,562:1,560:1,559:1};
 var $=function(id){return document.getElementById(id)};
-var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,pendingImg=null,saveTimer=0,clipPath=null,clipActive=false;
+var canvas,ctx,tool="brush",drawing=false,last=null,hist=[],redoStack=[],histLabels=[],curId=null,model=null,templateImg=null,lassoPts=[],guidesOn=true,meshOn=false,pendingImg=null,saveTimer=0,clipPath=null,clipActive=false;
 var MIDNIGHT="#191970"; /* default car colour, every vehicle */
 function buildClip(){clipPath=null;if(!model||!model.uvGuide)return;var pth=new Path2D();model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3){var pts=[];for(var k=0;k<3;k++){var v=g.idx[i+k];pts.push([g.uv[v*2]*1024,g.uv[v*2+1]*1024])}for(var ox=-1024;ox<=1024;ox+=1024)for(var oy=-1024;oy<=1024;oy+=1024){var xs=pts.map(function(q){return q[0]+ox}),ys=pts.map(function(q){return q[1]+oy});if(Math.max.apply(null,xs)<0||Math.min.apply(null,xs)>1024||Math.max.apply(null,ys)<0||Math.min.apply(null,ys)>1024)continue;pth.moveTo(xs[0],ys[0]);pth.lineTo(xs[1],ys[1]);pth.lineTo(xs[2],ys[2]);pth.closePath()}}});clipPath=pth}
 function clipOn(){if(clipPath&&!clipActive){ctx.save();ctx.clip(clipPath);clipActive=true}}
@@ -1306,7 +1308,122 @@ function jumpHist(i){var d=hist[i];if(!d)return;redoStack.push(snapshot());hist=
 function restore(d){var im=new Image();im.onload=function(){clipOff();ctx.globalAlpha=1;ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);clipOn();ctx.drawImage(im,0,0,1024,1024);clipOff();markDirty();autosave()};im.src=d}
 function pushHist(label){hist.push(snapshot());histLabels.push(label||tool);if(hist.length>15){hist.shift();histLabels.shift()}redoStack=[];renderHist()}
 function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{localStorage.setItem("saur-veh-autosave3:"+curId,JSON.stringify({t:Date.now(),img:snapshot()}))}catch(e){}},2500)}
-function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("2d");o.clearRect(0,0,1024,1024);if(!guidesOn&&!lassoPts.length)return;if(guidesOn&&model&&model.uvGuide){if(!model.guidePath){var pth=new Path2D(),step=model.uvGuide.reduce(function(a,g){return a+g.idx.length/3},0)>6000?3:1;model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3*step){for(var k=0;k<3;k++){var v=g.idx[i+k],x=((g.uv[v*2]%1)+1)%1*1024,y=((g.uv[v*2+1]%1)+1)%1*1024;if(k===0)pth.moveTo(x,y);else pth.lineTo(x,y)}pth.closePath()}});model.guidePath=pth}o.strokeStyle="rgba(255,176,32,.95)";o.lineWidth=1.6;o.stroke(model.guidePath)}
+function classifyPanel(X,Y,Z,NX,NY,NZ){
+ if(curId===520){
+  if(Y<-0.55)return"Tail";
+  if(Math.abs(X)>0.35&&NZ>=NY)return"Wing";
+  if(Y>0.55)return"Nose";
+  if(NZ>=NX&&NZ>=NY)return Z>0?"Top":"Bottom";
+  return"Body side"}
+ if(NZ>=NX&&NZ>=NY){
+  if(Z<-0.2)return"Bottom";
+  if(Y>0.35)return"Hood";
+  if(Y<-0.45)return"Trunk";
+  return"Roof"}
+ if(NY>=NX&&NY>=NZ){
+  if(Y>0.45)return Z<0.1?"Front bumper":"Front";
+  if(Y<-0.45)return Z<0.1?"Rear bumper":"Rear";
+  return Y>0?"Front":"Rear"}
+ if(Z<-0.55)return"Side skirt";
+ return"Side"}
+function buildGuideData(){
+ if(!model||!model.uvGuide||model.guideData)return;
+ var tris=[];
+ model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3)tris.push([g,g.idx[i],g.idx[i+1],g.idx[i+2]])});
+ var parent=new Int32Array(tris.length);for(var i=0;i<tris.length;i++)parent[i]=i;
+ function find(x){while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x]}return x}
+ function vkey(u,v){var a=Math.round(u*2048)%2048,b=Math.round(v*2048)%2048;if(a<0)a+=2048;if(b<0)b+=2048;return a*2048+b}
+ var vmap=new Map(),edges=new Map();
+ tris.forEach(function(t,ti){
+  var g=t[0],ks=[];
+  for(var k=0;k<3;k++){var v=t[1+k],key=vkey(g.uv[v*2],g.uv[v*2+1]);ks.push(key);
+   if(vmap.has(key)){var a=find(ti),b=find(vmap.get(key));if(a!==b)parent[a]=b}else vmap.set(key,ti)}
+  for(var k=0;k<3;k++){var ka=ks[k],kb=ks[(k+1)%3],ek=ka<kb?ka*4194304+kb:kb*4194304+ka;
+   var e=edges.get(ek);
+   if(e)e[0]++;
+   else{var va=t[1+k],vb=t[1+(k+1)%3];
+    edges.set(ek,[1,((g.uv[va*2]%1)+1)%1,((g.uv[va*2+1]%1)+1)%1,((g.uv[vb*2]%1)+1)%1,((g.uv[vb*2+1]%1)+1)%1])}}
+ });
+ /* clean panel outlines: boundary edges only (used by exactly one triangle) */
+ var outline=new Path2D();
+ edges.forEach(function(e){
+  if(e[0]!==1)return;
+  var x1=e[1],y1=e[2],x2=e[3]+Math.round(e[1]-e[3]),y2=e[4]+Math.round(e[2]-e[4]);
+  if(Math.hypot(x2-x1,y2-y1)>0.38)return; /* wrap/scale artifact, not a real panel edge */
+  for(var ox=-1;ox<=1;ox++)for(var oy=-1;oy<=1;oy++){
+   var ax=(x1+ox)*1024,ay=(y1+oy)*1024,bx=(x2+ox)*1024,by=(y2+oy)*1024;
+   if(Math.max(ax,bx)<0||Math.min(ax,bx)>1024||Math.max(ay,by)<0||Math.min(ay,by)>1024)continue;
+   outline.moveTo(ax,ay);outline.lineTo(bx,by)}});
+ /* panel islands -> labels, classified from real 3D position + facing */
+ var b=model.bounds,comps=new Map();
+ function triUV(t){
+  var g=t[0],pts=[];
+  for(var k=0;k<3;k++){var v=t[1+k];pts.push([g.uv[v*2],g.uv[v*2+1]])}
+  for(var k=1;k<3;k++){pts[k][0]+=Math.round(pts[0][0]-pts[k][0]);pts[k][1]+=Math.round(pts[0][1]-pts[k][1])}
+  var area=Math.abs((pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[2][0]-pts[0][0])*(pts[1][1]-pts[0][1]))/2;
+  return{pts:pts,area:area}}
+ tris.forEach(function(t,ti){
+  var tu=triUV(t);if(tu.area>0.25||tu.area===0)return;
+  var root=find(ti),c=comps.get(root);
+  if(!c){c={area:0,cx:0,cy:0,sx:0,sy:0,sz:0,nx:0,ny:0,nz:0,mnx:9,mny:9,mxx:-9,mxy:-9,best:null,bestD:1e18};comps.set(root,c)}
+  var a=tu.area;c.area+=a;
+  c.cx+=a*(tu.pts[0][0]+tu.pts[1][0]+tu.pts[2][0])/3;
+  c.cy+=a*(tu.pts[0][1]+tu.pts[1][1]+tu.pts[2][1])/3;
+  tu.pts.forEach(function(q){var mx=((q[0]%1)+1)%1,my=((q[1]%1)+1)%1;
+   if(mx<c.mnx)c.mnx=mx;if(mx>c.mxx)c.mxx=mx;if(my<c.mny)c.mny=my;if(my>c.mxy)c.mxy=my});
+  if(b&&t[0].pos){
+   var P=[];for(var k=0;k<3;k++){var v=t[1+k];P.push([t[0].pos[v*3],t[0].pos[v*3+1],t[0].pos[v*3+2]])}
+   var cx3=(P[0][0]+P[1][0]+P[2][0])/3,cy3=(P[0][1]+P[1][1]+P[2][1])/3,cz3=b.flip*(P[0][2]+P[1][2]+P[2][2])/3;
+   c.sx+=a*(cx3-b.ctr[0])/(b.dim[0]/2);c.sy+=a*(cy3-b.ctr[1])/(b.dim[1]/2);c.sz+=a*(cz3-b.ctr[2])/(b.dim[2]/2);
+   var u=[P[1][0]-P[0][0],P[1][1]-P[0][1],P[1][2]-P[0][2]],w=[P[2][0]-P[0][0],P[2][1]-P[0][1],P[2][2]-P[0][2]];
+   var n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],b.flip*(u[0]*w[1]-u[1]*w[0])];
+   var na=Math.hypot(n[0],n[1],n[2]);
+   if(na>0){c.nx+=a*Math.abs(n[0])/na;c.ny+=a*Math.abs(n[1])/na;c.nz+=a*Math.abs(n[2])/na}}
+ });
+ /* label point = a real triangle centre nearest the island centroid, so it sits on the panel */
+ tris.forEach(function(t,ti){
+  var c=comps.get(find(ti));if(!c||c.area<0.003||c.area>0.35)return;
+  var tu=triUV(t);if(tu.area>0.25||tu.area===0)return;
+  var mx=(tu.pts[0][0]+tu.pts[1][0]+tu.pts[2][0])/3,my=(tu.pts[0][1]+tu.pts[1][1]+tu.pts[2][1])/3;
+  var gx=c.cx/c.area,gy=c.cy/c.area;
+  var dx=mx-gx-Math.round(mx-gx),dy=my-gy-Math.round(my-gy),d=dx*dx+dy*dy;
+  if(d<c.bestD){c.bestD=d;c.best=[((mx%1)+1)%1*1024,((my%1)+1)%1*1024]}});
+ var caps={Roof:1,Hood:1,Trunk:1,Bottom:1,Top:1,Nose:1},seen={},placed=[],labels=[];
+ var sorted=Array.from(comps.values()).filter(function(c){
+  return c.area>=0.003&&c.area<=0.35&&c.best&&(c.mxx-c.mnx>0.04||c.mxy-c.mny>0.04)&&
+   (c.nx+c.ny+c.nz)/c.area>0.5}).sort(function(a,b2){return b2.area-a.area});
+ sorted.forEach(function(c){
+  if(labels.length>=10)return;
+  var label=classifyPanel(c.sx/c.area,c.sy/c.area,c.sz/c.area,c.nx/c.area,c.ny/c.area,c.nz/c.area);
+  if((seen[label]||0)>=(caps[label]||2))return;
+  var x=Math.max(78,Math.min(946,c.best[0])),y=Math.max(26,Math.min(998,c.best[1]));
+  for(var i=0;i<placed.length;i++)if(Math.abs(x-placed[i][0])<160&&Math.abs(y-placed[i][1])<48)return;
+  seen[label]=(seen[label]||0)+1;placed.push([x,y]);labels.push({text:label,x:x,y:y})});
+ model.guideData={outline:outline,labels:labels};
+}
+function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("2d");o.clearRect(0,0,1024,1024);
+ if(model&&model.uvGuide&&(guidesOn||meshOn)){
+  if(meshOn){
+   if(!model.meshPath){var pth=new Path2D(),step=model.uvGuide.reduce(function(a,g){return a+g.idx.length/3},0)>6000?3:1;
+    model.uvGuide.forEach(function(g){for(var i=0;i+2<g.idx.length;i+=3*step){var pts=[];
+     for(var k=0;k<3;k++){var v=g.idx[i+k];pts.push([((g.uv[v*2]%1)+1)%1,((g.uv[v*2+1]%1)+1)%1])}
+     for(var k=1;k<3;k++){pts[k][0]+=Math.round(pts[0][0]-pts[k][0]);pts[k][1]+=Math.round(pts[0][1]-pts[k][1])}
+     if(Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])>0.5||Math.hypot(pts[2][0]-pts[0][0],pts[2][1]-pts[0][1])>0.5)continue;
+     pth.moveTo(pts[0][0]*1024,pts[0][1]*1024);pth.lineTo(pts[1][0]*1024,pts[1][1]*1024);pth.lineTo(pts[2][0]*1024,pts[2][1]*1024);pth.closePath()}});
+    model.meshPath=pth}
+   o.strokeStyle="rgba(255,176,32,.32)";o.lineWidth=1;o.stroke(model.meshPath)}
+  if(guidesOn){
+   buildGuideData();
+   if(model.guideData){
+    o.strokeStyle="rgba(0,0,0,.6)";o.lineWidth=4.5;o.stroke(model.guideData.outline);
+    o.strokeStyle="rgba(255,176,32,.98)";o.lineWidth=2.2;o.stroke(model.guideData.outline);
+    o.font="700 30px Arial";o.textAlign="center";o.textBaseline="middle";
+    model.guideData.labels.forEach(function(L){
+     var w=o.measureText(L.text).width+28;
+     o.beginPath();
+     if(o.roundRect)o.roundRect(L.x-w/2,L.y-21,w,42,10);else o.rect(L.x-w/2,L.y-21,w,42);
+     o.fillStyle="rgba(0,0,0,.78)";o.fill();o.strokeStyle="rgba(255,176,32,.95)";o.lineWidth=2;o.stroke();
+     o.fillStyle="#ffffff";o.fillText(L.text,L.x,L.y+1)})}}}
  if(lassoPts.length){o.strokeStyle="#ffcf3f";o.lineWidth=3;o.setLineDash([10,7]);o.beginPath();lassoPts.forEach(function(pt,i){i?o.lineTo(pt.x,pt.y):o.moveTo(pt.x,pt.y)});o.stroke();o.setLineDash([]);lassoPts.forEach(function(pt){o.fillStyle="#ffcf3f";o.beginPath();o.arc(pt.x,pt.y,7,0,7);o.fill()})}}
 function markDirty(){texDirty=true;draw();autosave()}
 function fillAll(c){clipOff();ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);clipOn();ctx.fillStyle=c;ctx.fillRect(0,0,1024,1024);clipOff();markDirty()}
@@ -1333,7 +1450,8 @@ function initCanvas(){
  canvas.addEventListener("pointerup",function(){drawing=false;clipOff();texDirty=true;draw()});canvas.addEventListener("pointercancel",function(){drawing=false;clipOff()});
  $("vehUndo").onclick=function(){var d=hist.pop();histLabels.pop();if(!d)return;redoStack.push(snapshot());restore(d);renderHist()};
  $("vehRedo").onclick=function(){var d=redoStack.pop();if(!d)return;hist.push(snapshot());restore(d);renderHist()};
- $("vehGuides").onclick=function(){guidesOn=!guidesOn;this.classList.toggle("on",guidesOn);this.setAttribute("aria-pressed",guidesOn);drawGuides()};
+ $("vehGuides").onclick=function(){guidesOn=!guidesOn;this.classList.toggle("on",guidesOn);this.setAttribute("aria-pressed",guidesOn);drawGuides();draw()};
+ $("vehMesh").onclick=function(){meshOn=!meshOn;this.classList.toggle("on",meshOn);this.setAttribute("aria-pressed",meshOn);drawGuides()};
  $("vehFull").onclick=function(){var el=$("vehEditor");if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen();setTimeout(draw,350)};
  document.addEventListener("fullscreenchange",function(){setTimeout(draw,200)});
  function download(type,ext){canvas.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="saur-vehicle-"+(curId||"paintjob")+"."+ext;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)},type,0.92)}
@@ -1381,16 +1499,9 @@ function fitDist(){if(!model||!model.half)return 7;var h=model.half,tanV=Math.ta
   need=Math.max(need,p[2]+Math.abs(p[0])/(0.96*tanV),p[2]+Math.abs(p[1])/(0.96*tanV))}
  return Math.min(16,need)}
 function mvp(){
- var g=$("vehGl"),asp=g.width/Math.max(1,g.height),f=1/Math.tan(0.42),near=0.1,far=100;
- var persp=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
- /* Centre the projected bounding box on screen: the pitched footprint otherwise
-    projects well below centre (vehicle sat in the lower half, empty sky above). */
- if(model&&model.half){var h=model.half,mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
-  for(var i=0;i<8;i++){var p=rotPt((i&1?h[0]:-h[0]),(i&2?h[1]:-h[1]),(i&4?h[2]:-h[2]),yaw,pitch);
-   var w=Math.max(0.5,dist-p[2]),sx=f/asp*p[0]/w,sy=f*p[1]/w;
-   if(sx<mnx)mnx=sx;if(sx>mxx)mxx=sx;if(sy<mny)mny=sy;if(sy>mxy)mxy=sy}
-  var shx=Math.max(-0.3,Math.min(0.3,-(mnx+mxx)/2)),shy=Math.max(-0.35,Math.min(0.35,-(mny+mxy)/2));
-  persp[8]=-shx;persp[9]=-shy}
+ var near=0.1,far=100,pr=projShift();
+ var persp=new Float32Array([pr.f/pr.asp,0,0,0,0,pr.f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
+ persp[8]=-pr.shx;persp[9]=-pr.shy;
  var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  var ry=new Float32Array([cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1]);
  var rx=new Float32Array([1,0,0,0, 0,cp,sp,0, 0,-sp,cp,0, 0,0,-dist,1]);
@@ -1432,7 +1543,114 @@ function draw(){
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.idxBuf);gl.drawElements(gl.TRIANGLES,mesh.ic,gl.UNSIGNED_INT,0);
    });
   });
+  drawPartLabels();
  });
+}
+
+/* Identifiable non-paintable parts (headlights, windows, wheels...) from material
+   names + real 3D position. Labelled in the 3D preview, since they are not on
+   the paintjob canvas texture. Anchors are model space: X=front,Y=up,Z=right. */
+function buildParts(rawGeoms,hide,target,b,half,id){
+ var rules=[
+  [/wheel|tire|tyre|tread|rim|bbs|advan|pneu/,"Wheel"],
+  [/steklo|glass/,"Window"],
+  [/light|flash|lamp/,"Light"],
+  [/grille|grill/,"Grille"],
+  [/mirror/,"Mirror"],
+  [/exhaust|glush/,"Exhaust"],
+  [/engine|_eng|motor/,"Engine"],
+  [/carplate|carpback|nomer|plate/,"Number plate"],
+  [/brake|rotor|freio/,"Brake"],
+  [/undercarriage|underfar|bottom/,"Underbody"],
+  [/interior|leather|salon|cloth|koja|leder/,"Interior"],
+  [/badge|logo/,"Badge"],
+  [/decal/,"Decal"],
+  [/carbon/,"Carbon trim"]];
+ var clusters=new Map();
+ rawGeoms.forEach(function(g,gi){
+  if(hide.indexOf(gi)>=0)return;
+  g.meshes.forEach(function(m){
+   if(m.mat===target||!m.mat)return;
+   var name=m.mat.toLowerCase(),label=null;
+   for(var r=0;r<rules.length;r++)if(rules[r][0].test(name)){label=rules[r][1];break}
+   if(!label)return;
+   var step=Math.max(1,Math.floor(m.ic/2400));
+   for(var i=0;i<m.ic;i+=step){
+    var v=m.idx[i];
+    var X=(g.raw[v*3]-b.ctr[0])/(b.dim[0]/2),
+        Y=(g.raw[v*3+1]-b.ctr[1])/(b.dim[1]/2),
+        Z=(b.flip*g.raw[v*3+2]-b.ctr[2])/(b.dim[2]/2);
+    var lab=label;
+    if(label==="Light")lab=Y>0.25?"Headlight":(Y<-0.25?"Taillight":"Light");
+    if(label==="Window")lab=(Y>0.25&&Z>0.15)?"Windshield":(Y<-0.35&&Z>0.15?"Rear window":"Window");
+    var key=lab+"|"+(Y>0.33?"F":Y<-0.33?"R":"M")+"|"+(X>0.33?"R":X<-0.33?"L":"C");
+    var c=clusters.get(key);
+    if(!c){c={label:lab,sx:0,sy:0,sz:0,n:0};clusters.set(key,c)}
+    c.sx+=X;c.sy+=Y;c.sz+=Z;c.n++}
+  })});
+ var prio=["Headlight","Taillight","Windshield","Window","Rear window","Wheel","Grille","Mirror","Exhaust","Number plate","Engine","Brake","Badge","Decal","Interior","Carbon trim","Underbody","Light"];
+ var caps={Window:3,Wheel:2,Headlight:2,Taillight:2,Mirror:2,Brake:2,Exhaust:2};
+ var seen={},parts=[];
+ Array.from(clusters.values()).filter(function(c){return c.n>=3})
+  .sort(function(a,b2){var d=prio.indexOf(a.label)-prio.indexOf(b2.label);if(d)return d;
+   if(a.label==="Wheel"){var sa=a.sx/a.n>0?1:0,sb=b2.sx/b2.n>0?1:0;if(sa!==sb)return sb-sa}
+   return b2.n-a.n})
+  .forEach(function(c){
+   if((seen[c.label]||0)>=(caps[c.label]||1))return;
+   seen[c.label]=(seen[c.label]||0)+1;
+   parts.push({label:c.label,prio:prio.indexOf(c.label),
+    pos:[c.sy/c.n*half[0],c.sz/c.n*half[1],c.sx/c.n*half[2]]})});
+ function synth(label,fx,fy,fz,p){parts.push({label:label,prio:p,pos:[fx*half[0],fy*half[1],fz*half[2]]})}
+ if(id===520){
+  synth("Cockpit",0.45,0.55,0,4);synth("Wing",-0.1,0,0.85,6);
+  synth("Tail fin",-0.85,0.6,0,6);synth("Nose",0.95,-0.1,0,7);
+  synth("Nozzle",-0.98,-0.2,0,9);
+ }else{
+  synth("Hood",0.68,0.42,0,3);synth("Roof",-0.08,0.98,0,3);
+  synth("Trunk",-0.78,0.45,0,3);synth("Door",0.02,-0.05,0.98,5);
+  if(!seen.Wheel)synth("Wheel",0.62,-0.72,0.95,5);
+  if((seen.Wheel||0)<2)synth("Wheel",-0.62,-0.72,0.95,5)
+ }
+ return parts.sort(function(a,b2){return a.prio-b2.prio});
+}
+function projShift(){
+ var g=$("vehGl"),asp=g.width/Math.max(1,g.height),f=1/Math.tan(0.42),shx=0,shy=0;
+ if(model&&model.half){var h=model.half,mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  for(var i=0;i<8;i++){var p=rotPt((i&1?h[0]:-h[0]),(i&2?h[1]:-h[1]),(i&4?h[2]:-h[2]),yaw,pitch);
+   var w=Math.max(0.5,dist-p[2]),sx=f/asp*p[0]/w,sy=f*p[1]/w;
+   if(sx<mnx)mnx=sx;if(sx>mxx)mxx=sx;if(sy<mny)mny=sy;if(sy>mxy)mxy=sy}
+  shx=Math.max(-0.3,Math.min(0.3,-(mnx+mxx)/2));shy=Math.max(-0.35,Math.min(0.35,-(mny+mxy)/2))}
+ return{f:f,asp:asp,shx:shx,shy:shy};
+}
+function drawPartLabels(){
+ var ov=$("vehPartOverlay");if(!ov)return;
+ var r=ov.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+ var w=Math.max(50,Math.round(r.width)),h=Math.max(50,Math.round(r.height));
+ if(ov.width!==Math.round(w*dpr)){ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr)}
+ var o=ov.getContext("2d");o.setTransform(dpr,0,0,dpr,0,0);o.clearRect(0,0,w,h);
+ if(!guidesOn||!model||!model.parts)return;
+ var pr=projShift(),placed=[];
+ o.font="600 11px Arial";o.textAlign="center";o.textBaseline="middle";
+ model.parts.forEach(function(part){
+  if(placed.length>=12)return;
+  var p=rotPt(part.pos[0],part.pos[1],part.pos[2],yaw,pitch);
+  if(p[2]<-0.3)return; /* far side of the vehicle: label would point through the body */
+  var den=Math.max(0.5,dist-p[2]);
+  var sx=pr.f/pr.asp*p[0]/den+pr.shx,sy=pr.f*p[1]/den+pr.shy;
+  var x=(sx*0.5+0.5)*w,y=(0.5-sy*0.5)*h;
+  if(x<24||x>w-24||y<16||y>h-16)return;
+  var ly=y-16;
+  for(var i=0;i<placed.length;i++)if(Math.abs(x-placed[i][0])<74&&Math.abs(ly-placed[i][1])<24)return;
+  placed.push([x,ly]);
+  o.strokeStyle="rgba(255,176,32,.9)";o.lineWidth=1;
+  o.beginPath();o.moveTo(x,y);o.lineTo(x,ly+8);o.stroke();
+  o.fillStyle="#ffb020";o.beginPath();o.arc(x,y,2.5,0,7);o.fill();
+  var tw=o.measureText(part.label).width+14;
+  var lx=Math.max(tw/2+2,Math.min(w-tw/2-2,x));
+  o.beginPath();
+  if(o.roundRect)o.roundRect(lx-tw/2,ly-9,tw,18,6);else o.rect(lx-tw/2,ly-9,tw,18);
+  o.fillStyle="rgba(0,0,0,.74)";o.fill();o.strokeStyle="rgba(255,176,32,.85)";o.stroke();
+  o.fillStyle="#ffffff";o.fillText(part.label,lx,ly+0.5)});
 }
 async function loadVehicle(id){
  curId=id;$("vehEditor").hidden=false;
@@ -1454,7 +1672,7 @@ async function loadVehicle(id){
     uv[v*2]=uv16[v*2]/4096;uv[v*2+1]=uv16[v*2+1]/4096;
     if(hide.indexOf(gi)<0){axes[0].push(raw[v*3]);axes[1].push(raw[v*3+1]);axes[2].push(flip*raw[v*3+2])}}
    var meshes=g.meshes.map(function(m){var idx=new Uint32Array(buf.slice(off,off+m.ic*4));off+=m.ic*4;
-    if(m.mat===meta.target&&hide.indexOf(gi)<0)uvGuide.push({uv:uv,idx:idx});
+    if(m.mat===meta.target&&hide.indexOf(gi)<0)uvGuide.push({uv:uv,idx:idx,pos:raw});
     return{mat:m.mat,color:m.color,ic:m.ic,idx:idx}});
    rawGeoms.push({raw:raw,uv:uv,meshes:meshes,vc:g.vc});
   });
@@ -1496,7 +1714,8 @@ async function loadVehicle(id){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);textures[t.name]=tx;}
-  model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half};
+  model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half,bounds:{lo:lo,hi:hi,ctr:ctr,dim:dim,flip:flip}};
+  model.parts=buildParts(rawGeoms,hide,meta.target,model.bounds,half,id);
   yaw=-0.7;pitch=0.32;dist=fitDist();
   hist=[];histLabels=[];redoStack=[];renderHist();drawTemplate();
   try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave3:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
