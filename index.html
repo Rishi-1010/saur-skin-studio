@@ -1181,6 +1181,20 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 .skin-card{flex-direction:row;align-items:center;gap:10px;min-height:92px}
 .skin-card .sthumb{width:40px;height:76px;object-fit:contain;object-position:center bottom;border-radius:8px;background:rgba(127,127,127,.12);flex:0 0 auto}
 .skin-card .smeta{display:flex;flex-direction:column;gap:1px;min-width:0}
+/* Skin Designing | Vehicle Designing tabs (scaffolding) */
+.design-tabs{display:flex;gap:6px;margin:14px 0 4px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-width:560px}
+.design-tabs button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:800;font-size:15px;cursor:pointer}
+.design-tabs button[aria-selected="true"]{background:var(--accent);color:#fff9f2}
+.design-tabs button[hidden]{display:none}
+#vehicleSection{display:none}
+body.vehicle-mode #vehicleSection{display:block}
+body.vehicle-mode .steps-bar,body.vehicle-mode #pick,body.vehicle-mode #template,body.vehicle-mode #edit,body.vehicle-mode #export{display:none}
+.vehicle-soon{padding:clamp(28px,6vw,56px) 20px;text-align:center}
+.vehicle-soon h2{font-family:Newsreader,Georgia,serif;font-size:clamp(30px,5vw,44px);margin:0 0 8px}
+.vehicle-soon h2 span{color:var(--accent)}
+.vehicle-soon p{color:var(--muted);margin:0 auto;max-width:440px;line-height:1.55}
+.adm-sections{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);font-weight:700}
+.adm-sections select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;padding:0 8px}
 </style>
 </head>
 <body>
@@ -1197,6 +1211,16 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
       <button class="btn" id="userChipLogout" type="button">Sign out</button>
     </div>
   </div>
+  <nav class="design-tabs" aria-label="Designing sections" role="tablist">
+    <button type="button" role="tab" data-design-tab="skin" aria-selected="true">Skin Designing</button>
+    <button type="button" role="tab" data-design-tab="vehicle" aria-selected="false">Vehicle Designing</button>
+  </nav>
+  <section id="vehicleSection" aria-label="Vehicle Designing">
+    <div class="panel vehicle-soon">
+      <h2>Vehicle <span>Designing</span></h2>
+      <p>Coming soon. Vehicle paintjob templates and live preview will open here.</p>
+    </div>
+  </section>
   <nav class="steps-bar" aria-label="Steps">
     <a href="#pick"><b>1</b> Skin</a>
     <a href="#template"><b>2</b> JPG</a>
@@ -7973,6 +7997,7 @@ loadExactForSkin({template:true});
     adminRevealed:false,
     adminConfigured:null,
     users:[], stats:null, filter:"all", search:"", sort:"pending-new",
+    sections:["skin"], designTab:"skin",
     detailUser:null, confirm:null, dashTimer:null, recheckTimer:null, authSeq:0
   };
 
@@ -8060,6 +8085,40 @@ loadExactForSkin({template:true});
     el.innerHTML=msg||"";
   }
 
+  /* ---------- designing sections (skin / vehicle access) ----------
+     The server decides per account: sections comes from login / /me,
+     admin always has both, older saves default to skin only. A tab the
+     account cannot open is hidden, and if the open tab is taken away
+     the view falls back to an allowed section. */
+  function normSections(user){
+    if(user&&user.role==="admin")return["skin","vehicle"];
+    var raw=user&&user.sections;
+    if(Array.isArray(raw)){
+      var picked=["skin","vehicle"].filter(function(x){return raw.indexOf(x)!==-1;});
+      if(picked.length)return picked;
+    }
+    return["skin"];
+  }
+  function setDesignTab(tab){
+    var allowed=state.sections||["skin"];
+    if(allowed.indexOf(tab)===-1)tab=allowed[0];
+    state.designTab=tab;
+    document.body.classList.toggle("vehicle-mode",tab==="vehicle");
+    document.querySelectorAll("[data-design-tab]").forEach(function(b){
+      var t=b.getAttribute("data-design-tab");
+      b.hidden=allowed.indexOf(t)===-1;
+      b.setAttribute("aria-selected",t===tab?"true":"false");
+    });
+    if(tab==="skin")setTimeout(function(){window.dispatchEvent(new Event("resize"));},60);
+  }
+  function applySections(user){
+    state.sections=normSections(user);
+    setDesignTab(state.designTab||state.sections[0]);
+  }
+  document.querySelectorAll("[data-design-tab]").forEach(function(b){
+    b.addEventListener("click",function(){setDesignTab(b.getAttribute("data-design-tab"));});
+  });
+
   /* ---------- gate / unlock ---------- */
   function setInert(locked){
     var wrap=document.querySelector(".wrap");
@@ -8081,13 +8140,15 @@ loadExactForSkin({template:true});
     if(!user||!user.username)return;
     storeSet(USER_KEY,user.username);
     storeSet(PROFILE_KEY,JSON.stringify({
-      username:user.username,role:user.role==="admin"?"admin":"designer"}));
+      username:user.username,role:user.role==="admin"?"admin":"designer",
+      sections:normSections(user)}));
   }
   function readProfile(){
     try{
       var prof=JSON.parse(storeGet(PROFILE_KEY)||"null");
       if(prof&&typeof prof.username==="string"&&prof.username)
-        return{username:prof.username,role:prof.role==="admin"?"admin":"designer"};
+        return{username:prof.username,role:prof.role==="admin"?"admin":"designer",
+          sections:prof.sections};
     }catch(e){}
     return null;
   }
@@ -8119,6 +8180,7 @@ loadExactForSkin({template:true});
   function unlock(user,opts){
     opts=opts||{};
     state.user=user;
+    applySections(user);
     if(!opts.optimistic)saveProfile(user);
     document.documentElement.classList.remove("auth-restoring");
     $("authGate").hidden=true;
@@ -8230,7 +8292,7 @@ loadExactForSkin({template:true});
       if(data._ok&&data.token){
         storeSet(TOKEN_KEY,data.token);storeSet(USER_KEY,username);
         $("loginPassword").value="";
-        unlock({username:data.username,role:data.role||"designer"});
+        unlock({username:data.username,role:data.role||"designer",sections:data.sections});
         toast("Welcome back, "+data.username,"You are signed in as an approved designer.");
         return;
       }
@@ -8288,7 +8350,7 @@ loadExactForSkin({template:true});
         storeSet(ADMIN_TOKEN_KEY,data.token);
         $("adminPassword").value="";
         state.adminConfigured=true;$("adminSetup").hidden=true;
-        unlock({username:data.username,role:"admin"},{keepDash:true});
+        unlock({username:data.username,role:"admin",sections:data.sections},{keepDash:true});
         openDashboard();
         return;
       }
@@ -8343,7 +8405,7 @@ loadExactForSkin({template:true});
       if(data._ok){
         /* Verified: same-owner unlock reveals the deferred autosave
            prompt; a different account switches the design session. */
-        unlock({username:data.username,role:data.role},
+        unlock({username:data.username,role:data.role,sections:data.sections},
           {keepDash:wantAdmin&&data.role==="admin"});
         if(wantAdmin&&data.role==="admin"&&$("adminDash").hidden)openDashboard();
         return;
@@ -8390,6 +8452,14 @@ loadExactForSkin({template:true});
     api("/me",{token:token}).then(function(data){
       /* A late 401 for the previous account must never lock the next one. */
       if(!state.user||state.user.username!==username||storeGet(TOKEN_KEY)!==token)return;
+      if(data._ok&&data.sections){
+        var next=normSections({role:state.user.role,sections:data.sections});
+        if(next.join("+")!==(state.sections||[]).join("+")){
+          state.user.sections=next;saveProfile(state.user);applySections(state.user);
+          toast("Access updated","Your designing sections are now: "+
+            next.map(function(x){return x==="skin"?"Skin":"Vehicle";}).join(" + ")+".");
+        }
+      }
       if(!data._ok&&data._status===401){
         lock("<b>Your access was revoked.</b> The admin removed your designer access, so the studio is locked and the editor session was cleared. No other account will be offered your autosave.");
         toast("Access revoked","You have been signed out by the admin.",true);
@@ -8560,9 +8630,17 @@ loadExactForSkin({template:true});
     };
     return list.sort(by[state.sort]||by["pending-new"]);
   }
+  function sectionsSelect(u){
+    var cur=(u.sections&&u.sections.length?u.sections:["skin"]).join("+");
+    function opt(v,label){return '<option value="'+v+'"'+(cur===v?" selected":"")+'>'+label+'</option>';}
+    return '<label class="adm-sections">Access <select data-adm-sections="'+esc(u.username)+
+      '" aria-label="Designing sections for '+esc(u.username)+'">'+
+      opt("skin","Skin only")+opt("vehicle","Vehicle only")+opt("skin+vehicle","Both")+
+      '</select></label>';
+  }
   function actionButtons(u){
     var name=esc(u.username);
-    var details='<button class="btn" type="button" data-adm-details="'+name+'">Details</button>';
+    var details=sectionsSelect(u)+'<button class="btn" type="button" data-adm-details="'+name+'">Details</button>';
     if(u.status==="pending")return details+
       '<button class="btn danger" type="button" data-adm-action="reject" data-adm-user="'+name+'">Reject</button>'+
       '<button class="btn primary" type="button" data-adm-action="approve" data-adm-user="'+name+'">Approve</button>';
@@ -8601,11 +8679,34 @@ loadExactForSkin({template:true});
         '<div class="adm-user-main"><div class="adm-user-top">'+
           '<span class="adm-username">'+esc(u.username)+'</span>'+
           '<span class="adm-pill '+esc(u.status)+'">'+esc(u.status)+'</span>'+
+          '<span class="adm-pill">'+esc((u.sections&&u.sections.length?u.sections:["skin"])
+            .map(function(x){return x==="skin"?"Skin":"Vehicle";}).join(" + "))+'</span>'+
         '</div><div class="adm-meta">'+meta+'</div></div>'+
         '<div class="adm-actions">'+actionButtons(u)+'</div>'+
       '</article>';
     }).join("");
   }
+  function onSectionsChange(e){
+    var sel=e.target.closest("[data-adm-sections]");if(!sel)return;
+    var username=sel.getAttribute("data-adm-sections");
+    var sections=sel.value.split("+");
+    sel.disabled=true;
+    api("/admin/users/"+encodeURIComponent(username)+"/action",{
+      method:"POST",token:storeGet(ADMIN_TOKEN_KEY),
+      body:{action:"set_sections",sections:sections}
+    }).then(function(data){
+      sel.disabled=false;
+      if(!data._ok){toast("Could not update access",data.error||"Try again.",true);loadUsers(true);return;}
+      if(data.user)state.users=state.users.map(function(u){
+        return u.username===username?data.user:u;});
+      renderDashboard();
+      if(state.detailUser===username)openDetail(username);
+      toast(username+" access updated",
+        sections.map(function(x){return x==="skin"?"Skin Designing":"Vehicle Designing";}).join(" + "));
+    }).catch(function(){sel.disabled=false;toast("Connection problem",netError(),true);});
+  }
+  $("admList").addEventListener("change",onSectionsChange);
+  $("admDetailModal").addEventListener("change",onSectionsChange);
   $("admList").addEventListener("click",function(e){
     var det=e.target.closest("[data-adm-details]");
     if(det){openDetail(det.getAttribute("data-adm-details"));return;}
