@@ -1302,10 +1302,12 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
 #modelSection{display:none}
 body.model-mode #modelSection{display:block}
 body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.model-mode #edit,body.model-mode #export,body.model-mode #vehicleSection,body.model-mode #vehEditor{display:none!important}
-.ms-grid{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:12px;align-items:start}
-.ms-canvas-wrap{position:relative;background:#262521;border-radius:16px;overflow:hidden;min-height:560px}
-#msCanvas{width:100%;height:620px;display:block;touch-action:none;cursor:grab}
-.ms-credit{position:absolute;right:10px;bottom:10px;pointer-events:none;padding:3px 9px;border-radius:999px;background:rgba(38,35,31,.78);color:#f5f0e8;border:1px solid rgba(217,119,87,.6);font-size:11px;font-weight:700}
+.ms-grid{display:grid;grid-template-columns:262px minmax(0,1fr) 262px;gap:10px;align-items:start}
+.ms-panel{max-height:calc(100vh - 215px);min-height:420px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ms-canvas-wrap{position:sticky;top:10px;background:#262521;border-radius:16px;overflow:hidden}
+#msCanvas{width:100%;height:min(68vh,680px);min-height:480px;display:block;touch-action:none;cursor:grab}
+.ms-credit{position:absolute;left:10px;top:10px;pointer-events:none;padding:3px 9px;border-radius:999px;background:rgba(38,35,31,.72);color:#f5f0e8;border:1px solid rgba(217,119,87,.6);font-size:11px;font-weight:700}
+.ms-exportbar{position:sticky;bottom:-14px;background:var(--panel);padding:10px 0 4px;margin-top:10px;border-top:1px solid var(--line)}
 .ms-gear{display:flex;flex-wrap:wrap;gap:6px}
 .ms-num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .ms-num label{font-size:12px;color:var(--muted);font-weight:700}
@@ -1314,7 +1316,7 @@ body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.
 .ms-field select,.ms-field input[type="text"]{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 9px;font-weight:700}
 .ms-presets{display:flex;gap:6px;flex-wrap:wrap}
 .ms-preset{width:34px;height:34px;border-radius:9px;border:2px solid rgba(60,45,25,.3);cursor:pointer}
-@media(max-width:1100px){.ms-grid{grid-template-columns:1fr}.ms-canvas-wrap{min-height:420px}#msCanvas{height:480px}}
+@media(max-width:1100px){.ms-grid{grid-template-columns:1fr}.ms-canvas-wrap{position:relative;top:0;order:-1}.ms-panel{max-height:52vh;min-height:0}#msCanvas{height:56vh;min-height:420px}}
 </style>
 <section id="modelSection" aria-label="Model Designing">
   <div class="sec-head"><h2><b>Model</b> Designing</h2></div>
@@ -1328,15 +1330,17 @@ body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.
     <p class="status" id="msStatus" aria-live="polite"></p>
   </div>
   <div class="ms-grid">
-    <div class="panel">
+    <div class="panel ms-panel">
       <h3>Gear</h3>
       <div class="ms-gear" id="msGear"></div>
       <h3 style="margin-top:16px">On model</h3>
       <div class="ms-gear" id="msPieces"></div>
+      <div class="ms-exportbar">
       <p class="status" id="msSize"></p>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn primary" id="msExport" type="button">Export DFF + TXD</button>
         <button class="btn" id="msShare" type="button">Share preview</button>
+      </div>
       </div>
       <p class="small">Your own construction only — reference for the look is fine, copying another designer's model is not.</p>
     </div>
@@ -1344,7 +1348,7 @@ body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.
       <canvas id="msCanvas" aria-label="Model preview"></canvas>
       <div class="ms-credit">Made by Rishi</div>
     </div>
-    <div class="panel">
+    <div class="panel ms-panel">
       <div class="row" style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn" type="button" data-ms-view="front">Front</button>
         <button class="btn" type="button" data-ms-view="back">Back</button>
@@ -10945,24 +10949,24 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 var BONES=["Root","Pelvis","Spine","Spine1","Neck","Head","L Brow","R Brow","Jaw","L Clavicle","L UpperArm","L ForeArm","L Hand","L Finger","L Finger01","R Clavicle","R UpperArm","R ForeArm","R Hand","R Finger","R Finger01","L breast","R breast","Belly","L Thigh","L Calf","L Foot","L Toe0","R Thigh","R Calf","R Foot","R Toe0"];
 /* piece defaults in display space: x=side(+left) y=up z=front, fractions of height */
 var PIECES={
- cap:{label:"Cap",shape:"dome",bone:5,pos:[0,.94,0],scale:[.115,.075,.12],color:"#23211f"},
- brim:{label:"Brim",shape:"brim",bone:5,pos:[0,.922,.075],scale:[.105,.012,.09],color:"#23211f"},
- mask:{label:"Mask",shape:"cyl",bone:5,pos:[0,.888,.012],scale:[.088,.085,.092],color:"#1d1b19"},
- visor:{label:"Visor",shape:"box",bone:5,pos:[0,.902,.082],scale:[.075,.014,.018],color:"#c81e24"},
- vestFront:{label:"Vest front",shape:"box",bone:3,pos:[0,.72,.105],scale:[.135,.13,.032],color:"#2a2723",text:""},
- vestBack:{label:"Vest back",shape:"box",bone:3,pos:[0,.72,-.105],scale:[.135,.13,.032],color:"#2a2723",text:"PMC"},
- magPouch:{label:"Mag pouch",shape:"box",bone:3,pos:[0,.665,.145],scale:[.04,.065,.028],color:"#33302a"},
- adminPouch:{label:"Admin pouch",shape:"box",bone:3,pos:[.035,.775,.135],scale:[.045,.035,.014],color:"#33302a",text:"PMC"},
- radio:{label:"Radio + antenna",shape:"radio",bone:3,pos:[-.105,.76,-.135],scale:[.04,.07,.03],color:"#23211f"},
- beltPouch:{label:"Belt pouch",shape:"box",bone:1,pos:[.07,.545,-.115],scale:[.04,.07,.03],color:"#33302a"},
- holster:{label:"Holster",shape:"wedge",bone:28,pos:[-.085,.36,.02],scale:[.035,.11,.055],color:"#23211f"},
- strap:{label:"Strap",shape:"box",bone:3,pos:[.055,.825,0],scale:[.028,.012,.125],color:"#3a372f"},
- buckle:{label:"Buckle",shape:"box",bone:3,pos:[.055,.815,.11],scale:[.02,.02,.012],color:"#151311"},
- kneePad:{label:"Knee pad",shape:"box",bone:25,pos:[.05,.27,.07],scale:[.055,.06,.025],color:"#2a2723"},
- bootShaft:{label:"Boot shaft",shape:"cyl",bone:26,pos:[.055,.09,0],scale:[.062,.11,.07],color:"#b99a68"},
- bootToe:{label:"Boot toe",shape:"wedge",bone:26,pos:[.055,.025,.05],scale:[.06,.04,.11],color:"#b99a68"},
- sleeveCuff:{label:"Sleeve cuff",shape:"cyl",bone:10,pos:[.165,.745,0],scale:[.055,.05,.055],color:"#23211f",rot:[0,0,.7]},
- forearmShell:{label:"Forearm shell",shape:"cyl",bone:11,pos:[.225,.605,0],scale:[.045,.11,.045],color:"#c9a189",rot:[0,0,.7]}
+ cap:{label:"Cap",shape:"dome",bone:5,pos:[0,.968,.008],scale:[.095,.05,.118],color:"#23211f"},
+ brim:{label:"Brim",shape:"brim",bone:5,pos:[0,.946,.062],scale:[.085,.01,.07],color:"#23211f"},
+ mask:{label:"Mask",shape:"cyl",bone:5,pos:[0,.922,.01],scale:[.082,.075,.102],color:"#1d1b19",text:"PMC"},
+ visor:{label:"Visor",shape:"box",bone:5,pos:[0,.944,.058],scale:[.065,.012,.016],color:"#c81e24"},
+ vestFront:{label:"Vest front",shape:"box",bone:3,pos:[0,.79,.042],scale:[.125,.11,.03],color:"#2a2723",text:""},
+ vestBack:{label:"Vest back",shape:"box",bone:3,pos:[0,.79,-.085],scale:[.125,.11,.03],color:"#2a2723",text:"PMC"},
+ magPouch:{label:"Mag pouch",shape:"box",bone:3,pos:[0,.735,.06],scale:[.038,.06,.026],color:"#33302a"},
+ adminPouch:{label:"Admin pouch",shape:"box",bone:3,pos:[.04,.84,.058],scale:[.042,.032,.013],color:"#33302a",text:"PMC"},
+ radio:{label:"Radio + antenna",shape:"radio",bone:3,pos:[-.075,.825,-.078],scale:[.036,.062,.028],color:"#23211f"},
+ beltPouch:{label:"Belt pouch",shape:"box",bone:1,pos:[.05,.552,-.072],scale:[.038,.06,.026],color:"#33302a"},
+ holster:{label:"Holster",shape:"wedge",bone:28,pos:[-.125,.445,.004],scale:[.032,.095,.05],color:"#23211f"},
+ strap:{label:"Strap",shape:"box",bone:3,pos:[.06,.875,0],scale:[.026,.01,.075],color:"#3a372f"},
+ buckle:{label:"Buckle",shape:"box",bone:3,pos:[.06,.862,.055],scale:[.018,.018,.011],color:"#151311"},
+ kneePad:{label:"Knee pad",shape:"box",bone:25,pos:[.072,.325,.042],scale:[.05,.055,.022],color:"#2a2723"},
+ bootShaft:{label:"Boot shaft",shape:"cyl",bone:26,pos:[.072,.1,0],scale:[.052,.095,.058],color:"#b99a68"},
+ bootToe:{label:"Boot toe",shape:"wedge",bone:26,pos:[.072,.028,.03],scale:[.052,.032,.085],color:"#b99a68"},
+ sleeveCuff:{label:"Sleeve cuff",shape:"cyl",bone:10,pos:[.14,.74,0],scale:[.052,.045,.052],color:"#23211f",rot:[0,0,.7]},
+ forearmShell:{label:"Forearm shell",shape:"cyl",bone:11,pos:[.232,.575,0],scale:[.042,.1,.042],color:"#6e5546",rot:[0,0,.7]}
 };
 function shapeGeometry(shape){
  var pos=[],norm=[],uv=[],idx=[];
@@ -11240,7 +11244,7 @@ if(typeof document==="undefined")return;
 /* ================= UI ================= */
 var $=function(id){return document.getElementById(id);};
 var state={skinId:285,model:"swat",raw:null,parsed:null,textures:null,mainTex:null,
- pieces:[],sel:-1,mode:"move",yaw:0,pitch:.08,dist:3.2,slotSeq:0,outfitTint:"#ffffff"};
+ pieces:[],sel:-1,mode:"move",yaw:0,pitch:.05,dist:1.5,fitDist:1.5,slotSeq:0,outfitTint:"#ffffff"};
 var atlas=document.createElement("canvas");atlas.width=atlas.height=1024;
 function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function status(msg,kind){var el=$("msStatus");if(el){el.innerHTML=msg;el.className="status "+(kind||"");}}
@@ -11354,14 +11358,23 @@ function drawMesh(pos,norm,uv,idx,tex,tint){
  gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);
  [pb,nb,ub,ib].forEach(function(b){gl.deleteBuffer(b);});
 }
+function fitCamera(){
+ var canvas=$("msCanvas");if(!canvas||!state.parsed)return;
+ var bb=bbox(),asp=Math.max(.4,(canvas.clientWidth||640)/Math.max(1,canvas.clientHeight||560));
+ var halfFov=.42,fitH=(bb.h*.56)/Math.tan(halfFov);
+ var fitW=((bb.max[0]-bb.min[0])*.56)/(Math.tan(halfFov)*asp);
+ state.fitDist=Math.max(.7,Math.min(4,Math.max(fitH,fitW)));
+ state.dist=state.fitDist;
+}
 function draw(){
  var canvas=$("msCanvas");if(!canvas||!state.parsed)return;
  initGL();if(!gl)return;
+ if(canvas.clientWidth<10||canvas.clientHeight<10)return;
  var dpr=Math.min(2,window.devicePixelRatio||1);
  canvas.width=canvas.clientWidth*dpr;canvas.height=canvas.clientHeight*dpr;
  gl.viewport(0,0,canvas.width,canvas.height);
  gl.clearColor(.15,.14,.13,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- var bb=bbox(),cy=bb.minY+bb.h*.52;
+ var bb=bbox(),cy=bb.minY+bb.h*.5;
  var asp=canvas.width/canvas.height,f=1/Math.tan(.42);
  var persp=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,-1.01,-1,0,0,-.02,0]);
  function rotX(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
@@ -11466,7 +11479,7 @@ function loadSkin(id){
   state.mainTex=textureToCanvas(main);
   $("msSkinLabel").textContent="ID "+id+" · "+skin.name+" ("+skin.model+")";
   status("<span class='ok'>Model ready.</span> Add gear, drag it into place, export DFF + TXD.","good");
-  repaintAtlas();renderPieceList();draw();autosave();
+  repaintAtlas();renderPieceList();fitCamera();draw();autosave();
  }).catch(function(e){status("Could not load model: "+esc2(e.message),"bad");});
 }
 function init(){
@@ -11522,13 +11535,13 @@ function init(){
  $("msTactical").onclick=function(){
   ["cap","brim","mask","visor","vestFront","vestBack","adminPouch","radio","beltPouch","holster"]
    .forEach(function(t){addPiece(t);});
-  addPiece("magPouch",{pos:[-0.05,.665,.14]});
-  addPiece("magPouch",{pos:[0,.665,.15]});
-  addPiece("magPouch",{pos:[0.05,.665,.14]});
-  addPiece("bootShaft",{pos:[.055,.09,0]});addPiece("bootToe",{pos:[.055,.025,.05]});
-  addPiece("bootShaft",{pos:[-.055,.09,0],bone:30});addPiece("bootToe",{pos:[-.055,.025,.05],bone:30});
+  addPiece("magPouch",{pos:[-0.045,.735,.06]});
+  addPiece("magPouch",{pos:[0,.735,.062]});
+  addPiece("magPouch",{pos:[0.045,.735,.06]});
+  addPiece("bootShaft",{pos:[.072,.1,0]});addPiece("bootToe",{pos:[.072,.028,.03]});
+  addPiece("bootShaft",{pos:[-.072,.1,0],bone:30});addPiece("bootToe",{pos:[-.072,.028,.03],bone:30});
   addPiece("sleeveCuff");addPiece("forearmShell");
-  status("Tactical set added. Drag pieces to fit, then export.","good");};
+  fitCamera();draw();status("Tactical set added. Drag pieces to fit, then export.","good");};
  $("msExport").onclick=function(){
   try{var out=exportModel(),v=out.validation;
    download(state.model+"-model.dff",out.dff);
@@ -11577,17 +11590,20 @@ function init(){
   draw();});
  canvas.addEventListener("pointerup",function(){if(drag&&drag.moved)autosave();drag=null;});
  canvas.addEventListener("wheel",function(e){e.preventDefault();
-  state.dist=Math.max(1.4,Math.min(6,state.dist*(e.deltaY>0?1.08:.93)));draw();},{passive:false});
+  state.dist=Math.max(state.fitDist*.38,Math.min(state.fitDist*2.4,state.dist*(e.deltaY>0?1.07:.935)));draw();},{passive:false});
  document.querySelectorAll("[data-ms-view]").forEach(function(b){
   b.onclick=function(){var v=b.getAttribute("data-ms-view");
-   state.yaw=v==="back"?Math.PI:v==="side"?Math.PI/2:0;state.pitch=.08;draw();};});
+   state.yaw=v==="back"?Math.PI:v==="side"?Math.PI/2:0;state.pitch=.05;fitCamera();draw();};});
  window.addEventListener("resize",function(){if(document.body.classList.contains("model-mode"))draw();});
+ document.querySelectorAll("[data-design-tab]").forEach(function(b){
+  b.addEventListener("click",function(){
+   if(b.getAttribute("data-design-tab")==="model")
+    setTimeout(function(){fitCamera();draw();},60);});});
  repaintAtlas();renderPieceList();
  loadSkin(state.skinId||285);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
-
 </script>
 </body>
 </html>
