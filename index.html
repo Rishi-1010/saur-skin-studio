@@ -1300,14 +1300,21 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
   </nav>
 <style id="model-studio-css">
 #modelSection{display:none}
-body.model-mode #modelSection{display:block}
-body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.model-mode #edit,body.model-mode #export,body.model-mode #vehicleSection,body.model-mode #vehEditor{display:none!important}
-.ms-grid{display:grid;grid-template-columns:262px minmax(0,1fr) 262px;gap:10px;align-items:start}
-.ms-panel{max-height:calc(100vh - 205px);min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.ms-canvas-wrap{position:sticky;top:10px;background:#f5f0e8;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-#msCanvas{width:100%;height:min(60vh,620px);min-height:400px;display:block;touch-action:none;cursor:grab}
+body.model-mode #modelSection{display:flex;flex-direction:column;height:max(520px,calc(100dvh - 158px));min-height:0}
+body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.model-mode #edit,body.model-mode #export,body.model-mode #vehicleSection,body.model-mode #vehEditor,body.model-mode footer{display:none!important}
+body.model-mode .wrap{padding-bottom:8px}
+body.model-mode .hero{margin-bottom:6px}body.model-mode .hero h1{font-size:30px}
+body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs button{min-height:42px}
+#modelSection .sec-head{margin-bottom:6px;flex:0 0 auto}#modelSection .sec-head h2{font-size:24px}
+.ms-picker{flex:0 0 auto;padding:8px 12px;margin-bottom:8px}
+.ms-picker .status{margin:4px 0 0;min-height:0}
+.ms-grid{display:grid;grid-template-columns:262px minmax(0,1fr) 262px;gap:10px;align-items:stretch;flex:1 1 auto;min-height:0}
+.ms-panel{height:100%;max-height:none;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px}
+.ms-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+.ms-canvas-wrap{position:relative;background:#f5f0e8;border:1px solid var(--line);border-radius:16px;overflow:hidden;height:100%;min-height:0}
+#msCanvas{width:100%;height:100%;min-height:0;display:block;touch-action:none;cursor:grab}
 .ms-credit{position:absolute;left:10px;top:10px;pointer-events:none;padding:3px 9px;border-radius:999px;background:rgba(38,35,31,.72);color:#f5f0e8;border:1px solid rgba(217,119,87,.6);font-size:11px;font-weight:700}
-.ms-exportbar{position:sticky;bottom:0;background:var(--panel);padding:10px 0 6px;margin-top:auto;border-top:1px solid var(--line)}
+.ms-exportbar{flex:0 0 auto;background:var(--panel);padding:8px 0 2px;margin-top:8px;border-top:1px solid var(--line)}
 .ms-gear{display:flex;flex-wrap:wrap;gap:6px}
 .ms-num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .ms-num label{font-size:12px;color:var(--muted);font-weight:700}
@@ -1316,11 +1323,11 @@ body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.
 .ms-field select,.ms-field input[type="text"]{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 9px;font-weight:700}
 .ms-presets{display:flex;gap:6px;flex-wrap:wrap}
 .ms-preset{width:34px;height:34px;border-radius:9px;border:2px solid rgba(60,45,25,.3);cursor:pointer}
-@media(max-width:1100px){.ms-grid{grid-template-columns:1fr}.ms-canvas-wrap{position:relative;top:0;order:-1}.ms-panel{max-height:52vh;min-height:0}#msCanvas{height:56vh;min-height:420px}}
+@media(max-width:1100px){body.model-mode #modelSection{height:auto}.ms-grid{grid-template-columns:1fr}.ms-canvas-wrap{order:-1;height:56dvh;min-height:380px}.ms-panel{height:auto;max-height:52dvh}.ms-exportbar{position:sticky;bottom:0}}
 </style>
 <section id="modelSection" aria-label="Model Designing">
   <div class="sec-head"><h2><b>Model</b> Designing</h2></div>
-  <div class="panel" style="margin-bottom:12px">
+  <div class="panel ms-picker">
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <select id="msSkinSelect" aria-label="Base skin" style="min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;padding:0 10px;max-width:100%"></select>
       <strong id="msSkinLabel">Loading…</strong>
@@ -1331,10 +1338,13 @@ body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.
   </div>
   <div class="ms-grid">
     <div class="panel ms-panel">
+      <div class="ms-scroll">
       <h3>Gear</h3>
       <div class="ms-gear" id="msGear"></div>
       <h3 style="margin-top:16px">On model</h3>
       <div class="ms-gear" id="msPieces"></div>
+      <p class="small">Your own construction only — reference for the look is fine, copying another designer's model is not.</p>
+      </div>
       <div class="ms-exportbar">
       <p class="status" id="msSize"></p>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1342,13 +1352,13 @@ body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.
         <button class="btn" id="msShare" type="button">Share preview</button>
       </div>
       </div>
-      <p class="small">Your own construction only — reference for the look is fine, copying another designer's model is not.</p>
     </div>
     <div class="ms-canvas-wrap">
       <canvas id="msCanvas" aria-label="Model preview"></canvas>
       <div class="ms-credit">Made by Rishi</div>
     </div>
     <div class="panel ms-panel">
+      <div class="ms-scroll">
       <div class="row" style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn" type="button" data-ms-view="front">Front</button>
         <button class="btn" type="button" data-ms-view="back">Back</button>
@@ -1404,6 +1414,7 @@ body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.
           <button class="btn" id="msMirror" type="button">Mirror</button>
           <button class="btn danger" id="msDelete" type="button">Delete</button>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -11244,7 +11255,7 @@ if(typeof document==="undefined")return;
 /* ================= UI ================= */
 var $=function(id){return document.getElementById(id);};
 var state={skinId:285,model:"swat",raw:null,parsed:null,textures:null,mainTex:null,
- pieces:[],sel:-1,mode:"move",yaw:0,pitch:.05,dist:1.5,fitDist:1.5,slotSeq:0,outfitTint:"#ffffff"};
+ pieces:[],sel:-1,mode:"move",yaw:0,pitch:.05,dist:1.5,fitDist:1.5,panX:0,panY:0,slotSeq:0,outfitTint:"#ffffff"};
 var atlas=document.createElement("canvas");atlas.width=atlas.height=1024;
 function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function status(msg,kind){var el=$("msStatus");if(el){el.innerHTML=msg;el.className="status "+(kind||"");}}
@@ -11360,14 +11371,23 @@ function drawMesh(pos,norm,uv,idx,tex,tint){
  gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);
  [pb,nb,ub,ib].forEach(function(b){gl.deleteBuffer(b);});
 }
-function fitCamera(){
+function fitCamera(reset){
  var canvas=$("msCanvas");if(!canvas||!state.parsed)return;
  if(canvas.clientWidth<10||canvas.clientHeight<10)return;
  var bb=bbox(),asp=canvas.clientWidth/canvas.clientHeight;
- var halfFov=.42,fitH=(bb.h*.60)/Math.tan(halfFov);
- var fitW=((bb.max[0]-bb.min[0])*.60)/(Math.tan(halfFov)*asp);
+ /* include gear extent so cap/boots stay inside the canvas */
+ var mnY=bb.minY,mxY=bb.minY+bb.h,mnX=bb.min[0],mxX=bb.max[0];
+ state.pieces.forEach(function(p){
+  var cy=bb.minY+p.pos[1]*bb.h,cx=bb.cx+p.pos[0]*bb.h;
+  var ry=Math.max(p.scale[1],p.scale[0])*.75*bb.h,rx=Math.max(p.scale[0],p.scale[2])*.75*bb.h;
+  mnY=Math.min(mnY,cy-ry);mxY=Math.max(mxY,cy+ry);
+  mnX=Math.min(mnX,cx-rx);mxX=Math.max(mxX,cx+rx);});
+ var halfFov=.42,fitH=((mxY-mnY)*.68)/Math.tan(halfFov);
+ var fitW=((mxX-mnX)*.68)/(Math.tan(halfFov)*asp);
+ var ratio=state.fitDist?state.dist/state.fitDist:1;
  state.fitDist=Math.max(.7,Math.min(6,Math.max(fitH,fitW)));
- state.dist=state.fitDist;
+ if(reset===false){state.dist=state.fitDist*Math.max(.38,Math.min(2.4,ratio));}
+ else{state.dist=state.fitDist;state.panX=0;state.panY=0;}
 }
 function fitAndDraw(){fitCamera();draw();}
 function scheduleFit(){
@@ -11394,7 +11414,7 @@ function draw(){
  var mvp=matMul(persp,matMul(trans,rot));
  /* centre model at origin-ish: translate by -center before rot */
  var pre=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,-bb.cx,-cy,-bb.cz,1]);
- var post=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,-state.dist,1]);
+ var post=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,state.panX||0,state.panY||0,-state.dist,1]);
  mvp=matMul(persp,matMul(post,matMul(rot,pre)));
  gl.uniformMatrix4fv(loc.uMvp,false,mvp);gl.uniformMatrix4fv(loc.uRot,false,rot);
  if(state.mainTex)uploadTex(baseTex,state.mainTex);
@@ -11603,9 +11623,10 @@ function init(){
   state.dist=Math.max(state.fitDist*.38,Math.min(state.fitDist*2.4,state.dist*(e.deltaY>0?1.07:.935)));draw();},{passive:false});
  document.querySelectorAll("[data-ms-view]").forEach(function(b){
   b.onclick=function(){var v=b.getAttribute("data-ms-view");
-   state.yaw=v==="back"?Math.PI:v==="side"?Math.PI/2:0;state.pitch=.05;fitCamera();draw();};});
- window.addEventListener("resize",function(){if(document.body.classList.contains("model-mode"))fitAndDraw();});
- if(window.ResizeObserver)new ResizeObserver(function(){if(document.body.classList.contains("model-mode"))fitAndDraw();}).observe(canvas);
+   state.yaw=v==="back"?Math.PI:v==="side"?Math.PI/2:0;state.pitch=.05;
+   state.panX=0;state.panY=0;fitCamera(true);state.dist=state.fitDist;draw();};});
+ window.addEventListener("resize",function(){if(document.body.classList.contains("model-mode")){fitCamera(false);draw();}});
+ if(window.ResizeObserver)new ResizeObserver(function(){if(document.body.classList.contains("model-mode")){fitCamera(false);draw();}}).observe(canvas);
  document.querySelectorAll("[data-design-tab]").forEach(function(b){
   b.addEventListener("click",function(){
    if(b.getAttribute("data-design-tab")==="model")scheduleFit();});});
