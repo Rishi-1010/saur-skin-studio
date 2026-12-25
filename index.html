@@ -1296,7 +1296,114 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
   <nav class="design-tabs" aria-label="Designing sections" role="tablist">
     <button type="button" role="tab" data-design-tab="skin" aria-selected="true">Skin Designing</button>
     <button type="button" role="tab" data-design-tab="vehicle" aria-selected="false">Vehicle Designing</button>
+    <button type="button" role="tab" data-design-tab="model" aria-selected="false">Model Designing</button>
   </nav>
+<style id="model-studio-css">
+#modelSection{display:none}
+body.model-mode #modelSection{display:block}
+body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.model-mode #edit,body.model-mode #export,body.model-mode #vehicleSection,body.model-mode #vehEditor{display:none!important}
+.ms-grid{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:12px;align-items:start}
+.ms-canvas-wrap{position:relative;background:#262521;border-radius:16px;overflow:hidden;min-height:560px}
+#msCanvas{width:100%;height:620px;display:block;touch-action:none;cursor:grab}
+.ms-credit{position:absolute;right:10px;bottom:10px;pointer-events:none;padding:3px 9px;border-radius:999px;background:rgba(38,35,31,.78);color:#f5f0e8;border:1px solid rgba(217,119,87,.6);font-size:11px;font-weight:700}
+.ms-gear{display:flex;flex-wrap:wrap;gap:6px}
+.ms-num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ms-num label{font-size:12px;color:var(--muted);font-weight:700}
+.ms-num input{width:100%;min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 7px}
+.ms-field{display:grid;gap:5px;margin:10px 0;font-size:13px;color:var(--muted);font-weight:700}
+.ms-field select,.ms-field input[type="text"]{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 9px;font-weight:700}
+.ms-presets{display:flex;gap:6px;flex-wrap:wrap}
+.ms-preset{width:34px;height:34px;border-radius:9px;border:2px solid rgba(60,45,25,.3);cursor:pointer}
+@media(max-width:1100px){.ms-grid{grid-template-columns:1fr}.ms-canvas-wrap{min-height:420px}#msCanvas{height:480px}}
+</style>
+<section id="modelSection" aria-label="Model Designing">
+  <div class="sec-head"><h2><b>Model</b> Designing</h2></div>
+  <div class="panel" style="margin-bottom:12px">
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="msSkinSelect" aria-label="Base skin" style="min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;padding:0 10px;max-width:100%"></select>
+      <strong id="msSkinLabel">Loading…</strong>
+      <button class="btn primary" id="msTactical" type="button">Add tactical set</button>
+      <span class="small">Drag piece to edit · Shift-drag to orbit · Scroll to zoom</span>
+    </div>
+    <p class="status" id="msStatus" aria-live="polite"></p>
+  </div>
+  <div class="ms-grid">
+    <div class="panel">
+      <h3>Gear</h3>
+      <div class="ms-gear" id="msGear"></div>
+      <h3 style="margin-top:16px">On model</h3>
+      <div class="ms-gear" id="msPieces"></div>
+      <p class="status" id="msSize"></p>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="msExport" type="button">Export DFF + TXD</button>
+        <button class="btn" id="msShare" type="button">Share preview</button>
+      </div>
+      <p class="small">Your own construction only — reference for the look is fine, copying another designer's model is not.</p>
+    </div>
+    <div class="ms-canvas-wrap">
+      <canvas id="msCanvas" aria-label="Model preview"></canvas>
+      <div class="ms-credit">Made by Rishi</div>
+    </div>
+    <div class="panel">
+      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" type="button" data-ms-view="front">Front</button>
+        <button class="btn" type="button" data-ms-view="back">Back</button>
+        <button class="btn" type="button" data-ms-view="side">Side</button>
+      </div>
+      <div id="msEditor" hidden>
+        <h3 id="msSelLabel">Piece</h3>
+        <div class="row" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn on" type="button" data-ms-mode="move">Move</button>
+          <button class="btn" type="button" data-ms-mode="rotate">Rotate</button>
+          <button class="btn" type="button" data-ms-mode="scale">Scale</button>
+        </div>
+        <p class="small">Position</p>
+        <div class="ms-num">
+          <label>Side<input id="ms-pos-0" type="number" step="0.005"></label>
+          <label>Up<input id="ms-pos-1" type="number" step="0.005"></label>
+          <label>Front<input id="ms-pos-2" type="number" step="0.005"></label>
+        </div>
+        <p class="small">Rotate °</p>
+        <div class="ms-num">
+          <label>X<input id="ms-rot-0" type="number" step="5"></label>
+          <label>Y<input id="ms-rot-1" type="number" step="5"></label>
+          <label>Z<input id="ms-rot-2" type="number" step="5"></label>
+        </div>
+        <p class="small">Size</p>
+        <div class="ms-num">
+          <label>Side<input id="ms-scale-0" type="number" step="0.005" min="0.004"></label>
+          <label>Up<input id="ms-scale-1" type="number" step="0.005" min="0.004"></label>
+          <label>Front<input id="ms-scale-2" type="number" step="0.005" min="0.004"></label>
+        </div>
+        <label class="ms-field">Moves with bone
+          <select id="msBone"></select>
+        </label>
+        <label class="ms-field">Colour
+          <input id="msColor" type="color" value="#2a2723" style="width:100%;height:42px">
+        </label>
+        <div class="ms-presets">
+          <button class="ms-preset" type="button" data-ms-preset="#23211f" style="background:#23211f" aria-label="Matte black"></button>
+          <button class="ms-preset" type="button" data-ms-preset="#b99a68" style="background:#b99a68" aria-label="Tan"></button>
+          <button class="ms-preset" type="button" data-ms-preset="#4a5238" style="background:#4a5238" aria-label="Olive"></button>
+          <button class="ms-preset" type="button" data-ms-preset="#5b4a38" style="background:#5b4a38" aria-label="Brown"></button>
+          <button class="ms-preset" type="button" data-ms-preset="#f5f0e8" style="background:#f5f0e8" aria-label="Ivory"></button>
+          <button class="ms-preset" type="button" data-ms-preset="#c81e24" style="background:#c81e24" aria-label="Red"></button>
+        </div>
+        <label class="ms-field">Text / logo patch
+          <input id="msText" type="text" maxlength="12" placeholder="PMC">
+        </label>
+        <label class="ms-field">Text colour
+          <input id="msTextColor" type="color" value="#d61e24" style="width:100%;height:42px">
+        </label>
+        <div class="row" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn" id="msDuplicate" type="button">Duplicate</button>
+          <button class="btn" id="msMirror" type="button">Mirror</button>
+          <button class="btn danger" id="msDelete" type="button">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
   <section id="vehicleSection" aria-label="Vehicle Designing">
     <div class="sec-head picker-head"><h2><b>1.</b> Vehicle</h2><button class="btn picker-toggle" id="toggleVehPicker" type="button" aria-expanded="true" aria-controls="vehPickerBody"><span class="picker-toggle-label">Hide vehicles</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button></div>
     <div class="panel">
@@ -9755,10 +9862,10 @@ loadExactForSkin({template:true});
      account cannot open is hidden, and if the open tab is taken away
      the view falls back to an allowed section. */
   function normSections(user){
-    if(user&&user.role==="admin")return["skin","vehicle"];
+    if(user&&user.role==="admin")return["skin","vehicle","model"];
     var raw=user&&user.sections;
     if(Array.isArray(raw)){
-      var picked=["skin","vehicle"].filter(function(x){return raw.indexOf(x)!==-1;});
+      var picked=["skin","vehicle","model"].filter(function(x){return raw.indexOf(x)!==-1;});
       if(picked.length)return picked;
     }
     return["skin"];
@@ -9768,12 +9875,13 @@ loadExactForSkin({template:true});
     if(allowed.indexOf(tab)===-1)tab=allowed[0];
     state.designTab=tab;
     document.body.classList.toggle("vehicle-mode",tab==="vehicle");
+    document.body.classList.toggle("model-mode",tab==="model");
     document.querySelectorAll("[data-design-tab]").forEach(function(b){
       var t=b.getAttribute("data-design-tab");
       b.hidden=allowed.indexOf(t)===-1;
       b.setAttribute("aria-selected",t===tab?"true":"false");
     });
-    if(tab==="skin")setTimeout(function(){window.dispatchEvent(new Event("resize"));},60);
+    if(tab==="skin"||tab==="model")setTimeout(function(){window.dispatchEvent(new Event("resize"));},60);
   }
   function applySections(user){
     state.sections=normSections(user);
@@ -10121,7 +10229,7 @@ loadExactForSkin({template:true});
         if(next.join("+")!==(state.sections||[]).join("+")){
           state.user.sections=next;saveProfile(state.user);applySections(state.user);
           toast("Access updated","Your designing sections are now: "+
-            next.map(function(x){return x==="skin"?"Skin":"Vehicle";}).join(" + ")+".");
+            next.map(function(x){return x==="skin"?"Skin":x==="vehicle"?"Vehicle":"Model";}).join(" + ")+".");
         }
       }
       if(!data._ok&&data._status===401){
@@ -10299,7 +10407,7 @@ loadExactForSkin({template:true});
     function opt(v,label){return '<option value="'+v+'"'+(cur===v?" selected":"")+'>'+label+'</option>';}
     return '<label class="adm-sections">Access <select data-adm-sections="'+esc(u.username)+
       '" aria-label="Designing sections for '+esc(u.username)+'">'+
-      opt("skin","Skin only")+opt("vehicle","Vehicle only")+opt("skin+vehicle","Both")+
+      opt("skin","Skin only")+opt("vehicle","Vehicle only")+opt("model","Model only")+opt("skin+vehicle","Skin + Vehicle")+opt("skin+model","Skin + Model")+opt("vehicle+model","Vehicle + Model")+opt("skin+vehicle+model","All three")+
       '</select></label>';
   }
   function actionButtons(u){
@@ -10366,7 +10474,7 @@ loadExactForSkin({template:true});
       renderDashboard();
       if(state.detailUser===username)openDetail(username);
       toast(username+" access updated",
-        sections.map(function(x){return x==="skin"?"Skin Designing":"Vehicle Designing";}).join(" + "));
+        sections.map(function(x){return x==="skin"?"Skin Designing":x==="vehicle"?"Vehicle Designing":"Model Designing";}).join(" + "));
     }).catch(function(){sel.disabled=false;toast("Connection problem",netError(),true);});
   }
   $("admList").addEventListener("change",onSectionsChange);
@@ -10825,9 +10933,661 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script id="ui-overhaul-js">
 (function(){
  var h1=document.querySelector('.hero h1');
- function heading(){if(!h1)return;var v=document.body.classList.contains('vehicle-mode');h1.innerHTML=v?'Design your <span>vehicle</span>':'Design your <span>skin</span>';document.title=v?'SAUR Vehicle Studio':'SAUR Skin Studio';}
+ function heading(){if(!h1)return;var v=document.body.classList.contains('vehicle-mode'),m=document.body.classList.contains('model-mode');h1.innerHTML=m?'Design your <span>model</span>':v?'Design your <span>vehicle</span>':'Design your <span>skin</span>';document.title=m?'SAUR Model Studio':v?'SAUR Vehicle Studio':'SAUR Skin Studio';}
  new MutationObserver(heading).observe(document.body,{attributes:true,attributeFilter:['class']});heading();
 })();
+</script>
+<script id="model-studio-js">
+/* Model Studio Phase 1 MVP — gear library, gizmos, bone assignment,
+   gear atlas, JS DFF/TXD export. Made by Rishi. */
+(function(){
+"use strict";
+var BONES=["Root","Pelvis","Spine","Spine1","Neck","Head","L Brow","R Brow","Jaw","L Clavicle","L UpperArm","L ForeArm","L Hand","L Finger","L Finger01","R Clavicle","R UpperArm","R ForeArm","R Hand","R Finger","R Finger01","L breast","R breast","Belly","L Thigh","L Calf","L Foot","L Toe0","R Thigh","R Calf","R Foot","R Toe0"];
+/* piece defaults in display space: x=side(+left) y=up z=front, fractions of height */
+var PIECES={
+ cap:{label:"Cap",shape:"dome",bone:5,pos:[0,.94,0],scale:[.115,.075,.12],color:"#23211f"},
+ brim:{label:"Brim",shape:"brim",bone:5,pos:[0,.922,.075],scale:[.105,.012,.09],color:"#23211f"},
+ mask:{label:"Mask",shape:"cyl",bone:5,pos:[0,.888,.012],scale:[.088,.085,.092],color:"#1d1b19"},
+ visor:{label:"Visor",shape:"box",bone:5,pos:[0,.902,.082],scale:[.075,.014,.018],color:"#c81e24"},
+ vestFront:{label:"Vest front",shape:"box",bone:3,pos:[0,.72,.105],scale:[.135,.13,.032],color:"#2a2723",text:""},
+ vestBack:{label:"Vest back",shape:"box",bone:3,pos:[0,.72,-.105],scale:[.135,.13,.032],color:"#2a2723",text:"PMC"},
+ magPouch:{label:"Mag pouch",shape:"box",bone:3,pos:[0,.665,.145],scale:[.04,.065,.028],color:"#33302a"},
+ adminPouch:{label:"Admin pouch",shape:"box",bone:3,pos:[.035,.775,.135],scale:[.045,.035,.014],color:"#33302a",text:"PMC"},
+ radio:{label:"Radio + antenna",shape:"radio",bone:3,pos:[-.105,.76,-.135],scale:[.04,.07,.03],color:"#23211f"},
+ beltPouch:{label:"Belt pouch",shape:"box",bone:1,pos:[.07,.545,-.115],scale:[.04,.07,.03],color:"#33302a"},
+ holster:{label:"Holster",shape:"wedge",bone:28,pos:[-.085,.36,.02],scale:[.035,.11,.055],color:"#23211f"},
+ strap:{label:"Strap",shape:"box",bone:3,pos:[.055,.825,0],scale:[.028,.012,.125],color:"#3a372f"},
+ buckle:{label:"Buckle",shape:"box",bone:3,pos:[.055,.815,.11],scale:[.02,.02,.012],color:"#151311"},
+ kneePad:{label:"Knee pad",shape:"box",bone:25,pos:[.05,.27,.07],scale:[.055,.06,.025],color:"#2a2723"},
+ bootShaft:{label:"Boot shaft",shape:"cyl",bone:26,pos:[.055,.09,0],scale:[.062,.11,.07],color:"#b99a68"},
+ bootToe:{label:"Boot toe",shape:"wedge",bone:26,pos:[.055,.025,.05],scale:[.06,.04,.11],color:"#b99a68"},
+ sleeveCuff:{label:"Sleeve cuff",shape:"cyl",bone:10,pos:[.165,.745,0],scale:[.055,.05,.055],color:"#23211f",rot:[0,0,.7]},
+ forearmShell:{label:"Forearm shell",shape:"cyl",bone:11,pos:[.225,.605,0],scale:[.045,.11,.045],color:"#c9a189",rot:[0,0,.7]}
+};
+function shapeGeometry(shape){
+ var pos=[],norm=[],uv=[],idx=[];
+ function quad(pts,n){var b=pos.length/3;pts.forEach(function(p,i){pos.push(p[0],p[1],p[2]);norm.push(n[0],n[1],n[2]);uv.push([0,1,1,0][i],[1,1,0,0][i]);});idx.push(b,b+1,b+2,b,b+2,b+3);}
+ function tri(pts,ns,uvs){var b=pos.length/3;pts.forEach(function(p,i){pos.push(p[0],p[1],p[2]);norm.push(ns[i][0],ns[i][1],ns[i][2]);uv.push(uvs[i][0],uvs[i][1]);});idx.push(b,b+1,b+2);}
+ if(shape==="box"||shape==="wedge"){
+  var t=shape==="wedge"?.55:.92;
+  var b=[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]],tp=[[-t,1,-t],[t,1,-t],[t,1,t],[-t,1,t]];
+  if(shape==="wedge"){tp[2][1]=.1;tp[3][1]=.1;}
+  quad([b[3],b[2],tp[2],tp[3]],[0,0,1]);quad([b[1],b[0],tp[0],tp[1]],[0,0,-1]);
+  quad([tp[3],tp[2],tp[1],tp[0]],[0,1,0]);quad([b[0],b[1],b[2],b[3]],[0,-1,0]);
+  quad([b[2],b[1],tp[1],tp[2]],[1,0,0]);quad([b[0],b[3],tp[3],tp[0]],[-1,0,0]);
+ }else if(shape==="brim"){
+  var seg=14,rows=[];
+  [.35,1].forEach(function(r){var row=[];for(var i=0;i<=seg;i++){var a=-1.15+2.3*i/seg;row.push([Math.sin(a)*r,-.18*(r-.35),Math.cos(a)*r]);}rows.push(row);});
+  for(var i=0;i<seg;i++){quad([rows[0][i],rows[0][i+1],rows[1][i+1],rows[1][i]],[0,1,0]);
+   var d=rows.map(function(r){return r.map(function(p){return[p[0],p[1]-.12,p[2]];});});
+   quad([d[0][i+1],d[0][i],d[1][i],d[1][i+1]],[0,-1,0]);}
+ }else{ /* cyl / dome / radio */
+  var seg2=18,rings=shape==="dome"?[[ -1,.98],[-.35,1],[.35,.88],[.8,.58],[1,.18]]:[[-1,1],[1,shape==="cyl"?.92:1]];
+  var ringPts=rings.map(function(r){var row=[];for(var i=0;i<=seg2;i++){var a=i/seg2*Math.PI*2;row.push([Math.cos(a)*r[1],r[0],Math.sin(a)*r[1]]);}return row;});
+  for(var r2=0;r2<rings.length-1;r2++)for(var j=0;j<seg2;j++){
+   var pts=[ringPts[r2][j],ringPts[r2][j+1],ringPts[r2+1][j+1],ringPts[r2+1][j]];
+   var ns=pts.map(function(p){var l=Math.hypot(p[0],p[2])||1;return[p[0]/l,shape==="dome"?.35:0,p[2]/l];});
+   var b2=pos.length/3;pts.forEach(function(p,k){pos.push(p[0],p[1],p[2]);norm.push(ns[k][0],ns[k][1],ns[k][2]);uv.push([0,1,1,0][k],[1,1,0,0][k]);});
+   idx.push(b2,b2+1,b2+2,b2,b2+2,b2+3);}
+  [0,rings.length-1].forEach(function(ri,ci){
+   var cy=rings[ri][0],sgn=ci?1:-1;
+   for(var j2=0;j2<seg2;j2++)tri([[0,cy,0],ringPts[ri][j2],ringPts[ri][j2+1]],[[0,sgn,0],[0,sgn,0],[0,sgn,0]],[[.5,.5],[0,1],[1,1]]);});
+  if(shape==="radio"){ /* antenna */
+   var save={pos:pos,norm:norm,uv:uv,idx:idx};
+   var g2=shapeGeometry("cyl");var off=pos.length/3;
+   for(var v=0;v<g2.pos.length/3;v++){pos.push(g2.pos[v*3]*.07+.35,g2.pos[v*3+1]*2.4+2.2,g2.pos[v*3+2]*.07-.3);
+    norm.push(g2.norm[v*3],g2.norm[v*3+1],g2.norm[v*3+2]);uv.push(g2.uv[v*2],g2.uv[v*2+1]);}
+   g2.idx.forEach(function(i3){idx.push(i3+off);});
+  }
+ }
+ return{pos:pos,norm:norm,uv:uv,idx:idx};
+}
+function transformPoint(p,piece,bbox){
+ var x=p[0]*piece.scale[0],y=p[1]*piece.scale[1],z=p[2]*piece.scale[2];
+ var rx=piece.rot[0],ry=piece.rot[1],rz=piece.rot[2],c,s,t;
+ c=Math.cos(rx);s=Math.sin(rx);t=y*c-z*s;z=y*s+z*c;y=t;
+ c=Math.cos(ry);s=Math.sin(ry);t=x*c+z*s;z=-x*s+z*c;x=t;
+ c=Math.cos(rz);s=Math.sin(rz);t=x*c-y*s;y=x*s+y*c;x=t;
+ return[bbox.cx+piece.pos[0]*bbox.h+x,bbox.minY+piece.pos[1]*bbox.h+y,bbox.cz+piece.pos[2]*bbox.h+z];
+}
+function transformNormal(n,piece){
+ var x=n[0],y=n[1],z=n[2],rx=piece.rot[0],ry=piece.rot[1],rz=piece.rot[2],c,s,t;
+ c=Math.cos(rx);s=Math.sin(rx);t=y*c-z*s;z=y*s+z*c;y=t;
+ c=Math.cos(ry);s=Math.sin(ry);t=x*c+z*s;z=-x*s+z*c;x=t;
+ c=Math.cos(rz);s=Math.sin(rz);t=x*c-y*s;y=x*s+y*c;x=t;
+ var l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l];
+}
+function pieceGeometry(piece,bbox){
+ var g=shapeGeometry(PIECES[piece.type].shape),pos=[],norm=[],uv=[];
+ var slot=piece.slot%64,sx=(slot%8)/8,sy=Math.floor(slot/8)/8;
+ for(var i=0;i<g.pos.length/3;i++){
+  var p=transformPoint([g.pos[i*3],g.pos[i*3+1],g.pos[i*3+2]],piece,bbox);
+  pos.push(p[0],p[1],p[2]);
+  var n=transformNormal([g.norm[i*3],g.norm[i*3+1],g.norm[i*3+2]],piece);
+  norm.push(n[0],n[1],n[2]);
+  uv.push(sx+.01+g.uv[i*2]*.105,sy+.01+g.uv[i*2+1]*.105);
+ }
+ return{pos:pos,norm:norm,uv:uv,idx:g.idx};
+}
+/* ---------- DFF surgery (JS port of dfflib.py + build_pmc_v4.py) ---------- */
+function chunkList(dv,start,end){var out=[],p=start;while(p+12<=end){var t=dv.getUint32(p,true),s=dv.getUint32(p+4,true);if(s>end-p-12)break;out.push({type:t,off:p,size:s,ver:dv.getUint32(p+8,true)});p+=12+s;}return out;}
+function findChunk(dv,path){var start=0,end=dv.byteLength,cur=null;
+ for(var i=0;i<path.length;i++){var found=null,list=chunkList(dv,start,end);
+  for(var j=0;j<list.length;j++)if(list[j].type===path[i]){found=list[j];break;}
+  if(!found)return null;cur=found;start=found.off+12;end=start+found.size;}
+ return cur;}
+function parseRawDFF(buf){
+ var dv=new DataView(buf),u8=new Uint8Array(buf);
+ var gl=findChunk(dv,[0x10,0x1a]);if(!gl)throw new Error("No geometry list");
+ var geo=null;chunkList(dv,gl.off+12,gl.off+12+gl.size).forEach(function(c){if(c.type===0x0f)geo=c;});
+ if(!geo)throw new Error("No geometry");
+ var struct=null,ext=null,matlist=null;
+ chunkList(dv,geo.off+12,geo.off+12+geo.size).forEach(function(c){
+  if(c.type===0x01)struct=c;else if(c.type===0x03)ext=c;else if(c.type===0x08)matlist=c;});
+ var body=struct.off+12,fmt=dv.getUint32(body,true),ntri=dv.getUint32(body+4,true),nvert=dv.getUint32(body+8,true),nmorph=dv.getUint32(body+12,true);
+ var sets=((fmt>>>16)&0xff)||((fmt&0x80)?2:(fmt&4)?1:0),p=body+16,prelit=null;
+ if(fmt&8){prelit=u8.slice(p,p+4*nvert);p+=4*nvert;}
+ var uvs=[];for(var s=0;s<sets;s++){var arr=[];for(var i=0;i<nvert;i++){arr.push([dv.getFloat32(p,true),dv.getFloat32(p+4,true)]);p+=8;}uvs.push(arr);}
+ var tris=[];for(var t=0;t<ntri;t++){tris.push([dv.getUint16(p,true),dv.getUint16(p+2,true),dv.getUint16(p+4,true),dv.getUint16(p+6,true)]);p+=8;}
+ p+=16;var haspos=dv.getUint32(p,true),hasnorm=dv.getUint32(p+4,true);p+=8;
+ var pos=[];for(var v=0;v<nvert;v++){pos.push([dv.getFloat32(p,true),dv.getFloat32(p+4,true),dv.getFloat32(p+8,true)]);p+=12;}
+ var norm=[];if(hasnorm)for(var n=0;n<nvert;n++){norm.push([dv.getFloat32(p,true),dv.getFloat32(p+4,true),dv.getFloat32(p+8,true)]);p+=12;}
+ var binmesh=null,skin=null;
+ chunkList(dv,ext.off+12,ext.off+12+ext.size).forEach(function(c){if(c.type===0x50e)binmesh=c;else if(c.type===0x116)skin=c;});
+ if(!binmesh||!skin)throw new Error("Model has no skin/binmesh (not a ped?)");
+ var bb=binmesh.off+12,bmFlags=dv.getUint32(bb,true),bmN=dv.getUint32(bb+4,true),bmTotal=dv.getUint32(bb+8,true),q=bb+12,meshes=[];
+ for(var m=0;m<bmN;m++){var ni=dv.getUint32(q,true),mi=dv.getUint32(q+4,true);q+=8;var idx=[];for(var k=0;k<ni;k++){idx.push(dv.getUint32(q,true));q+=4;}meshes.push({mat:mi,idx:idx});}
+ var sb=skin.off+12,nb=u8[sb],nused=u8[sb+1],maxw=u8[sb+2],used=Array.from(u8.slice(sb+4,sb+4+nused));
+ var io=sb+4+nused,wo=io+4*nvert,bidx=[],bw=[];
+ for(var b2=0;b2<nvert;b2++){bidx.push(Array.from(u8.slice(io+4*b2,io+4*b2+4)));
+  bw.push([dv.getFloat32(wo+16*b2,true),dv.getFloat32(wo+16*b2+4,true),dv.getFloat32(wo+16*b2+8,true),dv.getFloat32(wo+16*b2+12,true)]);}
+ var skinTail=u8.slice(wo+16*nvert,skin.off+12+skin.size);
+ /* materials */
+ var mats=[];chunkList(dv,matlist.off+12,matlist.off+12+matlist.size).forEach(function(c){if(c.type===0x07)mats.push(c);});
+ var texCap=0;var texnames=mats.map(function(mc){var name="";
+  chunkList(dv,mc.off+12,mc.off+12+mc.size).forEach(function(c){if(c.type===0x06)
+   chunkList(dv,c.off+12,c.off+12+c.size).forEach(function(s2){if(s2.type===0x02&&!name){texCap=s2.size;
+    var str="";for(var i2=0;i2<s2.size&&u8[s2.off+12+i2];i2++)str+=String.fromCharCode(u8[s2.off+12+i2]);name=str;}});});
+  return name;});
+ return{data:u8,dv:dv,gl:gl,geo:geo,struct:struct,ext:ext,matlist:matlist,mats:mats,texnames:texnames,
+  fmt:fmt,ntri:ntri,nvert:nvert,nmorph:nmorph,sets:sets,prelit:prelit,uvs:uvs,tris:tris,
+  haspos:haspos,hasnorm:hasnorm,pos:pos,norm:norm,binmesh:binmesh,skin:skin,
+  bmFlags:bmFlags,bmTotal:bmTotal,meshes:meshes,nb:nb,nused:nused,maxw:maxw,used:used,
+  bidx:bidx,bw:bw,skinTail:skinTail,texCap:texCap};
+}
+function buildDFF(raw,newVerts,gearTexName){
+ /* newVerts: {pos:[[x,y,z] raw],norm,uv,tris:[[a,b,c]],bone:[slot]} indices local */
+ var dv=raw.dv,u8=raw.data,nv=raw.nvert+newVerts.pos.length,nt=raw.ntri+newVerts.tris.length;
+ var gearMat=raw.mats.length;
+ var chunksOut={};
+ function writer(){var parts=[],len=0;return{
+  u32:function(v){var b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v>>>0,true);parts.push(b);len+=4;},
+  u16:function(v){var b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,v&0xffff,true);parts.push(b);len+=2;},
+  f32:function(v){var b=new Uint8Array(4);new DataView(b.buffer).setFloat32(0,v,true);parts.push(b);len+=4;},
+  bytes:function(b){parts.push(b);len+=b.length;},
+  done:function(){var out=new Uint8Array(len),o=0;parts.forEach(function(b){out.set(b,o);o+=b.length;});return out;}};}
+ var w=writer();
+ w.u32(raw.fmt);w.u32(nt);w.u32(nv);w.u32(raw.nmorph);
+ if(raw.prelit){w.bytes(raw.prelit);for(var i=0;i<newVerts.pos.length;i++)w.bytes(new Uint8Array([255,255,255,255]));}
+ for(var s=0;s<raw.sets;s++){raw.uvs[s].forEach(function(u){w.f32(u[0]);w.f32(u[1]);});
+  newVerts.uv.forEach(function(u){w.f32(u[0]);w.f32(u[1]);});}
+ raw.tris.forEach(function(t){w.u16(t[0]);w.u16(t[1]);w.u16(t[2]);w.u16(t[3]);});
+ newVerts.tris.forEach(function(t){w.u16(raw.nvert+t[1]);w.u16(raw.nvert+t[0]);w.u16(gearMat);w.u16(raw.nvert+t[2]);});
+ var all=raw.pos.concat(newVerts.pos),cen=[0,1,2].map(function(a){
+  var mn=1e9,mx=-1e9;all.forEach(function(p){mn=Math.min(mn,p[a]);mx=Math.max(mx,p[a]);});return(mn+mx)/2;});
+ var rad=0;all.forEach(function(p){rad=Math.max(rad,Math.hypot(p[0]-cen[0],p[1]-cen[1],p[2]-cen[2]));});
+ cen.forEach(function(c){w.f32(c);});w.f32(rad);w.u32(raw.haspos);w.u32(raw.hasnorm);
+ all.forEach(function(p){w.f32(p[0]);w.f32(p[1]);w.f32(p[2]);});
+ raw.norm.concat(newVerts.norm).forEach(function(n){w.f32(n[0]||0);w.f32(n[1]||0);w.f32(n[2]||0);});
+ chunksOut[raw.struct.off]=w.done();
+ var bw2=writer();bw2.u32(raw.bmFlags);bw2.u32(raw.meshes.length+1);bw2.u32(raw.bmTotal+3*newVerts.tris.length);
+ raw.meshes.forEach(function(m){bw2.u32(m.idx.length);bw2.u32(m.mat);m.idx.forEach(function(i2){bw2.u32(i2);});});
+ bw2.u32(newVerts.tris.length*3);bw2.u32(gearMat);
+ newVerts.tris.forEach(function(t){bw2.u32(raw.nvert+t[0]);bw2.u32(raw.nvert+t[1]);bw2.u32(raw.nvert+t[2]);});
+ chunksOut[raw.binmesh.off]=bw2.done();
+ var sw=writer();sw.bytes(new Uint8Array([raw.nb,raw.nused,raw.maxw,0]));sw.bytes(new Uint8Array(raw.used));
+ raw.bidx.forEach(function(b){sw.bytes(new Uint8Array(b));});
+ newVerts.bone.forEach(function(b){sw.bytes(new Uint8Array([b&31,0,0,0]));});
+ raw.bw.forEach(function(x){x.forEach(function(v){sw.f32(v);});});
+ newVerts.bone.forEach(function(){sw.f32(1);sw.f32(0);sw.f32(0);sw.f32(0);});
+ sw.bytes(raw.skinTail);chunksOut[raw.skin.off]=sw.done();
+ /* material list: clone first material, rename its texture */
+ var mw=writer();
+ var matChunks=chunkList(dv,raw.matlist.off+12,raw.matlist.off+12+raw.matlist.size);
+ var structChunk=matChunks.filter(function(c){return c.type===0x01;})[0];
+ mw.u32(0x01);mw.u32(12);mw.u32(structChunk?structChunk.ver:0x1803ffff);
+ mw.u32(raw.mats.length+1);
+ for(var mi=0;mi<raw.mats.length;mi++)mw.u32(0xffffffff);
+ mw.bytes(u8.slice(raw.mats[0].off,raw.mats[0].off+12+raw.mats[0].size));
+ /* clone with renamed texture string */
+ var clone=new Uint8Array(u8.slice(raw.mats[0].off,raw.mats[0].off+12+raw.mats[0].size));
+ var cdv=new DataView(clone.buffer);
+ (function rename(start,end){
+  chunkList(cdv,start,end).forEach(function(c){
+   if(c.type===0x06)chunkList(cdv,c.off+12,c.off+12+c.size).forEach(function(s2){
+    if(s2.type===0x02){for(var i3=0;i3<s2.size;i3++)clone[s2.off+12+i3]=0;
+     for(var j=0;j<Math.min(gearTexName.length,s2.size-1);j++)clone[s2.off+12+j]=gearTexName.charCodeAt(j);}});
+   else if(c.type===0x07)rename(c.off+12,c.off+12+c.size);});
+ })(0,clone.length);
+ /* original materials first (preserve indices), gear clone last */
+ var mw2=writer();
+ mw2.u32(0x01);mw2.u32(12);mw2.u32(structChunk?structChunk.ver:0x1803ffff);
+ mw2.u32(raw.mats.length+1);
+ for(var mi2=0;mi2<raw.mats.length+1;mi2++)mw2.u32(0xffffffff);
+ raw.mats.forEach(function(mc){mw2.bytes(u8.slice(mc.off,mc.off+12+mc.size));});
+ mw2.bytes(clone);
+ chunksOut[raw.matlist.off]=mw2.done();
+ var deltas={},anc={};
+ Object.keys(chunksOut).forEach(function(o){deltas[o]=chunksOut[o].length-dv.getUint32(+o+4,true);});
+ anc[raw.ext.off]=deltas[raw.binmesh.off]+deltas[raw.skin.off];
+ anc[raw.geo.off]=deltas[raw.struct.off]+anc[raw.ext.off]+deltas[raw.matlist.off];
+ anc[raw.gl.off]=anc[raw.geo.off];anc[0]=anc[raw.gl.off];
+ var outParts=[],pos2=0,keys=Object.keys(chunksOut).concat(Object.keys(anc)).map(Number)
+  .filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
+ keys.forEach(function(o){
+  if(o<pos2)return;
+  outParts.push(u8.slice(pos2,o));
+  var t=dv.getUint32(o,true),sz=dv.getUint32(o+4,true),ver=dv.getUint32(o+8,true);
+  var hdr=new Uint8Array(12),hdv=new DataView(hdr.buffer);
+  if(chunksOut[o]){hdv.setUint32(0,t,true);hdv.setUint32(4,chunksOut[o].length,true);hdv.setUint32(8,ver,true);
+   outParts.push(hdr);outParts.push(chunksOut[o]);pos2=o+12+sz;}
+  else{hdv.setUint32(0,t,true);hdv.setUint32(4,sz+anc[o],true);hdv.setUint32(8,ver,true);
+   outParts.push(hdr);pos2=o+12;}
+ });
+ outParts.push(u8.slice(pos2));
+ var total=outParts.reduce(function(a,b){return a+b.length;},0),out=new Uint8Array(total),oo=0;
+ outParts.forEach(function(b){out.set(b,oo);oo+=b.length;});
+ return out;
+}
+/* ---------- TXD writer (DXT1, port of build_pmc_v4.py) ---------- */
+function dxt1Encode(rgba,w,h){
+ var pw=Math.ceil(w/4)*4,ph=Math.ceil(h/4)*4,out=new Uint8Array(pw/4*ph/4*8),o=0;
+ function px(x,y){x=Math.min(x,w-1);y=Math.min(y,h-1);var i=(y*w+x)*4;return[rgba[i],rgba[i+1],rgba[i+2]];}
+ function to565(c){return((c[0]>>3)<<11)|((c[1]>>2)<<5)|(c[2]>>3);}
+ function from565(v){return[((v>>11)&31)*255/31|0,((v>>5)&63)*255/63|0,(v&31)*255/31|0];}
+ for(var by=0;by<ph;by+=4)for(var bx=0;bx<pw;bx+=4){
+  var block=[],mn=[255,255,255],mx=[0,0,0];
+  for(var y=0;y<4;y++)for(var x=0;x<4;x++){var c=px(bx+x,by+y);block.push(c);
+   for(var a=0;a<3;a++){mn[a]=Math.min(mn[a],c[a]);mx[a]=Math.max(mx[a],c[a]);}}
+  var c0=mx.map(function(v,a){return Math.max(0,Math.min(255,v-((v-mn[a])>>4)));});
+  var c1=mn.map(function(v,a){return Math.max(0,Math.min(255,v+((mx[a]-v)>>4)));});
+  var v0=to565(c0),v1=to565(c1);if(v0<v1){var tmp=v0;v0=v1;v1=tmp;}
+  var e0=from565(v0),e1=from565(v1);
+  var pal=[e0,e1,[0,1,2].map(function(a){return(2*e0[a]+e1[a])/3|0;}),
+           [0,1,2].map(function(a){return(e0[a]+2*e1[a])/3|0;})];
+  var bits=0;
+  block.forEach(function(c,i){var best=0,bd=1e18;
+   pal.forEach(function(p,pi){var d=(c[0]-p[0])*(c[0]-p[0])+(c[1]-p[1])*(c[1]-p[1])+(c[2]-p[2])*(c[2]-p[2]);
+    if(d<bd){bd=d;best=pi;}});
+   bits|=best<<(2*i);});
+  out[o++]=v0&255;out[o++]=v0>>8;out[o++]=v1&255;out[o++]=v1>>8;
+  out[o++]=bits&255;out[o++]=(bits>>8)&255;out[o++]=(bits>>16)&255;out[o++]=(bits>>>24)&255;
+ }
+ return out;
+}
+function buildTXD(images){ /* [{name,rgba,w,h}] */
+ var ver=0x1803ffff,texParts=[];
+ images.forEach(function(img){
+  var levels=[],cur={rgba:img.rgba,w:img.w,h:img.h};
+  while(true){levels.push(dxt1Encode(cur.rgba,cur.w,cur.h));
+   if(cur.w<=4&&cur.h<=4)break;
+   var nw=Math.max(4,cur.w>>1),nh=Math.max(4,cur.h>>1),nr=new Uint8ClampedArray(nw*nh*4);
+   for(var y=0;y<nh;y++)for(var x=0;x<nw;x++){
+    var sx=Math.min(cur.w-1,x*2),sy=Math.min(cur.h-1,y*2),si=(sy*cur.w+sx)*4,di=(y*nw+x)*4;
+    nr[di]=cur.rgba[si];nr[di+1]=cur.rgba[si+1];nr[di+2]=cur.rgba[si+2];nr[di+3]=255;}
+   cur={rgba:nr,w:nw,h:nh};}
+  var nativeLen=8+64+16+levels.reduce(function(a,l){return a+4+l.length;},0);
+  var native=new Uint8Array(nativeLen),ndv=new DataView(native.buffer);
+  ndv.setUint32(0,9,true);ndv.setUint32(4,0x1101,true);
+  for(var i=0;i<Math.min(31,img.name.length);i++)native[8+i]=img.name.charCodeAt(i);
+  ndv.setUint32(72,0x200,true);ndv.setUint32(76,0x31545844,true);
+  ndv.setUint16(80,img.w,true);ndv.setUint16(82,img.h,true);
+  native[84]=16;native[85]=levels.length;native[86]=4;native[87]=0;
+  var p=88;levels.forEach(function(l){ndv.setUint32(p,l.length,true);p+=4;native.set(l,p);p+=l.length;});
+  var tex=new Uint8Array(12+12+native.length+12),tdv=new DataView(tex.buffer);
+  tdv.setUint32(0,0x15,true);tdv.setUint32(4,12+native.length+12,true);tdv.setUint32(8,ver,true);
+  tdv.setUint32(12,0x01,true);tdv.setUint32(16,native.length,true);tdv.setUint32(20,ver,true);
+  tex.set(native,24);
+  tdv.setUint32(24+native.length,0x03,true);tdv.setUint32(28+native.length,0,true);
+  tdv.setUint32(32+native.length,ver,true);
+  texParts.push(tex);
+ });
+ var bodyLen=12+4+texParts.reduce(function(a,t){return a+t.length;},0)+12;
+ var out=new Uint8Array(12+bodyLen),odv=new DataView(out.buffer);
+ odv.setUint32(0,0x16,true);odv.setUint32(4,bodyLen,true);odv.setUint32(8,ver,true);
+ odv.setUint32(12,0x01,true);odv.setUint32(16,4,true);odv.setUint32(20,ver,true);
+ odv.setUint32(24,images.length,true);
+ var o=28;texParts.forEach(function(t){out.set(t,o);o+=t.length;});
+ odv.setUint32(o,0x03,true);odv.setUint32(o+4,0,true);odv.setUint32(o+8,ver,true);
+ return out;
+}
+function validateExport(dffBytes,txdBytes){
+ var raw=parseRawDFF(dffBytes.buffer.slice(dffBytes.byteOffset,dffBytes.byteOffset+dffBytes.byteLength));
+ var ws=raw.bw.map(function(w){return w[0]+w[1]+w[2]+w[3];});
+ var binIdx=[];raw.meshes.forEach(function(m){binIdx=binIdx.concat(m.idx);});
+ var triIdx=[];raw.tris.forEach(function(t){triIdx.push(t[1],t[0],t[3]);});
+ var sort=function(a){return a.slice().sort(function(x,y){return x-y;}).join(",");};
+ return{verts:raw.nvert,tris:raw.ntri,materials:raw.mats.length,texnames:raw.texnames,
+  weightMin:Math.min.apply(null,ws),weightMax:Math.max.apply(null,ws),
+  binmeshOk:sort(binIdx)===sort(triIdx),combined:dffBytes.length+txdBytes.length,
+  underCap:(dffBytes.length+txdBytes.length)<=2.5*1024*1024};
+}
+var Core={BONES:BONES,PIECES:PIECES,shapeGeometry:shapeGeometry,pieceGeometry:pieceGeometry,
+ parseRawDFF:parseRawDFF,buildDFF:buildDFF,buildTXD:buildTXD,dxt1Encode:dxt1Encode,validateExport:validateExport};
+if(typeof module!=="undefined"&&module.exports)module.exports=Core;
+if(typeof window!=="undefined")window.ModelStudioCore=Core;
+if(typeof document==="undefined")return;
+/* ================= UI ================= */
+var $=function(id){return document.getElementById(id);};
+var state={skinId:285,model:"swat",raw:null,parsed:null,textures:null,mainTex:null,
+ pieces:[],sel:-1,mode:"move",yaw:0,pitch:.08,dist:3.2,slotSeq:0,outfitTint:"#ffffff"};
+var atlas=document.createElement("canvas");atlas.width=atlas.height=1024;
+function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function status(msg,kind){var el=$("msStatus");if(el){el.innerHTML=msg;el.className="status "+(kind||"");}}
+function bbox(){
+ var g=state.parsed.displayGeometries[0],mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+ state.parsed.displayGeometries.forEach(function(geo){
+  for(var i=0;i<geo.vertexCount;i++)for(var a=0;a<3;a++){
+   var v=geo.positions[i*3+a];mn[a]=Math.min(mn[a],v);mx[a]=Math.max(mx[a],v);}});
+ return{min:mn,max:mx,cx:(mn[0]+mx[0])/2,cz:(mn[2]+mx[2])/2,minY:mn[1],h:mx[1]-mn[1]};
+}
+function repaintAtlas(){
+ var x=atlas.getContext("2d");x.fillStyle="#2a2723";x.fillRect(0,0,1024,1024);
+ state.pieces.forEach(function(p){
+  var slot=p.slot%64,sx=(slot%8)*128,sy=Math.floor(slot/8)*128;
+  x.fillStyle=p.color;x.fillRect(sx,sy,128,128);
+  x.fillStyle="rgba(255,255,255,.08)";for(var i=0;i<5;i++)x.fillRect(sx,sy+18+i*22,128,5);
+  x.fillStyle="rgba(0,0,0,.22)";for(var j=0;j<5;j++)x.fillRect(sx,sy+25+j*22,128,4);
+  if(p.text){x.fillStyle=p.textColor||"#d61e24";x.font="900 "+(p.text.length>4?30:44)+"px system-ui,sans-serif";
+   x.textAlign="center";x.textBaseline="middle";x.fillText(p.text,sx+64,sy+64);}
+ });
+}
+function addPiece(type,preset){
+ var d=PIECES[type];
+ var p={type:type,pos:d.pos.slice(),scale:d.scale.slice(),rot:(d.rot||[0,0,0]).slice(),
+  bone:d.bone,color:d.color,text:d.text||"",textColor:"#d61e24",slot:state.slotSeq++};
+ if(preset)Object.keys(preset).forEach(function(k){p[k]=preset[k];});
+ state.pieces.push(p);state.sel=state.pieces.length-1;
+ repaintAtlas();renderPieceList();syncEditor();draw();autosave();
+ return p;
+}
+function renderPieceList(){
+ var box=$("msPieces");if(!box)return;
+ box.innerHTML=state.pieces.map(function(p,i){
+  return '<button type="button" class="chip'+(i===state.sel?" on":"")+'" data-ms-piece="'+i+'">'
+   +esc2(PIECES[p.type].label)+(p.text?" · "+esc2(p.text):"")+'</button>';}).join("")
+  ||'<span class="small">No gear yet. Add a piece above.</span>';
+ box.querySelectorAll("[data-ms-piece]").forEach(function(b){
+  b.onclick=function(){state.sel=+b.getAttribute("data-ms-piece");renderPieceList();syncEditor();draw();};});
+ updateSizeMeter();
+}
+function syncEditor(){
+ var p=state.pieces[state.sel],ed=$("msEditor");
+ if(!ed)return;ed.hidden=!p;if(!p)return;
+ $("msSelLabel").textContent=PIECES[p.type].label;
+ ["pos","rot","scale"].forEach(function(k){for(var a=0;a<3;a++){
+  var el=$("ms-"+k+"-"+a);if(el)el.value=(k==="rot"?Math.round(p[k][a]*180/Math.PI):p[k][a].toFixed(3));}});
+ $("msBone").value=String(p.bone);$("msColor").value=p.color;
+ $("msText").value=p.text||"";$("msTextColor").value=p.textColor||"#d61e24";
+}
+function updateSizeMeter(){
+ var el=$("msSize");if(!el)return;
+ var tris=state.pieces.reduce(function(a,p){return a+shapeGeometry(PIECES[p.type].shape).idx.length/3;},0);
+ var est=(state.raw?state.raw.data.length:90000)+tris*90+700000;
+ el.innerHTML="Pieces <b>"+state.pieces.length+"</b> · gear tris <b>"+tris+"</b> · est. export <b>"
+  +(est/1048576).toFixed(2)+" MB</b> / 2.50 MB SAUR cap";
+ el.className="status "+(est>2.5*1048576?"bad":"good");
+}
+function autosave(){
+ try{var prof=JSON.parse(localStorage.getItem("saur-skin-auth-profile")||"null");
+  var user=prof&&prof.username||"guest";
+  localStorage.setItem("saur-model-studio-"+user,JSON.stringify(
+   {skinId:state.skinId,pieces:state.pieces,slotSeq:state.slotSeq}));}catch(e){}
+}
+function restoreAutosave(){
+ try{var prof=JSON.parse(localStorage.getItem("saur-skin-auth-profile")||"null");
+  var user=prof&&prof.username||"guest";
+  var saved=JSON.parse(localStorage.getItem("saur-model-studio-"+user)||"null");
+  if(saved&&saved.pieces){state.pieces=saved.pieces;state.slotSeq=saved.slotSeq||saved.pieces.length;
+   if(saved.skinId)state.skinId=saved.skinId;}}catch(e){}
+}
+/* ---- WebGL renderer ---- */
+var gl=null,prog=null,loc={},baseTex=null,atlasTex=null;
+function initGL(){
+ var canvas=$("msCanvas");if(!canvas||gl)return;
+ gl=canvas.getContext("webgl2")||canvas.getContext("webgl");
+ if(!gl){status("WebGL unavailable in this browser.","bad");return;}
+ function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+ prog=gl.createProgram();
+ gl.attachShader(prog,sh(gl.VERTEX_SHADER,
+  "attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUv;uniform mat4 uMvp;uniform mat4 uRot;varying vec3 vN;varying vec2 vUv;void main(){vUv=aUv;vN=normalize((uRot*vec4(aNorm,0.)).xyz);gl_Position=uMvp*vec4(aPos,1.);}"));
+ gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,
+  "precision mediump float;uniform sampler2D uTex;uniform vec4 uTint;varying vec3 vN;varying vec2 vUv;void main(){vec4 b=texture2D(uTex,vUv)*uTint;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float d=max(dot(n,normalize(vec3(.45,.75,.65))),0.);gl_FragColor=vec4(b.rgb*(.5+.65*d),b.a);}"));
+ gl.linkProgram(prog);gl.useProgram(prog);
+ ["aPos","aNorm","aUv"].forEach(function(n){loc[n]=gl.getAttribLocation(prog,n);});
+ ["uMvp","uRot","uTex","uTint"].forEach(function(n){loc[n]=gl.getUniformLocation(prog,n);});
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+ baseTex=gl.createTexture();atlasTex=gl.createTexture();
+}
+function matMul(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){
+ var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+function uploadTex(tex,canvas){
+ gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+ gl.generateMipmap(gl.TEXTURE_2D);
+}
+function drawMesh(pos,norm,uv,idx,tex,tint){
+ function buf(data){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STREAM_DRAW);return b;}
+ var pb=buf(pos),nb=buf(norm),ub=buf(uv);
+ [["aPos",pb,3],["aNorm",nb,3],["aUv",ub,2]].forEach(function(e){
+  gl.bindBuffer(gl.ARRAY_BUFFER,e[1]);gl.enableVertexAttribArray(loc[e[0]]);
+  gl.vertexAttribPointer(loc[e[0]],e[2],gl.FLOAT,false,0,0);});
+ var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STREAM_DRAW);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(loc.uTex,0);
+ gl.uniform4fv(loc.uTint,tint||[1,1,1,1]);
+ gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);
+ [pb,nb,ub,ib].forEach(function(b){gl.deleteBuffer(b);});
+}
+function draw(){
+ var canvas=$("msCanvas");if(!canvas||!state.parsed)return;
+ initGL();if(!gl)return;
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=canvas.clientWidth*dpr;canvas.height=canvas.clientHeight*dpr;
+ gl.viewport(0,0,canvas.width,canvas.height);
+ gl.clearColor(.15,.14,.13,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ var bb=bbox(),cy=bb.minY+bb.h*.52;
+ var asp=canvas.width/canvas.height,f=1/Math.tan(.42);
+ var persp=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,-1.01,-1,0,0,-.02,0]);
+ function rotX(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
+ function rotY(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);}
+ var rot=matMul(rotX(state.pitch),rotY(state.yaw));
+ var trans=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,-bb.cx,-cy,-state.dist,1]);
+ var mvp=matMul(persp,matMul(trans,rot));
+ /* centre model at origin-ish: translate by -center before rot */
+ var pre=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,-bb.cx,-cy,-bb.cz,1]);
+ var post=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,-state.dist,1]);
+ mvp=matMul(persp,matMul(post,matMul(rot,pre)));
+ gl.uniformMatrix4fv(loc.uMvp,false,mvp);gl.uniformMatrix4fv(loc.uRot,false,rot);
+ if(state.mainTex)uploadTex(baseTex,state.mainTex);
+ uploadTex(atlasTex,atlas);
+ state.parsed.displayGeometries.forEach(function(g){
+  var idx=[];g.meshes.forEach(function(m){idx=idx.concat(Array.from(m.indices));});
+  drawMesh(Array.from(g.positions),Array.from(g.normals),Array.from(g.uvs),idx,baseTex,[1,1,1,1]);});
+ state.pieces.forEach(function(p,i){
+  var g=pieceGeometry(p,bb);
+  drawMesh(g.pos,g.norm,g.uv,g.idx,atlasTex,i===state.sel?[1.25,1.1,.85,1]:[1,1,1,1]);});
+ /* gizmo axes at selected piece */
+ var sel=state.pieces[state.sel];
+ if(sel){
+  var c=[bb.cx+sel.pos[0]*bb.h,bb.minY+sel.pos[1]*bb.h,bb.cz+sel.pos[2]*bb.h],L=.16*bb.h;
+  var axes=[[[1,0,0],[1,.35,.3]],[[0,1,0],[.45,.85,.45]],[[0,0,1],[.4,.55,1]]];
+  axes.forEach(function(ax){
+   var pos=[c[0],c[1],c[2],c[0]+ax[0][0]*L,c[1]+ax[0][1]*L,c[2]+ax[0][2]*L];
+   var norm=[0,0,1,0,0,1],uv=[0,0,0,0];
+   gl.uniform4fv(loc.uTint,[ax[1][0],ax[1][1],ax[1][2],1]);
+   function buf2(data){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STREAM_DRAW);return b;}
+   var pb=buf2(pos),nb=buf2(norm),ub=buf2(uv);
+   [["aPos",pb,3],["aNorm",nb,3],["aUv",ub,2]].forEach(function(e){
+    gl.bindBuffer(gl.ARRAY_BUFFER,e[1]);gl.enableVertexAttribArray(loc[e[0]]);
+    gl.vertexAttribPointer(loc[e[0]],e[2],gl.FLOAT,false,0,0);});
+   gl.lineWidth(2);gl.drawArrays(gl.LINES,0,2);
+   [pb,nb,ub].forEach(function(b){gl.deleteBuffer(b);});});
+ }
+}
+function displayToRaw(p,orientation){
+ /* inverse of parseDFF toPreview permutation */
+ var upAxis="XYZ".indexOf(orientation.upAxis),frontAxis="XYZ".indexOf(orientation.frontAxis);
+ var up=[0,0,0],front=[0,0,0];up[upAxis]=orientation.upSign;front[frontAxis]=orientation.frontSign;
+ var side=[up[1]*front[2]-up[2]*front[1],up[2]*front[0]-up[0]*front[2],up[0]*front[1]-up[1]*front[0]];
+ var raw=[0,0,0];
+ for(var a=0;a<3;a++)raw[a]=p[0]*side[a]+p[1]*up[a]+p[2]*front[a];
+ return raw;
+}
+function collectNewVerts(){
+ var bb=bbox(),pos=[],norm=[],uv=[],tris=[],bone=[];
+ state.pieces.forEach(function(p){
+  var g=pieceGeometry(p,bb),off=pos.length;
+  for(var i=0;i<g.pos.length/3;i++){
+   pos.push(displayToRaw([g.pos[i*3],g.pos[i*3+1],g.pos[i*3+2]],state.parsed.orientation));
+   norm.push(displayToRaw([g.norm[i*3],g.norm[i*3+1],g.norm[i*3+2]],state.parsed.orientation));
+   uv.push([g.uv[i*2],g.uv[i*2+1]]);bone.push(p.bone);}
+  for(var t=0;t<g.idx.length;t+=3)tris.push([g.idx[t]+off,g.idx[t+1]+off,g.idx[t+2]+off]);
+ });
+ return{pos:pos,norm:norm,uv:uv,tris:tris,bone:bone};
+}
+function canvasRGBA(canvas,w,h){
+ var c=document.createElement("canvas");c.width=w;c.height=h;
+ var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(canvas,0,0,w,h);
+ return x.getImageData(0,0,w,h).data;
+}
+function exportModel(){
+ if(!state.raw)throw new Error("Load a skin first");
+ if(!state.pieces.length)throw new Error("Add at least one gear piece");
+ repaintAtlas();
+ var gearName=state.raw.texCap>=5?"gear":"gr";var dff=buildDFF(state.raw,collectNewVerts(),gearName);
+ var mainName=(state.raw.texnames[0]||state.model).trim()||state.model;
+ var images=[{name:mainName,rgba:canvasRGBA(state.mainTex,512,512),w:512,h:512},
+             {name:gearName,rgba:canvasRGBA(atlas,1024,1024),w:1024,h:1024}];
+ /* keep other original textures so multi-material skins stay textured */
+ (state.textures||[]).forEach(function(t){
+  if(t.name.trim().toLowerCase()===mainName.toLowerCase())return;
+  if(images.some(function(i){return i.name.toLowerCase()===t.name.trim().toLowerCase();}))return;
+  var c=textureToCanvas(t);
+  images.push({name:t.name.trim(),rgba:canvasRGBA(c,256,256),w:256,h:256});});
+ var txd=buildTXD(images);
+ var v=validateExport(dff,txd);
+ return{dff:dff,txd:txd,validation:v,mainName:mainName,gearName:gearName};
+}
+function download(name,bytes,type){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([bytes],{type:type||"application/octet-stream"}));
+ a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+function loadSkin(id){
+ var skin=SKINS.filter(function(s){return s.id===id;})[0];
+ if(!skin||skin.model==="cj"){status("Pick a normal skin ID (CJ is assembled from parts, not one model).","warn");return;}
+ state.skinId=id;state.model=skin.model;
+ status("Loading "+esc2(skin.model)+"…");
+ Promise.all([fetchBuf(MODEL_SOURCES[0].url(skin.model,"dff")),
+              fetchBuf(MODEL_SOURCES[0].url(skin.model,"txd"))])
+ .then(function(bufs){
+  state.raw=parseRawDFF(bufs[0]);
+  state.parsed=parseDFFPed(bufs[0]);
+  state.textures=parseTXD(bufs[1]);
+  var main=pickMainTexture(state.textures,skin.model);
+  state.mainTex=textureToCanvas(main);
+  $("msSkinLabel").textContent="ID "+id+" · "+skin.name+" ("+skin.model+")";
+  status("<span class='ok'>Model ready.</span> Add gear, drag it into place, export DFF + TXD.","good");
+  repaintAtlas();renderPieceList();draw();autosave();
+ }).catch(function(e){status("Could not load model: "+esc2(e.message),"bad");});
+}
+function init(){
+ if(!$("msCanvas"))return;
+ restoreAutosave();
+ var sel=$("msSkinSelect");
+ SKINS.filter(function(s){return s.model!=="cj";}).forEach(function(s){
+  var o=document.createElement("option");o.value=s.id;
+  o.textContent="ID "+s.id+" · "+s.name;sel.appendChild(o);});
+ sel.value=String(state.skinId||285);
+ sel.onchange=function(){loadSkin(+sel.value);};
+ var gear=$("msGear");
+ Object.keys(PIECES).forEach(function(k){
+  var b=document.createElement("button");b.type="button";b.className="chip";
+  b.textContent="+ "+PIECES[k].label;b.onclick=function(){addPiece(k);};
+  gear.appendChild(b);});
+ var boneSel=$("msBone");
+ BONES.forEach(function(n,i){var o=document.createElement("option");o.value=i;
+  o.textContent=i+" · "+n;boneSel.appendChild(o);});
+ boneSel.onchange=function(){var p=state.pieces[state.sel];if(p){p.bone=+boneSel.value;autosave();}};
+ document.querySelectorAll("[data-ms-mode]").forEach(function(b){
+  b.onclick=function(){state.mode=b.getAttribute("data-ms-mode");
+   document.querySelectorAll("[data-ms-mode]").forEach(function(x){
+    x.classList.toggle("on",x===b);});};});
+ ["pos","rot","scale"].forEach(function(k){for(var a=0;a<3;a++)(function(k,a){
+  var el=$("ms-"+k+"-"+a);if(!el)return;
+  el.addEventListener("input",function(){var p=state.pieces[state.sel];if(!p)return;
+   var v=parseFloat(el.value);if(isNaN(v))return;
+   p[k][a]=k==="rot"?v*Math.PI/180:v;draw();autosave();});})(k,a);});
+ $("msColor").addEventListener("input",function(){var p=state.pieces[state.sel];
+  if(p){p.color=this.value;repaintAtlas();draw();autosave();}});
+ $("msText").addEventListener("input",function(){var p=state.pieces[state.sel];
+  if(p){p.text=this.value.slice(0,12);repaintAtlas();renderPieceList();draw();autosave();}});
+ $("msTextColor").addEventListener("input",function(){var p=state.pieces[state.sel];
+  if(p){p.textColor=this.value;repaintAtlas();draw();autosave();}});
+ document.querySelectorAll("[data-ms-preset]").forEach(function(b){
+  b.onclick=function(){var p=state.pieces[state.sel];if(p){p.color=b.getAttribute("data-ms-preset");
+   $("msColor").value=p.color;repaintAtlas();draw();autosave();}};});
+ $("msDuplicate").onclick=function(){var p=state.pieces[state.sel];if(!p)return;
+  var copy=JSON.parse(JSON.stringify(p));copy.slot=state.slotSeq++;
+  copy.pos[0]+=0.03;state.pieces.push(copy);state.sel=state.pieces.length-1;
+  repaintAtlas();renderPieceList();syncEditor();draw();autosave();};
+ $("msMirror").onclick=function(){var p=state.pieces[state.sel];if(!p)return;
+  var copy=JSON.parse(JSON.stringify(p));copy.slot=state.slotSeq++;
+  copy.pos[0]=-copy.pos[0];copy.rot[2]=-copy.rot[2];
+  var mirrorBone={10:16,11:17,12:18,16:10,17:11,18:12,24:28,25:29,26:30,28:24,29:25,30:26};
+  if(mirrorBone[copy.bone]!=null)copy.bone=mirrorBone[copy.bone];
+  state.pieces.push(copy);state.sel=state.pieces.length-1;
+  repaintAtlas();renderPieceList();syncEditor();draw();autosave();};
+ $("msDelete").onclick=function(){if(state.sel<0)return;
+  state.pieces.splice(state.sel,1);state.sel=Math.min(state.sel,state.pieces.length-1);
+  repaintAtlas();renderPieceList();syncEditor();draw();autosave();};
+ $("msTactical").onclick=function(){
+  ["cap","brim","mask","visor","vestFront","vestBack","adminPouch","radio","beltPouch","holster"]
+   .forEach(function(t){addPiece(t);});
+  addPiece("magPouch",{pos:[-0.05,.665,.14]});
+  addPiece("magPouch",{pos:[0,.665,.15]});
+  addPiece("magPouch",{pos:[0.05,.665,.14]});
+  addPiece("bootShaft",{pos:[.055,.09,0]});addPiece("bootToe",{pos:[.055,.025,.05]});
+  addPiece("bootShaft",{pos:[-.055,.09,0],bone:30});addPiece("bootToe",{pos:[-.055,.025,.05],bone:30});
+  addPiece("sleeveCuff");addPiece("forearmShell");
+  status("Tactical set added. Drag pieces to fit, then export.","good");};
+ $("msExport").onclick=function(){
+  try{var out=exportModel(),v=out.validation;
+   download(state.model+"-model.dff",out.dff);
+   setTimeout(function(){download(state.model+"-model.txd",out.txd);},350);
+   status("<span class='ok'>Exported.</span> "+v.verts+" verts · "+v.tris+" tris · "
+    +v.materials+" materials · "+(v.combined/1048576).toFixed(2)+" MB"
+    +(v.underCap?" (under SAUR cap)":" <b>over SAUR cap</b>")
+    +" · weights "+v.weightMin.toFixed(2)+"–"+v.weightMax.toFixed(2)
+    +" · binmesh "+(v.binmeshOk?"ok":"MISMATCH"),v.binmeshOk&&v.underCap?"good":"warn");
+  }catch(e){status("Export failed: "+esc2(e.message),"bad");}};
+ $("msShare").onclick=function(){
+  try{var out=exportModel();
+   var b64="";var bytes=out.dff;
+   for(var i=0;i<bytes.length;i+=8192)
+    b64+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+   var payload={texture:state.mainTex.toDataURL("image/jpeg",.92),
+    model:state.model,skinId:state.skinId,mainTexture:out.mainName,
+    accessories:Object.fromEntries([[out.gearName,atlas.toDataURL("image/jpeg",.92)]]),
+    dff:btoa(b64),code:null,expiryDays:7,thumb:null};
+   status("Creating share preview…");
+   fetch("https://saur-radio-output.vercel.app/api/share",{method:"POST",
+    headers:Object.assign({"Content-Type":"application/json"},
+     window.SaurAuth?window.SaurAuth.headers():{}),
+    body:JSON.stringify(payload)})
+   .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"share failed");return d;});})
+   .then(function(d){var url=(d.url||"").replace("https://saur-radio-output.vercel.app/p/",
+     "https://saur-skin-studio.vercel.app/p/");
+    status("<span class='ok'>Share preview:</span> <a href='"+esc2(url)+"' target='_blank' rel='noopener'>"+esc2(url)+"</a>","good");})
+   .catch(function(e){status("Share failed: "+esc2(e.message),"bad");});
+  }catch(e){status("Share failed: "+esc2(e.message),"bad");}};
+ /* canvas interaction: orbit / drag selected / zoom */
+ var canvas=$("msCanvas"),drag=null;
+ canvas.addEventListener("pointerdown",function(e){
+  canvas.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,shift:e.shiftKey,moved:false};});
+ canvas.addEventListener("pointermove",function(e){
+  if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.x=e.clientX;drag.y=e.clientY;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;
+  var p=state.pieces[state.sel];
+  if(p&&!drag.shift){
+   if(state.mode==="move"){p.pos[0]+=dx*.0009;p.pos[1]-=dy*.0009;}
+   else if(state.mode==="rotate"){p.rot[1]+=dx*.01;p.rot[0]+=dy*.01;}
+   else{var f=1+dx*.004;p.scale=p.scale.map(function(s){return Math.max(.004,s*f);});}
+   syncEditor();
+  }else{state.yaw+=dx*.01;state.pitch=Math.max(-1.2,Math.min(1.2,state.pitch+dy*.008));}
+  draw();});
+ canvas.addEventListener("pointerup",function(){if(drag&&drag.moved)autosave();drag=null;});
+ canvas.addEventListener("wheel",function(e){e.preventDefault();
+  state.dist=Math.max(1.4,Math.min(6,state.dist*(e.deltaY>0?1.08:.93)));draw();},{passive:false});
+ document.querySelectorAll("[data-ms-view]").forEach(function(b){
+  b.onclick=function(){var v=b.getAttribute("data-ms-view");
+   state.yaw=v==="back"?Math.PI:v==="side"?Math.PI/2:0;state.pitch=.08;draw();};});
+ window.addEventListener("resize",function(){if(document.body.classList.contains("model-mode"))draw();});
+ repaintAtlas();renderPieceList();
+ loadSkin(state.skinId||285);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
 </script>
 </body>
 </html>
