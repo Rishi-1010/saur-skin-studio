@@ -1277,6 +1277,7 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
 .veh-part-label,.part-label{opacity:1!important}
 @media(max-width:900px){.skin-grid{max-height:402px!important}.veh-grid{max-height:366px!important}}
 </style>
+<style>.preview-credit{position:absolute;right:10px;bottom:10px;z-index:5;pointer-events:none;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#00e676;font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.5;white-space:nowrap}.gate-credit{margin-top:14px;color:#00a152;font-size:13px;font-weight:700}html[data-theme="dark"] .gate-credit{color:#00e676}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1600,6 +1601,7 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
     </div>
     <div class="gl-wrap veh-gl-wrap" id="vehGlWrap">
      <canvas id="vehGl" aria-label="Exact 3D preview of your selected vehicle. Drag to rotate."></canvas>
+     <div class="preview-credit">Made by Ast.Rishi</div>
      <canvas id="vehPartOverlay"></canvas>
     </div>
     <div class="focus-head"><span class="focus-title">Perspective</span><span id="vehFocusNow" aria-live="polite">3/4 view</span></div>
@@ -2311,6 +2313,10 @@ function initCanvas(){
    tx.fillStyle="#000000";tx.fillRect(0,0,1200,630);
    var sc=Math.min(1200/glc.width,630/glc.height);
    tx.drawImage(glc,(1200-glc.width*sc)/2,(630-glc.height*sc)/2,glc.width*sc,glc.height*sc);
+   tx.font="700 26px system-ui,sans-serif";tx.textAlign="right";
+   tx.fillStyle="rgba(0,0,0,.55)";var cwid2=tx.measureText("Made by Ast.Rishi").width+28;
+   if(tx.roundRect){tx.beginPath();tx.roundRect(1200-cwid2-18,630-58,cwid2,40,20);tx.fill()}else tx.fillRect(1200-cwid2-18,630-58,cwid2,40);
+   tx.fillStyle="#00e676";tx.fillText("Made by Ast.Rishi",1200-32,630-30);
    thumb=tc.toDataURL("image/jpeg",0.85)}catch(e){}
   fetch("https://saur-radio-output.vercel.app/api/share",{method:"POST",
    headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
@@ -3022,6 +3028,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           </div>
           <div class="gl-wrap" id="glWrap">
             <canvas id="glCanvas" aria-label="Exact 3D preview of your selected skin. Drag to rotate."></canvas>
+            <div class="preview-credit">Made by Ast.Rishi</div>
             <div class="gl-overlay" id="glOverlay"><div class="box">
               <div class="spinner" id="glSpinner"></div>
               <strong id="glOverlayTitle">Loading…</strong>
@@ -3118,6 +3125,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <h1>Design skins.<br><span>Approved</span> designers only.</h1>
       <p class="auth-lede">Approved designers only.</p>
       <p class="auth-note">Share links open without an account.</p>
+      <p class="gate-credit">Made by Ast.Rishi</p>
     </div>
 
     <div class="auth-card">
@@ -3198,6 +3206,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <div>
         <h1 id="admTitle">Designer <span>access</span></h1>
         <p>Approve new designers, revoke access instantly, and see where each request came from. Pending requests are listed first.</p>
+        <p class="gate-credit">Made by Ast.Rishi</p>
       </div>
       <div class="adm-head-actions">
         <span class="adm-pending-badge" id="admPendingBadge" hidden><span class="pulse"></span><span id="admPendingText"></span></span>
@@ -9320,6 +9329,10 @@ function shareBuildPayload(code,expiryDays){
         var sc=Math.min(1200/glc.width,630/glc.height);
         var dw=glc.width*sc,dh=glc.height*sc;
         tx.drawImage(glc,(1200-dw)/2,(630-dh)/2,dw,dh);
+        tx.font="700 26px system-ui,sans-serif";tx.textAlign="right";
+        tx.fillStyle="rgba(0,0,0,.55)";var cwid=tx.measureText("Made by Ast.Rishi").width+28;
+        if(tx.roundRect){tx.beginPath();tx.roundRect(1200-cwid-18,630-58,cwid,40,20);tx.fill()}else tx.fillRect(1200-cwid-18,630-58,cwid,40);
+        tx.fillStyle="#00e676";tx.fillText("Made by Ast.Rishi",1200-32,630-30);
         thumb=tc.toDataURL("image/jpeg",0.85);
         if(thumb.length>900000)thumb=tc.toDataURL("image/jpeg",0.6);
         if(thumb.length>900000)thumb=null;
