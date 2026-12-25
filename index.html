@@ -1303,11 +1303,11 @@ html[data-theme="dark"] .mini-bar,html[data-theme="dark"] .steps-bar{background:
 body.model-mode #modelSection{display:block}
 body.model-mode .steps-bar,body.model-mode #pick,body.model-mode #template,body.model-mode #edit,body.model-mode #export,body.model-mode #vehicleSection,body.model-mode #vehEditor{display:none!important}
 .ms-grid{display:grid;grid-template-columns:262px minmax(0,1fr) 262px;gap:10px;align-items:start}
-.ms-panel{max-height:calc(100vh - 215px);min-height:420px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.ms-canvas-wrap{position:sticky;top:10px;background:#262521;border-radius:16px;overflow:hidden}
-#msCanvas{width:100%;height:min(68vh,680px);min-height:480px;display:block;touch-action:none;cursor:grab}
+.ms-panel{max-height:calc(100vh - 205px);min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ms-canvas-wrap{position:sticky;top:10px;background:#f5f0e8;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#msCanvas{width:100%;height:min(60vh,620px);min-height:400px;display:block;touch-action:none;cursor:grab}
 .ms-credit{position:absolute;left:10px;top:10px;pointer-events:none;padding:3px 9px;border-radius:999px;background:rgba(38,35,31,.72);color:#f5f0e8;border:1px solid rgba(217,119,87,.6);font-size:11px;font-weight:700}
-.ms-exportbar{position:sticky;bottom:-14px;background:var(--panel);padding:10px 0 4px;margin-top:10px;border-top:1px solid var(--line)}
+.ms-exportbar{position:sticky;bottom:0;background:var(--panel);padding:10px 0 6px;margin-top:auto;border-top:1px solid var(--line)}
 .ms-gear{display:flex;flex-wrap:wrap;gap:6px}
 .ms-num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .ms-num label{font-size:12px;color:var(--muted);font-weight:700}
@@ -10957,7 +10957,7 @@ var PIECES={
  vestBack:{label:"Vest back",shape:"box",bone:3,pos:[0,.79,-.085],scale:[.125,.11,.03],color:"#2a2723",text:"PMC"},
  magPouch:{label:"Mag pouch",shape:"box",bone:3,pos:[0,.735,.06],scale:[.038,.06,.026],color:"#33302a"},
  adminPouch:{label:"Admin pouch",shape:"box",bone:3,pos:[.04,.84,.058],scale:[.042,.032,.013],color:"#33302a",text:"PMC"},
- radio:{label:"Radio + antenna",shape:"radio",bone:3,pos:[-.075,.825,-.078],scale:[.036,.062,.028],color:"#23211f"},
+ radio:{label:"Radio + antenna",shape:"radio",bone:3,pos:[-.052,.85,-.068],scale:[.03,.052,.024],color:"#23211f"},
  beltPouch:{label:"Belt pouch",shape:"box",bone:1,pos:[.05,.552,-.072],scale:[.038,.06,.026],color:"#33302a"},
  holster:{label:"Holster",shape:"wedge",bone:28,pos:[-.125,.445,.004],scale:[.032,.095,.05],color:"#23211f"},
  strap:{label:"Strap",shape:"box",bone:3,pos:[.06,.875,0],scale:[.026,.01,.075],color:"#3a372f"},
@@ -10966,7 +10966,7 @@ var PIECES={
  bootShaft:{label:"Boot shaft",shape:"cyl",bone:26,pos:[.072,.1,0],scale:[.052,.095,.058],color:"#b99a68"},
  bootToe:{label:"Boot toe",shape:"wedge",bone:26,pos:[.072,.028,.03],scale:[.052,.032,.085],color:"#b99a68"},
  sleeveCuff:{label:"Sleeve cuff",shape:"cyl",bone:10,pos:[.14,.74,0],scale:[.052,.045,.052],color:"#23211f",rot:[0,0,.7]},
- forearmShell:{label:"Forearm shell",shape:"cyl",bone:11,pos:[.232,.575,0],scale:[.042,.1,.042],color:"#6e5546",rot:[0,0,.7]}
+ forearmShell:{label:"Forearm shell",shape:"cyl",bone:11,pos:[.208,.602,0],scale:[.033,.082,.033],color:"#8a6a52",rot:[0,0,.55]}
 };
 function shapeGeometry(shape){
  var pos=[],norm=[],uv=[],idx=[];
@@ -11306,13 +11306,15 @@ function autosave(){
  try{var prof=JSON.parse(localStorage.getItem("saur-skin-auth-profile")||"null");
   var user=prof&&prof.username||"guest";
   localStorage.setItem("saur-model-studio-"+user,JSON.stringify(
-   {skinId:state.skinId,pieces:state.pieces,slotSeq:state.slotSeq}));}catch(e){}
+   {v:2,skinId:state.skinId,pieces:state.pieces,slotSeq:state.slotSeq}));}catch(e){}
 }
 function restoreAutosave(){
  try{var prof=JSON.parse(localStorage.getItem("saur-skin-auth-profile")||"null");
   var user=prof&&prof.username||"guest";
   var saved=JSON.parse(localStorage.getItem("saur-model-studio-"+user)||"null");
-  if(saved&&saved.pieces){state.pieces=saved.pieces;state.slotSeq=saved.slotSeq||saved.pieces.length;
+  if(saved&&saved.pieces&&saved.v===2){state.pieces=saved.pieces;state.slotSeq=saved.slotSeq||saved.pieces.length;
+   if(saved.skinId)state.skinId=saved.skinId;}
+  else if(saved&&saved.pieces&&saved.pieces.length){state.migrated=true;state.pieces=[];state.slotSeq=0;
    if(saved.skinId)state.skinId=saved.skinId;}}catch(e){}
 }
 /* ---- WebGL renderer ---- */
@@ -11326,7 +11328,7 @@ function initGL(){
  gl.attachShader(prog,sh(gl.VERTEX_SHADER,
   "attribute vec3 aPos;attribute vec3 aNorm;attribute vec2 aUv;uniform mat4 uMvp;uniform mat4 uRot;varying vec3 vN;varying vec2 vUv;void main(){vUv=aUv;vN=normalize((uRot*vec4(aNorm,0.)).xyz);gl_Position=uMvp*vec4(aPos,1.);}"));
  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,
-  "precision mediump float;uniform sampler2D uTex;uniform vec4 uTint;varying vec3 vN;varying vec2 vUv;void main(){vec4 b=texture2D(uTex,vUv)*uTint;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float d=max(dot(n,normalize(vec3(.45,.75,.65))),0.);gl_FragColor=vec4(b.rgb*(.5+.65*d),b.a);}"));
+  "precision mediump float;uniform sampler2D uTex;uniform vec4 uTint;varying vec3 vN;varying vec2 vUv;void main(){vec4 b=texture2D(uTex,vUv)*uTint;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float d=max(dot(n,normalize(vec3(.45,.75,.65))),0.);gl_FragColor=vec4(b.rgb*(.78+.5*d),b.a);}"));
  gl.linkProgram(prog);gl.useProgram(prog);
  ["aPos","aNorm","aUv"].forEach(function(n){loc[n]=gl.getAttribLocation(prog,n);});
  ["uMvp","uRot","uTex","uTint"].forEach(function(n){loc[n]=gl.getUniformLocation(prog,n);});
@@ -11360,11 +11362,18 @@ function drawMesh(pos,norm,uv,idx,tex,tint){
 }
 function fitCamera(){
  var canvas=$("msCanvas");if(!canvas||!state.parsed)return;
- var bb=bbox(),asp=Math.max(.4,(canvas.clientWidth||640)/Math.max(1,canvas.clientHeight||560));
- var halfFov=.42,fitH=(bb.h*.56)/Math.tan(halfFov);
- var fitW=((bb.max[0]-bb.min[0])*.56)/(Math.tan(halfFov)*asp);
- state.fitDist=Math.max(.7,Math.min(4,Math.max(fitH,fitW)));
+ if(canvas.clientWidth<10||canvas.clientHeight<10)return;
+ var bb=bbox(),asp=canvas.clientWidth/canvas.clientHeight;
+ var halfFov=.42,fitH=(bb.h*.60)/Math.tan(halfFov);
+ var fitW=((bb.max[0]-bb.min[0])*.60)/(Math.tan(halfFov)*asp);
+ state.fitDist=Math.max(.7,Math.min(6,Math.max(fitH,fitW)));
  state.dist=state.fitDist;
+}
+function fitAndDraw(){fitCamera();draw();}
+function scheduleFit(){
+ [0,60,180,420].forEach(function(ms){setTimeout(function(){
+  if(document.body.classList.contains("model-mode"))fitAndDraw();},ms);});
+ requestAnimationFrame(function(){requestAnimationFrame(fitAndDraw);});
 }
 function draw(){
  var canvas=$("msCanvas");if(!canvas||!state.parsed)return;
@@ -11373,10 +11382,11 @@ function draw(){
  var dpr=Math.min(2,window.devicePixelRatio||1);
  canvas.width=canvas.clientWidth*dpr;canvas.height=canvas.clientHeight*dpr;
  gl.viewport(0,0,canvas.width,canvas.height);
- gl.clearColor(.15,.14,.13,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.clearColor(.96,.93,.87,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  var bb=bbox(),cy=bb.minY+bb.h*.5;
  var asp=canvas.width/canvas.height,f=1/Math.tan(.42);
- var persp=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,-1.01,-1,0,0,-.02,0]);
+ var near=.05,far=60,pz=(far+near)/(near-far),pw=2*far*near/(near-far);
+ var persp=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,pz,-1,0,0,pw,0]);
  function rotX(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);}
  function rotY(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);}
  var rot=matMul(rotX(state.pitch),rotY(state.yaw));
@@ -11478,7 +11488,7 @@ function loadSkin(id){
   var main=pickMainTexture(state.textures,skin.model);
   state.mainTex=textureToCanvas(main);
   $("msSkinLabel").textContent="ID "+id+" · "+skin.name+" ("+skin.model+")";
-  status("<span class='ok'>Model ready.</span> Add gear, drag it into place, export DFF + TXD.","good");
+  status(state.migrated?"<span class='ok'>Model ready.</span> Old gear placements were reset for the fixed defaults — add the tactical set again.":"<span class='ok'>Model ready.</span> Add gear, drag it into place, export DFF + TXD.","good");state.migrated=false;
   repaintAtlas();renderPieceList();fitCamera();draw();autosave();
  }).catch(function(e){status("Could not load model: "+esc2(e.message),"bad");});
 }
@@ -11594,11 +11604,11 @@ function init(){
  document.querySelectorAll("[data-ms-view]").forEach(function(b){
   b.onclick=function(){var v=b.getAttribute("data-ms-view");
    state.yaw=v==="back"?Math.PI:v==="side"?Math.PI/2:0;state.pitch=.05;fitCamera();draw();};});
- window.addEventListener("resize",function(){if(document.body.classList.contains("model-mode"))draw();});
+ window.addEventListener("resize",function(){if(document.body.classList.contains("model-mode"))fitAndDraw();});
+ if(window.ResizeObserver)new ResizeObserver(function(){if(document.body.classList.contains("model-mode"))fitAndDraw();}).observe(canvas);
  document.querySelectorAll("[data-design-tab]").forEach(function(b){
   b.addEventListener("click",function(){
-   if(b.getAttribute("data-design-tab")==="model")
-    setTimeout(function(){fitCamera();draw();},60);});});
+   if(b.getAttribute("data-design-tab")==="model")scheduleFit();});});
  repaintAtlas();renderPieceList();
  loadSkin(state.skinId||285);
 }
