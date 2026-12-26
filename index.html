@@ -1178,20 +1178,19 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 
 
 /* Selection transform tooltip */
-.sel-tip{position:absolute;z-index:60;display:flex;gap:2px;align-items:center;background:#2b2620;color:#faf9f5;border:1px solid rgba(250,249,245,.18);border-radius:999px;padding:5px 6px;box-shadow:0 10px 28px rgba(43,38,32,.35);transform:translate(-50%,-115%);transition:opacity .18s ease,transform .18s ease;white-space:nowrap}
+.sel-tip{position:absolute;z-index:60;display:flex;gap:2px;align-items:center;background:#2b2620;color:#faf9f5;border:1px solid rgba(250,249,245,.18);border-radius:999px;padding:5px 6px;box-shadow:0 10px 28px rgba(43,38,32,.35);transition:opacity .18s ease;white-space:nowrap;max-width:calc(100% - 16px);box-sizing:border-box}
 .sel-tip[hidden]{display:none}
 .sel-tip button{background:transparent;border:0;color:inherit;font:600 12px 'Public Sans',sans-serif;padding:5px 8px;border-radius:999px;cursor:pointer}
 .sel-tip button:hover,.sel-tip button.on{background:#b3542f}
 .sel-tip .done{background:#b3542f}
-.sel-tip{max-width:96vw;overflow-x:auto;scrollbar-width:none}
-.sel-tip::-webkit-scrollbar{display:none}
+.sel-scroll{display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}.sel-scroll::-webkit-scrollbar{display:none}.sel-tip .done{flex:0 0 auto;position:sticky;right:0;box-shadow:-8px 0 12px rgba(43,38,32,.55)}.sel-tip button,.sel-tip .sel-wh{flex:0 0 auto}@media(max-width:560px){.sel-tip{border-radius:18px;padding:4px}.sel-tip button{padding:5px 6px;font-size:11px}.sel-wh input{width:44px;padding:4px 5px}}
 .sel-wh{display:inline-flex;align-items:center;gap:3px;font:700 11px 'Public Sans',sans-serif;color:#e8ded2;padding:0 2px}
 .sel-wh input{width:54px;background:rgba(250,249,245,.1);border:1px solid rgba(250,249,245,.28);border-radius:999px;color:#faf9f5;font:600 12px 'Public Sans',sans-serif;padding:4px 7px;outline:none;-moz-appearance:textfield;appearance:textfield}
 .sel-wh input::-webkit-outer-spin-button,.sel-wh input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sel-wh input:focus{border-color:#d98a63;background:rgba(250,249,245,.16)}
 .sel-tip .crop-apply{background:#b3542f}
 .sel-tip .crop-cancel{background:rgba(250,249,245,.14)}
-.ctx-menu{position:absolute;z-index:80;width:196px;background:#2b2620;color:#faf9f5;border:1px solid rgba(250,249,245,.18);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(43,38,32,.42);font-family:'Public Sans',sans-serif}
+.ctx-menu{position:absolute;z-index:80;width:min(196px,calc(100% - 16px));max-height:calc(100% - 16px);overflow-y:auto;box-sizing:border-box;background:#2b2620;color:#faf9f5;border:1px solid rgba(250,249,245,.18);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(43,38,32,.42);font-family:'Public Sans',sans-serif}
 .ctx-menu[hidden]{display:none}
 .ctx-head{font:700 10px 'Public Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cbb9a3;padding:6px 9px 4px}
 .ctx-menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:inherit;font:600 13px 'Public Sans',sans-serif;text-align:left;padding:8px 9px;border-radius:9px;cursor:pointer}
@@ -3162,7 +3161,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
               <canvas id="paintCanvas" width="1024" height="1024"></canvas>
               <canvas id="objCanvas" width="1024" height="1024"></canvas>
               <canvas id="overCanvas" width="1024" height="1024"></canvas>
-              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><label class="sel-wh" title="Width in pixels">W<input id="selW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="selH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="crop-apply" data-selact="cropApply" hidden>Apply crop</button><button type="button" class="crop-cancel" data-selact="cropCancel" hidden>Cancel</button><button type="button" class="done" data-selact="done">Done</button></div><div class="crop-hint" id="cropHint" hidden><b>Crop:</b> drag an edge or corner to trim width / height. Drag inside the frame to reposition it, or type exact W / H above. <b>Enter</b> or Apply crop keeps it · <b>Esc</b> cancels.</div><div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
+              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><div class="sel-scroll"><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><label class="sel-wh" title="Width in pixels">W<input id="selW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="selH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="crop-apply" data-selact="cropApply" hidden>Apply crop</button><button type="button" class="crop-cancel" data-selact="cropCancel" hidden>Cancel</button></div><button type="button" class="done" data-selact="done">Done</button></div><div class="crop-hint" id="cropHint" hidden><b>Crop:</b> drag an edge or corner to trim width / height. Drag inside the frame to reposition it, or type exact W / H above. <b>Enter</b> or Apply crop keeps it · <b>Esc</b> cancels.</div><div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
             </div>
           </div>
         </div>
@@ -5148,8 +5147,8 @@ function openCtxMenu(e,kind,o){
   if(kind==="part")html+='<div class="ctx-sep"></div><div class="ctx-note">Pick one, then drag a box around the part — pocket, name, flames.</div>';
   m.innerHTML=html;m.hidden=false;
   var stage=$("stage"),r=stage.getBoundingClientRect();
-  var x=Math.max(4,Math.min(r.width-204,e.clientX-r.left));
-  var y=Math.max(4,Math.min(Math.max(4,r.height-m.offsetHeight-4),e.clientY-r.top));
+  var x=Math.max(8,Math.min(Math.max(8,r.width-m.offsetWidth-8),e.clientX-r.left));
+  var y=Math.max(8,Math.min(Math.max(8,r.height-m.offsetHeight-8),e.clientY-r.top));
   m.style.left=x+"px";m.style.top=y+"px";
   m.querySelectorAll("[data-ctxact]").forEach(function(b){
     b.addEventListener("pointerdown",function(ev){ev.stopPropagation();});
@@ -5176,8 +5175,13 @@ function syncSelTip(){
   var o=selPiece();
   if(!o){tip.hidden=true;var ch=$("cropHint");if(ch)ch.hidden=true;return;}
   tip.hidden=false;
-  tip.style.left=Math.max(12,Math.min(88,o.x/W*100))+"%";
-  tip.style.top=Math.max(6,(o.y-o.h/2)/H*100)+"%";
+  var stage=$("stage"),sw=stage?stage.clientWidth:0,sh=stage?stage.clientHeight:0;
+  var tw=tip.offsetWidth,th=tip.offsetHeight;
+  var cx=sw?o.x/W*sw:0, topEdge=sh?(o.y-o.h/2)/H*sh:0, botEdge=sh?(o.y+o.h/2)/H*sh:0;
+  var left=Math.max(8,Math.min(Math.max(8,sw-tw-8),cx-tw/2));
+  var top=topEdge-th-10;
+  if(top<8)top=Math.min(Math.max(8,sh-th-8),botEdge+10);
+  tip.style.left=left+"px";tip.style.top=top+"px";
   tip.querySelectorAll("[data-selact]").forEach(function(b){
     b.classList.toggle("on",b.dataset.selact==="crop"&&selCropMode);
   });
