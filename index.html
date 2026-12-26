@@ -1183,6 +1183,12 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 .sel-tip button{background:transparent;border:0;color:inherit;font:600 12px 'Public Sans',sans-serif;padding:5px 8px;border-radius:999px;cursor:pointer}
 .sel-tip button:hover,.sel-tip button.on{background:#b3542f}
 .sel-tip .done{background:#b3542f}
+.sel-tip{max-width:96vw;overflow-x:auto;scrollbar-width:none}
+.sel-tip::-webkit-scrollbar{display:none}
+.sel-wh{display:inline-flex;align-items:center;gap:3px;font:700 11px 'Public Sans',sans-serif;color:#e8ded2;padding:0 2px}
+.sel-wh input{width:54px;background:rgba(250,249,245,.1);border:1px solid rgba(250,249,245,.28);border-radius:999px;color:#faf9f5;font:600 12px 'Public Sans',sans-serif;padding:4px 7px;outline:none;-moz-appearance:textfield;appearance:textfield}
+.sel-wh input::-webkit-outer-spin-button,.sel-wh input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sel-wh input:focus{border-color:#d98a63;background:rgba(250,249,245,.16)}
 .stage{position:relative}
 </style>
 <style>
@@ -3142,7 +3148,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
               <canvas id="paintCanvas" width="1024" height="1024"></canvas>
               <canvas id="objCanvas" width="1024" height="1024"></canvas>
               <canvas id="overCanvas" width="1024" height="1024"></canvas>
-              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="done" data-selact="done">Done</button></div>
+              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><label class="sel-wh" title="Width in pixels">W<input id="selW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="selH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="done" data-selact="done">Done</button></div>
             </div>
           </div>
         </div>
@@ -5013,6 +5019,9 @@ function syncSelTip(){
   tip.querySelectorAll("[data-selact]").forEach(function(b){
     b.classList.toggle("on",b.dataset.selact==="crop"&&selCropMode);
   });
+  var wi=$("selW"),hi=$("selH");
+  if(wi&&document.activeElement!==wi)wi.value=Math.round(o.w);
+  if(hi&&document.activeElement!==hi)hi.value=Math.round(o.h);
 }
 function liftSelection(shape){
   /* shape: {x,y,w,h,pts?} in canvas coords */
@@ -5051,7 +5060,7 @@ function liftSelection(shape){
   objects.push(o);selectedId=o.id;selPieceId=o.id;selCropMode=false;
   lassoPts=null;selUiSig="";syncSelUI();
   setTool("move");syncSelTip();renderAll();
-  selPlaceHint("Part lifted ✓ Drag to move, corners to scale, or use Crop. Done fixes it, Esc puts it back.");
+  selPlaceHint("Part lifted ✓ Drag to move, corners scale together, side handles change width, top/bottom change height — or type W/H. Done fixes it, Esc puts it back.");
   return true;
 }
 function finishPiece(flatten){
@@ -5078,7 +5087,7 @@ document.querySelectorAll("[data-selact]").forEach(function(b){
   b.addEventListener("pointerdown",function(e){e.stopPropagation();});
   b.onclick=function(e){
     e.stopPropagation();var o=selPiece();if(!o)return;var act=b.dataset.selact;
-    if(act==="move"||act==="scale"){selCropMode=false;setTool("move");syncSelTip();selPlaceHint(act==="move"?"Drag the part to move it.":"Drag a corner handle to make it smaller or bigger.");}
+    if(act==="move"||act==="scale"){selCropMode=false;setTool("move");syncSelTip();selPlaceHint(act==="move"?"Drag the part to move it.":"Corners scale together · side handles width only · top/bottom height only · or type W/H above.");}
     else if(act==="crop"){selCropMode=!selCropMode;syncSelTip();selPlaceHint(selCropMode?"Crop: drag an edge of the part inward to trim it. Tap Crop again when done.":"Crop off.");renderOverlay();}
     else if(act==="dup"){
       pushHistory(null,"Duplicated part");
@@ -5095,6 +5104,30 @@ document.querySelectorAll("[data-selact]").forEach(function(b){
     }
     else if(act==="done")finishPiece(true);
   };
+});
+["selW","selH"].forEach(function(id){
+  var el=$(id);if(!el)return;
+  var pending=null;
+  el.addEventListener("pointerdown",function(e){e.stopPropagation();});
+  el.addEventListener("focus",function(){pending=snapshot();el.select();});
+  el.addEventListener("input",function(){
+    var o=selPiece();if(!o)return;
+    var v=parseFloat(el.value);if(!isFinite(v))return;
+    if(id==="selW")o.w=Math.max(12,Math.min(W*1.6,v));
+    else o.h=Math.max(12,Math.min(H*1.6,v));
+    selCropMode=false;renderAll();
+  });
+  el.addEventListener("change",function(){
+    var o=selPiece();
+    if(o){if(id==="selW")o.w=Math.round(o.w);else o.h=Math.round(o.h);}
+    if(pending){pushHistory(pending,id==="selW"?"Changed part width":"Changed part height");pending=null;}
+    renderAll();
+  });
+  el.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();el.blur();}
+    else if(e.key==="Escape"){e.preventDefault();el.blur();cancelPiece();}
+    e.stopPropagation();
+  });
 });
 var _selLiftBtn=$("selLift");
 if(_selLiftBtn)_selLiftBtn.onclick=function(){
@@ -5241,6 +5274,18 @@ function renderOverlay(){
       vctx.fillStyle="#b3542f";vctx.strokeStyle="#fff9f2";vctx.lineWidth=2;
       vctx.fillRect(cx-hs/2,cy-hs/2,hs,hs);vctx.strokeRect(cx-hs/2,cy-hs/2,hs,hs);
     });
+    /* mid-edge handles on a lifted selection piece: sides = width only,
+       top/bottom = height only (in Crop mode the same edges trim instead) */
+    if(typeof selPieceId!=="undefined"&&sel.id===selPieceId){
+      var ew=Math.max(26,W*0.045),et=Math.max(13,W*0.02);
+      vctx.fillStyle=selCropMode?"#8a6d4b":"#faf9f5";vctx.strokeStyle="#b3542f";vctx.lineWidth=2.2;
+      [[-(bb.w/2+8),0,et,ew],[bb.w/2+8,0,et,ew],[0,-(bb.h/2+8),ew,et],[0,bb.h/2+8,ew,et]].forEach(function(r){
+        vctx.beginPath();
+        if(vctx.roundRect)vctx.roundRect(r[0]-r[2]/2,r[1]-r[3]/2,r[2],r[3],et/2);
+        else vctx.rect(r[0]-r[2]/2,r[1]-r[3]/2,r[2],r[3]);
+        vctx.fill();vctx.stroke();
+      });
+    }
     vctx.restore();
   }
 }
@@ -5574,6 +5619,24 @@ $("hit").addEventListener("pointerdown",function(e){
       var nearCorner2=[[-1,-1],[1,-1],[-1,1],[1,1]].some(function(c){
         return Math.abs(slx-c[0]*(sbb.w/2+8))<handleTol&&Math.abs(sly-c[1]*(sbb.h/2+8))<handleTol;
       });
+      var nearEdge=null;
+      if(selO.id===selPieceId&&!selCropMode){
+        var edgePts=[["l",-(sbb.w/2+8),0],["r",sbb.w/2+8,0],["t",0,-(sbb.h/2+8)],["b",0,sbb.h/2+8]];
+        var edgeDist=1e18;
+        for(var ei=0;ei<edgePts.length;ei++){
+          var ed=Math.hypot(slx-edgePts[ei][1],sly-edgePts[ei][2]);
+          if(ed<handleTol&&ed<edgeDist){edgeDist=ed;nearEdge=edgePts[ei][0];}
+        }
+        /* on a small part the handles crowd together: nearest handle wins */
+        var cornerDist=Math.min.apply(null,[[-1,-1],[1,-1],[-1,1],[1,1]].map(function(c){
+          return Math.hypot(slx-c[0]*(sbb.w/2+8),sly-c[1]*(sbb.h/2+8));}));
+        if(nearEdge&&(cornerDist<edgeDist||Math.hypot(slx,sly-rotY2)<edgeDist))nearEdge=null;
+      }
+      if(nearEdge){
+        pushHistory(null,(nearEdge==="l"||nearEdge==="r")?"Changed part width":"Changed part height");
+        drag={mode:"resizeEdge",o:selO,edge:nearEdge,ox:selO.x,oy:selO.y,ow:selO.w,oh:selO.h,rotation:selO.rotation||0};
+        renderAll();return;
+      }
       if(nearRotate||nearCorner2){
         pushHistory(null,nearRotate?"Turned text or image":"Resized text or image");
         drag={mode:nearRotate?"rotateObj":"resize",o:selO,dx:p.x-selO.x,dy:p.y-selO.y,
@@ -5639,6 +5702,26 @@ $("hit").addEventListener("pointermove",function(e){
   if(drag.mode==="pan"){$("stageWrap").scrollLeft=drag.sl-(e.clientX-drag.sx);$("stageWrap").scrollTop=drag.st-(e.clientY-drag.sy);}
   else if(drag.mode==="draw"){strokeSegment(drag.last,p);drag.last=p;renderAll();}
   else if(drag.mode==="moveObj"){drag.o.x=p.x-drag.dx;drag.o.y=p.y-drag.dy;renderAll();}
+  else if(drag.mode==="resizeEdge"){
+    var eo=drag.o,ea=(drag.rotation||0)*Math.PI/180;
+    var edx=p.x-drag.ox,edy=p.y-drag.oy;
+    var elx=edx*Math.cos(ea)+edy*Math.sin(ea),ely=-edx*Math.sin(ea)+edy*Math.cos(ea);
+    var shiftX=0,shiftY=0;
+    if(drag.edge==="r"||drag.edge==="l"){
+      var left=-drag.ow/2,right=drag.ow/2;
+      if(drag.edge==="r"){right=elx-8;var nw=Math.max(12,Math.min(W*1.6,right-left));right=left+nw;eo.w=nw;}
+      else{left=elx+8;var nw2=Math.max(12,Math.min(W*1.6,right-left));left=right-nw2;eo.w=nw2;}
+      eo.h=drag.oh;shiftX=(left+right)/2;
+    }else{
+      var top=-drag.oh/2,bottom=drag.oh/2;
+      if(drag.edge==="b"){bottom=ely-8;var nh=Math.max(12,Math.min(H*1.6,bottom-top));bottom=top+nh;eo.h=nh;}
+      else{top=ely+8;var nh2=Math.max(12,Math.min(H*1.6,bottom-top));top=bottom-nh2;eo.h=nh2;}
+      eo.w=drag.ow;shiftY=(top+bottom)/2;
+    }
+    eo.x=drag.ox+shiftX*Math.cos(ea)-shiftY*Math.sin(ea);
+    eo.y=drag.oy+shiftX*Math.sin(ea)+shiftY*Math.cos(ea);
+    renderAll();
+  }
   else if(drag.mode==="resize"){
     var ratio=Math.max(0.12,Math.hypot(p.x-drag.o.x,p.y-drag.o.y)/drag.startDist);
     if(drag.o.type==="text")drag.o.size=Math.round(Math.min(420,Math.max(12,drag.startSize*ratio)));
