@@ -1176,6 +1176,14 @@ html[data-theme="dark"] .splitter:hover .split-grip,html[data-theme="dark"] .spl
 html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)}
 @media (max-width:900px){html[data-theme="dark"] .acc-head::before{background:#57544c}}
 
+
+/* Selection transform tooltip */
+.sel-tip{position:absolute;z-index:60;display:flex;gap:2px;align-items:center;background:#2b2620;color:#faf9f5;border:1px solid rgba(250,249,245,.18);border-radius:999px;padding:5px 6px;box-shadow:0 10px 28px rgba(43,38,32,.35);transform:translate(-50%,-115%);transition:opacity .18s ease,transform .18s ease;white-space:nowrap}
+.sel-tip[hidden]{display:none}
+.sel-tip button{background:transparent;border:0;color:inherit;font:600 12px 'Public Sans',sans-serif;padding:5px 8px;border-radius:999px;cursor:pointer}
+.sel-tip button:hover,.sel-tip button.on{background:#b3542f}
+.sel-tip .done{background:#b3542f}
+.stage{position:relative}
 </style>
 <style>
 .skin-card{flex-direction:row;align-items:center;gap:10px;min-height:92px}
@@ -2955,6 +2963,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       <button class="mini-btn tool on" type="button" data-tool="brush" data-mini-tool="brush" title="Brush (B)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/></svg><span class="mini-txt">Brush</span></button>
       <button class="mini-btn tool" type="button" data-tool="eraser" data-mini-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/></svg><span class="mini-txt">Eraser</span></button>
       <button class="mini-btn tool" type="button" data-tool="lasso" data-mini-tool="lasso" title="Lasso (L)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z" stroke-dasharray="3.5 3"/><path d="M12 17v4"/></svg><span class="mini-txt">Lasso</span></button>
+      <button class="mini-btn tool" type="button" data-tool="select" data-mini-tool="select" title="Select part (S)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"/><path d="M12 8v8M8 12h8"/></svg><span class="mini-txt">Select</span></button>
       <button class="mini-btn tool" type="button" data-tool="fill" data-mini-tool="fill" title="Fill (F)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l6-6 7 7-6 6z"/><path d="M5 21h14"/><path d="M19 15c1 1.4 1 2.6 0 3.4C18 17.6 18 16.4 19 15z"/></svg><span class="mini-txt">Fill</span></button>
       <button class="mini-btn tool" type="button" data-tool="picker" data-mini-tool="picker" title="Pick colour (I)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8H6v-6z"/><path d="M12 6l6 6"/></svg><span class="mini-txt">Pick</span></button>
       <button class="mini-btn tool" type="button" data-tool="move" data-mini-tool="move" title="Move (V)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9 3 12l3 3M18 9l3 3-3 3"/></svg><span class="mini-txt">Move</span></button>
@@ -2987,7 +2996,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
               <button class="btn primary" id="selFill" type="button" disabled>Fill</button>
               <button class="btn" id="selErase" type="button" disabled>Erase inside</button>
               <label class="btn" for="selImgFile" id="selImgLabel" aria-disabled="true">Image inside</label>
-              <button class="btn danger" id="selClear" type="button" disabled>Clear</button>
+              <button class="btn" id="selLift" type="button" disabled>Move part</button><button class="btn danger" id="selClear" type="button" disabled>Clear</button>
             </div>
             <div class="sel-feather">
               <label for="selFeather">Soft edge <output id="selFeatherOut">0 px · sharp</output></label>
@@ -3133,7 +3142,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
               <canvas id="paintCanvas" width="1024" height="1024"></canvas>
               <canvas id="objCanvas" width="1024" height="1024"></canvas>
               <canvas id="overCanvas" width="1024" height="1024"></canvas>
-              <div id="hit" aria-label="Skin texture canvas"></div>
+              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="done" data-selact="done">Done</button></div>
             </div>
           </div>
         </div>
@@ -3477,7 +3486,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
   var state={}, lastObjId=null;
   var RAIL=["tools","colour","text","advanced","recolour","history","mark","zones"];
-  var TOOL_LABEL={brush:"Brush",eraser:"Eraser",fill:"Fill",picker:"Pick",move:"Move",hand:"Pan",lasso:"Lasso"};
+  var TOOL_LABEL={brush:"Brush",eraser:"Eraser",fill:"Fill",picker:"Pick",move:"Move",hand:"Pan",lasso:"Lasso",select:"Select"};
   function el(id){return document.querySelector('[data-acc="'+id+'"]');}
   function isOpen(id){var e=el(id);return !!(e&&e.getAttribute("data-open")==="true");}
   function setOpen(e,open,opts){
@@ -3553,7 +3562,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }
     if((e.ctrlKey||e.metaKey)&&key==="y"){e.preventDefault();document.getElementById("redoBtn").click();return;}
     if(e.ctrlKey||e.metaKey||e.altKey)return;
-    var map={b:"brush",e:"eraser",f:"fill",i:"picker",v:"move",h:"hand",l:"lasso"};
+    var map={b:"brush",e:"eraser",f:"fill",i:"picker",v:"move",h:"hand",l:"lasso",s:"select"};
     if(map[key]&&typeof window.setTool==="function"){window.setTool(map[key]);return;}
     if(key==="["||key==="]"){
       var slider=document.getElementById("brushSize");
@@ -4368,6 +4377,7 @@ $("blankBtn").onclick=function(){
 var TOOLS=[
  ["brush","Brush",'<path d="M4 20c2 0 4-1 4-3l8-11 3 3-11 8c-2 0-3 2-4 3z"/><path d="M14 6l3 3"/>'],
  ["eraser","Eraser",'<path d="M5 15l8-9 6 6-5 6H8l-3-3z"/><path d="M4 21h16"/>'],
+ ["select","Select",'<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"/><path d="M12 8v8M8 12h8"/>'],
  ["lasso","Lasso",'<path d="M12 3c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z" stroke-dasharray="3.5 3"/><path d="M12 17v4"/>'],
  ["fill","Fill",'<path d="M5 11l6-6 7 7-6 6z"/><path d="M5 21h14"/><path d="M19 15c1 1.4 1 2.6 0 3.4C18 17.6 18 16.4 19 15z"/>'],
  ["picker","Pick",'<path d="M14 4l6 6-8 8H6v-6z"/><path d="M12 6l6 6"/>'],
@@ -4376,7 +4386,7 @@ var TOOLS=[
 ];
 TOOLS.forEach(function(t){
   var b=document.createElement("button");b.type="button";b.className="tool"+(t[0]===tool?" on":"");b.dataset.tool=t[0];
-  b.title=(t[0]==="lasso"?"Lasso select area":t[1])+" ("+({brush:"B",eraser:"E",fill:"F",picker:"I",move:"V",hand:"H",lasso:"L"})[t[0]]+")";
+  b.title=(t[0]==="lasso"?"Lasso select area":t[0]==="select"?"Select part to move, scale or crop":t[1])+" ("+({brush:"B",eraser:"E",fill:"F",picker:"I",move:"V",hand:"H",lasso:"L",select:"S"})[t[0]]+")";
   b.innerHTML='<svg viewBox="0 0 24 24">'+t[2]+'</svg>'+t[1];
   b.onclick=function(){setTool(t[0]);};
   var tg=$("toolGrid");if(tg)tg.appendChild(b);
@@ -4390,6 +4400,9 @@ function setTool(t){
   var hint=$("placeHint");
   if(t==="lasso"){
     hint.textContent=lassoMode==="polygonal"?"Lasso: click around the area. Enter to finish, Esc to cancel.":"Lasso: draw a loop, let go to finish.";
+    hint.className="hint show";
+  }else if(t==="select"){
+    hint.textContent="Select: drag a box around a part — pocket, name, flames — then move, scale or crop it.";
     hint.className="hint show";
   }else hint.className="hint";
   renderOverlay();
@@ -4592,7 +4605,8 @@ function renderObjects(){
       if(o.outlineW>0){octx.strokeStyle=o.outline;octx.lineWidth=o.outlineW;octx.strokeText(o.text,0,0);}
       octx.fillStyle=o.color;octx.fillText(o.text,0,0);
     }else if(o.img&&o.img.complete){
-      octx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);
+      if(o.crop)octx.drawImage(o.img,o.crop.x,o.crop.y,o.crop.w,o.crop.h,-o.w/2,-o.h/2,o.w,o.h);
+      else octx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);
     }
     octx.restore();
   });
@@ -4769,10 +4783,10 @@ function syncSelUI(){
   startAnts();
   var has=lassoHas(),drawing=!!polyPts;
   var selBox=$("selBox");
-  if(selBox)selBox.hidden=!(tool==="lasso"||has||drawing);
+  if(selBox)selBox.hidden=!(tool==="lasso"||tool==="select"||has||drawing);
   var sig=(has?"1":"0")+"|"+tool+"|"+lassoMode+"|"+lassoFeather+"|"+(drawing?polyPts.length:0)+"|"+(polyHoverClose?"c":"");
   if(sig===selUiSig)return;selUiSig=sig;
-  $("selFill").disabled=!has;$("selErase").disabled=!has;$("selClear").disabled=!has;
+  $("selFill").disabled=!has;var _lift=$("selLift");if(_lift)_lift.disabled=!has;$("selErase").disabled=!has;$("selClear").disabled=!has;
   $("selImgFile").disabled=!has;
   var lab=$("selImgLabel");
   lab.setAttribute("aria-disabled",has?"false":"true");
@@ -4985,8 +4999,119 @@ $("selImgFile").addEventListener("change",function(e){
   };
   reader.readAsDataURL(file);
 });
+
+/* ---------- Selection transform: move / scale / crop existing part ---------- */
+var selPieceId=null,selCropMode=false,selPreLift=null,selRectDrag=null;
+function selPiece(){return objects.filter(function(o){return o.id===selPieceId;})[0]||null;}
+function syncSelTip(){
+  var tip=$("selTip");if(!tip)return;
+  var o=selPiece();
+  if(!o){tip.hidden=true;return;}
+  tip.hidden=false;
+  tip.style.left=Math.max(12,Math.min(88,o.x/W*100))+"%";
+  tip.style.top=Math.max(6,(o.y-o.h/2)/H*100)+"%";
+  tip.querySelectorAll("[data-selact]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.selact==="crop"&&selCropMode);
+  });
+}
+function liftSelection(shape){
+  /* shape: {x,y,w,h,pts?} in canvas coords */
+  if(shape.w<12||shape.h<12){selPlaceHint("That box is too small — drag around the whole part.");return false;}
+  pushHistory(null,"Moved selected part");
+  selPreLift=snapshot();
+  /* flatten text/images into paint so the piece is one clean part */
+  pctx.save();clipCtxTo(pctx,paintClipPath());pctx.globalAlpha=1;pctx.drawImage(objC,0,0);pctx.restore();
+  objects=[];selectedId=null;
+  var comp=composite();
+  var piece=document.createElement("canvas");piece.width=Math.round(shape.w);piece.height=Math.round(shape.h);
+  var px=piece.getContext("2d");
+  if(shape.pts){
+    px.save();px.beginPath();
+    shape.pts.forEach(function(pt,i){i?px.lineTo(pt.x-shape.x,pt.y-shape.y):px.moveTo(pt.x-shape.x,pt.y-shape.y);});
+    px.closePath();px.clip();px.drawImage(comp,-shape.x,-shape.y);px.restore();
+  }else px.drawImage(comp,shape.x,shape.y,shape.w,shape.h,0,0,shape.w,shape.h);
+  /* hole fill: stretch border pixels inward so no ghost of the part remains */
+  pctx.save();clipCtxTo(pctx,paintClipPath());
+  if(shape.pts){lassoPath(pctx,shape.pts);pctx.clip();}
+  var bx=Math.max(0,Math.round(shape.x)),by=Math.max(0,Math.round(shape.y));
+  var bw=Math.min(W-bx,Math.round(shape.w)),bh=Math.min(H-by,Math.round(shape.h));
+  try{
+    pctx.drawImage(comp,bx,Math.max(0,by-2),bw,2,bx,by,bw,bh);
+    pctx.drawImage(comp,bx,Math.min(H-2,by+bh),bw,2,bx,by,bw,bh);
+    pctx.globalAlpha=.55;
+    pctx.drawImage(comp,Math.max(0,bx-2),by,2,bh,bx,by,bw,bh);
+    pctx.drawImage(comp,Math.min(W-2,bx+bw),by,2,bh,bx,by,bw,bh);
+    pctx.globalAlpha=1;
+  }catch(e){pctx.fillStyle="#000";pctx.fillRect(bx,by,bw,bh);}
+  pctx.restore();
+  var src=piece.toDataURL("image/png");
+  var o={id:uid++,type:"image",piece:true,x:shape.x+shape.w/2,y:shape.y+shape.h/2,w:shape.w,h:shape.h,
+    rotation:0,opacity:100,src:src,crop:{x:0,y:0,w:piece.width,h:piece.height},natW:piece.width,natH:piece.height};
+  o.img=new Image();o.img.onload=function(){renderAll();};o.img.src=src;
+  objects.push(o);selectedId=o.id;selPieceId=o.id;selCropMode=false;
+  lassoPts=null;selUiSig="";syncSelUI();
+  setTool("move");syncSelTip();renderAll();
+  selPlaceHint("Part lifted ✓ Drag to move, corners to scale, or use Crop. Done fixes it, Esc puts it back.");
+  return true;
+}
+function finishPiece(flatten){
+  var o=selPiece();if(!o)return;
+  if(flatten&&o.img&&o.img.complete){
+    pctx.save();clipCtxTo(pctx,paintClipPath());pctx.translate(o.x,o.y);pctx.rotate((o.rotation||0)*Math.PI/180);
+    if(o.crop)pctx.drawImage(o.img,o.crop.x,o.crop.y,o.crop.w,o.crop.h,-o.w/2,-o.h/2,o.w,o.h);
+    else pctx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);
+    pctx.restore();
+    objects=objects.filter(function(x){return x.id!==o.id;});
+    if(selectedId===o.id)selectedId=null;
+    selPlaceHint("Part fixed in place ✓ Undo brings it back if needed.");
+  }
+  selPieceId=null;selCropMode=false;selPreLift=null;syncSelTip();renderAll();
+}
+function cancelPiece(){
+  if(!selPiece())return false;
+  var snap=selPreLift;selPieceId=null;selCropMode=false;selPreLift=null;syncSelTip();
+  if(snap)restore(snap);
+  selPlaceHint("Put back — nothing changed.");
+  return true;
+}
+document.querySelectorAll("[data-selact]").forEach(function(b){
+  b.addEventListener("pointerdown",function(e){e.stopPropagation();});
+  b.onclick=function(e){
+    e.stopPropagation();var o=selPiece();if(!o)return;var act=b.dataset.selact;
+    if(act==="move"||act==="scale"){selCropMode=false;setTool("move");syncSelTip();selPlaceHint(act==="move"?"Drag the part to move it.":"Drag a corner handle to make it smaller or bigger.");}
+    else if(act==="crop"){selCropMode=!selCropMode;syncSelTip();selPlaceHint(selCropMode?"Crop: drag an edge of the part inward to trim it. Tap Crop again when done.":"Crop off.");renderOverlay();}
+    else if(act==="dup"){
+      pushHistory(null,"Duplicated part");
+      var c=JSON.parse(JSON.stringify(o));c.id=uid++;c.x+=24;c.y+=24;
+      c.img=new Image();c.img.onload=function(){renderAll();};c.img.src=c.src;
+      objects.push(c);selectedId=c.id;selPieceId=c.id;syncSelTip();renderAll();
+    }
+    else if(act==="del"){
+      pushHistory(null,"Deleted part");
+      objects=objects.filter(function(x){return x.id!==o.id;});
+      if(selectedId===o.id)selectedId=null;
+      selPieceId=null;selCropMode=false;syncSelTip();renderAll();
+      selPlaceHint("Part deleted. Undo brings it back.");
+    }
+    else if(act==="done")finishPiece(true);
+  };
+});
+var _selLiftBtn=$("selLift");
+if(_selLiftBtn)_selLiftBtn.onclick=function(){
+  if(!lassoHas())return;
+  var bb=lassoBBox();
+  liftSelection({x:bb.x,y:bb.y,w:bb.w,h:bb.h,pts:JSON.parse(JSON.stringify(lassoPts))});
+};
+function drawSelRect(){
+  if(!selRectDrag)return;
+  var r=selRectDrag,sc=pinScale();
+  vctx.save();vctx.strokeStyle="#b3542f";vctx.lineWidth=2.4*sc;vctx.setLineDash([9*sc,6*sc]);
+  vctx.fillStyle="rgba(179,84,47,.12)";
+  var x=Math.min(r.x0,r.x1),y=Math.min(r.y0,r.y1),w=Math.abs(r.x1-r.x0),h=Math.abs(r.y1-r.y0);
+  vctx.fillRect(x,y,w,h);vctx.strokeRect(x,y,w,h);vctx.restore();
+}
 function renderOverlay(){
-  vctx.clearRect(0,0,W,H);
+  vctx.clearRect(0,0,W,H);drawSelRect();if(typeof syncSelTip==="function")syncSelTip();
   if(typeof imgGhostCanvas!=="undefined"&&imgGhostCanvas&&imgGhostCanvas.width===W&&imgGhostCanvas.height===H){
     vctx.save();clipCtxTo(vctx,skinClipPath());vctx.drawImage(imgGhostCanvas,0,0);vctx.restore();
   }
@@ -5148,7 +5273,7 @@ function renderObjList(){
   });
 }
 function selectedObj(){return objects.filter(function(o){return o.id===selectedId;})[0]||null;}
-function objLabel(o){return o.type==="text"?"Text: "+o.text:("Image: "+(o.name||"picture"));}
+function objLabel(o){return o.type==="text"?"Text: "+o.text:(o.piece?"Selected part":"Image: "+(o.name||"picture"));}
 var freeUiSig="";
 function syncFreeUI(o){
   var isImg=!!(o&&o.type==="image");
@@ -5237,7 +5362,7 @@ function flattenSelectedImage(){
   pctx.save();clipCtxTo(pctx,paintClipPath());pctx.translate(o.x,o.y);pctx.rotate((o.rotation||0)*Math.PI/180);
   if(o.flipX)pctx.scale(-1,1);
   pctx.globalAlpha=(o.opacity==null?100:o.opacity)/100;
-  pctx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);pctx.restore();
+  if(o.crop)pctx.drawImage(o.img,o.crop.x,o.crop.y,o.crop.w,o.crop.h,-o.w/2,-o.h/2,o.w,o.h);else pctx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);pctx.restore();
   objects=objects.filter(function(x){return x.id!==o.id;});selectedId=null;freeUiSig="";renderAll();
   var h=$("placeHint");h.textContent="Image fixed in place \u2713 It is painted onto the skin now. Undo brings the movable image back.";h.className="hint show";
 }
@@ -5398,6 +5523,27 @@ $("hit").addEventListener("pointerdown",function(e){
   if(e.pointerType==="mouse"&&e.button!==0)return;
   e.preventDefault();$("hit").setPointerCapture(e.pointerId);
   var p=pos(e);
+  if(selCropMode&&selPiece()){
+    var co=selPiece(),tol=Math.max(26,W*0.04);
+    var edges=[];
+    if(Math.abs(p.x-(co.x-co.w/2))<tol&&Math.abs(p.y-co.y)<co.h/2+tol)edges.push("l");
+    if(Math.abs(p.x-(co.x+co.w/2))<tol&&Math.abs(p.y-co.y)<co.h/2+tol)edges.push("r");
+    if(Math.abs(p.y-(co.y-co.h/2))<tol&&Math.abs(p.x-co.x)<co.w/2+tol)edges.push("t");
+    if(Math.abs(p.y-(co.y+co.h/2))<tol&&Math.abs(p.x-co.x)<co.w/2+tol)edges.push("b");
+    if(edges.length){
+      pushHistory(null,"Cropped part");
+      drag={mode:"cropPiece",o:co,edge:edges[0],sx:p.x,sy:p.y,
+        ox:co.x,oy:co.y,ow:co.w,oh:co.h,ocrop:JSON.parse(JSON.stringify(co.crop))};
+      return;
+    }
+  }
+  if(tool==="select"&&!placing){
+    if(selPiece())finishPiece(true);
+    var cp0=clampToCanvas(p);
+    selRectDrag={x0:cp0.x,y0:cp0.y,x1:cp0.x,y1:cp0.y};
+    drag={mode:"selRect"};
+    renderOverlay();return;
+  }
   if(tool==="lasso"&&!placing){
     if(lassoMode==="polygonal"){polyClick(p,e.shiftKey);return;}
     drag={mode:"lasso",pts:[clampToCanvas(p)],prevSel:lassoPts};lassoPts=null;selUiSig="";syncSelUI();renderOverlay();return;
@@ -5459,6 +5605,19 @@ $("hit").addEventListener("pointermove",function(e){
     }else if(hoverPin){hoverPin=null;updateHitCursor();renderOverlay();}
     return;
   }
+  if(drag.mode==="selRect"){
+    var cp1=clampToCanvas(p);selRectDrag.x1=cp1.x;selRectDrag.y1=cp1.y;renderOverlay();return;
+  }
+  if(drag.mode==="cropPiece"){
+    var o=drag.o,sx=o.natW/drag.ow,sy=o.natH/drag.oh;
+    var dx=p.x-drag.sx,dy=p.y-drag.sy;
+    o.x=drag.ox;o.y=drag.oy;o.w=drag.ow;o.h=drag.oh;o.crop=JSON.parse(JSON.stringify(drag.ocrop));
+    if(drag.edge==="l"){var d=Math.max(-o.crop.x/sx,Math.min(dx,drag.ow-16));o.crop.x+=d*sx;o.crop.w-=d*sx;o.w-=d;o.x+=d/2;}
+    if(drag.edge==="r"){var d2=Math.max(-(o.natW-o.crop.x-o.crop.w)/sx,Math.min(dx,drag.ow-16)*-1);var trim=Math.max(-(o.natW-o.crop.x-o.crop.w)/sx,Math.min(-dx,drag.ow-16));o.crop.w-=trim*sx;o.w-=trim;o.x-=trim/2;}
+    if(drag.edge==="t"){var d3=Math.max(-o.crop.y/sy,Math.min(dy,drag.oh-16));o.crop.y+=d3*sy;o.crop.h-=d3*sy;o.h-=d3;o.y+=d3/2;}
+    if(drag.edge==="b"){var trim2=Math.max(-(o.natH-o.crop.y-o.crop.h)/sy,Math.min(-dy,drag.oh-16));o.crop.h-=trim2*sy;o.h-=trim2;o.y-=trim2/2;}
+    renderAll();return;
+  }
   if(drag.mode==="lasso"){
     var lastPt=drag.pts[drag.pts.length-1],cp=clampToCanvas(p);
     if(Math.hypot(cp.x-lastPt.x,cp.y-lastPt.y)>Math.max(2,W/320)){
@@ -5502,6 +5661,11 @@ $("hit").addEventListener("pointercancel",function(){
   drag=null;scheduleHistoryRefresh();
 });
 $("hit").addEventListener("pointerup",function(){
+  if(drag&&drag.mode==="selRect"){
+    var r=selRectDrag;selRectDrag=null;drag=null;renderOverlay();
+    liftSelection({x:Math.min(r.x0,r.x1),y:Math.min(r.y0,r.y1),w:Math.abs(r.x1-r.x0),h:Math.abs(r.y1-r.y0)});
+    return;
+  }
   if(drag&&drag.mode==="lasso"){
     var pts=drag.pts,prevSel=drag.prevSel;drag=null;
     if(lassoValid(pts)){
@@ -5552,7 +5716,8 @@ document.addEventListener("keydown",function(e){
   if((e.key==="Delete"||e.key==="Backspace")&&selectedPin){e.preventDefault();deletePin(selectedPin);}
   else if((e.key==="Delete"||e.key==="Backspace")&&selectedId){e.preventDefault();$("objDel").click();}
   else if(e.key==="Escape"){
-    if(placing){placing=null;$("hit").classList.remove("placing");$("placeHint").className="hint";updateHitCursor();syncPinUI();}
+    if(typeof selPiece==="function"&&selPiece()){cancelPiece();}
+    else if(placing){placing=null;$("hit").classList.remove("placing");$("placeHint").className="hint";updateHitCursor();syncPinUI();}
     else if(lassoPts){clearSelection();}
     else if(selectedPin){selectedPin=null;renderAll();}
   }
