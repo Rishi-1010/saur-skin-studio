@@ -1189,6 +1189,20 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 .sel-wh input{width:54px;background:rgba(250,249,245,.1);border:1px solid rgba(250,249,245,.28);border-radius:999px;color:#faf9f5;font:600 12px 'Public Sans',sans-serif;padding:4px 7px;outline:none;-moz-appearance:textfield;appearance:textfield}
 .sel-wh input::-webkit-outer-spin-button,.sel-wh input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sel-wh input:focus{border-color:#d98a63;background:rgba(250,249,245,.16)}
+.sel-tip .crop-apply{background:#b3542f}
+.sel-tip .crop-cancel{background:rgba(250,249,245,.14)}
+.ctx-menu{position:absolute;z-index:80;width:196px;background:#2b2620;color:#faf9f5;border:1px solid rgba(250,249,245,.18);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(43,38,32,.42);font-family:'Public Sans',sans-serif}
+.ctx-menu[hidden]{display:none}
+.ctx-head{font:700 10px 'Public Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cbb9a3;padding:6px 9px 4px}
+.ctx-menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:inherit;font:600 13px 'Public Sans',sans-serif;text-align:left;padding:8px 9px;border-radius:9px;cursor:pointer}
+.ctx-menu button:hover:not(:disabled),.ctx-menu button:focus-visible{background:#b3542f;outline:none}
+.ctx-menu button:disabled{opacity:.38;cursor:default}
+.ctx-menu button .ctx-key{font-size:10px;font-weight:700;color:#e8ded2;opacity:.75;white-space:nowrap}
+.ctx-sep{height:1px;background:rgba(250,249,245,.16);margin:5px 4px}
+.ctx-note{font-size:11px;line-height:1.4;color:#e8ded2;padding:5px 9px 7px}
+.crop-hint{position:absolute;z-index:55;left:50%;top:10px;transform:translateX(-50%);max-width:min(92%,560px);background:rgba(43,38,32,.94);color:#faf9f5;border:1px solid rgba(250,249,245,.2);border-radius:14px;padding:9px 13px;box-shadow:0 12px 30px rgba(43,38,32,.35);font:600 12.5px/1.5 'Public Sans',sans-serif;text-align:center;pointer-events:none}
+.crop-hint[hidden]{display:none}
+.crop-hint b{color:#e8a37c}
 .stage{position:relative}
 </style>
 <style>
@@ -3148,7 +3162,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
               <canvas id="paintCanvas" width="1024" height="1024"></canvas>
               <canvas id="objCanvas" width="1024" height="1024"></canvas>
               <canvas id="overCanvas" width="1024" height="1024"></canvas>
-              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><label class="sel-wh" title="Width in pixels">W<input id="selW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="selH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="done" data-selact="done">Done</button></div>
+              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><label class="sel-wh" title="Width in pixels">W<input id="selW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="selH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="crop-apply" data-selact="cropApply" hidden>Apply crop</button><button type="button" class="crop-cancel" data-selact="cropCancel" hidden>Cancel</button><button type="button" class="done" data-selact="done">Done</button></div><div class="crop-hint" id="cropHint" hidden><b>Crop:</b> drag an edge or corner to trim width / height. Drag inside the frame to reposition it, or type exact W / H above. <b>Enter</b> or Apply crop keeps it · <b>Esc</b> cancels.</div><div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
             </div>
           </div>
         </div>
@@ -3535,7 +3549,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   /* quick bar */
   document.querySelectorAll("[data-mini-tool]").forEach(function(btn){
     btn.addEventListener("click",function(){
-      if(typeof window.setTool==="function")window.setTool(btn.getAttribute("data-mini-tool"));
+      if(btn.getAttribute("data-mini-tool")!=="select")window.pendingSelAction=null;if(typeof window.setTool==="function")window.setTool(btn.getAttribute("data-mini-tool"));
     });
   });
   var miniUndo=document.getElementById("miniUndo"),miniRedo=document.getElementById("miniRedo");
@@ -3569,7 +3583,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if((e.ctrlKey||e.metaKey)&&key==="y"){e.preventDefault();document.getElementById("redoBtn").click();return;}
     if(e.ctrlKey||e.metaKey||e.altKey)return;
     var map={b:"brush",e:"eraser",f:"fill",i:"picker",v:"move",h:"hand",l:"lasso",s:"select"};
-    if(map[key]&&typeof window.setTool==="function"){window.setTool(map[key]);return;}
+    if(map[key]&&typeof window.setTool==="function"){if(map[key]!=="select")window.pendingSelAction=null;window.setTool(map[key]);return;}
     if(key==="["||key==="]"){
       var slider=document.getElementById("brushSize");
       if(slider){
@@ -4394,10 +4408,11 @@ TOOLS.forEach(function(t){
   var b=document.createElement("button");b.type="button";b.className="tool"+(t[0]===tool?" on":"");b.dataset.tool=t[0];
   b.title=(t[0]==="lasso"?"Lasso select area":t[0]==="select"?"Select part to move, scale or crop":t[1])+" ("+({brush:"B",eraser:"E",fill:"F",picker:"I",move:"V",hand:"H",lasso:"L",select:"S"})[t[0]]+")";
   b.innerHTML='<svg viewBox="0 0 24 24">'+t[2]+'</svg>'+t[1];
-  b.onclick=function(){setTool(t[0]);};
+  b.onclick=function(){if(t[0]!=="select")pendingSelAction=null;setTool(t[0]);};
   var tg=$("toolGrid");if(tg)tg.appendChild(b);
 });
 function setTool(t){
+  if(t!=="move"&&typeof selCropMode!=="undefined"&&selCropMode&&typeof applyCrop==="function")applyCrop();
   if(t!=="lasso"&&polyPts&&typeof cancelPoly==="function")cancelPoly(true);
   tool=t;placing=null;$("hit").classList.remove("placing");
   document.querySelectorAll(".tool").forEach(function(x){x.classList.toggle("on",x.dataset.tool===t);});
@@ -4408,7 +4423,7 @@ function setTool(t){
     hint.textContent=lassoMode==="polygonal"?"Lasso: click around the area. Enter to finish, Esc to cancel.":"Lasso: draw a loop, let go to finish.";
     hint.className="hint show";
   }else if(t==="select"){
-    hint.textContent="Select: drag a box around a part — pocket, name, flames — then move, scale or crop it.";
+    hint.textContent="Select: drag a box around a part — pocket, name, flames — then move, scale or crop it. Or right-click any image / part for options.";
     hint.className="hint show";
   }else hint.className="hint";
   renderOverlay();
@@ -4564,6 +4579,9 @@ function restore(snap,opts){
   if(opts.skipModelLoad)loadToken++;
   else loadExactForSkin({template:!!snap.baseMissing&&!!snap.templateLoaded});
   pins=snap.pins||[];selectedPin=snap.selectedPin||null;hoverPin=null;selectedId=snap.selectedId||null;
+  if(typeof exitCrop==="function")exitCrop();
+  if(typeof closeCtxMenu==="function")closeCtxMenu();
+  selPieceId=null;
   lassoPts=snap.lasso?JSON.parse(JSON.stringify(snap.lasso)):null;
   polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
   if(typeof snap.lassoFeather==="number")lassoFeather=Math.max(0,Math.min(20,snap.lassoFeather));
@@ -5008,17 +5026,162 @@ $("selImgFile").addEventListener("change",function(e){
 
 /* ---------- Selection transform: move / scale / crop existing part ---------- */
 var selPieceId=null,selCropMode=false,selPreLift=null,selRectDrag=null;
+var selCropSnap=null,selCropHistorySnap=null,selCropDirty=false,pendingSelAction=null,ctxTarget=null;
 function selPiece(){return objects.filter(function(o){return o.id===selPieceId;})[0]||null;}
+function ensureCrop(o){
+  if(!o||o.type!=="image")return false;
+  var nw=o.natW||(o.img&&o.img.naturalWidth)||0,nh=o.natH||(o.img&&o.img.naturalHeight)||0;
+  if(!nw||!nh)return false;
+  o.natW=nw;o.natH=nh;
+  if(!o.crop||!(o.crop.w>0)||!(o.crop.h>0))o.crop={x:0,y:0,w:nw,h:nh};
+  o.crop.x=Math.max(0,Math.min(nw-1,o.crop.x));o.crop.y=Math.max(0,Math.min(nh-1,o.crop.y));
+  o.crop.w=Math.max(1,Math.min(nw-o.crop.x,o.crop.w));o.crop.h=Math.max(1,Math.min(nh-o.crop.y,o.crop.h));
+  return true;
+}
+/* full (uncropped) image rect in the object's local visual coords */
+function cropFullRect(o){
+  var sx=o.crop.w/o.w,sy=o.crop.h/o.h;
+  var fw=o.natW/sx,fh=o.natH/sy;
+  var left=o.flipX?(-o.w/2-(o.natW-o.crop.x-o.crop.w)/sx):(-o.w/2-o.crop.x/sx);
+  return{x:left,y:-o.h/2-o.crop.y/sy,w:fw,h:fh,sx:sx,sy:sy};
+}
+function localPoint(o,p){
+  var dx=p.x-o.x,dy=p.y-o.y,a=-(o.rotation||0)*Math.PI/180;
+  return{x:dx*Math.cos(a)-dy*Math.sin(a),y:dx*Math.sin(a)+dy*Math.cos(a)};
+}
+function shiftCentreLocal(o,ox,oy,sxShift,syShift){
+  var a=(o.rotation||0)*Math.PI/180;
+  o.x=ox+sxShift*Math.cos(a)-syShift*Math.sin(a);
+  o.y=oy+sxShift*Math.sin(a)+syShift*Math.cos(a);
+}
+function syncCropUI(){
+  var ch=$("cropHint");if(ch)ch.hidden=!selCropMode;
+  document.querySelectorAll("[data-selact='cropApply'],[data-selact='cropCancel']").forEach(function(b){b.hidden=!selCropMode;});
+}
+function enterCrop(o){
+  if(selCropMode&&selPieceId===o.id){selPlaceHint("Already cropping: drag an edge or corner, Enter applies, Esc cancels.");return true;}
+  if(selCropMode)applyCrop();
+  if(!ensureCrop(o)){selPlaceHint("Crop works on an image or a selected part — right-click the part, or drag a box around it with Select (S).");return false;}
+  selectedId=o.id;selPieceId=o.id;setTool("move");
+  selCropSnap={x:o.x,y:o.y,w:o.w,h:o.h,crop:JSON.parse(JSON.stringify(o.crop))};
+  selCropHistorySnap=snapshot();selCropDirty=false;selCropMode=true;
+  syncSelTip();renderAll();
+  selPlaceHint("Crop: drag an edge or corner to trim width / height, drag inside the frame to reposition it, or type exact W / H. Enter or Apply crop keeps it, Esc cancels.");
+  return true;
+}
+function exitCrop(){
+  selCropMode=false;selCropSnap=null;selCropHistorySnap=null;selCropDirty=false;syncCropUI();
+}
+function applyCrop(){
+  var o=selPiece();if(!o||!selCropMode)return false;
+  if(selCropDirty&&selCropHistorySnap)pushHistory(selCropHistorySnap,"Cropped part");
+  var dims=Math.round(o.w)+" × "+Math.round(o.h);
+  exitCrop();syncSelTip();renderAll();
+  selPlaceHint("Crop applied ✓ Now "+dims+" px. Drag to move it, or Done fixes it in place.");
+  return true;
+}
+function cancelCrop(){
+  var o=selPiece();if(!o||!selCropMode)return false;
+  if(selCropSnap){o.x=selCropSnap.x;o.y=selCropSnap.y;o.w=selCropSnap.w;o.h=selCropSnap.h;o.crop=JSON.parse(JSON.stringify(selCropSnap.crop));}
+  exitCrop();syncSelTip();renderAll();
+  selPlaceHint("Crop cancelled — the part is back as it was.");
+  return true;
+}
+function closeCtxMenu(){var m=$("ctxMenu");if(m)m.hidden=true;ctxTarget=null;}
+function doPartAction(act,o){
+  if(!o)return;
+  closeCtxMenu();
+  if(act==="crop"){enterCrop(o);return;}
+  if(act==="cropApply"){applyCrop();return;}
+  if(act==="cropCancel"){cancelCrop();return;}
+  if(selCropMode)applyCrop();
+  selectedId=o.id;
+  if(o.type==="image")selPieceId=o.id;
+  if(act==="move"){setTool("move");syncSelTip();renderAll();selPlaceHint("Drag the "+(o.type==="text"?"text":"part")+" to move it. Right-click it any time for Crop, Scale and more.");}
+  else if(act==="scale"){setTool("move");syncSelTip();renderAll();selPlaceHint(o.type==="text"?"Drag a corner handle to scale the text.":"Corners scale together · side handles width only · top/bottom height only · or type W/H above.");}
+  else if(act==="wh"){
+    setTool("move");syncSelTip();renderAll();
+    selPlaceHint("Type exact width / height in the W / H boxes above the part — the 3D preview updates live.");
+    var wi=$("selW");if(wi)setTimeout(function(){wi.focus();wi.select();},30);
+  }
+  else if(act==="dup"){
+    pushHistory(null,o.piece?"Duplicated part":"Duplicated text or image");
+    var c=serializeObj(o);c.id=uid++;c.x+=24;c.y+=24;
+    if(o.img){c.img=new Image();c.img.onload=function(){renderAll();};c.img.src=c.src;}
+    objects.push(c);selectedId=c.id;if(c.type==="image")selPieceId=c.id;
+    syncSelTip();renderAll();selPlaceHint("Duplicated ✓ The copy is selected — drag it where you want.");
+  }
+  else if(act==="del"){
+    pushHistory(null,o.piece?"Deleted part":"Deleted text or image");
+    objects=objects.filter(function(x){return x.id!==o.id;});
+    if(selectedId===o.id)selectedId=null;
+    if(selPieceId===o.id){selPieceId=null;exitCrop();}
+    syncSelTip();renderAll();selPlaceHint("Deleted. Undo brings it back.");
+  }
+  else if(act==="done"){
+    if(o.type==="image"){selPieceId=o.id;finishPiece(true);}
+    else{selectedId=null;renderAll();selPlaceHint("Done ✓");}
+  }
+}
+function ctxMenuItems(kind,o){
+  if(kind==="object"&&o&&o.type==="image")return[
+    ["crop","Crop","drag edges"],["move","Move","drag"],["scale","Scale","corners"],
+    ["wh","Width / Height","W · H"],["dup","Duplicate",""],["del","Delete",""],["done","Done — fix in place",""]];
+  if(kind==="object")return[
+    ["crop","Crop","images only",true],["move","Move","drag"],["scale","Scale","corners"],
+    ["dup","Duplicate",""],["del","Delete",""],["done","Done",""]];
+  if(kind==="lasso")return[
+    ["crop","Crop part",""],["move","Move part",""],["scale","Scale part",""],
+    ["wh","Width / Height",""],["clear","Clear selection","Esc"]];
+  return[
+    ["crop","Crop part…","drag a box"],["move","Move part…","drag a box"],
+    ["scale","Scale part…","drag a box"],["wh","Width / Height…","drag a box"]];
+}
+function openCtxMenu(e,kind,o){
+  var m=$("ctxMenu");if(!m)return;
+  ctxTarget={kind:kind,id:o?o.id:null};
+  var head=kind==="object"?(o.piece?"Selected part":o.type==="text"?"Text":"Image"):kind==="lasso"?"Selection":"Skin part";
+  var html='<div class="ctx-head">'+head+'</div>';
+  ctxMenuItems(kind,o).forEach(function(it){
+    html+='<button type="button" role="menuitem" data-ctxact="'+it[0]+'"'+(it[3]?" disabled":"")+'>'+it[1]+(it[2]?'<span class="ctx-key">'+it[2]+'</span>':"")+'</button>';
+  });
+  if(kind==="part")html+='<div class="ctx-sep"></div><div class="ctx-note">Pick one, then drag a box around the part — pocket, name, flames.</div>';
+  m.innerHTML=html;m.hidden=false;
+  var stage=$("stage"),r=stage.getBoundingClientRect();
+  var x=Math.max(4,Math.min(r.width-204,e.clientX-r.left));
+  var y=Math.max(4,Math.min(Math.max(4,r.height-m.offsetHeight-4),e.clientY-r.top));
+  m.style.left=x+"px";m.style.top=y+"px";
+  m.querySelectorAll("[data-ctxact]").forEach(function(b){
+    b.addEventListener("pointerdown",function(ev){ev.stopPropagation();});
+    b.onclick=function(ev){
+      ev.stopPropagation();var act=b.dataset.ctxact,t=ctxTarget;closeCtxMenu();
+      if(!t)return;
+      if(t.kind==="object"){
+        var obj=objects.filter(function(x){return x.id===t.id;})[0];
+        if(obj)doPartAction(act,obj);
+      }else if(t.kind==="lasso"){
+        if(act==="clear"){clearSelection();selPlaceHint("Selection cleared.");return;}
+        if(!lassoHas())return;
+        var bb=lassoBBox();
+        if(liftSelection({x:bb.x,y:bb.y,w:bb.w,h:bb.h,pts:JSON.parse(JSON.stringify(lassoPts))}))doPartAction(act,selPiece());
+      }else{
+        pendingSelAction=act;setTool("select");
+        selPlaceHint("Drag a box around the part you want to "+(act==="crop"?"crop":act==="wh"?"resize by width / height":act)+".");
+      }
+    };
+  });
+}
 function syncSelTip(){
   var tip=$("selTip");if(!tip)return;
   var o=selPiece();
-  if(!o){tip.hidden=true;return;}
+  if(!o){tip.hidden=true;var ch=$("cropHint");if(ch)ch.hidden=true;return;}
   tip.hidden=false;
   tip.style.left=Math.max(12,Math.min(88,o.x/W*100))+"%";
   tip.style.top=Math.max(6,(o.y-o.h/2)/H*100)+"%";
   tip.querySelectorAll("[data-selact]").forEach(function(b){
     b.classList.toggle("on",b.dataset.selact==="crop"&&selCropMode);
   });
+  syncCropUI();
   var wi=$("selW"),hi=$("selH");
   if(wi&&document.activeElement!==wi)wi.value=Math.round(o.w);
   if(hi&&document.activeElement!==hi)hi.value=Math.round(o.h);
@@ -5057,10 +5220,11 @@ function liftSelection(shape){
   var o={id:uid++,type:"image",piece:true,x:shape.x+shape.w/2,y:shape.y+shape.h/2,w:shape.w,h:shape.h,
     rotation:0,opacity:100,src:src,crop:{x:0,y:0,w:piece.width,h:piece.height},natW:piece.width,natH:piece.height};
   o.img=new Image();o.img.onload=function(){renderAll();};o.img.src=src;
-  objects.push(o);selectedId=o.id;selPieceId=o.id;selCropMode=false;
+  objects.push(o);selectedId=o.id;selPieceId=o.id;exitCrop();
   lassoPts=null;selUiSig="";syncSelUI();
   setTool("move");syncSelTip();renderAll();
   selPlaceHint("Part lifted ✓ Drag to move, corners scale together, side handles change width, top/bottom change height — or type W/H. Done fixes it, Esc puts it back.");
+  if(pendingSelAction){var pa=pendingSelAction;pendingSelAction=null;doPartAction(pa,o);}
   return true;
 }
 function finishPiece(flatten){
@@ -5074,36 +5238,19 @@ function finishPiece(flatten){
     if(selectedId===o.id)selectedId=null;
     selPlaceHint("Part fixed in place ✓ Undo brings it back if needed.");
   }
-  selPieceId=null;selCropMode=false;selPreLift=null;syncSelTip();renderAll();
+  selPieceId=null;exitCrop();selPreLift=null;syncSelTip();renderAll();
 }
 function cancelPiece(){
   if(!selPiece())return false;
-  var snap=selPreLift;selPieceId=null;selCropMode=false;selPreLift=null;syncSelTip();
+  var snap=selPreLift;selPieceId=null;exitCrop();selPreLift=null;syncSelTip();
   if(snap)restore(snap);
   selPlaceHint("Put back — nothing changed.");
   return true;
 }
 document.querySelectorAll("[data-selact]").forEach(function(b){
   b.addEventListener("pointerdown",function(e){e.stopPropagation();});
-  b.onclick=function(e){
-    e.stopPropagation();var o=selPiece();if(!o)return;var act=b.dataset.selact;
-    if(act==="move"||act==="scale"){selCropMode=false;setTool("move");syncSelTip();selPlaceHint(act==="move"?"Drag the part to move it.":"Corners scale together · side handles width only · top/bottom height only · or type W/H above.");}
-    else if(act==="crop"){selCropMode=!selCropMode;syncSelTip();selPlaceHint(selCropMode?"Crop: drag an edge of the part inward to trim it. Tap Crop again when done.":"Crop off.");renderOverlay();}
-    else if(act==="dup"){
-      pushHistory(null,"Duplicated part");
-      var c=JSON.parse(JSON.stringify(o));c.id=uid++;c.x+=24;c.y+=24;
-      c.img=new Image();c.img.onload=function(){renderAll();};c.img.src=c.src;
-      objects.push(c);selectedId=c.id;selPieceId=c.id;syncSelTip();renderAll();
-    }
-    else if(act==="del"){
-      pushHistory(null,"Deleted part");
-      objects=objects.filter(function(x){return x.id!==o.id;});
-      if(selectedId===o.id)selectedId=null;
-      selPieceId=null;selCropMode=false;syncSelTip();renderAll();
-      selPlaceHint("Part deleted. Undo brings it back.");
-    }
-    else if(act==="done")finishPiece(true);
-  };
+  b.onclick=function(e){e.stopPropagation();var o=selPiece();if(o)doPartAction(b.dataset.selact,o);};
+  b.addEventListener("contextmenu",function(e){e.preventDefault();e.stopPropagation();var o=selPiece();if(o)openCtxMenu(e,"object",o);});
 });
 ["selW","selH"].forEach(function(id){
   var el=$(id);if(!el)return;
@@ -5113,19 +5260,34 @@ document.querySelectorAll("[data-selact]").forEach(function(b){
   el.addEventListener("input",function(){
     var o=selPiece();if(!o)return;
     var v=parseFloat(el.value);if(!isFinite(v))return;
-    if(id==="selW")o.w=Math.max(12,Math.min(W*1.6,v));
+    if(selCropMode&&ensureCrop(o)){
+      /* typing W/H in crop mode trims/extends the crop frame from the
+         left/top edge, anchored there, up to the full image size */
+      var ox=o.x,oy=o.y;
+      if(id==="selW"){
+        var sx=o.crop.w/o.w,maxW=(o.natW-o.crop.x)/sx;
+        var nw=Math.max(12,Math.min(maxW,v));
+        shiftCentreLocal(o,ox,oy,(nw-o.w)/2,0);o.crop.w=nw*sx;o.w=nw;
+      }else{
+        var sy=o.crop.h/o.h,maxH=(o.natH-o.crop.y)/sy;
+        var nh=Math.max(12,Math.min(maxH,v));
+        shiftCentreLocal(o,ox,oy,0,(nh-o.h)/2);o.crop.h=nh*sy;o.h=nh;
+      }
+      selCropDirty=true;
+    }else if(id==="selW")o.w=Math.max(12,Math.min(W*1.6,v));
     else o.h=Math.max(12,Math.min(H*1.6,v));
-    selCropMode=false;renderAll();
+    renderAll();
   });
   el.addEventListener("change",function(){
     var o=selPiece();
     if(o){if(id==="selW")o.w=Math.round(o.w);else o.h=Math.round(o.h);}
-    if(pending){pushHistory(pending,id==="selW"?"Changed part width":"Changed part height");pending=null;}
+    if(pending&&!selCropMode){pushHistory(pending,id==="selW"?"Changed part width":"Changed part height");}
+    pending=null;
     renderAll();
   });
   el.addEventListener("keydown",function(e){
-    if(e.key==="Enter"){e.preventDefault();el.blur();}
-    else if(e.key==="Escape"){e.preventDefault();el.blur();cancelPiece();}
+    if(e.key==="Enter"){e.preventDefault();el.blur();if(selCropMode)applyCrop();}
+    else if(e.key==="Escape"){e.preventDefault();el.blur();if(selCropMode)cancelCrop();else cancelPiece();}
     e.stopPropagation();
   });
 });
@@ -5252,13 +5414,52 @@ function renderOverlay(){
     vctx.restore();
   }
   var sel=objects.filter(function(o){return o.id===selectedId;})[0];
+  if(sel&&selCropMode&&sel.id===selPieceId&&ensureCrop(sel)){
+    var fr=cropFullRect(sel);
+    /* ghost of the full uncropped image under the frame */
+    if(sel.img&&sel.img.complete){
+      vctx.save();vctx.translate(sel.x,sel.y);vctx.rotate((sel.rotation||0)*Math.PI/180);
+      vctx.globalAlpha=.38;
+      if(sel.flipX){vctx.scale(-1,1);vctx.drawImage(sel.img,-(fr.x+fr.w),fr.y,fr.w,fr.h);}
+      else vctx.drawImage(sel.img,fr.x,fr.y,fr.w,fr.h);
+      vctx.restore();
+    }
+    /* shade everything outside the crop frame */
+    var ca=(sel.rotation||0)*Math.PI/180,cc=Math.cos(ca),cs=Math.sin(ca);
+    vctx.save();vctx.setTransform(1,0,0,1,0,0);
+    vctx.beginPath();vctx.rect(0,0,W,H);
+    [[-sel.w/2,-sel.h/2],[sel.w/2,-sel.h/2],[sel.w/2,sel.h/2],[-sel.w/2,sel.h/2]].forEach(function(pt,i){
+      var gx=sel.x+pt[0]*cc-pt[1]*cs,gy=sel.y+pt[0]*cs+pt[1]*cc;
+      if(i===0)vctx.moveTo(gx,gy);else vctx.lineTo(gx,gy);
+    });
+    vctx.closePath();vctx.fillStyle="rgba(43,38,32,.55)";vctx.fill("evenodd");
+    vctx.restore();
+  }
   if(sel){
     var bb=objBBox(sel),sc2=pinScale();
     vctx.save();vctx.translate(sel.x,sel.y);vctx.rotate((sel.rotation||0)*Math.PI/180);
-    vctx.strokeStyle="#b3542f";vctx.lineWidth=Math.max(2,W/400);vctx.setLineDash([10,7]);
+    var cropping=selCropMode&&sel.id===selPieceId;
+    vctx.strokeStyle="#b3542f";vctx.lineWidth=cropping?Math.max(3,W/260):Math.max(2,W/400);
+    vctx.setLineDash(cropping?[]:[10,7]);
     vctx.strokeRect(-bb.w/2-8,-bb.h/2-8,bb.w+16,bb.h+16);vctx.setLineDash([]);
-    /* rotate handle above the top edge */
+    if(cropping){
+      /* rule-of-thirds guides inside the crop frame */
+      vctx.strokeStyle="rgba(250,249,245,.55)";vctx.lineWidth=Math.max(1,W/700);
+      [-bb.w/6,bb.w/6].forEach(function(gx){vctx.beginPath();vctx.moveTo(gx,-bb.h/2);vctx.lineTo(gx,bb.h/2);vctx.stroke();});
+      [-bb.h/6,bb.h/6].forEach(function(gy){vctx.beginPath();vctx.moveTo(-bb.w/2,gy);vctx.lineTo(bb.w/2,gy);vctx.stroke();});
+      /* live size badge under the frame */
+      var badge=Math.round(bb.w)+" × "+Math.round(bb.h),bsc=pinScale();
+      vctx.font="700 "+(13*bsc)+"px 'Public Sans',sans-serif";
+      var bw2=vctx.measureText(badge).width+20*bsc,bh2=24*bsc,by2=bb.h/2+14*bsc;
+      vctx.fillStyle="rgba(43,38,32,.94)";
+      vctx.beginPath();
+      if(vctx.roundRect)vctx.roundRect(-bw2/2,by2,bw2,bh2,bh2/2);else vctx.rect(-bw2/2,by2,bw2,bh2);
+      vctx.fill();vctx.fillStyle="#faf9f5";vctx.textAlign="center";vctx.textBaseline="middle";
+      vctx.fillText(badge,0,by2+bh2/2+0.5*bsc);
+    }
+    /* rotate handle above the top edge (hidden while cropping) */
     var rotY=-bb.h/2-8-34*sc2;
+    if(!cropping){
     vctx.strokeStyle="#b3542f";vctx.lineWidth=2.2*sc2;
     vctx.beginPath();vctx.moveTo(0,-bb.h/2-8);vctx.lineTo(0,rotY);vctx.stroke();
     vctx.fillStyle="#faf9f5";vctx.beginPath();vctx.arc(0,rotY,13*sc2,0,7);vctx.fill();
@@ -5267,6 +5468,7 @@ function renderOverlay(){
     vctx.beginPath();vctx.arc(0,rotY,6.5*sc2,-0.4,4.4);vctx.stroke();
     vctx.fillStyle="#b3542f";
     vctx.beginPath();vctx.moveTo(7*sc2,rotY-8*sc2);vctx.lineTo(11*sc2,rotY-1*sc2);vctx.lineTo(2*sc2,rotY-1*sc2);vctx.closePath();vctx.fill();
+    }
     /* four corner resize handles */
     var hs=Math.max(18,W*0.026);
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
@@ -5278,7 +5480,7 @@ function renderOverlay(){
        top/bottom = height only (in Crop mode the same edges trim instead) */
     if(typeof selPieceId!=="undefined"&&sel.id===selPieceId){
       var ew=Math.max(26,W*0.045),et=Math.max(13,W*0.02);
-      vctx.fillStyle=selCropMode?"#8a6d4b":"#faf9f5";vctx.strokeStyle="#b3542f";vctx.lineWidth=2.2;
+      vctx.fillStyle=selCropMode?"#b3542f":"#faf9f5";vctx.strokeStyle=selCropMode?"#faf9f5":"#b3542f";vctx.lineWidth=2.2;
       [[-(bb.w/2+8),0,et,ew],[bb.w/2+8,0,et,ew],[0,-(bb.h/2+8),ew,et],[0,bb.h/2+8,ew,et]].forEach(function(r){
         vctx.beginPath();
         if(vctx.roundRect)vctx.roundRect(r[0]-r[2]/2,r[1]-r[3]/2,r[2],r[3],et/2);
@@ -5400,7 +5602,7 @@ $("objDup").onclick=function(){
   h.textContent="Duplicated \u2713 The copy is selected (green outline), offset from the original — drag it where you want.";
   h.className="hint show";
 };
-$("objDel").onclick=function(){var o=selectedObj();if(!o)return;pushHistory(null,"Deleted text or image");objects=objects.filter(function(x){return x.id!==o.id;});selectedId=null;renderAll();};
+$("objDel").onclick=function(){var o=selectedObj();if(!o)return;pushHistory(null,"Deleted text or image");objects=objects.filter(function(x){return x.id!==o.id;});selectedId=null;if(selPieceId===o.id){selPieceId=null;exitCrop();syncSelTip();}renderAll();};
 function flattenSelectedImage(){
   var o=selectedObj();if(!o||o.type!=="image"||!o.img)return;
   pushHistory(null,"Fixed image in place");
@@ -5562,25 +5764,30 @@ $("hit").addEventListener("pointerdown",function(e){
   if(e.isPrimary===false)return; /* second finger never steals/loses lasso points */
   if(e.pointerType==="mouse"&&e.button===2){
     if(polyPts){e.preventDefault();cancelPoly();}
-    else if(tool==="lasso"&&lassoHas()){e.preventDefault();clearSelection();selPlaceHint("Selection cleared.");}
-    return;
+    return; /* context menu opens on contextmenu */
   }
   if(e.pointerType==="mouse"&&e.button!==0)return;
   e.preventDefault();$("hit").setPointerCapture(e.pointerId);
   var p=pos(e);
   if(selCropMode&&selPiece()){
-    var co=selPiece(),tol=Math.max(26,W*0.04);
+    var co=selPiece(),tol=Math.max(26,W*0.04),lp=localPoint(co,p);
     var edges=[];
-    if(Math.abs(p.x-(co.x-co.w/2))<tol&&Math.abs(p.y-co.y)<co.h/2+tol)edges.push("l");
-    if(Math.abs(p.x-(co.x+co.w/2))<tol&&Math.abs(p.y-co.y)<co.h/2+tol)edges.push("r");
-    if(Math.abs(p.y-(co.y-co.h/2))<tol&&Math.abs(p.x-co.x)<co.w/2+tol)edges.push("t");
-    if(Math.abs(p.y-(co.y+co.h/2))<tol&&Math.abs(p.x-co.x)<co.w/2+tol)edges.push("b");
+    if(Math.abs(lp.x+co.w/2)<tol&&Math.abs(lp.y)<co.h/2+tol)edges.push("l");
+    if(Math.abs(lp.x-co.w/2)<tol&&Math.abs(lp.y)<co.h/2+tol)edges.push("r");
+    if(Math.abs(lp.y+co.h/2)<tol&&Math.abs(lp.x)<co.w/2+tol)edges.push("t");
+    if(Math.abs(lp.y-co.h/2)<tol&&Math.abs(lp.x)<co.w/2+tol)edges.push("b");
     if(edges.length){
-      pushHistory(null,"Cropped part");
-      drag={mode:"cropPiece",o:co,edge:edges[0],sx:p.x,sy:p.y,
+      drag={mode:"cropPiece",o:co,edges:edges,slx:lp.x,sly:lp.y,
         ox:co.x,oy:co.y,ow:co.w,oh:co.h,ocrop:JSON.parse(JSON.stringify(co.crop))};
       return;
     }
+    if(Math.abs(lp.x)<=co.w/2&&Math.abs(lp.y)<=co.h/2){
+      drag={mode:"cropPan",o:co,slx:lp.x,sly:lp.y,
+        ox:co.x,oy:co.y,ow:co.w,oh:co.h,ocrop:JSON.parse(JSON.stringify(co.crop))};
+      return;
+    }
+    selPlaceHint("Cropping: drag an edge or corner of the frame, drag inside it to reposition, Enter applies, Esc cancels.");
+    return;
   }
   if(tool==="select"&&!placing){
     if(selPiece())finishPiece(true);
@@ -5671,14 +5878,42 @@ $("hit").addEventListener("pointermove",function(e){
   if(drag.mode==="selRect"){
     var cp1=clampToCanvas(p);selRectDrag.x1=cp1.x;selRectDrag.y1=cp1.y;renderOverlay();return;
   }
-  if(drag.mode==="cropPiece"){
-    var o=drag.o,sx=o.natW/drag.ow,sy=o.natH/drag.oh;
-    var dx=p.x-drag.sx,dy=p.y-drag.sy;
-    o.x=drag.ox;o.y=drag.oy;o.w=drag.ow;o.h=drag.oh;o.crop=JSON.parse(JSON.stringify(drag.ocrop));
-    if(drag.edge==="l"){var d=Math.max(-o.crop.x/sx,Math.min(dx,drag.ow-16));o.crop.x+=d*sx;o.crop.w-=d*sx;o.w-=d;o.x+=d/2;}
-    if(drag.edge==="r"){var d2=Math.max(-(o.natW-o.crop.x-o.crop.w)/sx,Math.min(dx,drag.ow-16)*-1);var trim=Math.max(-(o.natW-o.crop.x-o.crop.w)/sx,Math.min(-dx,drag.ow-16));o.crop.w-=trim*sx;o.w-=trim;o.x-=trim/2;}
-    if(drag.edge==="t"){var d3=Math.max(-o.crop.y/sy,Math.min(dy,drag.oh-16));o.crop.y+=d3*sy;o.crop.h-=d3*sy;o.h-=d3;o.y+=d3/2;}
-    if(drag.edge==="b"){var trim2=Math.max(-(o.natH-o.crop.y-o.crop.h)/sy,Math.min(-dy,drag.oh-16));o.crop.h-=trim2*sy;o.h-=trim2;o.y-=trim2/2;}
+  if(drag.mode==="cropPiece"||drag.mode==="cropPan"){
+    var o=drag.o,sx=drag.ocrop.w/drag.ow,sy=drag.ocrop.h/drag.oh;
+    var lp2=localPoint({x:drag.ox,y:drag.oy,rotation:o.rotation||0},p);
+    var dx=lp2.x-drag.slx,dy=lp2.y-drag.sly;
+    o.w=drag.ow;o.h=drag.oh;o.crop=JSON.parse(JSON.stringify(drag.ocrop));
+    var shiftX=0,shiftY=0;
+    if(drag.mode==="cropPan"){
+      var ncx=Math.max(0,Math.min(o.natW-o.crop.w,drag.ocrop.x+(o.flipX?-dx:dx)*sx));
+      var ncy=Math.max(0,Math.min(o.natH-o.crop.h,drag.ocrop.y+dy*sy));
+      shiftX=((ncx-drag.ocrop.x)/sx)*(o.flipX?-1:1);
+      shiftY=(ncy-drag.ocrop.y)/sy;
+      o.crop.x=ncx;o.crop.y=ncy;
+    }else{
+      if(drag.edges.indexOf("l")>=0){
+        var expandL=o.flipX?-(o.natW-drag.ocrop.x-drag.ocrop.w)/sx:-drag.ocrop.x/sx;
+        var d=Math.max(expandL,Math.min(dx,drag.ow-16));
+        if(o.flipX)o.crop.w-=d*sx;else{o.crop.x+=d*sx;o.crop.w-=d*sx;}
+        o.w-=d;shiftX+=d/2;
+      }
+      if(drag.edges.indexOf("r")>=0){
+        var expandR=o.flipX?-drag.ocrop.x/sx:-(o.natW-drag.ocrop.x-drag.ocrop.w)/sx;
+        var trim=Math.max(expandR,Math.min(-dx,o.w-16));
+        if(o.flipX){o.crop.x+=trim*sx;o.crop.w-=trim*sx;}else o.crop.w-=trim*sx;
+        o.w-=trim;shiftX-=trim/2;
+      }
+      if(drag.edges.indexOf("t")>=0){
+        var d3=Math.max(-drag.ocrop.y/sy,Math.min(dy,drag.oh-16));
+        o.crop.y+=d3*sy;o.crop.h-=d3*sy;o.h-=d3;shiftY+=d3/2;
+      }
+      if(drag.edges.indexOf("b")>=0){
+        var trim2=Math.max(-(o.natH-drag.ocrop.y-drag.ocrop.h)/sy,Math.min(-dy,o.h-16));
+        o.crop.h-=trim2*sy;o.h-=trim2;shiftY-=trim2/2;
+      }
+    }
+    shiftCentreLocal(o,drag.ox,drag.oy,shiftX,shiftY);
+    selCropDirty=true;
     renderAll();return;
   }
   if(drag.mode==="lasso"){
@@ -5786,8 +6021,22 @@ $("hit").addEventListener("dblclick",function(e){
   /* else: the user is just clicking points quickly — keep every point */
 });
 $("hit").addEventListener("contextmenu",function(e){
-  if(tool==="lasso"||polyPts)e.preventDefault();
+  if(polyPts){e.preventDefault();return;}
+  var p=pos(e),hit=hitObject(p);
+  if(hit){e.preventDefault();selectedId=hit.o.id;renderAll();openCtxMenu(e,"object",hit.o);return;}
+  if(lassoHas()){
+    var lp3=new Path2D();lassoPts.forEach(function(pt,i){if(i===0)lp3.moveTo(pt.x,pt.y);else lp3.lineTo(pt.x,pt.y);});lp3.closePath();
+    if(pctx.isPointInPath(lp3,p.x,p.y)){e.preventDefault();openCtxMenu(e,"lasso",null);return;}
+  }
+  var clip=skinClipPath();
+  if(!clip||pctx.isPointInPath(clip,p.x,p.y)){e.preventDefault();openCtxMenu(e,"part",null);return;}
+  closeCtxMenu(); /* outside the skin panels: normal browser menu */
 });
+document.addEventListener("pointerdown",function(e){
+  var m=$("ctxMenu");
+  if(m&&!m.hidden&&!m.contains(e.target)&&e.button!==2)closeCtxMenu();
+},true);
+$("ctxMenu").addEventListener("contextmenu",function(e){e.preventDefault();});
 document.addEventListener("keydown",function(e){
   var t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable);
   if(typing)return;
@@ -5796,10 +6045,15 @@ document.addEventListener("keydown",function(e){
     if(e.key==="Backspace"||e.key==="Delete"){e.preventDefault();undoPolyPoint();return;}
     if(e.key==="Escape"){e.preventDefault();cancelPoly();return;}
   }
-  if((e.key==="Delete"||e.key==="Backspace")&&selectedPin){e.preventDefault();deletePin(selectedPin);}
+  if(e.key==="Enter"&&selCropMode){e.preventDefault();applyCrop();}
+  else if((e.key==="Delete"||e.key==="Backspace")&&selCropMode){e.preventDefault();selPlaceHint("Cropping: Enter applies the crop, Esc cancels it.");}
+  else if((e.key==="Delete"||e.key==="Backspace")&&selectedPin){e.preventDefault();deletePin(selectedPin);}
   else if((e.key==="Delete"||e.key==="Backspace")&&selectedId){e.preventDefault();$("objDel").click();}
   else if(e.key==="Escape"){
-    if(typeof selPiece==="function"&&selPiece()){cancelPiece();}
+    var cm=$("ctxMenu");
+    if(cm&&!cm.hidden){closeCtxMenu();}
+    else if(selCropMode){cancelCrop();}
+    else if(typeof selPiece==="function"&&selPiece()){cancelPiece();}
     else if(placing){placing=null;$("hit").classList.remove("placing");$("placeHint").className="hint";updateHitCursor();syncPinUI();}
     else if(lassoPts){clearSelection();}
     else if(selectedPin){selectedPin=null;renderAll();}
