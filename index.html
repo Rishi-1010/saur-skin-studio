@@ -1502,6 +1502,8 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
 .veh-editor.veh-zen .creator,.veh-editor.veh-zen .toolbox,.veh-editor.veh-zen .below-editor,.veh-editor.veh-zen .veh-export-sec,.veh-editor.veh-zen>.sec-head{display:none!important}
 .veh-editor.veh-zen .veh-editor-grid{grid-template-columns:minmax(0,1fr) 14px var(--veh-preview-w,380px);grid-template-areas:"stage split preview";height:calc(100dvh - 110px)}
 .veh-flat-canvas{width:min(512px,100%);aspect-ratio:1;background:#000;border-radius:10px;border:1px solid var(--line)}
+.veh-drop-over{outline:3px dashed var(--accent);outline-offset:-6px;position:relative}
+.veh-drop-over::after{content:"Drop image here";position:absolute;inset:0;display:grid;place-items:center;background:rgba(38,37,33,.72);color:#fff9f2;font:600 20px 'Public Sans',sans-serif;pointer-events:none;z-index:30;border-radius:inherit}
 @media(max-width:900px){
  .veh-editor-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "preview" "tools";height:auto;min-height:0}
  .veh-splitter{display:none}
@@ -1524,7 +1526,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
      <button class="btn danger" id="vehFreeDelete" type="button" disabled>Delete</button>
     </div>
     <input type="file" id="vehImg" accept="image/*" hidden>
-    <p class="small" id="vehFreeStatus" style="margin:9px 2px 0" aria-live="polite">Drag to move · corner to resize · top handle to turn.</p>
+    <p class="small" id="vehFreeStatus" style="margin:9px 2px 0" aria-live="polite">Drag &amp; drop an image onto the canvas or preview, or paste one. Drop on a panel to place it there.</p>
    </div>
    <div id="vehImgPanelPane" hidden>
     <div class="row" style="margin-top:10px;align-items:center">
@@ -2320,24 +2322,70 @@ function initCanvas(){
  $("vehFreeDelete").onclick=function(){if(selObj>=0){objs.splice(selObj,1);selObj=-1;renderObjs()}};
 
  /* image anywhere */
- $("vehImg").onchange=function(e){var f=e.target.files[0];if(!f)return;
+ function vehIsImageFile(f){return f&&((f.type&&f.type.indexOf("image/")===0)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name||""))}
+ function addVehImageFile(f,px,py){
+  if(!vehIsImageFile(f)){status("That isn't an image — drop a JPG, PNG or WebP.");return}
   var rd=new FileReader();rd.onload=function(){
    var im=new Image();im.onload=function(){
     var sc=Math.min(1,640/Math.max(im.width,im.height));
-    addObj({type:"image",text:"",img:im,src:rd.result,x:512,y:512,
+    addObj({type:"image",text:"",img:im,src:rd.result,
+     x:Math.max(0,Math.min(1024,px==null?512:px)),y:Math.max(0,Math.min(1024,py==null?512:py)),
      w:Math.round(im.width*sc),h:Math.round(im.height*sc),size:90,font:"Arial",
      color:"#ffffff",outline:"#000000",outlineW:0,rot:0,opacity:1,flip:false,white:false});
+    openAcc("veh-image");
     $("vehFreeStatus").textContent="Drag to move · corner to resize · top handle to turn · Fix in place paints it on."};
-   im.src=rd.result};rd.readAsDataURL(f);e.target.value=""};
+   im.onerror=function(){status("Could not read that image — try a JPG or PNG.")};
+   im.src=rd.result};rd.readAsDataURL(f)}
+ $("vehImg").onchange=function(e){addVehImageFile(e.target.files[0]);e.target.value=""};
  /* image on panel */
  $("vehImgModeAny").onclick=function(){this.classList.add("on");$("vehImgModePanel").classList.remove("on");
   $("vehImgAnyPane").hidden=false;$("vehImgPanelPane").hidden=true};
  $("vehImgModePanel").onclick=function(){this.classList.add("on");$("vehImgModeAny").classList.remove("on");
   $("vehImgAnyPane").hidden=true;$("vehImgPanelPane").hidden=false;buildPanelChips()};
- $("vehPanelImgFile").onchange=function(e){var f=e.target.files[0];if(!f)return;
+ function setVehPanelImage(f,panelName){
+  if(!vehIsImageFile(f)){status("That isn't an image — drop a JPG, PNG or WebP.");return}
   createImageBitmap(f).then(function(bm){panelImg=bm;
+   if(panelName)panelSel=panelName;
+   $("vehImgModePanel").click();buildPanelChips();
    $("vehPanelImgThumb").src=URL.createObjectURL(f);$("vehPanelImgThumb").hidden=false;
-   $("vehPanelImgMeta").textContent=bm.width+"×"+bm.height;syncImgApply()})};
+   $("vehPanelImgMeta").textContent=(f.name?f.name+" · ":"")+bm.width+"×"+bm.height;syncImgApply();
+   status("Image ready for "+(panelSel||"panel")+" — frame it, then Apply.")})
+  .catch(function(){status("Could not read that image — try a JPG or PNG.")})}
+ $("vehPanelImgFile").onchange=function(e){setVehPanelImage(e.target.files[0]);e.target.value=""};
+ /* drag & drop + paste images: canvas (panel-aware), preview, image panes */
+ function vehPanelAt(pt){
+  if(!model||!model.panelClips)return null;
+  var names=model.panelNames||Object.keys(model.panelClips);
+  for(var i=0;i<names.length;i++){var pc=model.panelClips[names[i]];
+   if(pc&&pc.path&&ctx.isPointInPath(pc.path,pt.x,pt.y))return names[i]}
+  return null}
+ function vehDropFiles(files,pt){
+  var list=Array.prototype.slice.call(files||[]);
+  if(!list.length)return;
+  var imgs=list.filter(vehIsImageFile);
+  if(!imgs.length){status("That isn't an image — drop a JPG, PNG or WebP.");return}
+  if(list.length>imgs.length)status("Only image files were added.");
+  var panel=pt?vehPanelAt(pt):null;
+  imgs.forEach(function(f,i){
+   if(panel&&i===0)setVehPanelImage(f,panel);
+   else addVehImageFile(f,pt?pt.x+i*36:null,pt?pt.y+i*36:null)})}
+ function vehDropZone(el,usePoint){
+  if(!el)return;var depth=0;
+  el.addEventListener("dragenter",function(e){e.preventDefault();depth++;el.classList.add("veh-drop-over")});
+  el.addEventListener("dragover",function(e){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="copy";el.classList.add("veh-drop-over")});
+  el.addEventListener("dragleave",function(){depth=Math.max(0,depth-1);if(!depth)el.classList.remove("veh-drop-over")});
+  el.addEventListener("drop",function(e){e.preventDefault();depth=0;el.classList.remove("veh-drop-over");
+   vehDropFiles(e.dataTransfer&&e.dataTransfer.files,usePoint?pos(e):null)})}
+ vehDropZone($("vehStageWrap"),true);
+ vehDropZone($("vehGlWrap"),false);
+ vehDropZone($("vehImgAnyPane"),false);
+ vehDropZone($("vehImgPanelPane"),false);
+ document.addEventListener("paste",function(e){
+  if(!document.body.classList.contains("vehicle-mode"))return;
+  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+  var items=(e.clipboardData&&e.clipboardData.items)||[],files=[];
+  for(var i=0;i<items.length;i++)if(items[i].kind==="file"){var f=items[i].getAsFile();if(f)files.push(f)}
+  if(files.length){e.preventDefault();vehDropFiles(files,null)}});
  document.querySelectorAll("[data-vfit]").forEach(function(b){b.onclick=function(){
   imgFit=b.dataset.vfit;
   document.querySelectorAll("[data-vfit]").forEach(function(x){x.classList.toggle("on",x===b)})}});
@@ -5658,6 +5706,12 @@ function handleFreeImage(file){
   reader.readAsDataURL(file);
 }
 $("freeImgFile").addEventListener("change",function(e){handleFreeImage(e.target.files[0]);e.target.value="";});
+document.addEventListener("paste",function(e){
+  if(document.body.classList.contains("vehicle-mode")||document.body.classList.contains("model-mode"))return;
+  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+  var items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(var i=0;i<items.length;i++){if(items[i].kind==="file"&&items[i].type.indexOf("image/")===0){
+    var f=items[i].getAsFile();if(f){e.preventDefault();handleFreeImage(f);return}}}});
 $("miniImage").onclick=function(){$("freeImgFile").click();};
 var miniHistoryBtn=$("miniHistory");
 if(miniHistoryBtn)miniHistoryBtn.onclick=function(){
