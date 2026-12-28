@@ -92,6 +92,7 @@ section{margin-top:18px;scroll-margin-top:82px}
 button:disabled{cursor:not-allowed}
 input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
 .acc,.editor,.preview-col,.stage-col{scroll-margin-top:78px}
+.saved-designs{display:grid;gap:8px;margin-top:10px}.saved-design{display:flex;align-items:center;gap:8px;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:12px;padding:8px 10px}.saved-design b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-design small{color:var(--muted)}
 .autosave-thumb{display:block;max-width:180px;max-height:180px;margin:12px auto 2px;border-radius:12px;border:1px solid var(--line);background:#fff;object-fit:contain}
 .mini-btn:disabled,.tool:disabled,.chip:disabled,.sel-modes button:disabled{background:#f3eee1!important;color:#9a927f!important;border-color:var(--line)!important;opacity:.6;box-shadow:none!important}
 .search-note{flex:1 1 100%;margin:0;color:var(--muted);font-size:13px}
@@ -1798,15 +1799,16 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
     <h3>Download</h3>
     <ul class="check" id="vehCheck"><li class="ok"><span class="ic">✓</span><span><b>1024×1024 JPG</b> — exact paintjob size.</span></li><li><span class="ic">!</span><span><b>Check all sides</b> in the 3D preview — text may mirror.</span></li><li><span class="ic">✓</span><span><b>Paint stays inside panels</b> — guides and labels are not exported.</span></li></ul>
     <div class="row" style="margin-top:14px">
-     <button class="btn primary" id="vehExport" type="button">Download JPG</button>
+     <button class="btn primary" id="vehSaveDesign" type="button">Save design</button>
+     <button class="btn" id="vehExport" type="button">Download JPG</button>
      <button class="btn" id="vehExportPng" type="button">PNG</button>
     </div>
     <div class="row" style="margin-top:8px">
-     <button class="btn" id="vehProject" type="button">Save project</button>
+     <button class="btn" id="vehProject" type="button">Save project file</button>
      <label class="btn" for="vehProjectFile">Open project</label>
      <input type="file" id="vehProjectFile" accept=".json,application/json" hidden>
     </div>
-    <p class="small" id="vehAutosaveStatus" aria-live="polite"></p>
+    <p class="small" id="vehAutosaveStatus" aria-live="polite"></p><div class="saved-designs" id="vehSavedDesigns"></div>
    </div>
    <div class="panel">
     <h3>In SAUR</h3>
@@ -1881,9 +1883,16 @@ function restore(d){var im=new Image();im.onload=function(){clipOff();ctx.global
 function pushHist(label){hist.push({img:snapshot(),label:curLabel,time:curTime});
  curLabel=label||tool;curTime=Date.now();
  if(hist.length>20)hist.shift();redoStack=[];adjBase=null;renderHist()}
-function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){
- try{localStorage.setItem("saur-veh-autosave3:"+curId,JSON.stringify({t:Date.now(),img:snapshot()}));
-  var st=$("vehAutosaveStatus");if(st)st.textContent="Autosaved "+fmtTime(Date.now())}catch(e){}},2500)}
+function vehOwner(){try{var p=JSON.parse(localStorage.getItem("saur-skin-auth-profile")||"null");if(p&&p.username)return (p.role==="admin"?"admin":"designer")+":"+String(p.username).toLowerCase();var u=localStorage.getItem("saur-skin-auth-user");return u?"designer:"+u.toLowerCase():null}catch(e){return null}}
+function vehAutosaveKey(id){var o=vehOwner();return o?"saur-veh-autosave4:"+encodeURIComponent(o)+":"+id:null}
+function vehSavedKey(){var o=vehOwner();return o?"saur-veh-saved:"+encodeURIComponent(o):null}
+function vehFlushAutosave(){if(!curId)return false;clearTimeout(saveTimer);var k=vehAutosaveKey(curId);if(!k)return false;
+ try{localStorage.setItem(k,JSON.stringify({t:Date.now(),img:snapshot(),objs:objs.map(function(o){var c=Object.assign({},o);delete c.img;return c})}));
+  var st=$("vehAutosaveStatus");if(st)st.textContent="Autosaved "+fmtTime(Date.now())+" — refresh-safe in this browser.";return true}catch(e){var st2=$("vehAutosaveStatus");if(st2)st2.textContent="Autosave could not fit — use Save design / Save project file before closing.";return false}}
+function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(vehFlushAutosave,700)}
+addEventListener("pagehide",vehFlushAutosave);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")vehFlushAutosave()});
+addEventListener("beforeunload",function(e){if(curId&&!vehFlushAutosave()){e.preventDefault();e.returnValue=""}});
 function classifyPanel(X,Y,Z,NX,NY,NZ){
  if(curId===520){
   if(Y<-0.55)return"Tail";
@@ -2939,7 +2948,24 @@ function initCanvas(){
      if(o.type==="image"&&o.src){var im=new Image();im.onload=function(){o.img=im;renderObjs()};im.src=o.src}
      objs.push(o)});
     renderObjs();status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+".")}}) };
- $("vehShare").onclick=function(){status("Creating share preview…");
+ function vehSavedList(){try{return JSON.parse(localStorage.getItem(vehSavedKey()||"")||"[]")}catch(e){return[]}}
+function renderVehSaved(){var box=$("vehSavedDesigns");if(!box)return;box.innerHTML="";vehSavedList().forEach(function(d,i){
+ var row=document.createElement("div");row.className="saved-design";
+ var b=document.createElement("b");b.textContent=d.name;var sm=document.createElement("small");sm.textContent="Vehicle "+d.vehicle+" · "+fmtTime(d.t);
+ var open=document.createElement("button");open.className="btn";open.type="button";open.textContent="Open";
+ open.onclick=function(){if(d.vehicle!==curId){status("Open vehicle "+d.vehicle+" first, then tap Open on this saved design.");return}
+  pushHist("Open saved design");objs=[];selObj=-1;restore(d.img);(d.objs||[]).forEach(function(o){if(o.type==="image"&&o.src){var im=new Image();im.onload=function(){o.img=im;renderObjs()};im.src=o.src}objs.push(o)});renderObjs();status("Saved design opened: "+d.name)};
+ var del=document.createElement("button");del.className="btn";del.type="button";del.textContent="Delete";
+ del.onclick=function(){var list=vehSavedList();list.splice(i,1);try{localStorage.setItem(vehSavedKey(),JSON.stringify(list))}catch(e){}renderVehSaved()};
+ row.appendChild(b);row.appendChild(sm);row.appendChild(open);row.appendChild(del);box.appendChild(row)})}
+$("vehSaveDesign").onclick=function(){if(!curId){status("Pick a vehicle first, then Save design.");return}
+ var name=prompt("Name this design","Vehicle "+curId+" design");if(name===null)return;name=name.trim()||("Vehicle "+curId+" design");
+ var list=vehSavedList();list.unshift({name:name,vehicle:curId,t:Date.now(),img:snapshot2(),objs:objs.map(function(o){var c=Object.assign({},o);delete c.img;return c})});
+ try{localStorage.setItem(vehSavedKey(),JSON.stringify(list.slice(0,12)));vehFlushAutosave();renderVehSaved();
+  $("vehAutosaveStatus").textContent="Saved design \u201c"+name+"\u201d at "+fmtTime(Date.now())+" — refresh-safe in this browser.";status("Design saved: "+name)}
+ catch(e){status("Could not save in this browser (storage full) — use Save project file for a backup.")}};
+renderVehSaved();
+$("vehShare").onclick=function(){status("Creating share preview…");
   var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");
   var glc=$("vehGl"),thumb=null;
   try{var tc=document.createElement("canvas");tc.width=1200;tc.height=630;var tx=tc.getContext("2d");
@@ -3306,7 +3332,7 @@ async function loadVehicle(id){
   model.parts=buildParts(rawGeoms,hide,meta.target,model.bounds,half,id);
   yaw=-0.7;pitch=0.32;dist=fitDist();
   hist=[];redoStack=[];objs=[];selObj=-1;curLabel="Template";curTime=Date.now();panelSel=null;panelImgLayers=0;adjBase=null;drawTemplate();buildPanelChips();renderObjs();renderHist();
-  try{var sv=JSON.parse(localStorage.getItem("saur-veh-autosave3:"+id)||"null");if(sv&&sv.img){restore(sv.img);status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
+  try{var sv=JSON.parse(localStorage.getItem(vehAutosaveKey(id)||"")||"null");if(sv&&sv.img){restore(sv.img);objs=[];(sv.objs||[]).forEach(function(o){if(o.type==="image"&&o.src){var im=new Image();im.onload=function(){o.img=im;renderObjs()};im.src=o.src}objs.push(o)});renderObjs();status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehGlStatus").textContent="Drag or ← → to rotate · scroll to zoom";
   vehFit();draw();vehCanvasLoading(false);
@@ -3729,15 +3755,16 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         <h3>Download</h3>
         <ul class="check" id="liveCheck"></ul>
         <div class="row" style="margin-top:14px">
-          <button class="btn primary" id="exportBtn" type="button">Download JPG</button>
+          <button class="btn primary" id="saveDesign" type="button">Save design</button>
+          <button class="btn" id="exportBtn" type="button">Download JPG</button>
           <button class="btn" id="pngBtn" type="button">PNG</button>
         </div>
         <div class="row" style="margin-top:8px">
-          <button class="btn" id="saveProject" type="button">Save project</button>
+          <button class="btn" id="saveProject" type="button">Save project file</button>
           <label class="btn" for="loadProjectFile">Open project</label>
           <input type="file" id="loadProjectFile" accept="application/json,.json" hidden>
         </div>
-        <p class="small" id="autosaveStatus" aria-live="polite"></p>
+        <p class="small" id="autosaveStatus" aria-live="polite"></p><div class="saved-designs" id="savedDesigns"></div>
       </div>
       <div class="panel">
         <h3>In SAUR</h3>
@@ -6758,6 +6785,28 @@ $("saveProject").onclick=function(){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=exportFileBase()+"-project.json";
   document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
 };
+function savedDesignsKey(){return autosaveOwner?"saur-skin-saved:"+encodeURIComponent(autosaveOwner.id):null}
+function savedDesignsList(){try{return JSON.parse(localStorage.getItem(savedDesignsKey()||"")||"[]")}catch(e){return[]}}
+function renderSavedDesigns(){var box=$("savedDesigns");if(!box)return;box.innerHTML="";savedDesignsList().forEach(function(d,i){
+ var row=document.createElement("div");row.className="saved-design";
+ var b=document.createElement("b");b.textContent=d.name;var sm=document.createElement("small");sm.textContent=(d.payload&&d.payload.skinLabel||"Skin")+" · "+autosaveTimeText(d.t);
+ var open=document.createElement("button");open.className="btn";open.type="button";open.textContent="Open";
+ open.onclick=function(){pendingAutosave=d.payload;autosavePromptPending=true;settleAutosavePrompt(true);setAutosaveStatus("Saved design opened: "+d.name)};
+ var del=document.createElement("button");del.className="btn";del.type="button";del.textContent="Delete";
+ del.onclick=function(){var list=savedDesignsList();list.splice(i,1);try{localStorage.setItem(savedDesignsKey(),JSON.stringify(list))}catch(e){}renderSavedDesigns()};
+ row.appendChild(b);row.appendChild(sm);row.appendChild(open);row.appendChild(del);box.appendChild(row)})}
+$("saveDesign").onclick=function(){
+ if(!autosaveOwner){setAutosaveStatus("Sign in first so this design saves to your account in this browser.");return}
+ var def=(skin?("Skin "+skin.id+" design"):"My skin design");
+ var name=prompt("Name this design",def);if(name===null)return;name=name.trim()||def;
+ try{var payload=buildAutosavePayload(1,designModifiedParts());payload.savedAt=Date.now();
+  var list=savedDesignsList();list.unshift({name:name,t:Date.now(),payload:payload});
+  localStorage.setItem(savedDesignsKey(),JSON.stringify(list.slice(0,8)));
+  autosaveDirty=true;saveAutosave();renderSavedDesigns();
+  setAutosaveStatus("Saved design \u201c"+name+"\u201d at "+autosaveTimeText(Date.now())+" — refresh-safe in this browser for @"+autosaveOwner.username+".");
+  creatorStatus("<b>Design saved</b> — "+esc(name)+". Open it anytime from Export.",true);
+ }catch(e){setAutosaveStatus("Could not save in this browser (storage full) — use Save project file for a backup.")}};
+renderSavedDesigns();
 $("loadProjectFile").addEventListener("change",function(e){
   var file=e.target.files[0];e.target.value="";if(!file)return;
   var sessionGen=designSessionGeneration;
@@ -10029,7 +10078,8 @@ function deleteLegacyDesignStorage(){
 function autosaveStatusEl(){return $("autosaveStatus");}
 function setAutosaveStatus(text){var el=autosaveStatusEl();if(el)el.textContent=text;}
 function autosaveReadyStatus(){
-  return autosaveOwner?"Autosave on for @"+autosaveOwner.username+".":"";
+  if(typeof renderSavedDesigns==="function")setTimeout(renderSavedDesigns,0);
+  return autosaveOwner?"Autosave on for @"+autosaveOwner.username+" — refresh-safe.":"";
 }
 function hideAutosavePrompt(){
   var modal=$("autosaveModal");if(modal)modal.classList.remove("show");
@@ -10906,7 +10956,7 @@ loadExactForSkin({template:true});
   function setDesignTab(tab){
     var allowed=state.sections||["skin"];
     if(allowed.indexOf(tab)===-1)tab=allowed[0];
-    state.designTab=tab;
+    state.designTab=tab;try{localStorage.setItem("saur-design-tab",tab)}catch(e){}
     document.body.classList.toggle("vehicle-mode",tab==="vehicle");
     document.body.classList.toggle("model-mode",tab==="model");
     document.querySelectorAll("[data-design-tab]").forEach(function(b){
@@ -10918,7 +10968,7 @@ loadExactForSkin({template:true});
   }
   function applySections(user){
     state.sections=normSections(user);
-    setDesignTab(state.designTab||state.sections[0]);
+    var savedTab=null;try{savedTab=localStorage.getItem("saur-design-tab")}catch(e){}setDesignTab(state.designTab||savedTab||state.sections[0]);
   }
   document.querySelectorAll("[data-design-tab]").forEach(function(b){
     b.addEventListener("click",function(){setDesignTab(b.getAttribute("data-design-tab"));});
