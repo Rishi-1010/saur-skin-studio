@@ -1886,10 +1886,49 @@ function pushHist(label){hist.push({img:snapshot(),label:curLabel,time:curTime})
 function vehOwner(){try{var p=JSON.parse(localStorage.getItem("saur-skin-auth-profile")||"null");if(p&&p.username)return (p.role==="admin"?"admin":"designer")+":"+String(p.username).toLowerCase();var u=localStorage.getItem("saur-skin-auth-user");return u?"designer:"+u.toLowerCase():null}catch(e){return null}}
 function vehAutosaveKey(id){var o=vehOwner();return o?"saur-veh-autosave4:"+encodeURIComponent(o)+":"+id:null}
 function vehSavedKey(){var o=vehOwner();return o?"saur-veh-saved:"+encodeURIComponent(o):null}
+function vehSerializeObj(o,level){var c=JSON.parse(JSON.stringify(o,function(k,v){return k==="img"?undefined:v}));
+ if(c.type==="image"&&o.img&&c.src&&c.src.length>[240000,150000,90000,50000][level||0]){
+  var maxDim=[1024,800,560,400][level||0],iw=o.img.naturalWidth||maxDim,ih=o.img.naturalHeight||maxDim;
+  var sc=Math.min(1,maxDim/Math.max(iw,ih)),cv=document.createElement("canvas");
+  cv.width=Math.max(8,Math.round(iw*sc));cv.height=Math.max(8,Math.round(ih*sc));
+  cv.getContext("2d").drawImage(o.img,0,0,cv.width,cv.height);
+  var enc=cv.toDataURL("image/webp",0.88);if(enc.indexOf("data:image/webp")!==0)enc=cv.toDataURL("image/png");
+  if(enc.length<c.src.length){c.src=enc;c.natW=cv.width;c.natH=cv.height;
+   if(c.crop){c.crop={x:Math.round(c.crop.x*sc),y:Math.round(c.crop.y*sc),w:Math.max(1,Math.round(c.crop.w*sc)),h:Math.max(1,Math.round(c.crop.h*sc))}}}}
+ return c}
+function vehEditableState(level){
+ /* img is the PAINT layer only (not composite): unfixed objects ride
+    separately in objs, so after a refresh they move/edit with no ghost. */
+ var img=canvas.toDataURL("image/jpeg",[0.9,0.85,0.8,0.72][level||0]);
+ return{v:2,t:Date.now(),img:img,objs:objs.map(function(o){return vehSerializeObj(o,level||0)}),
+  selObj:selObj,pieceIndex:vehPiece?objs.indexOf(vehPiece):-1,cropMode:!!vehCropMode,
+  fixedImages:(typeof vehFixedImages!=="undefined"?vehFixedImages:[]).slice(),
+  tool:tool,lassoPts:JSON.parse(JSON.stringify(lassoPts||[])),selClosed:!!selClosed,selMode:selMode,
+  panelSel:panelSel,patternSel:patternSel}}
+function vehApplyEditableState(sv){
+ objs=[];selObj=-1;vehPiece=null;vehExitCrop();
+ (sv.objs||[]).forEach(function(o){var c=JSON.parse(JSON.stringify(o));
+  if(c.type==="image"&&c.src){var im=new Image();im.onload=function(){c.img=im;renderObjs()};im.src=c.src}
+  objs.push(c)});
+ vehFixedImages=Array.isArray(sv.fixedImages)?sv.fixedImages.filter(function(r){return r&&r.w>0&&r.h>0}):[];
+ selObj=(typeof sv.selObj==="number"&&objs[sv.selObj])?sv.selObj:(objs.length?objs.length-1:-1);
+ if(typeof sv.pieceIndex==="number"&&objs[sv.pieceIndex]&&objs[sv.pieceIndex].type==="image"){
+  vehPiece=objs[sv.pieceIndex];selObj=sv.pieceIndex;
+  if(sv.cropMode&&vehEnsureCrop(vehPiece)){vehCropSnap={x:vehPiece.x,y:vehPiece.y,w:vehPiece.w,h:vehPiece.h,crop:JSON.parse(JSON.stringify(vehPiece.crop))};vehCropMode=true;vehCropDirty=false}}
+ lassoPts=Array.isArray(sv.lassoPts)?sv.lassoPts:[];selClosed=!!sv.selClosed;
+ if(sv.selMode)selMode=sv.selMode;
+ if(sv.panelSel!==undefined)panelSel=sv.panelSel;
+ if(sv.patternSel)patternSel=sv.patternSel;
+ setTool(vehPiece||selObj>=0?"move":(sv.tool&&TOOLNAMES[sv.tool]?sv.tool:"brush"));
+ renderObjs();if(typeof buildPanelChips==="function")buildPanelChips();syncSelUI()}
 function vehFlushAutosave(){if(!curId)return false;clearTimeout(saveTimer);var k=vehAutosaveKey(curId);if(!k)return false;
- try{localStorage.setItem(k,JSON.stringify({t:Date.now(),img:snapshot(),objs:objs.map(function(o){var c=Object.assign({},o);delete c.img;return c})}));
-  var st=$("vehAutosaveStatus");if(st)st.textContent="Autosaved "+fmtTime(Date.now())+" — refresh-safe in this browser.";return true}catch(e){var st2=$("vehAutosaveStatus");if(st2)st2.textContent="Autosave could not fit — use Save design / Save project file before closing.";return false}}
-function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(vehFlushAutosave,700)}
+ for(var level=0;level<4;level++){
+  try{var json=JSON.stringify(vehEditableState(level));
+   if(json.length>4200000&&level<3)continue;
+   localStorage.setItem(k,json);
+   var st=$("vehAutosaveStatus");if(st)st.textContent="Autosaved "+fmtTime(Date.now())+" — refresh-safe, images stay editable.";return true}catch(e){}}
+ var st2=$("vehAutosaveStatus");if(st2)st2.textContent="Autosave could not fit — use Save design / Save project file before closing.";return false}
+function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(vehFlushAutosave,450)}
 addEventListener("pagehide",vehFlushAutosave);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")vehFlushAutosave()});
 addEventListener("beforeunload",function(e){if(curId&&!vehFlushAutosave()){e.preventDefault();e.returnValue=""}});
@@ -2936,31 +2975,27 @@ function initCanvas(){
  $("vehExport").onclick=function(){download("image/jpeg","jpg")};
  $("vehExportPng").onclick=function(){download("image/png","png")};
  $("vehProject").onclick=function(){
-  var data={vehicle:curId,img:snapshot2(),savedAt:new Date().toISOString(),
-   objs:objs.map(function(o){var c=Object.assign({},o);delete c.img;return c})};
+  var data=Object.assign({vehicle:curId,savedAt:new Date().toISOString()},vehEditableState(0));
   var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="saur-vehicle-"+(curId||"paintjob")+"-project.json";a.click()};
  $("vehProjectFile").onchange=function(e){var f=e.target.files[0];if(!f)return;
   f.text().then(function(t){var j=JSON.parse(t);
-   if(j.img){pushHist("Open project");objs=[];selObj=-1;restore(j.img);
-    (j.objs||[]).forEach(function(o){
-     if(o.type==="image"&&o.src){var im=new Image();im.onload=function(){o.img=im;renderObjs()};im.src=o.src}
-     objs.push(o)});
-    renderObjs();status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+".")}}) };
+   if(j.img){pushHist("Open project");restore(j.img);vehApplyEditableState(j);
+    status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+" — images/text still editable.")}}) };
  function vehSavedList(){try{return JSON.parse(localStorage.getItem(vehSavedKey()||"")||"[]")}catch(e){return[]}}
 function renderVehSaved(){var box=$("vehSavedDesigns");if(!box)return;box.innerHTML="";vehSavedList().forEach(function(d,i){
  var row=document.createElement("div");row.className="saved-design";
  var b=document.createElement("b");b.textContent=d.name;var sm=document.createElement("small");sm.textContent="Vehicle "+d.vehicle+" · "+fmtTime(d.t);
  var open=document.createElement("button");open.className="btn";open.type="button";open.textContent="Open";
  open.onclick=function(){if(d.vehicle!==curId){status("Open vehicle "+d.vehicle+" first, then tap Open on this saved design.");return}
-  pushHist("Open saved design");objs=[];selObj=-1;restore(d.img);(d.objs||[]).forEach(function(o){if(o.type==="image"&&o.src){var im=new Image();im.onload=function(){o.img=im;renderObjs()};im.src=o.src}objs.push(o)});renderObjs();status("Saved design opened: "+d.name)};
+  pushHist("Open saved design");restore(d.img);vehApplyEditableState(d);status("Saved design opened: "+d.name+" — images/text still editable.")};
  var del=document.createElement("button");del.className="btn";del.type="button";del.textContent="Delete";
  del.onclick=function(){var list=vehSavedList();list.splice(i,1);try{localStorage.setItem(vehSavedKey(),JSON.stringify(list))}catch(e){}renderVehSaved()};
  row.appendChild(b);row.appendChild(sm);row.appendChild(open);row.appendChild(del);box.appendChild(row)})}
 $("vehSaveDesign").onclick=function(){if(!curId){status("Pick a vehicle first, then Save design.");return}
  var name=prompt("Name this design","Vehicle "+curId+" design");if(name===null)return;name=name.trim()||("Vehicle "+curId+" design");
- var list=vehSavedList();list.unshift({name:name,vehicle:curId,t:Date.now(),img:snapshot2(),objs:objs.map(function(o){var c=Object.assign({},o);delete c.img;return c})});
+ var list=vehSavedList();list.unshift(Object.assign({name:name,vehicle:curId,t:Date.now()},vehEditableState(0)));
  try{localStorage.setItem(vehSavedKey(),JSON.stringify(list.slice(0,12)));vehFlushAutosave();renderVehSaved();
   $("vehAutosaveStatus").textContent="Saved design \u201c"+name+"\u201d at "+fmtTime(Date.now())+" — refresh-safe in this browser.";status("Design saved: "+name)}
  catch(e){status("Could not save in this browser (storage full) — use Save project file for a backup.")}};
@@ -3331,8 +3366,10 @@ async function loadVehicle(id){
   model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half,bounds:{lo:lo,hi:hi,ctr:ctr,dim:dim,flip:flip}};
   model.parts=buildParts(rawGeoms,hide,meta.target,model.bounds,half,id);
   yaw=-0.7;pitch=0.32;dist=fitDist();
-  hist=[];redoStack=[];objs=[];selObj=-1;curLabel="Template";curTime=Date.now();panelSel=null;panelImgLayers=0;adjBase=null;drawTemplate();buildPanelChips();renderObjs();renderHist();
-  try{var sv=JSON.parse(localStorage.getItem(vehAutosaveKey(id)||"")||"null");if(sv&&sv.img){restore(sv.img);objs=[];(sv.objs||[]).forEach(function(o){if(o.type==="image"&&o.src){var im=new Image();im.onload=function(){o.img=im;renderObjs()};im.src=o.src}objs.push(o)});renderObjs();status("Restored your autosaved design for vehicle "+id+". Template button resets.")}}catch(e){}
+  hist=[];redoStack=[];objs=[];selObj=-1;vehPiece=null;vehExitCrop();vehFixedImages=[];lassoPts=[];selClosed=false;curLabel="Template";curTime=Date.now();panelSel=null;panelImgLayers=0;adjBase=null;drawTemplate();buildPanelChips();renderObjs();renderHist();
+  var vehRestored=false;
+  try{var sv=JSON.parse(localStorage.getItem(vehAutosaveKey(id)||"")||"null");if(sv&&sv.img){vehRestored=true;restore(sv.img);vehApplyEditableState(sv);status("Restored your autosaved design for vehicle "+id+" — images/text are still editable, drag to move. Template button resets.")}}catch(e){}
+  if(vehRestored){vehFit();draw();vehCanvasLoading(false);return}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehGlStatus").textContent="Drag or ← → to rotate · scroll to zoom";
   vehFit();draw();vehCanvasLoading(false);
@@ -4291,6 +4328,7 @@ function designModifiedParts(){
 function clearDesignForFreshStart(targetLabel){
   pctx.clearRect(0,0,W,H);
   objects=[];pins=[];selectedId=null;selectedPin=null;hoverPin=null;placing=null;
+  if(typeof fixedImages!=="undefined")fixedImages=[];if(typeof selPieceId!=="undefined")selPieceId=null;
   lassoPts=null;polyPts=null;polyCursor=null;polyPrevSel=null;polyHoverClose=false;
   adj={hue:0,sat:100,bright:100,tint:"#7c3aed",tintStrength:0};syncAdjUI();
   uploadedTextureName=null;uploadedTextureFit=null; /* fresh start drops the uploaded texture claim; the incoming template replaces the base */
@@ -4989,6 +5027,8 @@ function snapshot(){
     uploadedTextureName:uploadedTextureName,uploadedTextureFit:uploadedTextureFit,
     paint:paintC.toDataURL(),objects:objects.map(serializeObj),pins:JSON.parse(JSON.stringify(pins)),selectedPin:selectedPin,
     adj:JSON.parse(JSON.stringify(adj)),selectedId:selectedId,
+    fixedImages:(typeof fixedImages!=="undefined"?fixedImages:[]).map(function(r){return{x:r.x,y:r.y,w:r.w,h:r.h}}),
+    selPieceId:(typeof selPieceId!=="undefined"?selPieceId:null),selCropMode:(typeof selCropMode!=="undefined"&&!!selCropMode),tool:tool,
     lasso:lassoPts?JSON.parse(JSON.stringify(lassoPts)):null,lassoFeather:lassoFeather,lassoMode:lassoMode,
     thumb:makeThumb(),time:Date.now(),label:historyCurrentLabel};
 }
@@ -5107,6 +5147,11 @@ function restore(snap,opts){
   selUiSig="";
   objects=(snap.objects||[]).map(function(o){var c=Object.assign({},o);if(c.type==="image"&&c.src){c.img=new Image();c.img.onload=function(){if(sessionGen===designSessionGeneration)renderAll();};c.img.src=c.src;}return c;});
   uid=objects.reduce(function(m,o){return Math.max(m,o.id+1);},1);
+  if(typeof fixedImages!=="undefined")fixedImages=Array.isArray(snap.fixedImages)?snap.fixedImages.filter(function(r){return r&&r.w>0&&r.h>0}):[];
+  selPieceId=(snap.selPieceId!=null&&objects.some(function(o){return o.id===snap.selPieceId&&o.type==="image"}))?snap.selPieceId:null;
+  if(selPieceId!=null){selectedId=selPieceId;if(snap.selCropMode&&typeof enterCrop==="function"){var _cp=selPiece();if(_cp)enterCrop(_cp);}else if(typeof setTool==="function")setTool("move");}
+  else if(snap.tool&&typeof setTool==="function")setTool(snap.tool);
+  if(typeof syncSelTip==="function")syncSelTip();
   var finish=function(){
     if(sessionGen!==designSessionGeneration)return;
     W=snap.w;H=snap.h;[baseC,paintC,objC,overC].forEach(function(c){c.width=W;c.height=H;});
@@ -10094,7 +10139,7 @@ function scheduleAutosave(){
   if(!autosaveOwner||!autosaveReady||autosavePromptPending)return;
   autosaveDirty=true;
   clearTimeout(autosaveTimer);
-  autosaveTimer=setTimeout(saveAutosave,900);
+  autosaveTimer=setTimeout(saveAutosave,450);
 }
 function encodeCanvas(canvas,scale,quality,alpha){
   var w=Math.max(8,Math.round(canvas.width*scale)),h=Math.max(8,Math.round(canvas.height*scale));
@@ -10115,7 +10160,8 @@ function baseCanvasForSave(){
 }
 function compressObjectForSave(o,level){
   var c=serializeObj(o);
-  if(o.type==="image"&&o.img&&o.src&&o.src.length>240000){
+  delete c.origSrc; /* duplicate of src — doubling it broke the quota */
+  if(o.type==="image"&&o.img&&o.src&&o.src.length>[240000,150000,90000,50000][level]){
     var maxDim=[1024,800,560,400][level]||400;
     var iw=o.img.naturalWidth||maxDim,ih=o.img.naturalHeight||maxDim;
     var scale=Math.min(1,maxDim/Math.max(iw,ih));
@@ -10123,8 +10169,9 @@ function compressObjectForSave(o,level){
     cv.width=Math.max(8,Math.round(iw*scale));cv.height=Math.max(8,Math.round(ih*scale));
     cv.getContext("2d").drawImage(o.img,0,0,cv.width,cv.height);
     var enc=encodeCanvas(cv,1,0.88,true);
-    if(enc.length<c.src.length)c.src=enc;
-    c.origSrc=c.src; /* the uncompressed original does not fit an autosave */
+    if(enc.length<c.src.length){var _sc=cv.width/iw;c.src=enc;
+      if(c.crop)c.crop={x:Math.round(c.crop.x*_sc),y:Math.round(c.crop.y*_sc),w:Math.max(1,Math.round(c.crop.w*_sc)),h:Math.max(1,Math.round(c.crop.h*_sc))};
+      if(c.natW){c.natW=cv.width;c.natH=cv.height}}
   }
   return c;
 }
@@ -10154,6 +10201,8 @@ function buildAutosavePayload(level,parts){
     objects:objects.map(function(o){return compressObjectForSave(o,level);}),
     pins:JSON.parse(JSON.stringify(pins)),selectedPin:selectedPin,
     adj:JSON.parse(JSON.stringify(adj)),selectedId:selectedId,
+    fixedImages:(typeof fixedImages!=="undefined"?fixedImages:[]).map(function(r){return{x:r.x,y:r.y,w:r.w,h:r.h}}),
+    selPieceId:(typeof selPieceId!=="undefined"?selPieceId:null),selCropMode:(typeof selCropMode!=="undefined"&&!!selCropMode),tool:tool,
     lasso:lassoPts?JSON.parse(JSON.stringify(lassoPts)):null,
     lassoFeather:lassoFeather,lassoMode:lassoMode,
     thumb:level<2?makeThumb():"",
@@ -10204,7 +10253,7 @@ function saveAutosave(){
       localStorage.setItem(key,json);
       autosaveDirty=false;autosaveLastOk=true;autosaveWarned=false;
       setAutosaveStatus("Autosaved for @"+autosaveOwner.username+" in this browser at "+autosaveTimeText(payload.savedAt)+
-        " — only this account will be asked to restore it. Save a project file for a backup you can move.");
+        " — refresh-safe, images/text stay editable. Only this account will be asked to restore it.");
       return true;
     }catch(e){/* quota / storage unavailable: try the next smaller stage */}
   }
