@@ -12753,5 +12753,166 @@ function init(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+<script>
+"use strict";
+/* ---------- Slug/hash routing ----------
+   #skin/210  #vehicle/491  #model/285  (+ /fullscreen, /share)
+   #login  #register  #rishi-admin (unchanged private admin route)
+   Refresh/back/forward return to the exact section + selected ID.
+   Share-preview viewer links (/p/<id>) are a separate page, untouched.
+   Step anchors (#pick/#template/#edit/#export) still scroll, but no
+   longer overwrite the route, so a refresh keeps the exact design. */
+(function(){
+  var applying=false,pending=null;
+  function $(id){return document.getElementById(id);}
+  function parse(){
+    var h=(location.hash||"").replace(/^#/,"");
+    if(h==="rishi-admin")return{kind:"admin"};
+    if(h==="login"||h==="register")return{kind:"gate",tab:h};
+    if(h==="pick"||h==="template"||h==="edit"||h==="export")return{kind:"anchor",id:h};
+    var m=h.match(/^(skin|vehicle|model)(?:\/(\d+))?(?:\/(fullscreen|share))?$/);
+    if(m)return{kind:"design",tab:m[1],id:m[2]?+m[2]:null,extra:m[3]||null};
+    return null;
+  }
+  function labelId(id){var el=$(id);var m=el&&(el.textContent||"").match(/ID (\d+)/);return m?+m[1]:null;}
+  function designTab(){
+    if(document.body.classList.contains("vehicle-mode"))return"vehicle";
+    if(document.body.classList.contains("model-mode"))return"model";
+    return"skin";
+  }
+  function isZen(tab){
+    if(tab==="vehicle")return!!document.fullscreenElement&&document.fullscreenElement===$("vehEditor");
+    return document.body.classList.contains("zen");
+  }
+  function current(){
+    var dash=$("adminDash"),gate=$("authGate");
+    if(dash&&!dash.hidden)return"#rishi-admin";
+    if(gate&&!gate.hidden){
+      var t=document.querySelector('[data-auth-tab][aria-selected="true"]');
+      var tab=t?t.getAttribute("data-auth-tab"):"login";
+      return tab==="admin"?"#rishi-admin":"#"+tab;
+    }
+    var tab=designTab(),id=null;
+    if(tab==="skin")id=labelId("selLabel");
+    else if(tab==="vehicle")id=labelId("vehSelLabel")||(parseInt(localStorage.getItem("saur-vehicle-selected")||"",10)||null);
+    else{var sel=$("msSkinSelect");id=sel&&sel.value?+sel.value:null;}
+    var r="#"+tab+(id?"/"+id:"");
+    var sm=$("shareModal");
+    if(tab==="skin"&&sm&&sm.classList.contains("show"))r+="/share";
+    else if(isZen(tab))r+="/fullscreen";
+    return r;
+  }
+  function sync(push){
+    if(applying)return;
+    var r=current();
+    if(location.hash===r)return;
+    try{
+      if(push)history.pushState(null,"",r);
+      else history.replaceState(null,"",r);
+    }catch(e){}
+  }
+  function pickCard(searchId,gridId,id){
+    var search=$(searchId),grid=$(gridId);
+    if(!search||!grid)return false;
+    var prev=search.value;
+    search.value=String(id);
+    search.dispatchEvent(new Event("input",{bubbles:true}));
+    var card=null;
+    grid.querySelectorAll(".skin-card").forEach(function(c){
+      var sid=c.querySelector(".sid");
+      if(sid&&+sid.textContent===id)card=c;
+    });
+    if(card)card.click();
+    search.value=prev==String(id)?"":prev;
+    search.dispatchEvent(new Event("input",{bubbles:true}));
+    return!!card;
+  }
+  function apply(r){
+    if(!r)return;
+    if(r.kind==="admin")return; /* existing admin handler owns this */
+    if(r.kind==="anchor")return; /* browser scrolls; route kept on next sync */
+    applying=true;
+    try{
+      if(r.kind==="gate"){
+        var gate=$("authGate");
+        if(gate&&!gate.hidden){
+          var b=document.querySelector('[data-auth-tab="'+r.tab+'"]');
+          if(b)b.click();
+        }
+        /* signed in: never let Back drop the user onto the gate */
+      }else{
+        pending=r;
+        var btn=document.querySelector('[data-design-tab="'+r.tab+'"]');
+        if(btn)btn.click();
+        if(r.id!=null){
+          if(r.tab==="skin"&&labelId("selLabel")!==r.id)pickCard("skinSearch","skinGrid",r.id);
+          else if(r.tab==="vehicle"&&labelId("vehSelLabel")!==r.id)pickCard("vehSearch","vehGrid",r.id);
+          else if(r.tab==="model"){
+            var sel=$("msSkinSelect");
+            if(sel&&+sel.value!==r.id){sel.value=String(r.id);sel.dispatchEvent(new Event("change",{bubbles:true}));}
+          }
+        }
+        if(r.extra==="fullscreen"&&!isZen(r.tab)){
+          var zb=$(r.tab==="vehicle"?"vehZenBtn":"zenBtn");
+          if(zb)zb.click();
+        }else if(!r.extra&&isZen(r.tab)){
+          var zb2=$(r.tab==="vehicle"?"vehZenBtn":"zenBtn");
+          if(zb2)zb2.click();
+        }
+        if(r.extra==="share"){
+          var sm=$("shareModal");
+          if(sm&&!sm.classList.contains("show")){
+            var sb=$("sharePreviewBtn");if(sb)sb.click();
+          }
+        }
+      }
+    }catch(e){}
+    applying=false;
+    /* canonicalise (e.g. section not allowed for this account), but
+       never overwrite a design route with #login while the gate is
+       still up: it must survive sign-in and refresh exactly */
+    var g=$("authGate");
+    if(!(r.kind==="design"&&g&&!g.hidden))sync(false);
+  }
+  /* user actions -> URL */
+  document.querySelectorAll("[data-design-tab]").forEach(function(b){
+    b.addEventListener("click",function(){setTimeout(function(){sync(true);},0);});
+  });
+  document.querySelectorAll("[data-auth-tab]").forEach(function(b){
+    b.addEventListener("click",function(){setTimeout(function(){sync(true);},0);});
+  });
+  ["selLabel","vehSelLabel"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    new MutationObserver(function(){sync(true);}).observe(el,{childList:true,characterData:true,subtree:true});
+  });
+  var ms=$("msSkinSelect");
+  if(ms)ms.addEventListener("change",function(){sync(true);});
+  document.addEventListener("fullscreenchange",function(){setTimeout(function(){sync(false);},60);});
+  var zenBtn=$("zenBtn");
+  if(zenBtn)zenBtn.addEventListener("click",function(){setTimeout(function(){sync(true);},80);});
+  var sm=$("shareModal");
+  if(sm)new MutationObserver(function(){sync(true);}).observe(sm,{attributes:true,attributeFilter:["class"]});
+  /* step anchors scroll without stealing the route */
+  document.querySelectorAll('.steps-bar a[href^="#"]').forEach(function(a){
+    a.addEventListener("click",function(e){
+      var t=$(a.getAttribute("href").slice(1));
+      if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}
+    });
+  });
+  /* auth unlock / section access may override the tab: re-apply route */
+  var gate=$("authGate");
+  if(gate)new MutationObserver(function(){
+    if(gate.hidden&&pending){var r=pending;setTimeout(function(){apply(r);},30);}
+  }).observe(gate,{attributes:true,attributeFilter:["hidden"]});
+  window.addEventListener("hashchange",function(){apply(parse());});
+  window.addEventListener("popstate",function(){apply(parse());});
+  /* initial restore (refresh / pasted link); no hash = canonicalise
+     to the restored section+ID so the next refresh is exact too */
+  var initial=parse();
+  if(initial&&initial.kind!=="anchor")apply(initial);
+  else if(!initial)setTimeout(function(){sync(false);},400);
+  window.SaurRoute={current:current,apply:function(){apply(parse());}};
+})();
+</script>
 </body>
 </html>
