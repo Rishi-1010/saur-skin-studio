@@ -1904,13 +1904,18 @@ function vehEditableState(level){
   selObj:selObj,pieceIndex:vehPiece?objs.indexOf(vehPiece):-1,cropMode:!!vehCropMode,
   fixedImages:(typeof vehFixedImages!=="undefined"?vehFixedImages:[]).slice(),
   tool:tool,lassoPts:JSON.parse(JSON.stringify(lassoPts||[])),selClosed:!!selClosed,selMode:selMode,
-  panelSel:panelSel,patternSel:patternSel}}
+  panelSel:panelSel,patternSel:patternSel,panelImgLayers:panelImgLayers}}
 function vehApplyEditableState(sv){
  objs=[];selObj=-1;vehPiece=null;vehExitCrop();
  (sv.objs||[]).forEach(function(o){var c=JSON.parse(JSON.stringify(o));
   if(c.type==="image"&&c.src){var im=new Image();im.onload=function(){c.img=im;renderObjs()};im.src=c.src}
   objs.push(c)});
  vehFixedImages=Array.isArray(sv.fixedImages)?sv.fixedImages.filter(function(r){return r&&r.w>0&&r.h>0}):[];
+ panelImgLayers=typeof sv.panelImgLayers==="number"?sv.panelImgLayers:0;
+ try{if(typeof buildGuideData==="function")buildGuideData()}catch(e){}
+ if(!vehFixedImages.length&&sv.panelImgLayers==null&&sv.tool==="move"&&sv.panelSel&&model&&model.panelClips&&model.panelClips[sv.panelSel]&&!(sv.objs||[]).some(function(o){return o.panel})){
+  var _lb=model.panelClips[sv.panelSel].bbox;
+  vehFixedImages.push({x:_lb[0],y:_lb[1],w:_lb[2]-_lb[0],h:_lb[3]-_lb[1],panel:sv.panelSel,legacy:true})}
  selObj=(typeof sv.selObj==="number"&&objs[sv.selObj])?sv.selObj:(objs.length?objs.length-1:-1);
  if(typeof sv.pieceIndex==="number"&&objs[sv.pieceIndex]&&objs[sv.pieceIndex].type==="image"){
   vehPiece=objs[sv.pieceIndex];selObj=sv.pieceIndex;
@@ -2141,7 +2146,7 @@ function line(a,b){ctx.globalAlpha=+$("vehOpacity").value/100;var s=+$("vehSize"
    paint-by-panel, recolour, labelled history, canvas zoom, splitter, zen ---- */
 var objs=[],selObj=-1,objDrag=null,selMode="poly",selClosed=false,gridOn=false;
 var curLabel="Template",curTime=Date.now(),compCanvas=null,flatTimer=0;
-var panelSel=null,patternSel="solid",panelImg=null,panelImgLayers=0,imgFit="cover";
+var panelSel=null,patternSel="solid",panelImg=null,panelImgSrc=null,panelImgLayers=0,imgFit="cover";
 var adjBase=null,adjTimer=0,spinTimer=0,canvasZoom=1,vehAtFit=true;
 function vehFitZoom(){var w=$("vehStageWrap");if(!w||!w.clientWidth||!w.clientHeight)return canvasZoom||1;return Math.max(.2,Math.min((w.clientWidth-26)/1024,(w.clientHeight-26)/1024))}
 function setCanvasZoom(z,fit){vehAtFit=!!fit;canvasZoom=Math.max(.2,Math.min(3,z));var inner=$("vehStageInner"),label=$("vehCanvasZoomLabel"),fitBtn=$("vehCanvasZoomFit"),w=$("vehStageWrap");if(inner)inner.style.width=Math.floor(1024*canvasZoom)+"px";if(label)label.textContent=Math.round(canvasZoom*100)+"%";if(fitBtn)fitBtn.classList.toggle("on",vehAtFit);if(fit&&w){w.scrollTop=0;w.scrollLeft=0}}
@@ -2176,7 +2181,10 @@ function renderObjs(){
  var oc=$("vehObjCanvas");if(!oc)return;var c=oc.getContext("2d");
  c.clearRect(0,0,1024,1024);
  if(clipPath){c.save();c.clip(clipPath)}
- objs.forEach(function(o){drawObjTo(c,o)});
+ objs.forEach(function(o){
+  var pc=o.panel&&model&&model.panelClips&&model.panelClips[o.panel];
+  if(pc){c.save();c.clip(pc.path);drawObjTo(c,o);c.restore()}
+  else drawObjTo(c,o)});
  if(clipPath)c.restore();
  if(vehPiece&&objs.indexOf(vehPiece)<0){vehPiece=null;vehCropMode=false;vehPreLift=null}
  texDirty=true;draw();drawGuides();syncObjUI();autosave()}
@@ -2212,12 +2220,14 @@ function syncObjUI(){
  }
  $("vehTextMeta").textContent=objs.length?objs.length+" item"+(objs.length>1?"s":""):"text · images";
 }
-function addObj(o){objs.push(o);selObj=objs.length-1;setTool("move");renderObjs();
+function addObj(o){objs.push(o);selObj=objs.length-1;if(o.type==="image"&&typeof vehPiece!=="undefined")vehPiece=o;setTool("move");renderObjs();
  status(objName(o)+" added — drag to move, corner to resize, top handle to turn.")}
 function flattenObj(){
  var o=objs[selObj];if(!o)return;
  pushHist("Fix "+objName(o));
- clipOn();ctx.globalAlpha=1;drawObjTo(ctx,o);clipOff();vehRecordFixed(o);
+ clipOn();ctx.globalAlpha=1;var _pc=o.panel&&model&&model.panelClips&&model.panelClips[o.panel];
+ if(_pc){ctx.save();ctx.clip(_pc.path);drawObjTo(ctx,o);ctx.restore()}else drawObjTo(ctx,o);
+ clipOff();vehRecordFixed(o);
  if(objs[selObj]===vehPiece){vehPiece=null;vehCropMode=false;vehPreLift=null}
  objs.splice(selObj,1);selObj=-1;renderObjs();markDirty();
  status("Fixed in place — painted onto the vehicle. Click it in Move mode to lift and move it again.")}
@@ -2272,7 +2282,9 @@ function applySel(drawFn,label){
    tooltip, W/H handles+fields, right-click menu, self-explaining crop ---- */
 var vehPiece=null,vehCropMode=false,vehPreLift=null,vehSelRect=null;
 var vehFixedImages=[],vehFixedPreLift=null;
-function vehRecordFixed(o){if(!o||o.type!=="image")return;var b=objBox(o);vehFixedImages.push({x:o.x-b.w/2,y:o.y-b.h/2,w:b.w,h:b.h})}
+function vehRecordFixed(o){if(!o||o.type!=="image")return;var b=objBox(o),a=(o.rot||0)*Math.PI/180;
+ var rw=Math.abs(b.w*Math.cos(a))+Math.abs(b.h*Math.sin(a)),rh=Math.abs(b.w*Math.sin(a))+Math.abs(b.h*Math.cos(a));
+ vehFixedImages.push({x:o.x-rw/2,y:o.y-rh/2,w:rw,h:rh,panel:o.panel||null})}
 var vehCropSnap=null,vehCropDirty=false,vehCropHistSnap=null,vehPendingAction=null,vehCtxTarget=null;
 function vehSnapQuarter(deg){
  var d=((deg+180)%360+360)%360-180;
@@ -2473,7 +2485,8 @@ function vehLiftSelection(shape){
 function vehFinishPiece(flatten){
  var o=vehPiece;if(!o)return;
  if(flatten&&o.img&&o.img.complete){
-  clipOn();ctx.globalAlpha=1;drawObjTo(ctx,o);clipOff();
+  clipOn();ctx.globalAlpha=1;var _pc2=o.panel&&model&&model.panelClips&&model.panelClips[o.panel];
+  if(_pc2){ctx.save();ctx.clip(_pc2.path);drawObjTo(ctx,o);ctx.restore()}else drawObjTo(ctx,o);clipOff();
   objs=objs.filter(function(x){return x!==o});selObj=-1;vehRecordFixed(o);
   status("Part fixed in place \u2713 Undo brings it back if needed.")}
  vehPiece=null;vehExitCrop();vehPreLift=null;renderObjs();markDirty()}
@@ -2644,7 +2657,7 @@ function initCanvas(){
      renderObjs();return}}
    for(var i=objs.length-1;i>=0;i--){var oo=objs[i],bb=objBox(oo),ol=vehLocalPoint(oo,p);
     if(Math.abs(ol.x)<bb.w/2+16&&Math.abs(ol.y)<bb.h/2+16){
-     selObj=i;objDrag={kind:"move",o:oo,dx:p.x-oo.x,dy:p.y-oo.y};renderObjs();return}}
+     selObj=i;if(oo.type==="image")vehPiece=oo;objDrag={kind:"move",o:oo,dx:p.x-oo.x,dy:p.y-oo.y};renderObjs();return}}
    for(var fi=vehFixedImages.length-1;fi>=0;fi--){var fr=vehFixedImages[fi];
     if(p.x>=fr.x&&p.x<=fr.x+fr.w&&p.y>=fr.y&&p.y<=fr.y+fr.h){
      vehFixedImages.splice(fi,1);
@@ -2769,7 +2782,9 @@ function initCanvas(){
   createImageBitmap(f).then(function(bm){
    var xs=lassoPts.map(function(q){return q.x}),ys=lassoPts.map(function(q){return q.y});
    var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
-   applySel(function(c){c.globalAlpha=1;c.drawImage(bm,x0,y0,x1-x0,y1-y0)},"Lasso image")})};
+   applySel(function(c){c.globalAlpha=1;c.drawImage(bm,x0,y0,x1-x0,y1-y0)},"Lasso image");
+   vehFixedImages.push({x:x0,y:y0,w:x1-x0,h:y1-y0});markDirty();
+   status("Image inside selection \u2713 Click it in Move mode to pick, move, scale or crop it.")})};
  $("vehGuides").onchange=function(){guidesOn=this.checked;drawGuides();draw()};
  $("vehMesh").onchange=function(){meshOn=this.checked;drawGuides()};
  $("vehGridToggle").onchange=function(){gridOn=this.checked;drawGuides()};
@@ -2827,6 +2842,8 @@ function initCanvas(){
  function setVehPanelImage(f,panelName){
   if(!vehIsImageFile(f)){status("That isn't an image — drop a JPG, PNG or WebP.");return}
   createImageBitmap(f).then(function(bm){panelImg=bm;
+   try{var _cv=document.createElement("canvas");_cv.width=bm.width;_cv.height=bm.height;
+    _cv.getContext("2d").drawImage(bm,0,0);panelImgSrc=_cv.toDataURL("image/png")}catch(e){panelImgSrc=null}
    if(panelName)panelSel=panelName;
    $("vehImgModePanel").click();buildPanelChips();
    $("vehPanelImgThumb").src=URL.createObjectURL(f);$("vehPanelImgThumb").hidden=false;
@@ -2887,24 +2904,30 @@ function initCanvas(){
   if(!panelImg||!panelSel)return;
   var pc=model.panelClips[panelSel],b=pc.bbox,w=b[2]-b[0],h=b[3]-b[1];
   pushHist("Image on "+panelSel);
-  clipOn();ctx.save();ctx.clip(pc.path);
-  ctx.globalAlpha=+$("vehImgOpacity").value/100;
-  ctx.translate((b[0]+b[2])/2+ +$("vehImgMoveX").value*2,(b[1]+b[3])/2+ +$("vehImgMoveY").value*2);
-  ctx.rotate(+$("vehImgRotate").value*Math.PI/180);
-  if($("vehImgMirror").checked)ctx.scale(-1,1);
   var zoom=+$("vehImgZoom").value/100,dw,dh;
   if(imgFit==="stretch"){dw=w*zoom;dh=h*zoom}
-  else{var s=(imgFit==="cover"?Math.max(w/panelImg.width,h/panelImg.height):
+  else{var sc=(imgFit==="cover"?Math.max(w/panelImg.width,h/panelImg.height):
    Math.min(w/panelImg.width,h/panelImg.height))*zoom;
-   dw=panelImg.width*s;dh=panelImg.height*s}
-  ctx.drawImage(panelImg,-dw/2,-dh/2,dw,dh);
-  ctx.restore();ctx.globalAlpha=1;clipOff();
+   dw=panelImg.width*sc;dh=panelImg.height*sc}
+  var src=panelImgSrc;
+  if(!src){try{var cv=document.createElement("canvas");cv.width=panelImg.width;cv.height=panelImg.height;
+   cv.getContext("2d").drawImage(panelImg,0,0);src=cv.toDataURL("image/png");panelImgSrc=src}catch(e){}}
+  var o={type:"image",text:"",panel:panelSel,src:src,
+   x:(b[0]+b[2])/2+ +$("vehImgMoveX").value*2,y:(b[1]+b[3])/2+ +$("vehImgMoveY").value*2,
+   w:dw,h:dh,size:90,font:"Arial",color:"#ffffff",outline:"#000000",outlineW:0,
+   rot:vehSnapQuarter(+$("vehImgRotate").value),opacity:+$("vehImgOpacity").value/100,
+   flip:$("vehImgMirror").checked,white:false,
+   natW:panelImg.width,natH:panelImg.height,
+   crop:{x:0,y:0,w:panelImg.width,h:panelImg.height}};
+  o.img=new Image();o.img.onload=function(){renderObjs()};if(src)o.img.src=src;
   panelImgLayers++;$("vehImgUndoLayer").disabled=false;
-  $("vehImgLayers").innerHTML='<p class="small">'+panelImgLayers+" image layer"+(panelImgLayers>1?"s":"")+" applied.</p>";
-  markDirty();status("Image applied to "+panelSel+".")};
+  $("vehImgLayers").innerHTML='<p class="small">'+panelImgLayers+" image layer"+(panelImgLayers>1?"s":"")+" on "+panelSel+" — selected, drag to move.</p>";
+  addObj(o);vehPiece=o;setTool("move");renderObjs();markDirty();
+  status("Image on "+panelSel+" \u2713 Selected — drag to move, corners scale, top handle turns, Crop trims, Done fixes it. Click it in Move mode any time to pick it again.")};
  $("vehImgUndoLayer").onclick=function(){
   if(panelImgLayers>0){panelImgLayers--;if(!panelImgLayers)this.disabled=true;
-   $("vehImgLayers").innerHTML=panelImgLayers?'<p class="small">'+panelImgLayers+" image layers applied.</p>":"";
+   $("vehImgLayers").innerHTML=panelImgLayers?'<p class="small">'+panelImgLayers+" image layers.</p>":"";
+   for(var i=objs.length-1;i>=0;i--)if(objs[i].panel){objs.splice(i,1);selObj=-1;vehPiece=null;renderObjs();markDirty();status("Panel image removed.");return}
    $("vehUndo").click()}};
 
  /* paint by panel */
@@ -5586,8 +5609,9 @@ $("selImgFile").addEventListener("change",function(e){
         cx.globalAlpha=+$("brushOpacity").value/100;
         cx.drawImage(img,bb.x+bb.w/2-dw/2,bb.y+bb.h/2-dh/2,dw,dh);
       });
+      fixedImages.push({x:bb.x,y:bb.y,w:bb.w,h:bb.h});
       renderAll();
-      selPlaceHint("Image placed inside your shape ✓ Clear the selection when you are done.");
+      selPlaceHint("Image placed inside your shape \u2713 Click it in Move mode to pick, move, scale or crop it.");if(false)selPlaceHint("Image placed inside your shape ✓ Clear the selection when you are done.");
     };
     img.src=reader.result;
   };
@@ -5597,7 +5621,9 @@ $("selImgFile").addEventListener("change",function(e){
 /* ---------- Selection transform: move / scale / crop existing part ---------- */
 var selPieceId=null,selCropMode=false,selPreLift=null,selRectDrag=null;
 var fixedImages=[],fixedPreLift=null;
-function recordFixedImage(o){if(!o||o.type!=="image")return;var b=objBBox(o);fixedImages.push({x:o.x-b.w/2,y:o.y-b.h/2,w:b.w,h:b.h})}
+function recordFixedImage(o){if(!o||o.type!=="image")return;var b=objBBox(o),a=(o.rotation||0)*Math.PI/180;
+  var rw=Math.abs(b.w*Math.cos(a))+Math.abs(b.h*Math.sin(a)),rh=Math.abs(b.w*Math.sin(a))+Math.abs(b.h*Math.cos(a));
+  fixedImages.push({x:o.x-rw/2,y:o.y-rh/2,w:rw,h:rh});}
 var selCropSnap=null,selCropHistorySnap=null,selCropDirty=false,pendingSelAction=null,ctxTarget=null;
 function selPiece(){return objects.filter(function(o){return o.id===selPieceId;})[0]||null;}
 function ensureCrop(o){
@@ -5685,7 +5711,7 @@ function doPartAction(act,o){
   }
   else if(act==="del"){
     pushHistory(null,o.piece?"Deleted part":"Deleted text or image");
-    objects=objects.filter(function(x){return x.id!==o.id;});recordFixedImage(o);
+    objects=objects.filter(function(x){return x.id!==o.id;});
     if(selectedId===o.id)selectedId=null;
     if(selPieceId===o.id){selPieceId=null;exitCrop();}
     syncSelTip();renderAll();selPlaceHint("Deleted. Undo brings it back.");
@@ -5811,9 +5837,9 @@ function finishPiece(flatten){
     if(o.crop)pctx.drawImage(o.img,o.crop.x,o.crop.y,o.crop.w,o.crop.h,-o.w/2,-o.h/2,o.w,o.h);
     else pctx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);
     pctx.restore();
-    objects=objects.filter(function(x){return x.id!==o.id;});
+    objects=objects.filter(function(x){return x.id!==o.id;});recordFixedImage(o);
     if(selectedId===o.id)selectedId=null;
-    selPlaceHint("Part fixed in place ✓ Undo brings it back if needed.");
+    selPlaceHint("Part fixed in place \u2713 Click it in Move mode to pick it again. Undo brings it back if needed.");if(false)selPlaceHint("Part fixed in place ✓ Undo brings it back if needed.");
   }
   selPieceId=null;exitCrop();selPreLift=null;syncSelTip();renderAll();
 }
@@ -6438,7 +6464,7 @@ $("hit").addEventListener("pointerdown",function(e){
     }
     var hit=hitObject(p);
     if(hit){
-      pushHistory(null,"Moved text or image");selectedId=hit.o.id;freeUiSig="";
+      pushHistory(null,"Moved text or image");selectedId=hit.o.id;if(hit.o.type==="image")selPieceId=hit.o.id;freeUiSig="";
       drag={mode:"moveObj",o:hit.o,dx:p.x-hit.o.x,dy:p.y-hit.o.y,startDist:Math.max(10,Math.hypot(p.x-hit.o.x,p.y-hit.o.y)),startSize:hit.o.type==="text"?hit.o.size:hit.o.w,startH:hit.o.h};
       renderAll();
     }else{
@@ -9960,7 +9986,21 @@ $("imgApply").onclick=function(){
   var zonesLabel=built.zones.map(function(z){return ZONE_LABEL[z];}).join(" + ");
   imgLayers.push({name:imgState.name,zonesLabel:zonesLabel,
     thumb:thumbC.toDataURL("image/png"),beforePaint:paintC.toDataURL()});
-  pctx.save();clipCtxTo(pctx,skinClipPath());pctx.drawImage(built.canvas,0,0);pctx.restore();
+  var _bb=null;try{var _d=built.canvas.getContext("2d").getImageData(0,0,W,H).data;
+   var _x0=W,_y0=H,_x1=-1,_y1=-1;
+   for(var _yy=0;_yy<H;_yy++)for(var _xx=0;_xx<W;_xx++)if(_d[(_yy*W+_xx)*4+3]>8){
+    if(_xx<_x0)_x0=_xx;if(_xx>_x1)_x1=_xx;if(_yy<_y0)_y0=_yy;if(_yy>_y1)_y1=_yy}
+   if(_x1>=0)_bb={x:_x0,y:_y0,w:_x1-_x0+1,h:_y1-_y0+1}}catch(e){}
+  if(_bb){var _pc=document.createElement("canvas");_pc.width=_bb.w;_pc.height=_bb.h;
+   _pc.getContext("2d").drawImage(built.canvas,_bb.x,_bb.y,_bb.w,_bb.h,0,0,_bb.w,_bb.h);
+   var _src=_pc.toDataURL("image/png");
+   var _o={id:uid++,type:"image",piece:true,free:true,name:imgState.name,
+    x:_bb.x+_bb.w/2,y:_bb.y+_bb.h/2,w:_bb.w,h:_bb.h,rotation:0,opacity:100,
+    src:_src,origSrc:_src,crop:{x:0,y:0,w:_bb.w,h:_bb.h},natW:_bb.w,natH:_bb.h,
+    color:"#ffffff",outline:"#000000",outlineW:0};
+   _o.img=new Image();_o.img.onload=function(){renderAll()};_o.img.src=_src;
+   objects.push(_o);selectedId=_o.id;selPieceId=_o.id;setTool("move");}
+  else{pctx.save();clipCtxTo(pctx,skinClipPath());pctx.drawImage(built.canvas,0,0);pctx.restore();}
   activePreset=null;renderPresets();
   $("imgPreviewOn").checked=false; /* baked in — don't double-draw the ghost */
   imgGhostCanvas=null;
@@ -9968,7 +10008,7 @@ $("imgApply").onclick=function(){
   creatorStatus("<b>"+esc(imgState.name)+"</b> applied to <b>"+esc(zonesLabel)+"</b>"+
     (built.exact?" on skin ID "+skin.id+"'s exact body parts — only those parts changed. Turn the 3D preview to check."
       :" approximately (no 3D file for this skin — pin the regions for better placement, check with /stp).")+
-    " Add another image, or Undo / Remove last applied image to take it off.",true);
+    " It is selected \u2014 drag to move, corners scale, top handle turns, Crop trims, Done fixes it. Click it in Move mode any time to pick it again.",true);
   if(window.innerWidth<900){
     var pv=document.querySelector(".preview-col");
     if(pv)pv.scrollIntoView({behavior:"smooth",block:"start"});
@@ -9976,6 +10016,10 @@ $("imgApply").onclick=function(){
 };
 function removeLastImgLayer(){
   if(!imgLayers.length)return;
+  for(var _i=objects.length-1;_i>=0;_i--)if(objects[_i].piece&&objects[_i].name===imgLayers[imgLayers.length-1].name){
+   pushHistory(null,"Removed body-part image");objects.splice(_i,1);selectedId=null;selPieceId=null;
+   imgLayers.pop();renderAll();renderImgLayers();refreshImgGhost();
+   creatorStatus("<b>Image removed.</b> Undo brings it back.",true);return}
   var l=imgLayers[imgLayers.length-1];
   if(!l.beforePaint){
     imgLayers.pop();renderImgLayers();
