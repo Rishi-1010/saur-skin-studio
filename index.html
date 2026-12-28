@@ -1185,7 +1185,7 @@ html[data-theme="dark"] body.split-dragging .split-grip{background:var(--accent)
 .sel-tip button:hover,.sel-tip button.on{background:#b3542f}
 .sel-tip .done{background:#b3542f}
 .sel-scroll{display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}.sel-scroll::-webkit-scrollbar{display:none}.sel-tip .done{flex:0 0 auto;position:sticky;right:0;box-shadow:-8px 0 12px rgba(43,38,32,.55)}.sel-tip button,.sel-tip .sel-wh{flex:0 0 auto}@media(max-width:560px){.sel-tip{border-radius:18px;padding:4px}.sel-tip button{padding:5px 6px;font-size:11px}.sel-wh input{width:44px;padding:4px 5px}}
-.sel-wh{display:inline-flex;align-items:center;gap:3px;font:700 11px 'Public Sans',sans-serif;color:#e8ded2;padding:0 2px}
+.sel-rot{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font:700 11px 'Public Sans',sans-serif;color:#e8ded2}.sel-rot input{width:82px;accent-color:#d98a63;cursor:pointer}.sel-rot output{min-width:36px;text-align:left}.sel-wh{display:inline-flex;align-items:center;gap:3px;font:700 11px 'Public Sans',sans-serif;color:#e8ded2;padding:0 2px}
 .sel-wh input{width:54px;background:rgba(250,249,245,.1);border:1px solid rgba(250,249,245,.28);border-radius:999px;color:#faf9f5;font:600 12px 'Public Sans',sans-serif;padding:4px 7px;outline:none;-moz-appearance:textfield;appearance:textfield}
 .sel-wh input::-webkit-outer-spin-button,.sel-wh input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sel-wh input:focus{border-color:#d98a63;background:rgba(250,249,245,.16)}
@@ -1738,7 +1738,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
       <canvas id="vehCanvas" width="1024" height="1024" aria-label="Vehicle paintjob canvas"></canvas>
       <canvas id="vehObjCanvas" width="1024" height="1024"></canvas>
       <canvas id="vehOverlay" width="1024" height="1024"></canvas>
-      <div class="sel-tip" id="vehSelTip" hidden><div class="sel-scroll"><button type="button" data-vselact="move">Move</button><button type="button" data-vselact="scale">Scale</button><label class="sel-wh" title="Width in pixels">W<input id="vehSelW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="vehSelH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-vselact="crop">Crop</button><button type="button" data-vselact="dup">Duplicate</button><button type="button" data-vselact="del">Delete</button><button type="button" class="crop-apply" data-vselact="cropApply" hidden>Apply crop</button><button type="button" class="crop-cancel" data-vselact="cropCancel" hidden>Cancel</button></div><button type="button" class="done" data-vselact="done">Done</button></div><div class="crop-hint" id="vehCropHint" hidden><b>Crop:</b> drag an edge or corner to trim width / height. Drag inside the frame to reposition it, or type exact W / H above. <b>Enter</b> or Apply crop keeps it · <b>Esc</b> cancels.</div><div class="ctx-menu" id="vehCtxMenu" role="menu" hidden></div>
+      <div class="sel-tip" id="vehSelTip" hidden><div class="sel-scroll"><button type="button" data-vselact="move">Move</button><button type="button" data-vselact="scale">Scale</button><button type="button" data-vselact="rotate" title="Drag the round handle above the part, or use the slider">Rotate</button><label class="sel-rot" title="Rotate angle — snaps to 0 / 90 / 180 / 270 degrees"><input id="vehSelRot" type="range" min="-180" max="180" step="1" value="0" aria-label="Part rotation in degrees"><output id="vehSelRotOut">0°</output></label><label class="sel-wh" title="Width in pixels">W<input id="vehSelW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="vehSelH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-vselact="crop">Crop</button><button type="button" data-vselact="dup">Duplicate</button><button type="button" data-vselact="del">Delete</button><button type="button" class="crop-apply" data-vselact="cropApply" hidden>Apply crop</button><button type="button" class="crop-cancel" data-vselact="cropCancel" hidden>Cancel</button></div><button type="button" class="done" data-vselact="done">Done</button></div><div class="crop-hint" id="vehCropHint" hidden><b>Crop:</b> drag an edge or corner to trim width / height. Drag inside the frame to reposition it, or type exact W / H above. <b>Enter</b> or Apply crop keeps it · <b>Esc</b> cancels.</div><div class="ctx-menu" id="vehCtxMenu" role="menu" hidden></div>
      </div>
     </div>
    </div>
@@ -2356,6 +2356,8 @@ function vehDoPartAction(act,o){
  else if(act==="scale"){setTool("move");renderObjs();
   status(o.type==="text"?"Drag a corner handle to scale the text.":
    "Corners scale together \u00b7 side handles width only \u00b7 top/bottom height only \u00b7 or type W/H above.")}
+ else if(act==="rotate"){setTool("move");renderObjs();
+  status("Rotate: drag the round handle above the part, or slide the angle in the menu — it snaps to 0 / 90 / 180 / 270°.")}
  else if(act==="wh"){setTool("move");renderObjs();
   status("Type exact width / height in the W / H boxes above the part — the 3D preview updates live.");
   var wi=$("vehSelW");if(wi)setTimeout(function(){wi.focus();wi.select()},30)}
@@ -2377,7 +2379,7 @@ function vehDoPartAction(act,o){
 function vehCtxItems(kind,o){
  if(kind==="object"&&o&&o.type==="image")return[
   ["crop","Crop","drag edges"],["move","Move","drag"],["scale","Scale","corners"],
-  ["wh","Width / Height","W \u00b7 H"],["dup","Duplicate",""],["del","Delete",""],
+  ["rotate","Rotate","handle / slider"],["wh","Width / Height","W \u00b7 H"],["dup","Duplicate",""],["del","Delete",""],
   ["done","Done — fix in place",""]];
  if(kind==="object")return[
   ["crop","Crop","images only",true],["move","Move","drag"],["scale","Scale","corners"],
@@ -2428,17 +2430,25 @@ function vehSyncSelTip(){
  tip.hidden=false;
  var stage=$("vehStage"),sw=stage?stage.clientWidth:0,sh=stage?stage.clientHeight:0;
  var tw=tip.offsetWidth,th=tip.offsetHeight;
- var cx=sw?o.x/1024*sw:0,topEdge=sh?(o.y-o.h/2)/1024*sh:0,botEdge=sh?(o.y+o.h/2)/1024*sh:0;
+ var _ra=(o.rot||0)*Math.PI/180,_rh=Math.abs(o.w*Math.sin(_ra))+Math.abs(o.h*Math.cos(_ra));
+ var cx=sw?o.x/1024*sw:0,topEdge=sh?(o.y-_rh/2)/1024*sh:0,botEdge=sh?(o.y+_rh/2)/1024*sh:0;
  var left=Math.max(8,Math.min(Math.max(8,sw-tw-8),cx-tw/2));
- var top=topEdge-th-10;
- if(top<8)top=Math.min(Math.max(8,sh-th-8),botEdge+10);
+ /* Menu follows the piece: below it first so it never covers the piece or
+    its round rotate handle above; above only when below has no room, and
+    then clear of that handle. Always clamped inside the canvas. */
+ var top=botEdge+16;
+ if(top+th>sh-8)top=topEdge-th-52;
+ top=Math.max(8,Math.min(Math.max(8,sh-th-8),top));
  tip.style.left=left+"px";tip.style.top=top+"px";
  tip.querySelectorAll("[data-vselact]").forEach(function(b){
   b.classList.toggle("on",b.dataset.vselact==="crop"&&vehCropMode)});
  vehSyncCropUI();
  var wi=$("vehSelW"),hi=$("vehSelH");
  if(wi&&document.activeElement!==wi)wi.value=Math.round(o.w);
- if(hi&&document.activeElement!==hi)hi.value=Math.round(o.h)}
+ if(hi&&document.activeElement!==hi)hi.value=Math.round(o.h);
+ var ri=$("vehSelRot"),ro=$("vehSelRotOut");
+ if(ri&&document.activeElement!==ri)ri.value=Math.round(o.rot||0);
+ if(ro)ro.textContent=Math.round(o.rot||0)+"°"}
 function vehLiftSelection(shape){
  if(shape.w<12||shape.h<12){status("That box is too small — drag around the whole part.");return false}
  pushHist("Moved selected part");
@@ -2538,6 +2548,17 @@ function vehInitSelUI(){
    else if(e.key==="Escape"){e.preventDefault();el.blur();
     if(vehCropMode)vehCancelCrop();else vehCancelPiece()}
    e.stopPropagation()})});
+ var rotEl=$("vehSelRot");
+ if(rotEl){var rotPending=null;
+  rotEl.addEventListener("pointerdown",function(e){e.stopPropagation()});
+  rotEl.addEventListener("focus",function(){rotPending=snapshot2()});
+  rotEl.addEventListener("input",function(){var o=vehPiece;if(!o)return;
+   o.rot=vehSnapQuarter(+rotEl.value);rotEl.value=o.rot;renderObjs()});
+  rotEl.addEventListener("change",function(){
+   if(rotPending&&vehPiece){hist.push({img:rotPending,label:curLabel,time:curTime});
+    curLabel="Turned part";curTime=Date.now();if(hist.length>20)hist.shift();redoStack=[];renderHist()}
+   rotPending=null;renderObjs()});
+  rotEl.addEventListener("keydown",function(e){e.stopPropagation()})}
  var liftBtn=$("vehSelLift");
  if(liftBtn)liftBtn.onclick=function(){
   if(!selClosed||lassoPts.length<3)return;
@@ -3746,7 +3767,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
               <canvas id="paintCanvas" width="1024" height="1024"></canvas>
               <canvas id="objCanvas" width="1024" height="1024"></canvas>
               <canvas id="overCanvas" width="1024" height="1024"></canvas>
-              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><div class="sel-scroll"><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><label class="sel-wh" title="Width in pixels">W<input id="selW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="selH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="crop-apply" data-selact="cropApply" hidden>Apply crop</button><button type="button" class="crop-cancel" data-selact="cropCancel" hidden>Cancel</button></div><button type="button" class="done" data-selact="done">Done</button></div><div class="crop-hint" id="cropHint" hidden><b>Crop:</b> drag an edge or corner to trim width / height. Drag inside the frame to reposition it, or type exact W / H above. <b>Enter</b> or Apply crop keeps it · <b>Esc</b> cancels.</div><div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
+              <div id="hit" aria-label="Skin texture canvas"></div><div class="sel-tip" id="selTip" hidden><div class="sel-scroll"><button type="button" data-selact="move">Move</button><button type="button" data-selact="scale">Scale</button><button type="button" data-selact="rotate" title="Drag the round handle above the part, or use the slider">Rotate</button><label class="sel-rot" title="Rotate angle — snaps to 0 / 90 / 180 / 270 degrees"><input id="selRot" type="range" min="-180" max="180" step="1" value="0" aria-label="Part rotation in degrees"><output id="selRotOut">0°</output></label><label class="sel-wh" title="Width in pixels">W<input id="selW" type="number" min="12" step="1" inputmode="numeric" aria-label="Part width in pixels"></label><label class="sel-wh" title="Height in pixels">H<input id="selH" type="number" min="12" step="1" inputmode="numeric" aria-label="Part height in pixels"></label><button type="button" data-selact="crop">Crop</button><button type="button" data-selact="dup">Duplicate</button><button type="button" data-selact="del">Delete</button><button type="button" class="crop-apply" data-selact="cropApply" hidden>Apply crop</button><button type="button" class="crop-cancel" data-selact="cropCancel" hidden>Cancel</button></div><button type="button" class="done" data-selact="done">Done</button></div><div class="crop-hint" id="cropHint" hidden><b>Crop:</b> drag an edge or corner to trim width / height. Drag inside the frame to reposition it, or type exact W / H above. <b>Enter</b> or Apply crop keeps it · <b>Esc</b> cancels.</div><div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
             </div>
           </div>
         </div>
@@ -5697,6 +5718,10 @@ function doPartAction(act,o){
   if(o.type==="image")selPieceId=o.id;
   if(act==="move"){setTool("move");syncSelTip();renderAll();selPlaceHint("Drag the "+(o.type==="text"?"text":"part")+" to move it. Right-click it any time for Crop, Scale and more.");}
   else if(act==="scale"){setTool("move");syncSelTip();renderAll();selPlaceHint(o.type==="text"?"Drag a corner handle to scale the text.":"Corners scale together · side handles width only · top/bottom height only · or type W/H above.");}
+  else if(act==="rotate"){
+    setTool("move");syncSelTip();renderAll();
+    selPlaceHint("Rotate: drag the round handle above the part, or slide the angle in the menu — it snaps to 0 / 90 / 180 / 270°.");
+  }
   else if(act==="wh"){
     setTool("move");syncSelTip();renderAll();
     selPlaceHint("Type exact width / height in the W / H boxes above the part — the 3D preview updates live.");
@@ -5724,7 +5749,7 @@ function doPartAction(act,o){
 function ctxMenuItems(kind,o){
   if(kind==="object"&&o&&o.type==="image")return[
     ["crop","Crop","drag edges"],["move","Move","drag"],["scale","Scale","corners"],
-    ["wh","Width / Height","W · H"],["dup","Duplicate",""],["del","Delete",""],["done","Done — fix in place",""]];
+    ["rotate","Rotate","handle / slider"],["wh","Width / Height","W · H"],["dup","Duplicate",""],["del","Delete",""],["done","Done — fix in place",""]];
   if(kind==="object")return[
     ["crop","Crop","images only",true],["move","Move","drag"],["scale","Scale","corners"],
     ["dup","Duplicate",""],["del","Delete",""],["done","Done",""]];
@@ -5776,10 +5801,14 @@ function syncSelTip(){
   tip.hidden=false;
   var stage=$("stage"),sw=stage?stage.clientWidth:0,sh=stage?stage.clientHeight:0;
   var tw=tip.offsetWidth,th=tip.offsetHeight;
-  var cx=sw?o.x/W*sw:0, topEdge=sh?(o.y-o.h/2)/H*sh:0, botEdge=sh?(o.y+o.h/2)/H*sh:0;
+  var _ra=(o.rotation||0)*Math.PI/180,_rh=Math.abs(o.w*Math.sin(_ra))+Math.abs(o.h*Math.cos(_ra));
+  var cx=sw?o.x/W*sw:0, topEdge=sh?(o.y-_rh/2)/H*sh:0, botEdge=sh?(o.y+_rh/2)/H*sh:0;
   var left=Math.max(8,Math.min(Math.max(8,sw-tw-8),cx-tw/2));
-  var top=topEdge-th-10;
-  if(top<8)top=Math.min(Math.max(8,sh-th-8),botEdge+10);
+  /* Below the piece first (never covering it or its rotate handle above);
+     above only when below has no room, clear of the handle; clamped. */
+  var top=botEdge+16;
+  if(top+th>sh-8)top=topEdge-th-52;
+  top=Math.max(8,Math.min(Math.max(8,sh-th-8),top));
   tip.style.left=left+"px";tip.style.top=top+"px";
   tip.querySelectorAll("[data-selact]").forEach(function(b){
     b.classList.toggle("on",b.dataset.selact==="crop"&&selCropMode);
@@ -5788,6 +5817,9 @@ function syncSelTip(){
   var wi=$("selW"),hi=$("selH");
   if(wi&&document.activeElement!==wi)wi.value=Math.round(o.w);
   if(hi&&document.activeElement!==hi)hi.value=Math.round(o.h);
+  var ri=$("selRot"),ro=$("selRotOut");
+  if(ri&&document.activeElement!==ri)ri.value=Math.round(o.rotation||0);
+  if(ro)ro.textContent=Math.round(o.rotation||0)+"°";
 }
 function liftSelection(shape){
   /* shape: {x,y,w,h,pts?} in canvas coords */
@@ -5894,6 +5926,18 @@ document.querySelectorAll("[data-selact]").forEach(function(b){
     e.stopPropagation();
   });
 });
+var _selRotEl=$("selRot");
+if(_selRotEl){var _selRotPending=null;
+  _selRotEl.addEventListener("pointerdown",function(e){e.stopPropagation();});
+  _selRotEl.addEventListener("focus",function(){_selRotPending=snapshot();});
+  _selRotEl.addEventListener("input",function(){var o=selPiece();if(!o)return;
+    var v=+_selRotEl.value,q=Math.round(v/90)*90;if(Math.abs(v-q)<=6)v=q;
+    o.rotation=Math.round(v);_selRotEl.value=o.rotation;renderAll();});
+  _selRotEl.addEventListener("change",function(){
+    if(_selRotPending&&selPiece())pushHistory(_selRotPending,"Turned part");
+    _selRotPending=null;renderAll();});
+  _selRotEl.addEventListener("keydown",function(e){e.stopPropagation();});
+}
 var _selLiftBtn=$("selLift");
 if(_selLiftBtn)_selLiftBtn.onclick=function(){
   if(!lassoHas())return;
