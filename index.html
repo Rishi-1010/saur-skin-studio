@@ -2981,14 +2981,15 @@ function initCanvas(){
   a.download="saur-vehicle-"+(curId||"paintjob")+"-project.json";a.click()};
  $("vehProjectFile").onchange=function(e){var f=e.target.files[0];if(!f)return;
   f.text().then(function(t){var j=JSON.parse(t);
-   if(j.img){pushHist("Open project");restore(j.img);vehApplyEditableState(j);
+   if(j.img){if(j.vehicle&&j.vehicle!==curId&&SUPPORTED[j.vehicle]){window.__vehPendingProject=j;try{localStorage.setItem("saur-vehicle-selected",String(j.vehicle))}catch(e){}var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+j.vehicle;status("Loading vehicle "+j.vehicle+" with your project…");return}
+    pushHist("Open project");restore(j.img);vehApplyEditableState(j);
     status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+" — images/text still editable.")}}) };
  function vehSavedList(){try{return JSON.parse(localStorage.getItem(vehSavedKey()||"")||"[]")}catch(e){return[]}}
 function renderVehSaved(){var box=$("vehSavedDesigns");if(!box)return;box.innerHTML="";vehSavedList().forEach(function(d,i){
  var row=document.createElement("div");row.className="saved-design";
  var b=document.createElement("b");b.textContent=d.name;var sm=document.createElement("small");sm.textContent="Vehicle "+d.vehicle+" · "+fmtTime(d.t);
  var open=document.createElement("button");open.className="btn";open.type="button";open.textContent="Open";
- open.onclick=function(){if(d.vehicle!==curId){status("Open vehicle "+d.vehicle+" first, then tap Open on this saved design.");return}
+ open.onclick=function(){if(d.vehicle!==curId){if(SUPPORTED[d.vehicle]){window.__vehPendingProject=d;try{localStorage.setItem("saur-vehicle-selected",String(d.vehicle))}catch(e){}var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+d.vehicle;status("Loading vehicle "+d.vehicle+" with your saved design…");return}status("Open vehicle "+d.vehicle+" first, then tap Open on this saved design.");return}
   pushHist("Open saved design");restore(d.img);vehApplyEditableState(d);status("Saved design opened: "+d.name+" — images/text still editable.")};
  var del=document.createElement("button");del.className="btn";del.type="button";del.textContent="Delete";
  del.onclick=function(){var list=vehSavedList();list.splice(i,1);try{localStorage.setItem(vehSavedKey(),JSON.stringify(list))}catch(e){}renderVehSaved()};
@@ -3000,7 +3001,7 @@ $("vehSaveDesign").onclick=function(){if(!curId){status("Pick a vehicle first, t
   $("vehAutosaveStatus").textContent="Saved design \u201c"+name+"\u201d at "+fmtTime(Date.now())+" — refresh-safe in this browser.";status("Design saved: "+name)}
  catch(e){status("Could not save in this browser (storage full) — use Save project file for a backup.")}};
 renderVehSaved();
-$("vehShare").onclick=function(){status("Creating share preview…");
+$("vehShare").onclick=function(){if(!curId||!SUPPORTED[curId]){status("Pick a supported vehicle first, then Share.");return}status("Creating share preview…");
   var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");
   var glc=$("vehGl"),thumb=null;
   try{var tc=document.createElement("canvas");tc.width=1200;tc.height=630;var tx=tc.getContext("2d");
@@ -3368,7 +3369,8 @@ async function loadVehicle(id){
   yaw=-0.7;pitch=0.32;dist=fitDist();
   hist=[];redoStack=[];objs=[];selObj=-1;vehPiece=null;vehExitCrop();vehFixedImages=[];lassoPts=[];selClosed=false;curLabel="Template";curTime=Date.now();panelSel=null;panelImgLayers=0;adjBase=null;drawTemplate();buildPanelChips();renderObjs();renderHist();
   var vehRestored=false;
-  try{var sv=JSON.parse(localStorage.getItem(vehAutosaveKey(id)||"")||"null");if(sv&&sv.img){vehRestored=true;restore(sv.img);vehApplyEditableState(sv);status("Restored your autosaved design for vehicle "+id+" — images/text are still editable, drag to move. Template button resets.")}}catch(e){}
+  if(window.__vehPendingProject&&window.__vehPendingProject.vehicle===id){var pp=window.__vehPendingProject;window.__vehPendingProject=null;vehRestored=true;restore(pp.img);vehApplyEditableState(pp);status("Project opened (vehicle "+id+") — images/text still editable.")}
+  try{var sv=vehRestored?null:JSON.parse(localStorage.getItem(vehAutosaveKey(id)||"")||"null");if(sv&&sv.img){vehRestored=true;restore(sv.img);vehApplyEditableState(sv);status("Restored your autosaved design for vehicle "+id+" — images/text are still editable, drag to move. Template button resets.")}}catch(e){}
   if(vehRestored){vehFit();draw();vehCanvasLoading(false);return}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehGlStatus").textContent="Drag or ← → to rotate · scroll to zoom";
