@@ -2169,10 +2169,10 @@ function addObj(o){objs.push(o);selObj=objs.length-1;setTool("move");renderObjs(
 function flattenObj(){
  var o=objs[selObj];if(!o)return;
  pushHist("Fix "+objName(o));
- clipOn();ctx.globalAlpha=1;drawObjTo(ctx,o);clipOff();
+ clipOn();ctx.globalAlpha=1;drawObjTo(ctx,o);clipOff();vehRecordFixed(o);
  if(objs[selObj]===vehPiece){vehPiece=null;vehCropMode=false;vehPreLift=null}
  objs.splice(selObj,1);selObj=-1;renderObjs();markDirty();
- status("Fixed in place — painted onto the vehicle.")}
+ status("Fixed in place — painted onto the vehicle. Click it in Move mode to lift and move it again.")}
 function setColor(c){
  $("vehColor").value=c;$("vehHex").value=c;
  $("vehMiniColourDot").style.background=c;
@@ -2223,6 +2223,8 @@ function applySel(drawFn,label){
 /* ---- Selection transform parity with Skin: lift existing part, floating
    tooltip, W/H handles+fields, right-click menu, self-explaining crop ---- */
 var vehPiece=null,vehCropMode=false,vehPreLift=null,vehSelRect=null;
+var vehFixedImages=[],vehFixedPreLift=null;
+function vehRecordFixed(o){if(!o||o.type!=="image")return;var b=objBox(o);vehFixedImages.push({x:o.x-b.w/2,y:o.y-b.h/2,w:b.w,h:b.h})}
 var vehCropSnap=null,vehCropDirty=false,vehCropHistSnap=null,vehPendingAction=null,vehCtxTarget=null;
 function vehSnapQuarter(deg){
  var d=((deg+180)%360+360)%360-180;
@@ -2380,7 +2382,7 @@ function vehSyncSelTip(){
 function vehLiftSelection(shape){
  if(shape.w<12||shape.h<12){status("That box is too small — drag around the whole part.");return false}
  pushHist("Moved selected part");
- vehPreLift=snapshot2();
+ vehPreLift=snapshot2();vehFixedPreLift=vehFixedImages.slice();
  /* flatten text/images into paint so the piece is one clean part */
  clipOn();ctx.globalAlpha=1;ctx.drawImage($("vehObjCanvas"),0,0);clipOff();
  objs=[];selObj=-1;
@@ -2424,12 +2426,12 @@ function vehFinishPiece(flatten){
  var o=vehPiece;if(!o)return;
  if(flatten&&o.img&&o.img.complete){
   clipOn();ctx.globalAlpha=1;drawObjTo(ctx,o);clipOff();
-  objs=objs.filter(function(x){return x!==o});selObj=-1;
+  objs=objs.filter(function(x){return x!==o});selObj=-1;vehRecordFixed(o);
   status("Part fixed in place \u2713 Undo brings it back if needed.")}
  vehPiece=null;vehExitCrop();vehPreLift=null;renderObjs();markDirty()}
 function vehCancelPiece(){
  if(!vehPiece)return false;
- var snap=vehPreLift;vehPiece=null;vehExitCrop();vehPreLift=null;
+ var snap=vehPreLift;vehPiece=null;vehExitCrop();vehPreLift=null;if(vehFixedPreLift)vehFixedImages=vehFixedPreLift;vehFixedPreLift=null;
  objs=[];selObj=-1;
  if(snap)restore(snap);
  renderObjs();
@@ -2595,6 +2597,12 @@ function initCanvas(){
    for(var i=objs.length-1;i>=0;i--){var oo=objs[i],bb=objBox(oo),ol=vehLocalPoint(oo,p);
     if(Math.abs(ol.x)<bb.w/2+16&&Math.abs(ol.y)<bb.h/2+16){
      selObj=i;objDrag={kind:"move",o:oo,dx:p.x-oo.x,dy:p.y-oo.y};renderObjs();return}}
+   for(var fi=vehFixedImages.length-1;fi>=0;fi--){var fr=vehFixedImages[fi];
+    if(p.x>=fr.x&&p.x<=fr.x+fr.w&&p.y>=fr.y&&p.y<=fr.y+fr.h){
+     vehFixedImages.splice(fi,1);
+     if(vehLiftSelection({x:Math.max(0,fr.x),y:Math.max(0,fr.y),w:Math.min(1024-fr.x,fr.w),h:Math.min(1024-fr.y,fr.h)})){
+      var po=vehPiece;objDrag={kind:"move",o:po,dx:p.x-po.x,dy:p.y-po.y};renderObjs();return}
+     vehFixedImages.splice(fi,0,fr);break}}
    selObj=-1;renderObjs();return}
   if(tool==="pick"){var d=ctx.getImageData(Math.max(0,Math.min(1023,p.x|0)),Math.max(0,Math.min(1023,p.y|0)),1,1).data;
    setColor("#"+[d[0],d[1],d[2]].map(function(v){return v.toString(16).padStart(2,"0")}).join(""));
@@ -5509,6 +5517,8 @@ $("selImgFile").addEventListener("change",function(e){
 
 /* ---------- Selection transform: move / scale / crop existing part ---------- */
 var selPieceId=null,selCropMode=false,selPreLift=null,selRectDrag=null;
+var fixedImages=[],fixedPreLift=null;
+function recordFixedImage(o){if(!o||o.type!=="image")return;var b=objBBox(o);fixedImages.push({x:o.x-b.w/2,y:o.y-b.h/2,w:b.w,h:b.h})}
 var selCropSnap=null,selCropHistorySnap=null,selCropDirty=false,pendingSelAction=null,ctxTarget=null;
 function selPiece(){return objects.filter(function(o){return o.id===selPieceId;})[0]||null;}
 function ensureCrop(o){
@@ -5596,7 +5606,7 @@ function doPartAction(act,o){
   }
   else if(act==="del"){
     pushHistory(null,o.piece?"Deleted part":"Deleted text or image");
-    objects=objects.filter(function(x){return x.id!==o.id;});
+    objects=objects.filter(function(x){return x.id!==o.id;});recordFixedImage(o);
     if(selectedId===o.id)selectedId=null;
     if(selPieceId===o.id){selPieceId=null;exitCrop();}
     syncSelTip();renderAll();selPlaceHint("Deleted. Undo brings it back.");
@@ -5678,7 +5688,7 @@ function liftSelection(shape){
   /* shape: {x,y,w,h,pts?} in canvas coords */
   if(shape.w<12||shape.h<12){selPlaceHint("That box is too small — drag around the whole part.");return false;}
   pushHistory(null,"Moved selected part");
-  selPreLift=snapshot();
+  selPreLift=snapshot();fixedPreLift=fixedImages.slice();
   /* flatten text/images into paint so the piece is one clean part */
   pctx.save();clipCtxTo(pctx,paintClipPath());pctx.globalAlpha=1;pctx.drawImage(objC,0,0);pctx.restore();
   objects=[];selectedId=null;
@@ -5730,7 +5740,7 @@ function finishPiece(flatten){
 }
 function cancelPiece(){
   if(!selPiece())return false;
-  var snap=selPreLift;selPieceId=null;exitCrop();selPreLift=null;syncSelTip();
+  var snap=selPreLift;selPieceId=null;exitCrop();selPreLift=null;if(fixedPreLift)fixedImages=fixedPreLift;fixedPreLift=null;syncSelTip();
   if(snap)restore(snap);
   selPlaceHint("Put back — nothing changed.");
   return true;
@@ -6098,7 +6108,7 @@ function flattenSelectedImage(){
   if(o.flipX)pctx.scale(-1,1);
   pctx.globalAlpha=(o.opacity==null?100:o.opacity)/100;
   if(o.crop)pctx.drawImage(o.img,o.crop.x,o.crop.y,o.crop.w,o.crop.h,-o.w/2,-o.h/2,o.w,o.h);else pctx.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);pctx.restore();
-  objects=objects.filter(function(x){return x.id!==o.id;});selectedId=null;freeUiSig="";renderAll();
+  objects=objects.filter(function(x){return x.id!==o.id;});recordFixedImage(o);selectedId=null;freeUiSig="";renderAll();
   var h=$("placeHint");h.textContent="Image fixed in place \u2713 It is painted onto the skin now. Undo brings the movable image back.";h.className="hint show";
 }
 $("objFlatten").onclick=flattenSelectedImage;
@@ -6352,7 +6362,17 @@ $("hit").addEventListener("pointerdown",function(e){
       pushHistory(null,"Moved text or image");selectedId=hit.o.id;freeUiSig="";
       drag={mode:"moveObj",o:hit.o,dx:p.x-hit.o.x,dy:p.y-hit.o.y,startDist:Math.max(10,Math.hypot(p.x-hit.o.x,p.y-hit.o.y)),startSize:hit.o.type==="text"?hit.o.size:hit.o.w,startH:hit.o.h};
       renderAll();
-    }else{selectedId=null;freeUiSig="";renderAll();}
+    }else{
+      var lifted=false;
+      for(var fi=fixedImages.length-1;fi>=0;fi--){var fr=fixedImages[fi];
+        if(p.x>=fr.x&&p.x<=fr.x+fr.w&&p.y>=fr.y&&p.y<=fr.y+fr.h){
+          fixedImages.splice(fi,1);
+          if(liftSelection({x:Math.max(0,fr.x),y:Math.max(0,fr.y),w:Math.min(W-fr.x,fr.w),h:Math.min(H-fr.y,fr.h)})){
+            var po=selPiece();drag={mode:"moveObj",o:po,dx:p.x-po.x,dy:p.y-po.y};lifted=true;}
+          else fixedImages.splice(fi,0,fr);
+          break;}}
+      if(!lifted){selectedId=null;freeUiSig="";renderAll();}
+    }
     return;
   }
   pushHistory(null,tool==="eraser"?"Erased paint":tool==="fill"?"Filled area":"Painted with brush");
