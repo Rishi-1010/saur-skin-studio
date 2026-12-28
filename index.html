@@ -92,7 +92,7 @@ section{margin-top:18px;scroll-margin-top:82px}
 button:disabled{cursor:not-allowed}
 input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
 .acc,.editor,.preview-col,.stage-col{scroll-margin-top:78px}
-.saved-designs{display:grid;gap:8px;margin-top:10px}.saved-design{display:flex;align-items:center;gap:8px;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:12px;padding:8px 10px}.saved-design b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-design small{color:var(--muted)}
+.saved-designs{display:grid;gap:8px;margin-top:10px}.save-name-modal{max-width:460px}.save-name-modal input{width:100%;box-sizing:border-box;margin-top:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}.save-name-actions{display:flex;gap:8px;margin-top:16px}.save-name-actions .btn{flex:1;min-height:48px}.saved-design{display:flex;align-items:center;gap:8px;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:12px;padding:8px 10px}.saved-design b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-design small{color:var(--muted)}
 .autosave-thumb{display:block;max-width:180px;max-height:180px;margin:12px auto 2px;border-radius:12px;border:1px solid var(--line);background:#fff;object-fit:contain}
 .mini-btn:disabled,.tool:disabled,.chip:disabled,.sel-modes button:disabled{background:#f3eee1!important;color:#9a927f!important;border-color:var(--line)!important;opacity:.6;box-shadow:none!important}
 .search-note{flex:1 1 100%;margin:0;color:var(--muted);font-size:13px}
@@ -2995,11 +2995,11 @@ function renderVehSaved(){var box=$("vehSavedDesigns");if(!box)return;box.innerH
  del.onclick=function(){var list=vehSavedList();list.splice(i,1);try{localStorage.setItem(vehSavedKey(),JSON.stringify(list))}catch(e){}renderVehSaved()};
  row.appendChild(b);row.appendChild(sm);row.appendChild(open);row.appendChild(del);box.appendChild(row)})}
 $("vehSaveDesign").onclick=function(){if(!curId){status("Pick a vehicle first, then Save design.");return}
- var name=prompt("Name this design","Vehicle "+curId+" design");if(name===null)return;name=name.trim()||("Vehicle "+curId+" design");
+ window.askDesignName("Vehicle "+curId+" design",function(name){name=name.trim()||("Vehicle "+curId+" design");
  var list=vehSavedList();list.unshift(Object.assign({name:name,vehicle:curId,t:Date.now()},vehEditableState(0)));
  try{localStorage.setItem(vehSavedKey(),JSON.stringify(list.slice(0,12)));vehFlushAutosave();renderVehSaved();
   $("vehAutosaveStatus").textContent="Saved design \u201c"+name+"\u201d at "+fmtTime(Date.now())+" — refresh-safe in this browser.";status("Design saved: "+name)}
- catch(e){status("Could not save in this browser (storage full) — use Save project file for a backup.")}};
+ catch(e){status("Could not save in this browser (storage full) — use Save project file for a backup.")}})};
 renderVehSaved();
 $("vehShare").onclick=function(){if(!curId||!SUPPORTED[curId]){status("Pick a supported vehicle first, then Share.");return}status("Creating share preview…");
   var tok=localStorage.getItem("saur-skin-auth-token")||localStorage.getItem("saur-skin-admin-token");
@@ -6850,14 +6850,14 @@ function renderSavedDesigns(){var box=$("savedDesigns");if(!box)return;box.inner
 $("saveDesign").onclick=function(){
  if(!autosaveOwner){setAutosaveStatus("Sign in first so this design saves to your account in this browser.");return}
  var def=(skin?("Skin "+skin.id+" design"):"My skin design");
- var name=prompt("Name this design",def);if(name===null)return;name=name.trim()||def;
+ window.askDesignName(def,function(name){name=name.trim()||def;
  try{var payload=buildAutosavePayload(1,designModifiedParts());payload.savedAt=Date.now();
   var list=savedDesignsList();list.unshift({name:name,t:Date.now(),payload:payload});
   localStorage.setItem(savedDesignsKey(),JSON.stringify(list.slice(0,8)));
   autosaveDirty=true;saveAutosave();renderSavedDesigns();
   setAutosaveStatus("Saved design \u201c"+name+"\u201d at "+autosaveTimeText(Date.now())+" — refresh-safe in this browser for @"+autosaveOwner.username+".");
   creatorStatus("<b>Design saved</b> — "+esc(name)+". Open it anytime from Export.",true);
- }catch(e){setAutosaveStatus("Could not save in this browser (storage full) — use Save project file for a backup.")}};
+ }catch(e){setAutosaveStatus("Could not save in this browser (storage full) — use Save project file for a backup.")}})};
 renderSavedDesigns();
 $("loadProjectFile").addEventListener("change",function(e){
   var file=e.target.files[0];e.target.value="";if(!file)return;
@@ -12938,6 +12938,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(initial&&initial.kind!=="anchor")apply(initial);
   else if(!initial)setTimeout(function(){sync(false);},400);
   window.SaurRoute={current:current,apply:function(){apply(parse());}};
+})();
+</script>
+<div class="modal-back" id="saveNameModal" role="dialog" aria-modal="true" aria-labelledby="saveNameTitle">
+  <div class="modal save-name-modal">
+    <h3 id="saveNameTitle">Name this design</h3>
+    <p class="small" style="font-size:15px">Saved in this browser for your account — open it anytime from Export.</p>
+    <label class="f" for="saveNameInput">Design name</label>
+    <input type="text" id="saveNameInput" maxlength="80" autocomplete="off">
+    <div class="save-name-actions">
+      <button class="btn primary" id="saveNameConfirm" type="button">Save design</button>
+      <button class="btn" id="saveNameCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+ var modal=document.getElementById("saveNameModal"),input=document.getElementById("saveNameInput"),cb=null,lastFocus=null;
+ function close(){modal.classList.remove("show");cb=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+ function confirm(){var f=cb,v=input.value;close();if(f)f(v)}
+ document.getElementById("saveNameConfirm").onclick=confirm;
+ document.getElementById("saveNameCancel").onclick=close;
+ modal.addEventListener("click",function(e){if(e.target===modal)close()});
+ input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();confirm()}else if(e.key==="Escape"){e.preventDefault();close()}e.stopPropagation()});
+ window.askDesignName=function(def,fn){cb=fn;lastFocus=document.activeElement;input.value=def||"";modal.classList.add("show");setTimeout(function(){input.focus();input.select()},30)};
 })();
 </script>
 </body>
