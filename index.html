@@ -1505,6 +1505,61 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
 .veh-flat-canvas{width:min(512px,100%);aspect-ratio:1;background:#000;border-radius:10px;border:1px solid var(--line)}
 .veh-drop-over{outline:3px dashed var(--accent);outline-offset:-6px;position:relative}
 .veh-drop-over::after{content:"Drop image here";position:absolute;inset:0;display:grid;place-items:center;background:rgba(38,37,33,.72);color:#fff9f2;font:600 20px 'Public Sans',sans-serif;pointer-events:none;z-index:30;border-radius:inherit}
+/* Vehicle Designing rework: Space-style layer editor, existing Claude palette only */
+.veh-editor-grid{grid-template-columns:328px minmax(0,1fr) 14px var(--veh-preview-w,420px)}
+.veh-space-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.veh-view-switch,.veh-space-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.veh-view-switch .btn.on,.veh-tabs .btn.on{background:var(--accent);color:#fff9f2;border-color:var(--accent)}
+.veh-space-note{color:var(--muted);font-size:12.5px}
+.veh-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 9px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.veh-tabs .btn{padding:8px 3px;font-size:13.5px}
+.veh-tabpane{min-height:0}
+.veh-tabpane[hidden]{display:none!important}
+.veh-layer-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px}
+.veh-layer-card h3{margin:0 0 4px}
+.veh-layer-list{display:flex;flex-direction:column;gap:7px;margin-top:10px;max-height:calc(100svh - 330px);overflow:auto;padding-right:2px}
+.veh-layer-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:7px;color:var(--text);cursor:pointer}
+.veh-layer-row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.veh-layer-row.stranded{border-color:#b3542f;background:rgba(179,84,47,.10)}
+.veh-layer-thumb{width:46px;height:46px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#ddd6c7 0 25%,#faf9f5 0 50%) 0 0/14px 14px;border:1px solid var(--line)}
+.veh-layer-name{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.veh-layer-meta{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.veh-icon-btn{min-width:36px;min-height:36px;padding:5px 7px}
+.veh-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.veh-photo-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:6px;color:var(--text);cursor:pointer;text-align:left}
+.veh-photo-card img{width:100%;height:82px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#ddd6c7 0 25%,#faf9f5 0 50%) 0 0/14px 14px}
+.veh-photo-card span{display:block;font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+.veh-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.veh-edit-grid label,.veh-layer-card label.f{margin-top:7px}
+.veh-layer-card input[type=text],.veh-layer-card input[type=number],.veh-layer-card select{width:100%}
+.veh-nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.veh-order-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.veh-rescue{border:1px solid var(--accent);background:rgba(217,119,87,.13);border-radius:11px;padding:10px;margin:10px 0}
+.veh-panels-view{overflow:auto;background:#141311;border-radius:12px;padding:12px;min-height:320px;max-height:100%}
+.veh-panels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px}
+.veh-panel-fig{margin:0;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.veh-panel-fig canvas{display:block;width:100%;height:auto;background:#000}
+.veh-panel-fig figcaption{display:flex;justify-content:space-between;gap:8px;background:var(--panel);color:var(--text);padding:8px 10px;font-size:13px}
+.veh-panel-fig figcaption span{color:var(--muted)}
+#vehEditorGrid[data-view="atlas"]{grid-template-columns:328px minmax(0,1fr);grid-template-areas:"tools stage"}
+#vehEditorGrid[data-view="atlas"] .preview-col,#vehEditorGrid[data-view="atlas"] .veh-splitter{display:none}
+#vehEditorGrid[data-view="panels"]{grid-template-columns:328px minmax(0,1fr);grid-template-areas:"tools stage"}
+#vehEditorGrid[data-view="panels"] .preview-col,#vehEditorGrid[data-view="panels"] .veh-splitter,#vehEditorGrid[data-view="panels"] #vehStageWrap{display:none}
+#vehEditorGrid[data-view="3d"]{grid-template-columns:328px minmax(0,1fr);grid-template-areas:"tools preview"}
+#vehEditorGrid[data-view="3d"] .stage-col,#vehEditorGrid[data-view="3d"] .veh-splitter{display:none}
+#vehEditorGrid[data-view="3d"] .veh-gl-wrap{min-height:min(680px,calc(100svh - 250px))}
+#vehPanelsView[hidden]{display:none!important}
+.veh-view-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1240px){.veh-editor-grid{grid-template-columns:292px minmax(0,1fr) 14px var(--veh-preview-w,360px)}#vehEditorGrid[data-view="atlas"],#vehEditorGrid[data-view="panels"],#vehEditorGrid[data-view="3d"]{grid-template-columns:292px minmax(0,1fr)}}
+@media(max-width:900px){
+ .veh-editor-grid,#vehEditorGrid[data-view="atlas"],#vehEditorGrid[data-view="panels"],#vehEditorGrid[data-view="3d"]{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+ .veh-editor-grid{grid-template-areas:"stage" "preview" "tools"}
+ #vehEditorGrid[data-view="atlas"],#vehEditorGrid[data-view="panels"]{grid-template-areas:"stage" "tools"}
+ #vehEditorGrid[data-view="3d"]{grid-template-areas:"preview" "tools"}
+ .veh-layer-list{max-height:420px}.veh-space-bar{align-items:flex-start}.veh-space-note{width:100%}
+ .veh-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 @media(max-width:900px){
  .veh-editor-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "preview" "tools";height:auto;min-height:0}
  .veh-splitter{display:none}
@@ -1514,6 +1569,23 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
 </style>
 <section class="veh-editor" id="vehEditor" hidden>
  <div class="sec-head"><h2><b>2.</b> Design paintjob</h2></div>
+ <div class="veh-space-bar" aria-label="Vehicle editor views and project files">
+  <div class="veh-view-switch" role="group" aria-label="Editor view">
+   <button class="btn" type="button" data-veh-view="atlas">Atlas</button>
+   <button class="btn" type="button" data-veh-view="panels">Panels</button>
+   <button class="btn on" type="button" data-veh-view="split">Split</button>
+   <button class="btn" type="button" data-veh-view="3d">3D</button>
+  </div>
+  <span class="veh-space-note" id="vehLayerStatus">Layers stay editable — drag, stretch, reorder.</span>
+  <div class="veh-space-actions">
+   <button class="btn" type="button" id="vehUndoTop" title="Undo">Undo</button>
+   <button class="btn" type="button" id="vehRedoTop" title="Redo">Redo</button>
+   <label class="btn" for="vehImportFile">Import</label>
+   <input type="file" id="vehImportFile" accept=".json,application/json,image/*" hidden>
+   <button class="btn primary" type="button" id="vehExportEditable">Export project</button>
+  </div>
+ </div>
+
  <div class="creator" aria-label="Easy design tools">
   <div class="acc creator-acc" data-acc="veh-image" data-open="false"><button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Image</span><span class="acc-meta"></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
    <div class="img-mode" role="group" aria-label="Image placement">
@@ -1580,8 +1652,146 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
   <button class="mini-btn mini-zen" type="button" id="vehZenBtn" aria-pressed="false" title="Full screen design (Esc to exit)">&#9974; <span class="mini-txt">Full screen</span></button>
  </div>
 
- <div class="editor veh-editor-grid" id="vehEditorGrid">
+ <div class="editor veh-editor-grid" id="vehEditorGrid" data-view="split">
   <div class="toolbox">
+   <nav class="veh-tabs" aria-label="Vehicle editor panels">
+    <button class="btn on" type="button" data-veh-tab="layers">Layers</button>
+    <button class="btn" type="button" data-veh-tab="edit">Edit</button>
+    <button class="btn" type="button" data-veh-tab="photos">Photos</button>
+    <button class="btn" type="button" data-veh-tab="design">Design</button>
+   </nav>
+   <div class="veh-tabpane" data-veh-pane="layers">
+    <div class="veh-layer-card">
+     <h3>Layers <span class="small" id="vehLayerCount"></span></h3>
+     <p class="small">Top layer first. Tap a layer to edit it. Paint is the base layer.</p>
+     <div class="row">
+      <button class="btn" type="button" id="vehAddPetalFrame">Add petal frame</button>
+      <button class="btn" type="button" id="vehAddTextLayer">Add text</button>
+     </div>
+     <div class="veh-layer-list" id="vehLayerList"></div>
+    </div>
+   </div>
+   <div class="veh-tabpane" data-veh-pane="edit" hidden>
+    <div class="veh-layer-card" id="vehLayerEditCard">
+     <h3>Edit layer</h3>
+     <p class="small" id="vehLayerEditEmpty">Select a photo or layer on the atlas, or in Layers.</p>
+     <div id="vehLayerEditBody" hidden>
+      <label class="f" for="vehLayerName">Layer name</label>
+      <input type="text" id="vehLayerName" maxlength="60">
+      <label class="f" for="vehLayerPanel">Clip to panel</label>
+      <select id="vehLayerPanel"></select>
+      <label class="f" for="vehLayerFit">Photo fit</label>
+      <select id="vehLayerFit">
+       <option value="cutout">Original cutout</option>
+       <option value="card">Full-bleed card</option>
+       <option value="fill">Fill / cover</option>
+       <option value="contain">Contain whole photo</option>
+       <option value="stretch">Stretch (independent W/H)</option>
+       <option value="backdrop">Blurred backdrop</option>
+      </select>
+      <div class="veh-rescue" id="vehLayerRescue" hidden>
+       <b>This layer is clipped invisible.</b>
+       <p class="small">It is outside the panel it is clipped to, so bringing it to the top cannot show it.</p>
+       <button class="btn primary" type="button" id="vehLayerRescueBtn">Bring this photo into view</button>
+      </div>
+      <div id="vehFrameControls" hidden>
+       <label class="f" for="vehFrameThickness">Frame thickness <output id="vehFrameThicknessOut"></output></label>
+       <input type="range" id="vehFrameThickness" min="16" max="160" step="1">
+       <label class="f" for="vehFramePetalSize">Petal size <output id="vehFramePetalSizeOut"></output></label>
+       <input type="range" id="vehFramePetalSize" min="30" max="220" step="5">
+       <label class="f" for="vehFramePetalDensity">Petals amount <output id="vehFramePetalDensityOut"></output></label>
+       <input type="range" id="vehFramePetalDensity" min="0" max="200" step="5">
+      </div>
+      <div class="veh-edit-grid">
+       <div><label class="f" for="vehLayerX">X</label><input type="number" id="vehLayerX" step="1"></div>
+       <div><label class="f" for="vehLayerY">Y</label><input type="number" id="vehLayerY" step="1"></div>
+       <div><label class="f" for="vehLayerW">Width</label><input type="number" id="vehLayerW" min="16" step="1"></div>
+       <div><label class="f" for="vehLayerH">Height</label><input type="number" id="vehLayerH" min="16" step="1"></div>
+      </div>
+      <label class="f" for="vehLayerStretchW">Stretch width only <output id="vehLayerStretchWOut"></output></label>
+      <input type="range" id="vehLayerStretchW" min="16" max="1024" step="1">
+      <label class="f" for="vehLayerStretchH">Stretch height only <output id="vehLayerStretchHOut"></output></label>
+      <input type="range" id="vehLayerStretchH" min="16" max="1024" step="1">
+      <p class="small">Stretching warps that exact image itself. It does not extend another image or reveal more photo.</p>
+      <div class="veh-nudge" aria-label="Nudge layer">
+       <button class="btn" type="button" data-veh-nudge="-5,0">←</button>
+       <button class="btn" type="button" data-veh-nudge="5,0">→</button>
+       <button class="btn" type="button" data-veh-nudge="0,-5">↑</button>
+       <button class="btn" type="button" data-veh-nudge="0,5">↓</button>
+      </div>
+      <label class="f" for="vehLayerRotate">Rotate <output id="vehLayerRotateOut"></output></label>
+      <input type="range" id="vehLayerRotate" min="-180" max="180" step="1">
+      <div class="veh-nudge">
+       <button class="btn" type="button" data-veh-rot="0">0°</button>
+       <button class="btn" type="button" data-veh-rot="90">90°</button>
+       <button class="btn" type="button" data-veh-rot="180">180°</button>
+       <button class="btn" type="button" data-veh-rot="-90">-90°</button>
+      </div>
+      <label class="f" for="vehLayerOpacity">Opacity <output id="vehLayerOpacityOut"></output></label>
+      <input type="range" id="vehLayerOpacity" min="5" max="100" step="1">
+      <div class="toggle-row">
+       <label class="toggle"><input type="checkbox" id="vehLayerFlipX"> Flip horizontal</label>
+       <label class="toggle"><input type="checkbox" id="vehLayerFlipY"> Flip vertical</label>
+       <label class="toggle"><input type="checkbox" id="vehLayerFeather"> Feather edges</label>
+       <label class="toggle"><input type="checkbox" id="vehLayerVisible" checked> Visible</label>
+       <label class="toggle"><input type="checkbox" id="vehLayerLocked"> Locked</label>
+      </div>
+      <div id="vehLayerCropControls">
+       <label class="f" for="vehLayerCropL">Crop left <output id="vehLayerCropLOut"></output></label>
+       <input type="range" id="vehLayerCropL" min="0" max="85" step="1">
+       <label class="f" for="vehLayerCropT">Crop top <output id="vehLayerCropTOut"></output></label>
+       <input type="range" id="vehLayerCropT" min="0" max="85" step="1">
+       <label class="f" for="vehLayerCropR">Crop right <output id="vehLayerCropROut"></output></label>
+       <input type="range" id="vehLayerCropR" min="0" max="85" step="1">
+       <label class="f" for="vehLayerCropB">Crop bottom <output id="vehLayerCropBOut"></output></label>
+       <input type="range" id="vehLayerCropB" min="0" max="85" step="1">
+       <button class="btn" type="button" id="vehLayerCropReset">Reset crop</button>
+       <button class="btn" type="button" id="vehLayerCropCanvas">Crop on canvas</button>
+      </div>
+      <div class="veh-order-grid">
+       <button class="btn" type="button" id="vehLayerRestoreOriginal">Restore original photo</button>
+       <label class="btn" for="vehLayerReplaceFile">Replace photo</label>
+       <input type="file" id="vehLayerReplaceFile" accept="image/*" hidden>
+       <button class="btn" type="button" id="vehLayerDuplicate">Duplicate</button>
+       <button class="btn danger" type="button" id="vehLayerDelete">Delete</button>
+       <button class="btn" type="button" id="vehLayerForward">Bring forward</button>
+       <button class="btn" type="button" id="vehLayerBackward">Send backward</button>
+       <button class="btn" type="button" id="vehLayerTop">Bring to top</button>
+       <button class="btn" type="button" id="vehLayerBottom">Send to bottom</button>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="veh-tabpane" data-veh-pane="photos" hidden>
+    <div class="veh-layer-card">
+     <h3>Photos</h3>
+     <p class="small">Originals keep their true shape. White background becomes transparent.</p>
+     <label class="btn primary" for="vehPhotoUpload" style="width:100%">Add photo</label>
+     <input type="file" id="vehPhotoUpload" accept="image/*" multiple hidden>
+     <label class="f" for="vehPhotoPanel">Place on panel</label>
+     <select id="vehPhotoPanel"></select>
+     <div class="veh-photo-grid" id="vehPhotoGrid"></div>
+     <p class="small" id="vehPhotoEmpty">Photos you add appear here, ready to place again.</p>
+    </div>
+   </div>
+   <div class="veh-tabpane" data-veh-pane="design" hidden>
+    <div class="veh-layer-card" style="margin-bottom:9px">
+     <h3>Design</h3>
+     <label class="f" for="vehDesignName">Design name</label>
+     <input type="text" id="vehDesignName" maxlength="60" placeholder="Vehicle design">
+     <label class="f" for="vehBaseColor">Base fill colour</label>
+     <input type="color" id="vehBaseColor" value="#191970">
+     <div class="toggle-row">
+      <label class="toggle"><input type="checkbox" id="vehPetalsOverlay"> Petals overlay</label>
+      <label class="toggle"><input type="checkbox" id="vehEdgeGlow"> Panel edge glow</label>
+     </div>
+     <p class="small">Paint, colour, text, panel paint, recolour and history are below. Project import accepts editable, Skin Studio and atlas files.</p>
+     <div class="row">
+      <label class="btn" for="vehImportFile">Import project</label>
+      <button class="btn primary" type="button" data-veh-export-editable>Export project</button>
+     </div>
+    </div>
+
    <div class="acc panel tools-panel options-panel" data-acc="veh-options" data-open="false">
     <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Options</span><span class="acc-meta"><span id="vehToolsMeta">Brush</span></span><span class="acc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="acc-body"><div class="acc-inner"><div class="acc-pad">
      <div class="sel-box" id="vehSelBox" hidden>
@@ -1719,6 +1929,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
      </div></div></div></div>
     </div></div></div></div>
    </div>
+   </div>
   </div>
 
   <div class="stage-col">
@@ -1743,6 +1954,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
      </div>
     </div>
    </div>
+   <div class="veh-panels-view" id="vehPanelsView" hidden><p class="small">Every panel turned upright, the way it sits on the car. Edit in Atlas or Split, check here or in 3D.</p><div class="veh-panels-grid" id="vehPanelsGrid"></div></div>
    <p class="small stage-tip">Paint stays inside the blueprint panels. Labels show each panel; headlights, windows and wheels are not paintable — use Labels under the 3D preview to show them. Guides not exported. Sides may mirror — check text on both sides in preview.</p>
   </div>
 
@@ -1762,7 +1974,9 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
     </div>
     <div class="focus-head"><span class="focus-title">Perspective</span><span id="vehFocusNow" aria-live="polite">3/4 view</span></div>
     <div class="view-row veh-view-row" role="group" aria-label="Preview angle">
-     <button class="btn" type="button" data-vview="side">Side</button>
+     <button class="btn" type="button" data-vview="hero">Hero</button>
+     <button class="btn" type="button" data-vview="left">Left</button>
+     <button class="btn" type="button" data-vview="right">Right</button>
      <button class="btn" type="button" data-vview="front">Front</button>
      <button class="btn" type="button" data-vview="rear">Rear</button>
      <button class="btn" type="button" data-vview="top">Top</button>
@@ -1805,7 +2019,9 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
      <button class="btn" id="vehExportPng" type="button">PNG</button>
     </div>
     <div class="row" style="margin-top:8px">
-     <button class="btn" id="vehProject" type="button">Save project file</button>
+     <button class="btn primary" type="button" data-veh-export-editable>Export editable project</button>
+     <label class="btn" for="vehImportFile">Import project / atlas</label>
+     <button class="btn" id="vehProject" type="button">Save Skin Studio project</button>
      <label class="btn" for="vehProjectFile">Open project</label>
      <input type="file" id="vehProjectFile" accept=".json,application/json" hidden>
     </div>
@@ -1872,16 +2088,19 @@ function jumpHist(it){
   var target=hist[it.i];
   redoStack=hist.slice(it.i+1).concat([cur]).concat(redoStack);
   hist=hist.slice(0,it.i);
-  curLabel=target.label;curTime=target.time;objs=[];selObj=-1;restore(target.img);
+  curLabel=target.label;curTime=target.time;
+  if(target.state){restore(target.state.img);vehApplyEditableState(target.state)}else{objs=[];selObj=-1;restore(target.img)}
  }else{
   var target2=redoStack[it.i];
   hist=hist.concat([cur]).concat(redoStack.slice(it.i+1).reverse());
   redoStack=redoStack.slice(0,it.i);
-  curLabel=target2.label;curTime=target2.time;objs=[];selObj=-1;restore(target2.img);
+  curLabel=target2.label;curTime=target2.time;
+  if(target2.state){restore(target2.state.img);vehApplyEditableState(target2.state)}else{objs=[];selObj=-1;restore(target2.img)}
  }
  renderObjs();renderHist()}
 function restore(d){var im=new Image();im.onload=function(){clipOff();ctx.globalAlpha=1;ctx.fillStyle="#000000";ctx.fillRect(0,0,1024,1024);clipOn();ctx.drawImage(im,0,0,1024,1024);clipOff();markDirty();renderHist()};im.src=d}
-function pushHist(label){hist.push({img:snapshot(),label:curLabel,time:curTime});
+function vehHistState(){try{return vehEditableState(2)}catch(e){return null}}
+function pushHist(label){hist.push({img:snapshot(),label:curLabel,time:curTime,state:vehHistState()});
  curLabel=label||tool;curTime=Date.now();
  if(hist.length>20)hist.shift();redoStack=[];adjBase=null;renderHist()}
 function vehOwner(){try{var p=JSON.parse(localStorage.getItem("saur-skin-auth-profile")||"null");if(p&&p.username)return (p.role==="admin"?"admin":"designer")+":"+String(p.username).toLowerCase();var u=localStorage.getItem("saur-skin-auth-user");return u?"designer:"+u.toLowerCase():null}catch(e){return null}}
@@ -1905,7 +2124,7 @@ function vehEditableState(level){
   selObj:selObj,pieceIndex:vehPiece?objs.indexOf(vehPiece):-1,cropMode:!!vehCropMode,
   fixedImages:(typeof vehFixedImages!=="undefined"?vehFixedImages:[]).slice(),
   tool:tool,lassoPts:JSON.parse(JSON.stringify(lassoPts||[])),selClosed:!!selClosed,selMode:selMode,
-  panelSel:panelSel,patternSel:patternSel,panelImgLayers:panelImgLayers}}
+  panelSel:panelSel,patternSel:patternSel,panelImgLayers:panelImgLayers,photos:vehPhotos.slice(0,18),baseVisible:vehBaseVisible,designName:vehDesignName,petalsOverlay:vehPetalsOverlay,edgeGlow:vehEdgeGlow,viewMode:vehViewMode}}
 function vehApplyEditableState(sv){
  objs=[];selObj=-1;vehPiece=null;vehExitCrop();
  (sv.objs||[]).forEach(function(o){var c=JSON.parse(JSON.stringify(o));
@@ -1921,6 +2140,13 @@ function vehApplyEditableState(sv){
  if(typeof sv.pieceIndex==="number"&&objs[sv.pieceIndex]&&objs[sv.pieceIndex].type==="image"){
   vehPiece=objs[sv.pieceIndex];selObj=sv.pieceIndex;
   if(sv.cropMode&&vehEnsureCrop(vehPiece)){vehCropSnap={x:vehPiece.x,y:vehPiece.y,w:vehPiece.w,h:vehPiece.h,crop:JSON.parse(JSON.stringify(vehPiece.crop))};vehCropMode=true;vehCropDirty=false}}
+ vehPhotos=Array.isArray(sv.photos)?sv.photos:vehPhotos;
+ vehBaseVisible=sv.baseVisible!==false;vehDesignName=sv.designName||"";
+ vehPetalsOverlay=!!sv.petalsOverlay;vehEdgeGlow=!!sv.edgeGlow;
+ if($("vehDesignName"))$("vehDesignName").value=vehDesignName;
+ if($("vehPetalsOverlay"))$("vehPetalsOverlay").checked=vehPetalsOverlay;
+ if($("vehEdgeGlow"))$("vehEdgeGlow").checked=vehEdgeGlow;
+ objs.forEach(function(o){vehEnsureLayer(o);if(o.type==="image"&&o.src)vehRememberPhoto(o.name||"Photo",o.originalSrc||o.src,o.natW||o.w,o.natH||o.h,o.originalSrc||o.src)});
  lassoPts=Array.isArray(sv.lassoPts)?sv.lassoPts:[];selClosed=!!sv.selClosed;
  if(sv.selMode)selMode=sv.selMode;
  if(sv.panelSel!==undefined)panelSel=sv.panelSel;
@@ -2049,6 +2275,49 @@ function buildGuideData(){
       pc.bbox[2]=Math.max(pc.bbox[2],q[0]);pc.bbox[3]=Math.max(pc.bbox[3],q[1])}})}})});
  model.panelClips=clips;
  model.panelNames=Object.keys(clips).sort(function(a,b2){return areas[b2]-areas[a]});
+ model.panelIslands=sorted.map(function(c,idx){
+  var label=classifyPanel(c.sx/c.area,c.sy/c.area,c.sz/c.area,c.nx/c.area,c.ny/c.area,c.nz/c.area);
+  var path=new Path2D(),bbox=[1024,1024,0,0],boundary=[];
+  var edgeCount=new Map();
+  c.tris.forEach(function(ti){var tu=triUV(tris[ti]);if(tu.area>0.25)return;
+   for(var ox=-1;ox<=1;ox++)for(var oy=-1;oy<=1;oy++){
+    var pts=tu.pts.map(function(q){return[(q[0]+ox)*1024,(q[1]+oy)*1024]});
+    var xs=pts.map(function(q){return q[0]}),ys=pts.map(function(q){return q[1]});
+    if(Math.max.apply(null,xs)<0||Math.min.apply(null,xs)>1024||Math.max.apply(null,ys)<0||Math.min.apply(null,ys)>1024)continue;
+    path.moveTo(pts[0][0],pts[0][1]);path.lineTo(pts[1][0],pts[1][1]);path.lineTo(pts[2][0],pts[2][1]);path.closePath();
+    pts.forEach(function(q){if(q[0]>=0&&q[0]<=1024&&q[1]>=0&&q[1]<=1024){
+     bbox[0]=Math.min(bbox[0],q[0]);bbox[1]=Math.min(bbox[1],q[1]);bbox[2]=Math.max(bbox[2],q[0]);bbox[3]=Math.max(bbox[3],q[1])}});
+    for(var k=0;k<3;k++){var a2=pts[k],b2=pts[(k+1)%3];
+     var key=[Math.round(a2[0]),Math.round(a2[1]),Math.round(b2[0]),Math.round(b2[1])].join(",");
+     var rev=[Math.round(b2[0]),Math.round(b2[1]),Math.round(a2[0]),Math.round(a2[1])].join(",");
+     if(edgeCount.has(rev))edgeCount.delete(rev);else edgeCount.set(key,[a2[0],a2[1],b2[0],b2[1]])}}});
+  boundary=Array.from(edgeCount.values()).filter(function(e){return Math.hypot(e[2]-e[0],e[3]-e[1])>2});
+  /* upright rotation: UV direction of car-up (or car-front on top panels) */
+  var jxx=0,jxy=0,jyx=0,jyy=0,jzx=0,jzy=0,den=0;
+  c.tris.forEach(function(ti){var t=tris[ti],tu=triUV(t);if(tu.area>0.25||!t[0].pos)return;
+   var P=[];for(var k=0;k<3;k++){var v=t[1+k];P.push([t[0].pos[v*3],t[0].pos[v*3+1],b.flip*t[0].pos[v*3+2]])}
+   var du1=tu.pts[1][0]-tu.pts[0][0],dv1=tu.pts[1][1]-tu.pts[0][1],du2=tu.pts[2][0]-tu.pts[0][0],dv2=tu.pts[2][1]-tu.pts[0][1];
+   var det=du1*dv2-du2*dv1;if(Math.abs(det)<1e-9)return;
+   for(var ax=0;ax<3;ax++){
+    var d1=P[1][ax]-P[0][ax],d2=P[2][ax]-P[0][ax];
+    var gu=(d1*dv2-d2*dv1)/det,gv=(du1*d2-du2*d1)/det,wgt=tu.area;
+    if(ax===0){jxx+=gu*wgt;jxy+=gv*wgt}else if(ax===1){jyx+=gu*wgt;jyy+=gv*wgt}else{jzx+=gu*wgt;jzy+=gv*wgt}}
+   den+=tu.area});
+  var uprightRot=0;
+  if(den>0){
+   jxx/=den;jxy/=den;jyx/=den;jyy/=den;jzx/=den;jzy/=den;
+   var topPanel=(label==="Hood"||label==="Roof"||label==="Trunk"||label==="Top"||label==="Bottom");
+   var D=topPanel?[0,1,0]:[0,0,1]; /* desired screen-up in car space: front on top panels, up elsewhere */
+   var A=jxx*jxx+jyx*jyx+jzx*jzx,B=jxx*jxy+jyx*jyy+jzx*jzy,C=jxy*jxy+jyy*jyy+jzy*jzy;
+   var rhsU=jxx*D[0]+jyx*D[1]+jzx*D[2],rhsV=jxy*D[0]+jyy*D[1]+jzy*D[2];
+   var det2=A*C-B*B;
+   if(Math.abs(det2)>1e-9){
+    var du=(rhsU*C-rhsV*B)/det2,dv=(A*rhsV-B*rhsU)/det2;
+    var ang=Math.atan2(dv,du)*180/Math.PI;
+    uprightRot=Math.round((ang+90)/90)*90;
+    uprightRot=((uprightRot+180)%360+360)%360-180}}
+  return{id:"p"+idx,label:label+(sorted.filter(function(x){return classifyPanel(x.sx/x.area,x.sy/x.area,x.sz/x.area,x.nx/x.area,x.ny/x.area,x.nz/x.area)===label}).length>1?" "+(idx+1):""),
+   path:path,bbox:bbox,area:c.area,boundary:boundary,uprightRot:uprightRot}});
 }
 function drawGuides(){var ov=$("vehOverlay");if(!ov)return;var o=ov.getContext("2d");o.clearRect(0,0,1024,1024);
  if(model&&model.uvGuide&&(guidesOn||meshOn)){
@@ -2153,13 +2422,26 @@ function vehFitZoom(){var w=$("vehStageWrap");if(!w||!w.clientWidth||!w.clientHe
 function setCanvasZoom(z,fit){vehAtFit=!!fit;canvasZoom=Math.max(.2,Math.min(3,z));var inner=$("vehStageInner"),label=$("vehCanvasZoomLabel"),fitBtn=$("vehCanvasZoomFit"),w=$("vehStageWrap");if(inner)inner.style.width=Math.floor(1024*canvasZoom)+"px";if(label)label.textContent=Math.round(canvasZoom*100)+"%";if(fitBtn)fitBtn.classList.toggle("on",vehAtFit);if(fit&&w){w.scrollTop=0;w.scrollLeft=0}}
 function vehFit(){setCanvasZoom(vehFitZoom(),true)}
 function composite(){if(!compCanvas){compCanvas=document.createElement("canvas");compCanvas.width=1024;compCanvas.height=1024}
- var c=compCanvas.getContext("2d");c.globalAlpha=1;c.drawImage(canvas,0,0);
- var oc=$("vehObjCanvas");if(oc)c.drawImage(oc,0,0);return compCanvas}
+ var c=compCanvas.getContext("2d");c.globalAlpha=1;c.fillStyle="#000";c.fillRect(0,0,1024,1024);
+ if(vehBaseVisible!==false)c.drawImage(canvas,0,0);
+ var oc=$("vehObjCanvas");if(oc)c.drawImage(oc,0,0);
+ if((vehPetalsOverlay||vehEdgeGlow)&&clipPath){
+  c.save();c.clip(clipPath);
+  if(vehEdgeGlow){c.strokeStyle="rgba(217,119,87,.45)";c.lineWidth=5;try{c.stroke(clipPath)}catch(e){}}
+  if(vehPetalsOverlay){var seed=2026;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+   for(var i=0;i<95;i++){var x=rnd()*1024,y=rnd()*1024,r=i<80?3+rnd()*4:7+rnd()*4;
+    c.save();c.translate(x,y);c.rotate(rnd()*6.28);c.beginPath();c.moveTo(0,0);
+    c.quadraticCurveTo(r*.5,-r*.45,r*1.8,0);c.quadraticCurveTo(r*.5,r*.45,0,0);
+    c.fillStyle="rgba(34,211,238,.55)";c.fill();c.restore()}}
+  c.restore()}
+ return compCanvas}
 function snapshot2(){return composite().toDataURL("image/jpeg",0.85)}
-function objName(o){return o.piece?"Selected part":o.type==="text"?("Text: "+(o.text||"")):o.type==="image"?"Image":"Stripes"}
+function objName(o){return o.name||(o.piece?"Selected part":o.type==="text"?("Text: "+(o.text||"")):o.type==="image"?"Image":"Stripes")}
 function drawObjTo(c,o){
- c.save();c.globalAlpha=o.opacity;c.translate(o.x,o.y);c.rotate(o.rot*Math.PI/180);
- if(o.flip)c.scale(-1,1);
+ if(o.visible===false)return;
+ if(o.kind==="petal-frame"){vehDrawPetalFrame(c,o);return}
+ c.save();c.globalAlpha=o.opacity==null?1:o.opacity;c.translate(o.x,o.y);c.rotate((o.rot||0)*Math.PI/180);
+ if(o.flip)c.scale(-1,1);if(o.flipY)c.scale(1,-1);
  if(o.type==="text"){
   c.font="900 "+o.size+"px "+o.font;c.textAlign="center";c.textBaseline="middle";
   if(o.outlineW>0){c.lineWidth=o.outlineW;c.strokeStyle=o.outline;c.lineJoin="round";c.strokeText(o.text,0,0)}
@@ -2169,8 +2451,21 @@ function drawObjTo(c,o){
    tc.drawImage(o.img,0,0,o.w,o.h);var d=tc.getImageData(0,0,o.w,o.h);
    for(var i=0;i<d.data.length;i+=4){var m=Math.min(d.data[i],d.data[i+1],d.data[i+2]);if(m>235)d.data[i+3]=0}
    tc.putImageData(d,0,0);c.drawImage(t,-o.w/2,-o.h/2)}
-  else if(o.crop)c.drawImage(o.img,o.crop.x,o.crop.y,o.crop.w,o.crop.h,-o.w/2,-o.h/2,o.w,o.h);
-  else c.drawImage(o.img,-o.w/2,-o.h/2,o.w,o.h);
+  else{
+   var sr=vehSourceRect(o),dw=o.w,dh=o.h,dx=-o.w/2,dy=-o.h/2;
+   if(o.fit==="cutout"||o.fit==="contain"){
+    var sc2=Math.min(o.w/sr.w,o.h/sr.h);dw=sr.w*sc2;dh=sr.h*sc2;dx=-dw/2;dy=-dh/2}
+   if(o.fit==="backdrop")c.filter="blur(3px) saturate(1.25) brightness(1.02)";
+   if(o.fit==="card")c.filter="saturate(1.12)";
+   c.drawImage(o.img,sr.x,sr.y,sr.w,sr.h,dx,dy,dw,dh);
+   c.filter="none";
+   if(o.feather){
+    c.globalCompositeOperation="destination-out";
+    var fg=c.createLinearGradient(-o.w/2,0,o.w/2,0);
+    fg.addColorStop(0,"rgba(0,0,0,1)");fg.addColorStop(.06,"rgba(0,0,0,0)");
+    fg.addColorStop(.94,"rgba(0,0,0,0)");fg.addColorStop(1,"rgba(0,0,0,1)");
+    c.fillStyle=fg;c.fillRect(-o.w/2,-o.h/2,o.w,o.h);
+    c.globalCompositeOperation="source-over"}}
  }else if(o.type==="stripes"){
   c.beginPath();c.rect(-o.w/2,-o.h/2,o.w,o.h);c.clip();
   c.fillStyle=o.color;c.fillRect(-o.w/2,-o.h/2,o.w,o.h);
@@ -2183,12 +2478,14 @@ function renderObjs(){
  c.clearRect(0,0,1024,1024);
  if(clipPath){c.save();c.clip(clipPath)}
  objs.forEach(function(o){
-  var pc=o.panel&&model&&model.panelClips&&model.panelClips[o.panel];
-  if(pc){c.save();c.clip(pc.path);drawObjTo(c,o);c.restore()}
+  vehEnsureLayer(o);
+  if(o.visible===false)return;
+  var pc=vehPanelClipFor(o);
+  if(pc&&pc.path){c.save();c.clip(pc.path);drawObjTo(c,o);c.restore()}
   else drawObjTo(c,o)});
  if(clipPath)c.restore();
  if(vehPiece&&objs.indexOf(vehPiece)<0){vehPiece=null;vehCropMode=false;vehPreLift=null}
- texDirty=true;draw();drawGuides();syncObjUI();autosave()}
+ texDirty=true;draw();drawGuides();syncObjUI();vehRenderLayers();vehSyncLayerEdit();vehSchedulePanels();autosave()}
 function objBox(o){
  if(o.type==="text"){var c=ctx;c.save();c.font="900 "+o.size+"px "+o.font;
   var w=Math.max(60,c.measureText(o.text||" ").width);c.restore();return{w:w,h:o.size*1.25}}
@@ -2221,7 +2518,7 @@ function syncObjUI(){
  }
  $("vehTextMeta").textContent=objs.length?objs.length+" item"+(objs.length>1?"s":""):"text · images";
 }
-function addObj(o){objs.push(o);selObj=objs.length-1;if(o.type==="image"&&typeof vehPiece!=="undefined")vehPiece=o;setTool("move");renderObjs();
+function addObj(o){vehEnsureLayer(o);objs.push(o);selObj=objs.length-1;if(o.type==="image"&&typeof vehPiece!=="undefined")vehPiece=o;setTool("move");renderObjs();
  status(objName(o)+" added — drag to move, corner to resize, top handle to turn.")}
 function flattenObj(){
  var o=objs[selObj];if(!o)return;
@@ -2611,6 +2908,514 @@ function panelPaint(name,pattern,c1,c2){
 }
 function openAcc(id){var e=document.querySelector('[data-acc="'+id+'"]');
  if(e&&e.getAttribute("data-open")!=="true"){var h=e.querySelector(".acc-head");if(h)h.click()}}
+/* ---- Space-style layer editor (Vehicle Designing rework) ---- */
+var vehViewMode="split",vehTab="layers",vehPhotos=[],vehBaseVisible=true,vehDesignName="",vehPetalsOverlay=false,vehEdgeGlow=false,vehLayerSeq=1,vehPanelsTimer=0;
+function vehLayerId(){return "vl"+Date.now().toString(36)+"-"+(vehLayerSeq++)}
+function vehEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function vehEnsureLayer(o){
+ if(!o)return o;
+ if(!o.id)o.id=vehLayerId();
+ if(!o.name)o.name=objName(o);
+ if(o.visible===undefined)o.visible=true;
+ if(o.locked===undefined)o.locked=false;
+ if(o.flipY===undefined)o.flipY=false;
+ if(o.feather===undefined)o.feather=false;
+ if(!o.fit)o.fit=o.type==="image"?"cutout":"stretch";
+ if(o.opacity==null)o.opacity=1;
+ if(o.rot==null)o.rot=0;
+ return o}
+function vehPanelOptions(){
+ var out=[{value:"full",label:"Whole car"},{value:"none",label:"No clip"}];
+ if(model&&model.panelIslands)model.panelIslands.forEach(function(p){out.push({value:"island:"+p.id,label:p.label})});
+ else if(model&&model.panelNames)model.panelNames.forEach(function(n){out.push({value:"panel:"+n,label:n})});
+ return out}
+function vehLayerPanelValue(o){
+ if(!o)return"full";
+ if(o.panelIsland)return"island:"+o.panelIsland;
+ if(o.panel)return"panel:"+o.panel;
+ return o.noClip?"none":"full"}
+function vehSetLayerPanel(o,value,moveInto){
+ if(!o)return;
+ o.panel=null;o.panelIsland=null;o.noClip=false;
+ if(value==="none")o.noClip=true;
+ else if(value&&value.indexOf("island:")===0)o.panelIsland=value.slice(7);
+ else if(value&&value.indexOf("panel:")===0)o.panel=value.slice(6);
+ if(moveInto&&vehLayerStranded(o))vehRescueLayer(o,true);
+}
+function vehPanelClipFor(o){
+ if(!o||o.noClip)return null;
+ if(o.panelIsland&&model&&model.panelIslands){
+  for(var i=0;i<model.panelIslands.length;i++)if(model.panelIslands[i].id===o.panelIsland)return model.panelIslands[i]}
+ if(o.panel&&model&&model.panelClips&&model.panelClips[o.panel])return model.panelClips[o.panel];
+ return null}
+function vehPanelBBoxFor(o){
+ var pc=vehPanelClipFor(o);
+ if(pc&&pc.bbox)return pc.bbox;
+ return[0,0,1024,1024]}
+function vehLayerCoverage(o){
+ if(!o||o.noClip)return 1;
+ var pc=vehPanelClipFor(o);if(!pc||!pc.path)return clipPath?vehCoverageInPath(o,clipPath):1;
+ return vehCoverageInPath(o,pc.path)}
+function vehCoverageInPath(o,path){
+ var b=objBox(o),n=Math.max(5,Math.min(25,Math.round(Math.max(b.w,b.h)/16))),inside=0,total=0;
+ var a=(o.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ for(var iy=0;iy<n;iy++)for(var ix=0;ix<n;ix++){
+  var lx=-b.w/2+b.w*(ix+0.5)/n,ly=-b.h/2+b.h*(iy+0.5)/n;
+  var x=o.x+lx*ca-ly*sa,y=o.y+lx*sa+ly*ca;total++;
+  if(ctx&&ctx.isPointInPath(path,x,y))inside++}
+ return total?inside/total:0}
+function vehLayerStranded(o){return!!o&&o.visible!==false&&vehLayerCoverage(o)<0.015}
+function vehIslandAt(x,y){
+ if(!model||!model.panelIslands)return null;
+ var best=null,bestArea=1e18;
+ model.panelIslands.forEach(function(p){
+  if(p.path&&ctx.isPointInPath(p.path,x,y)&&p.area<bestArea){best=p;bestArea=p.area}});
+ return best}
+function vehRescueLayer(o,keepPanel){
+ if(!o)return false;
+ var island=vehIslandAt(o.x,o.y);
+ if(!keepPanel&&island){
+  var oldPanel=o.panel,oldIsland=o.panelIsland,oldNo=o.noClip;
+  o.panel=null;o.panelIsland=island.id;o.noClip=false;
+  if(vehLayerCoverage(o)>=0.2){renderObjs();status("Brought into view — now clipped to "+island.label+".");return true}
+  o.panel=oldPanel;o.panelIsland=oldIsland;o.noClip=oldNo}
+ var b=vehPanelBBoxFor(o);
+ o.x=(b[0]+b[2])/2;o.y=(b[1]+b[3])/2;
+ renderObjs();status("Brought this layer into view.");return true}
+function vehHealStranded(){
+ var fixed=0;
+ objs.forEach(function(o){vehEnsureLayer(o);if(vehLayerStranded(o)){vehRescueLayer(o,false);fixed++}});
+ if(fixed)status("Fixed "+fixed+" invisible layer"+(fixed>1?"s":"")+" — they were clipped outside their panel.");
+ return fixed}
+function vehSourceRect(o){
+ var nw=o.natW||(o.img&&o.img.naturalWidth)||o.w,nh=o.natH||(o.img&&o.img.naturalHeight)||o.h;
+ vehEnsureCrop(o);
+ var c=o.crop||{x:0,y:0,w:nw,h:nh};
+ if(o.fit==="fill"||o.fit==="card"||o.fit==="backdrop"){
+  var boxRatio=o.w/Math.max(1,o.h),srcRatio=c.w/Math.max(1,c.h),w=c.w,h=c.h,x=c.x,y=c.y;
+  if(srcRatio>boxRatio){w=c.h*boxRatio;x=c.x+(c.w-w)/2}else{h=c.w/boxRatio;y=c.y+(c.h-h)*0.25}
+  return{x:x,y:y,w:w,h:h}}
+ return{x:c.x,y:c.y,w:c.w,h:c.h}}
+function vehFreezeForStretch(o){
+ if(!o||o.type!=="image"||o.kind==="petal-frame"||o.fit==="stretch")return;
+ var r=vehSourceRect(o);
+ o.crop={x:r.x,y:r.y,w:r.w,h:r.h};o.fit="stretch";o.frozen=true}
+function vehDewhiteCanvas(cv){
+ var c=cv.getContext("2d"),w=cv.width,h=cv.height;
+ if(!w||!h)return cv;
+ var im=c.getImageData(0,0,w,h),d=im.data,seen=new Uint8Array(w*h),stack=[];
+ function nearWhite(i){var r=d[i],g=d[i+1],b=d[i+2],mn=Math.min(r,g,b),mx=Math.max(r,g,b);return mn>198&&(mx-mn)<34}
+ function push(x,y){if(x<0||y<0||x>=w||y>=h)return;var p=y*w+x;if(seen[p])return;if(!nearWhite(p*4))return;seen[p]=1;stack.push(p)}
+ for(var x=0;x<w;x++){push(x,0);push(x,h-1)}
+ for(var y=0;y<h;y++){push(0,y);push(w-1,y)}
+ while(stack.length){var p=stack.pop(),px=p%w,py=(p/w)|0;push(px+1,py);push(px-1,py);push(px,py+1);push(px,py-1)}
+ for(var i=0;i<w*h;i++){
+  var j=i*4,mn=Math.min(d[j],d[j+1],d[j+2]),mx=Math.max(d[j],d[j+1],d[j+2]);
+  if(seen[i]){var f=Math.max(0,Math.min(1,(244-mn)/46));d[j+3]=Math.round(d[j+3]*f);
+   if(f>0&&f<1){d[j]=Math.max(0,Math.min(255,(d[j]-(1-f)*255)/f));d[j+1]=Math.max(0,Math.min(255,(d[j+1]-(1-f)*255)/f));d[j+2]=Math.max(0,Math.min(255,(d[j+2]-(1-f)*255)/f))}}
+  else if(mn>165&&(mx-mn)<55){
+   var near=false,xx=i%w,yy=(i/w)|0;
+   if((xx>0&&seen[i-1])||(xx<w-1&&seen[i+1])||(yy>0&&seen[i-w])||(yy<h-1&&seen[i+w]))near=true;
+   if(near){var f2=Math.max(0,Math.min(1,(238-mn)/73));d[j+3]=Math.round(d[j+3]*f2)}}}
+ c.putImageData(im,0,0);return cv}
+function vehOriginalPhotoData(im){
+ var maxDim=900,sc=Math.min(1,maxDim/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));
+ var cv=document.createElement("canvas");
+ cv.width=Math.max(1,Math.round((im.naturalWidth||im.width)*sc));
+ cv.height=Math.max(1,Math.round((im.naturalHeight||im.height)*sc));
+ cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+ vehDewhiteCanvas(cv);
+ return{src:cv.toDataURL("image/png"),w:cv.width,h:cv.height}}
+function vehRememberPhoto(name,src,w,h,originalSrc){
+ if(!src)return;
+ for(var i=0;i<vehPhotos.length;i++)if(vehPhotos[i].src===src)return;
+ vehPhotos.unshift({name:name||"Photo",src:src,originalSrc:originalSrc||src,w:w,h:h});
+ vehPhotos=vehPhotos.slice(0,36);vehRenderPhotos()}
+function vehAddPhotoData(name,src,w,h,panelValue,originalSrc){
+ var im=new Image();
+ im.onload=function(){
+  var maxW=330,maxH=320,sc=Math.min(maxW/w,maxH/h,1),lw=Math.max(16,Math.round(w*sc)),lh=Math.max(16,Math.round(h*sc));
+  var o={type:"image",name:name||"Photo",text:"",img:im,src:src,originalSrc:originalSrc||src,
+   x:512,y:512,w:lw,h:lh,size:90,font:"Arial",color:"#ffffff",outline:"#000000",outlineW:0,
+   rot:0,opacity:1,flip:false,flipY:false,white:false,fit:"cutout",visible:true,locked:false,feather:false,
+   natW:w,natH:h,crop:{x:0,y:0,w:w,h:h}};
+  vehSetLayerPanel(o,panelValue||"full",false);
+  var b=vehPanelBBoxFor(o);o.x=(b[0]+b[2])/2;o.y=(b[1]+b[3])/2;
+  var island=o.panelIsland&&model&&model.panelIslands?model.panelIslands.filter(function(p){return p.id===o.panelIsland})[0]:null;
+  if(island&&island.uprightRot)o.rot=island.uprightRot;
+  vehRememberPhoto(name,src,w,h,originalSrc);
+  addObj(o);vehSetTab("edit");
+  status("Original photo added — transparent, unstretched. Drag to move, stretch W/H in Edit.")};
+ im.src=src}
+function vehAddPhotoFile(f,panelValue){
+ if(!vehIsImageFile(f)){status("That isn't an image — drop a JPG, PNG or WebP.");return}
+ var rd=new FileReader();
+ rd.onload=function(){var im=new Image();im.onload=function(){
+   var orig=vehOriginalPhotoData(im);
+   vehAddPhotoData((f.name||"Photo").replace(/\.[^.]+$/,""),orig.src,orig.w,orig.h,panelValue,orig.src)};
+  im.onerror=function(){status("Could not read that image — try a JPG or PNG.")};im.src=rd.result};
+ rd.readAsDataURL(f)}
+var VEH_SPACE_FRAME_PATHS=[[[737.3,92],[736.8,107.5],[739.5,120.5],[742.3,134],[745.1,148],[747.7,159.5],[746,175.9],[746.3,179]],[[746.1,597],[747.1,616],[744.5,628.5],[741.6,642.5],[738.8,656.5],[736.9,670.5],[737.5,684],[740,687.6]],[[758.1,248],[759.3,262],[759.9,277],[760.1,292],[759.7,304.5],[759.6,312.5]],[[759.7,462.5],[759.9,473.5],[760.1,486.5],[759.8,500.5],[759,515],[758,526],[757.2,531]],[[448.9,228.5],[450.8,237],[452.9,246],[454.8,255],[456.7,263.5]],[[456.7,510],[454.6,519],[452.7,528],[450.6,537],[448.9,545]]];
+var VEH_SPACE_FRAME_BOX={x:375,y:20,w:460,h:740};
+function vehDrawPetalFrame(c,o){
+ var fr=o.frame||{thickness:62,petalSize:1,petalDensity:1};
+ var island=null;
+ if(model&&model.panelIslands){
+  island=model.panelIslands.filter(function(p){return p.id===o.panelIsland})[0]||
+   model.panelIslands.slice().sort(function(a,b){return b.area-a.area})[0]}
+ var boundary,b;
+ if(o.spaceFrame){
+  boundary=[];
+  VEH_SPACE_FRAME_PATHS.forEach(function(path){for(var i=0;i<path.length-1;i++)boundary.push([path[i][0],path[i][1],path[i+1][0],path[i+1][1]])});
+  b=[VEH_SPACE_FRAME_BOX.x,VEH_SPACE_FRAME_BOX.y,VEH_SPACE_FRAME_BOX.x+VEH_SPACE_FRAME_BOX.w,VEH_SPACE_FRAME_BOX.y+VEH_SPACE_FRAME_BOX.h];
+ }else{
+  if(!island||!island.boundary||!island.boundary.length)return;
+  boundary=island.boundary;b=island.bbox}
+ var bw=Math.max(1,b[2]-b[0]),bh=Math.max(1,b[3]-b[1]);
+ var sx=o.w/bw,sy=o.h/bh;
+ c.save();c.translate(o.x,o.y);c.rotate((o.rot||0)*Math.PI/180);
+ if(o.flip)c.scale(-1,1);if(o.flipY)c.scale(1,-1);
+ c.globalAlpha=o.opacity==null?1:o.opacity;
+ c.scale(sx,sy);c.translate(-(b[0]+b[2])/2,-(b[1]+b[3])/2);
+ function strokePath(width,style,alpha){
+  c.save();c.globalAlpha*=alpha;c.strokeStyle=style;c.lineWidth=width/Math.max(.2,(sx+sy)/2);
+  c.lineJoin="round";c.lineCap="round";c.beginPath();
+  boundary.forEach(function(s){c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3])});c.stroke();c.restore()}
+ strokePath(fr.thickness+26,"#04121c",.35);
+ strokePath(fr.thickness+10,"#04121c",.55);
+ strokePath(fr.thickness,"#04121c",.92);
+ strokePath(10,"#22d3ee",.30);
+ strokePath(3,"#67e8f9",.90);
+ if(fr.petalDensity>0){
+  var spacing=24/Math.max(.05,fr.petalDensity),acc=0,next=0,seed=2026;
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  boundary.forEach(function(s){
+   var dx=s[2]-s[0],dy=s[3]-s[1],len=Math.hypot(dx,dy);
+   if(!len)return;
+   var pos=next-acc;
+   while(pos<len){
+    var t=pos/len,x=s[0]+dx*t,y=s[1]+dy*t,ang=Math.atan2(dy,dx)+(rnd()>.5?0.65:-0.65);
+    var L=(58+rnd()*14)*fr.petalSize,W=(34+rnd()*8)*fr.petalSize;
+    c.save();c.translate(x,y);c.rotate(ang);
+    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.45,-W/2,L,0);c.quadraticCurveTo(L*.45,W/2,0,0);
+    c.fillStyle="rgba(8,145,178,.88)";c.fill();c.strokeStyle="rgba(4,18,28,.9)";c.lineWidth=2;c.stroke();
+    c.beginPath();c.moveTo(4,0);c.lineTo(L-5,0);c.strokeStyle="rgba(207,250,254,.85)";c.lineWidth=1.6;c.stroke();
+    c.restore();
+    pos+=spacing}
+   acc+=len;next=acc+((pos-len)%spacing||spacing)})}
+ c.restore()}
+function vehSetTab(tab){
+ vehTab=tab;
+ document.querySelectorAll("[data-veh-tab]").forEach(function(b){b.classList.toggle("on",b.dataset.vehTab===tab)});
+ document.querySelectorAll("[data-veh-pane]").forEach(function(p){p.hidden=p.dataset.vehPane!==tab});
+ if(tab==="layers")vehRenderLayers();
+ if(tab==="edit")vehSyncLayerEdit();
+ if(tab==="photos")vehRenderPhotos()}
+function vehSetView(view){
+ vehViewMode=view;
+ var grid=$("vehEditorGrid");if(grid)grid.dataset.view=view;
+ document.querySelectorAll("[data-veh-view]").forEach(function(b){b.classList.toggle("on",b.dataset.vehView===view)});
+ var pv=$("vehPanelsView");if(pv)pv.hidden=view!=="panels";
+ if(view==="panels")vehRenderPanels();
+ setTimeout(function(){vehFit();draw()},30)}
+function vehLayerThumb(o){
+ if(o.type==="image"&&o.src)return o.src;
+ if(o.kind==="petal-frame")return composite().toDataURL("image/jpeg",.55);
+ return ""}
+function vehRenderLayers(){
+ var box=$("vehLayerList");if(!box)return;
+ objs.forEach(vehEnsureLayer);
+ $("vehLayerCount").textContent="· "+(objs.length+1);
+ box.innerHTML="";
+ for(var idx=objs.length-1;idx>=0;idx--)(function(i){
+  var o=objs[i],row=document.createElement("div");
+  row.className="veh-layer-row"+(i===selObj?" on":"")+(vehLayerStranded(o)?" stranded":"");
+  row.setAttribute("role","button");row.tabIndex=0;
+  var thumb=o.type==="image"&&o.src?'<img class="veh-layer-thumb" alt="" src="'+o.src+'">':'<span class="veh-layer-thumb"></span>';
+  var meta=(o.kind==="petal-frame"?("Frame · "+Math.round((o.frame||{}).thickness||62)+"px · petals "+Math.round(((o.frame||{}).petalDensity||1)*100)+"%"):
+   ((o.panelIsland||o.panel||(o.noClip?"No clip":"Whole car"))+" · "+Math.round(objBox(o).w)+"×"+Math.round(objBox(o).h)+" · "+Math.round(o.rot||0)+"°"))+
+   (vehLayerStranded(o)?" · clipped invisible":"");
+  row.innerHTML=thumb+'<span><span class="veh-layer-name">'+vehEsc(o.name||objName(o))+'</span><span class="veh-layer-meta">'+vehEsc(meta)+'</span></span>';
+  var eye=document.createElement("button");eye.type="button";eye.className="btn veh-icon-btn";eye.textContent=o.visible===false?"Show":"Hide";
+  eye.title=o.visible===false?"Show layer":"Hide layer";
+  eye.onclick=function(e){e.stopPropagation();o.visible=o.visible===false;renderObjs()};
+  var lock=document.createElement("button");lock.type="button";lock.className="btn veh-icon-btn";lock.textContent=o.locked?"Unlock":"Lock";
+  lock.onclick=function(e){e.stopPropagation();o.locked=!o.locked;renderObjs()};
+  row.appendChild(eye);row.appendChild(lock);
+  row.onclick=function(){selObj=i;if(o.type==="image")vehPiece=o;setTool("move");renderObjs();vehSetTab("edit")};
+  row.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();row.click()}};
+  box.appendChild(row)})(idx);
+ var base=document.createElement("div");base.className="veh-layer-row";
+ base.innerHTML='<span class="veh-layer-thumb"></span><span><span class="veh-layer-name">Paint base</span><span class="veh-layer-meta">Brush, fill and panel paint</span></span>';
+ var beye=document.createElement("button");beye.type="button";beye.className="btn veh-icon-btn";beye.textContent=vehBaseVisible?"Hide":"Show";
+ beye.onclick=function(){vehBaseVisible=!vehBaseVisible;texDirty=true;draw();renderObjs()};
+ var bedit=document.createElement("button");bedit.type="button";bedit.className="btn veh-icon-btn";bedit.textContent="Paint";
+ bedit.onclick=function(){vehSetTab("design");setTool("brush")};
+ base.appendChild(beye);base.appendChild(bedit);box.appendChild(base);
+ var st=$("vehLayerStatus");
+ if(st)st.textContent=objs.length?objs.length+" editable layer"+(objs.length>1?"s":"")+" · top first in Layers":"Layers stay editable — drag, stretch, reorder."}
+function vehFillPanelSelect(sel,value,includeFull){
+ if(!sel)return;var cur=value||sel.value;sel.innerHTML="";
+ vehPanelOptions().forEach(function(op){
+  if(!includeFull&&(op.value==="full"||op.value==="none"))return;
+  var o=document.createElement("option");o.value=op.value;o.textContent=op.label;sel.appendChild(o)});
+ sel.value=cur;if(sel.selectedIndex<0)sel.selectedIndex=0}
+function vehSyncLayerEdit(){
+ var o=objs[selObj],empty=$("vehLayerEditEmpty"),body=$("vehLayerEditBody");
+ if(!empty||!body)return;
+ empty.hidden=!!o;body.hidden=!o;if(!o)return;
+ vehEnsureLayer(o);
+ if(document.activeElement!==$("vehLayerName"))$("vehLayerName").value=o.name||objName(o);
+ vehFillPanelSelect($("vehLayerPanel"),vehLayerPanelValue(o),true);
+ $("vehLayerFit").value=o.fit||"cutout";$("vehLayerFit").disabled=o.type!=="image"||o.kind==="petal-frame";
+ $("vehLayerRescue").hidden=!vehLayerStranded(o);
+ $("vehFrameControls").hidden=o.kind!=="petal-frame";
+ if(o.kind==="petal-frame"){
+  var fr=o.frame||{thickness:62,petalSize:1,petalDensity:1};
+  $("vehFrameThickness").value=fr.thickness;$("vehFrameThicknessOut").textContent=Math.round(fr.thickness)+"px";
+  $("vehFramePetalSize").value=Math.round(fr.petalSize*100);$("vehFramePetalSizeOut").textContent=Math.round(fr.petalSize*100)+"%";
+  $("vehFramePetalDensity").value=Math.round(fr.petalDensity*100);$("vehFramePetalDensityOut").textContent=Math.round(fr.petalDensity*100)+"%"}
+ var b=objBox(o);
+ [["vehLayerX",Math.round(o.x-b.w/2)],["vehLayerY",Math.round(o.y-b.h/2)],["vehLayerW",Math.round(b.w)],["vehLayerH",Math.round(b.h)]].forEach(function(pair){
+  if(document.activeElement!==$(pair[0]))$(pair[0]).value=pair[1]});
+ $("vehLayerStretchW").value=Math.max(16,Math.min(1024,Math.round(b.w)));$("vehLayerStretchWOut").textContent=Math.round(b.w)+"px";
+ $("vehLayerStretchH").value=Math.max(16,Math.min(1024,Math.round(b.h)));$("vehLayerStretchHOut").textContent=Math.round(b.h)+"px";
+ $("vehLayerRotate").value=Math.round(o.rot||0);$("vehLayerRotateOut").textContent=Math.round(o.rot||0)+"°";
+ $("vehLayerOpacity").value=Math.round((o.opacity==null?1:o.opacity)*100);$("vehLayerOpacityOut").textContent=Math.round((o.opacity==null?1:o.opacity)*100)+"%";
+ $("vehLayerFlipX").checked=!!o.flip;$("vehLayerFlipY").checked=!!o.flipY;
+ $("vehLayerFeather").checked=!!o.feather;$("vehLayerVisible").checked=o.visible!==false;$("vehLayerLocked").checked=!!o.locked;
+ var crop=o.crop&&o.natW?o.crop:{x:0,y:0,w:o.natW||1,h:o.natH||1},nw=o.natW||crop.w,nh=o.natH||crop.h;
+ [["vehLayerCropL",crop.x/nw*100],["vehLayerCropT",crop.y/nh*100],
+  ["vehLayerCropR",(nw-crop.x-crop.w)/nw*100],["vehLayerCropB",(nh-crop.y-crop.h)/nh*100]].forEach(function(pair){
+  $(pair[0]).value=Math.max(0,Math.min(85,Math.round(pair[1])));
+  $(pair[0]+"Out").textContent=Math.round(pair[1])+"%"});
+ $("vehLayerCropControls").style.display=o.type==="image"&&o.kind!=="petal-frame"?"":"none"}
+function vehRenderPhotos(){
+ var grid=$("vehPhotoGrid");if(!grid)return;
+ vehFillPanelSelect($("vehPhotoPanel"),$("vehPhotoPanel").value||"full",true);
+ grid.innerHTML="";
+ vehPhotos.forEach(function(p){
+  var b=document.createElement("button");b.type="button";b.className="veh-photo-card";
+  b.innerHTML='<img alt="" src="'+p.src+'"><span>'+vehEsc(p.name)+'</span>';
+  b.onclick=function(){vehAddPhotoData(p.name,p.src,p.w,p.h,$("vehPhotoPanel").value,p.originalSrc)};
+  grid.appendChild(b)});
+ $("vehPhotoEmpty").hidden=!!vehPhotos.length}
+function vehRenderPanels(){
+ var box=$("vehPanelsGrid");if(!box)return;
+ buildGuideData();
+ var islands=(model&&model.panelIslands?model.panelIslands.slice():[]).sort(function(a,b){return b.area-a.area}).slice(0,10);
+ box.innerHTML="";
+ if(!islands.length){box.innerHTML='<p class="small">Load a vehicle first.</p>';return}
+ var comp=composite();
+ islands.forEach(function(p){
+  var b=p.bbox,sw=Math.max(1,b[2]-b[0]),sh=Math.max(1,b[3]-b[1]),rot=p.uprightRot||0;
+  var fig=document.createElement("figure");fig.className="veh-panel-fig";
+  var cv=document.createElement("canvas");
+  cv.width=Math.round(Math.abs(rot)===90?sh:sw);cv.height=Math.round(Math.abs(rot)===90?sw:sh);
+  var c=cv.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,cv.width,cv.height);
+  c.save();c.translate(cv.width/2,cv.height/2);c.rotate(rot*Math.PI/180);
+  c.beginPath();c.rect(-sw/2,-sh/2,sw,sh);c.clip();
+  c.translate(-(b[0]+b[2])/2,-(b[1]+b[3])/2);
+  if(p.path){c.save();c.clip(p.path);c.drawImage(comp,0,0);c.restore()}else c.drawImage(comp,0,0);
+  c.restore();
+  var cap=document.createElement("figcaption");
+  cap.innerHTML="<b>"+vehEsc(p.label)+"</b><span>upright, as on the car</span>";
+  fig.appendChild(cv);fig.appendChild(cap);box.appendChild(fig)})}
+function vehSchedulePanels(){
+ if(vehViewMode!=="panels")return;
+ clearTimeout(vehPanelsTimer);vehPanelsTimer=setTimeout(vehRenderPanels,120)}
+function vehMoveLayer(delta,edge){
+ var o=objs[selObj];if(!o)return;
+ pushHist(edge==="top"?"Brought layer to top":edge==="bottom"?"Sent layer to bottom":"Reordered layer");
+ objs.splice(selObj,1);
+ var ni=edge==="top"?objs.length:edge==="bottom"?0:Math.max(0,Math.min(objs.length,selObj+delta));
+ objs.splice(ni,0,o);selObj=ni;renderObjs()}
+function vehRasterizeLayer(o){
+ var b=objBox(o),cv=document.createElement("canvas");
+ cv.width=Math.max(1,Math.round(b.w));cv.height=Math.max(1,Math.round(b.h));
+ var c=cv.getContext("2d"),copy=JSON.parse(JSON.stringify(o,function(k,v){return k==="img"?undefined:v}));
+ copy.x=cv.width/2;copy.y=cv.height/2;copy.rot=0;copy.img=o.img;copy.visible=true;
+ drawObjTo(c,copy);
+ return cv.toDataURL("image/webp",.92).indexOf("data:image/webp")===0?cv.toDataURL("image/webp",.92):cv.toDataURL("image/png")}
+function vehExportEditable(){
+ var layers=objs.map(function(o){
+  vehEnsureLayer(o);var b=objBox(o);
+  return{id:o.id,name:o.name||objName(o),kind:o.kind,frame:o.frame,spaceFrame:!!o.spaceFrame,photo:o.type==="image"?"upload":"text",
+   dataUrl:o.type==="image"?vehRasterizeLayer(o):undefined,
+   panel:o.panelIsland||o.panel||(o.noClip?"none":"full"),
+   x:Math.round(o.x-b.w/2),y:Math.round(o.y-b.h/2),w:Math.round(b.w),h:Math.round(b.h),
+   rotation:Math.round(o.rot||0),flipX:!!o.flip,flipY:!!o.flipY,opacity:o.opacity==null?1:o.opacity,
+   fit:o.fit||"stretch",frozen:!!o.frozen,feather:!!o.feather,visible:o.visible!==false,locked:!!o.locked,
+   crop:{l:0,t:0,r:1,b:1},text:o.text,font:o.font,size:o.size,color:o.color,outline:o.outline,outlineW:o.outlineW}});
+ var data={format:"kaunji-uv-editor-project",exportedAt:new Date().toISOString(),version:1,
+  name:vehDesignName||("Vehicle "+(curId||"")+" design"),vehicle:curId,baseColor:$("vehBaseColor")?$("vehBaseColor").value:"#191970",
+  petals:vehPetalsOverlay,edgeGlow:vehEdgeGlow,layers:layers,frameSeeded:true,
+  skinStudio:Object.assign({vehicle:curId,savedAt:new Date().toISOString()},vehEditableState(0))};
+ var blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="saur-vehicle-"+(curId||"paintjob")+"-uv-project.json";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+ status("Editable project exported — import it back anytime and every layer returns.")}
+function vehImportSpaceProject(j){
+ var layers=Array.isArray(j.layers)?j.layers:[];
+ if(j.vehicle&&j.vehicle!==curId&&SUPPORTED[j.vehicle]&&!j.skinStudio){
+  window.__vehPendingProject={spaceProject:j};try{localStorage.setItem("saur-vehicle-selected",String(j.vehicle))}catch(e){}
+  var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+j.vehicle;status("Loading vehicle "+j.vehicle+" with your project…");return}
+ pushHist("Import project");
+ if(j.skinStudio&&j.skinStudio.img){restore(j.skinStudio.img);vehApplyEditableState(j.skinStudio)}
+ else{
+  clipOff();ctx.fillStyle="#000";ctx.fillRect(0,0,1024,1024);
+  if(clipPath){clipOn();ctx.fillStyle=j.baseColor||"#191970";ctx.fillRect(0,0,1024,1024);clipOff()}
+  objs=[];selObj=-1;
+  layers.forEach(function(l){
+   if(!l||(!l.dataUrl&&l.kind!=="petal-frame"&&!l.text))return;
+   var o={id:l.id||vehLayerId(),name:l.name||"Layer",type:l.kind==="petal-frame"?"image":(l.text&&!l.dataUrl?"text":"image"),
+    kind:l.kind,frame:l.frame,spaceFrame:!!l.spaceFrame||l.kind==="petal-frame",text:l.text||"",src:l.dataUrl,originalSrc:l.dataUrl,
+    x:(+l.x||0)+(+l.w||200)/2,y:(+l.y||0)+(+l.h||200)/2,w:+l.w||200,h:+l.h||200,
+    size:l.size||90,font:l.font||"Arial",color:l.color||"#ffffff",outline:l.outline||"#000000",outlineW:l.outlineW||0,
+    rot:+l.rotation||0,opacity:l.opacity==null?1:l.opacity,flip:!!l.flipX,flipY:!!l.flipY,
+    fit:l.fit==="fill"?"fill":l.fit==="contain"?"contain":l.fit==="backdrop"?"backdrop":l.fit==="card"?"card":l.fit==="cutout"?"cutout":"stretch",
+    frozen:!!l.frozen,feather:!!l.feather,visible:l.visible!==false,locked:!!l.locked,white:false};
+   var panel=l.panel||"full";
+   if(panel==="full"||panel==="none")vehSetLayerPanel(o,panel,false);
+   else{
+    var island=model&&model.panelIslands?model.panelIslands.filter(function(p){return p.id===panel||p.label.toLowerCase()===String(panel).toLowerCase()})[0]:null;
+    if(island)vehSetLayerPanel(o,"island:"+island.id,false);
+    else if(model&&model.panelClips&&model.panelClips[panel])vehSetLayerPanel(o,"panel:"+panel,false);
+    else vehSetLayerPanel(o,"full",false)}
+   if(o.src){var im=new Image();im.onload=function(){o.img=im;o.natW=im.naturalWidth;o.natH=im.naturalHeight;
+     var cr=l.crop||{l:0,t:0,r:1,b:1};
+     o.crop={x:cr.l*o.natW,y:cr.t*o.natH,w:Math.max(1,(cr.r-cr.l)*o.natW),h:Math.max(1,(cr.b-cr.t)*o.natH)};
+     vehRememberPhoto(o.name,o.src,o.natW,o.natH,o.src);renderObjs()};im.src=o.src}
+   objs.push(o)});
+  selObj=objs.length?objs.length-1:-1;vehPiece=objs[selObj]&&objs[selObj].type==="image"?objs[selObj]:null;
+  renderObjs();markDirty()}
+ vehDesignName=j.name||vehDesignName;if($("vehDesignName"))$("vehDesignName").value=vehDesignName;
+ vehPetalsOverlay=!!j.petals;vehEdgeGlow=!!j.edgeGlow;
+ setTimeout(vehHealStranded,80);
+ status("Project imported — every layer is editable.")}
+function vehImportFile(f){
+ if(!f)return;
+ if(f.size>8500000){status("That project is too big to autosave here (limit about 8.5 MB).");return}
+ if(vehIsImageFile(f)){
+  var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+    pushHist("Import atlas");
+    var cv=document.createElement("canvas");cv.width=1024;cv.height=1024;
+    var c=cv.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,1024,1024);c.drawImage(im,0,0,1024,1024);
+    var src=cv.toDataURL("image/jpeg",.94);
+    clipOff();ctx.fillStyle="#000";ctx.fillRect(0,0,1024,1024);clipOn();ctx.fillStyle=MIDNIGHT;ctx.fillRect(0,0,1024,1024);clipOff();
+    objs=[];selObj=-1;
+    var o={type:"image",name:f.name.replace(/\.[^.]+$/,"")||"Imported atlas",text:"",src:src,originalSrc:src,
+     x:512,y:512,w:1024,h:1024,size:90,font:"Arial",color:"#fff",outline:"#000",outlineW:0,rot:0,opacity:1,
+     flip:false,flipY:false,fit:"stretch",frozen:true,visible:true,locked:false,natW:1024,natH:1024,crop:{x:0,y:0,w:1024,h:1024}};
+    o.img=new Image();o.img.onload=function(){renderObjs()};o.img.src=src;
+    objs.push(o);selObj=0;vehPiece=o;renderObjs();markDirty();
+    status("Atlas imported as one flattened full-car layer. Add photos over it, or import the editable project for separate layers.")};
+   im.src=rd.result};rd.readAsDataURL(f);return}
+ f.text().then(function(t){
+  var j;try{j=JSON.parse(t)}catch(e){status("That file is not a project I can read.");return}
+  if(j.project)j=j.project;if(j.uvEditorProject)j=j.uvEditorProject;
+  if(Array.isArray(j.layers)){vehImportSpaceProject(j);return}
+  if(j.img){
+   if(j.vehicle&&j.vehicle!==curId&&SUPPORTED[j.vehicle]){window.__vehPendingProject=j;
+    try{localStorage.setItem("saur-vehicle-selected",String(j.vehicle))}catch(e){}
+    var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+j.vehicle;status("Loading vehicle "+j.vehicle+" with your project…");return}
+   pushHist("Open project");restore(j.img);vehApplyEditableState(j);
+   status("Skin Studio project opened — images and text stay editable.");return}
+  status("That JSON is not an editable or Skin Studio vehicle project.")})
+ .catch(function(){status("Could not read that project file.")})}
+function vehInitLayerEditor(){
+ document.querySelectorAll("[data-veh-tab]").forEach(function(b){b.onclick=function(){vehSetTab(b.dataset.vehTab)}});
+ document.querySelectorAll("[data-veh-view]").forEach(function(b){b.onclick=function(){vehSetView(b.dataset.vehView)}});
+ $("vehUndoTop").onclick=function(){$("vehUndo").click()};
+ $("vehRedoTop").onclick=function(){$("vehRedo").click()};
+ $("vehExportEditable").onclick=vehExportEditable;
+ document.querySelectorAll("[data-veh-export-editable]").forEach(function(b){b.onclick=vehExportEditable});
+ $("vehImportFile").onchange=function(e){vehImportFile(e.target.files[0]);e.target.value=""};
+ $("vehAddTextLayer").onclick=function(){addObj({type:"text",name:"Text",text:"Text",x:512,y:512,size:64,
+  font:"'Arial Black',Arial,sans-serif",color:"#ffffff",outline:"#000000",outlineW:6,rot:0,opacity:1,flip:false,flipY:false,w:400,h:120,visible:true,locked:false,fit:"stretch"});vehSetTab("edit")};
+ $("vehAddPetalFrame").onclick=function(){
+  var existing=objs.filter(function(o){return o.kind==="petal-frame"})[0];
+  if(existing){selObj=objs.indexOf(existing);vehPiece=existing;setTool("move");renderObjs();vehSetTab("edit");return}
+  buildGuideData();
+  var island=model&&model.panelIslands?model.panelIslands.slice().sort(function(a,b){return b.area-a.area})[0]:null;
+  var b=island?island.bbox:[80,80,944,944];
+  var o={type:"image",kind:"petal-frame",name:"Cyan petal frame",text:"",frame:{thickness:62,petalSize:1,petalDensity:1},
+   x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,w:Math.max(80,b[2]-b[0]),h:Math.max(80,b[3]-b[1]),
+   size:90,font:"Arial",color:"#fff",outline:"#000",outlineW:0,rot:0,opacity:1,flip:false,flipY:false,
+   fit:"stretch",visible:true,locked:false,feather:false};
+  if(island)vehSetLayerPanel(o,"island:"+island.id,false);
+  addObj(o);vehSetTab("edit");status("Petal frame added — drag to move, scale or rotate it, thickness and petals are in Edit.")};
+ $("vehPhotoUpload").onchange=function(e){
+  Array.prototype.slice.call(e.target.files||[]).forEach(function(f){vehAddPhotoFile(f,$("vehPhotoPanel").value)});
+  e.target.value=""};
+ function selected(){return objs[selObj]}
+ function bind(id,fn,event){var el=$(id);if(el)el.addEventListener(event||"input",function(){var o=selected();if(o){fn(o,this);renderObjs()}})}
+ bind("vehLayerName",function(o,el){o.name=el.value});
+ bind("vehLayerPanel",function(o,el){vehSetLayerPanel(o,el.value,true);status("Clip panel changed.")},"change");
+ bind("vehLayerFit",function(o,el){o.fit=el.value},"change");
+ bind("vehFrameThickness",function(o,el){o.frame=o.frame||{};o.frame.thickness=+el.value});
+ bind("vehFramePetalSize",function(o,el){o.frame=o.frame||{};o.frame.petalSize=+el.value/100});
+ bind("vehFramePetalDensity",function(o,el){o.frame=o.frame||{};o.frame.petalDensity=+el.value/100});
+ bind("vehLayerX",function(o,el){var b=objBox(o);o.x=(+el.value||0)+b.w/2});
+ bind("vehLayerY",function(o,el){var b=objBox(o);o.y=(+el.value||0)+b.h/2});
+ bind("vehLayerW",function(o,el){vehFreezeForStretch(o);o.w=Math.max(16,+el.value||16);if(o.type==="text")o.size=Math.max(12,Math.round(o.w/6))});
+ bind("vehLayerH",function(o,el){vehFreezeForStretch(o);o.h=Math.max(16,+el.value||16)});
+ bind("vehLayerStretchW",function(o,el){vehFreezeForStretch(o);o.w=Math.max(16,+el.value||16)});
+ bind("vehLayerStretchH",function(o,el){vehFreezeForStretch(o);o.h=Math.max(16,+el.value||16)});
+ bind("vehLayerRotate",function(o,el){o.rot=vehSnapQuarter(+el.value);el.value=o.rot});
+ bind("vehLayerOpacity",function(o,el){o.opacity=+el.value/100});
+ bind("vehLayerFlipX",function(o,el){o.flip=el.checked},"change");
+ bind("vehLayerFlipY",function(o,el){o.flipY=el.checked},"change");
+ bind("vehLayerFeather",function(o,el){o.feather=el.checked},"change");
+ bind("vehLayerVisible",function(o,el){o.visible=el.checked},"change");
+ bind("vehLayerLocked",function(o,el){o.locked=el.checked},"change");
+ [["vehLayerCropL","l"],["vehLayerCropT","t"],["vehLayerCropR","r"],["vehLayerCropB","b"]].forEach(function(pair){
+  bind(pair[0],function(o,el){
+   if(!vehEnsureCrop(o))return;
+   var v=Math.max(0,Math.min(85,+el.value))/100;
+   if(pair[1]==="l"){var right=o.crop.x+o.crop.w;o.crop.x=v*o.natW;o.crop.w=Math.max(o.natW*.05,right-o.crop.x)}
+   if(pair[1]==="r")o.crop.w=Math.max(o.natW*.05,o.natW*(1-v)-o.crop.x);
+   if(pair[1]==="t"){var bottom=o.crop.y+o.crop.h;o.crop.y=v*o.natH;o.crop.h=Math.max(o.natH*.05,bottom-o.crop.y)}
+   if(pair[1]==="b")o.crop.h=Math.max(o.natH*.05,o.natH*(1-v)-o.crop.y);
+   o.fit="stretch"})});
+ document.querySelectorAll("[data-veh-nudge]").forEach(function(b){b.onclick=function(){
+  var o=selected();if(!o)return;var p=b.dataset.vehNudge.split(",");o.x+=+p[0];o.y+=+p[1];renderObjs()}});
+ document.querySelectorAll("[data-veh-rot]").forEach(function(b){b.onclick=function(){
+  var o=selected();if(!o)return;o.rot=+b.dataset.vehRot;renderObjs()}});
+ $("vehLayerRescueBtn").onclick=function(){var o=selected();if(o)vehRescueLayer(o,false)};
+ $("vehLayerCropReset").onclick=function(){var o=selected();if(o&&vehEnsureCrop(o)){o.crop={x:0,y:0,w:o.natW,h:o.natH};renderObjs()}};
+ $("vehLayerCropCanvas").onclick=function(){var o=selected();if(o)vehEnterCrop(o)};
+ $("vehLayerRestoreOriginal").onclick=function(){
+  var o=selected();if(!o||o.type!=="image")return;
+  var src=o.originalSrc||o.src;
+  if(!src){status("No original photo saved for this layer — add it again from Photos.");return}
+  var im=new Image();im.onload=function(){
+   o.img=im;o.src=src;o.natW=im.naturalWidth;o.natH=im.naturalHeight;
+   o.crop={x:0,y:0,w:o.natW,h:o.natH};o.fit="cutout";o.frozen=false;o.feather=false;
+   var sc=Math.min(330/o.natW,320/o.natH,1);o.w=Math.max(16,Math.round(o.natW*sc));o.h=Math.max(16,Math.round(o.natH*sc));
+   if(vehLayerStranded(o))vehRescueLayer(o,false);renderObjs();
+   status("Original photo restored — transparent and unstretched.")};im.src=src};
+ $("vehLayerReplaceFile").onchange=function(e){
+  var f=e.target.files[0],o=selected();e.target.value="";if(!f||!o)return;
+  var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+    var orig=vehOriginalPhotoData(im),nim=new Image();
+    nim.onload=function(){o.img=nim;o.src=orig.src;o.originalSrc=orig.src;o.natW=orig.w;o.natH=orig.h;
+     o.crop={x:0,y:0,w:orig.w,h:orig.h};o.fit="cutout";o.frozen=false;vehRememberPhoto(f.name,orig.src,orig.w,orig.h,orig.src);renderObjs()};
+    nim.src=orig.src};im.src=rd.result};rd.readAsDataURL(f)};
+ $("vehLayerDuplicate").onclick=function(){var o=selected();if(o)vehDoPartAction("dup",o)};
+ $("vehLayerDelete").onclick=function(){var o=selected();if(o)vehDoPartAction("del",o)};
+ $("vehLayerForward").onclick=function(){vehMoveLayer(1)};
+ $("vehLayerBackward").onclick=function(){vehMoveLayer(-1)};
+ $("vehLayerTop").onclick=function(){vehMoveLayer(0,"top")};
+ $("vehLayerBottom").onclick=function(){vehMoveLayer(0,"bottom")};
+ $("vehDesignName").addEventListener("input",function(){vehDesignName=this.value;autosave()});
+ $("vehBaseColor").addEventListener("input",function(){
+  pushHist("Base fill");clipOn();ctx.globalAlpha=1;ctx.fillStyle=this.value;ctx.fillRect(0,0,1024,1024);clipOff();markDirty()});
+ $("vehPetalsOverlay").onchange=function(){vehPetalsOverlay=this.checked;texDirty=true;draw();autosave()};
+ $("vehEdgeGlow").onchange=function(){vehEdgeGlow=this.checked;texDirty=true;draw();autosave()};
+ vehSetTab("layers");vehSetView("split");vehRenderLayers();vehRenderPhotos()}
+
 function initCanvas(){
  canvas=$("vehCanvas");ctx=canvas.getContext("2d");fillAll("#000000");
  /* swatches: same palette as skin */
@@ -2667,19 +3472,23 @@ function initCanvas(){
       if(ed<handleTol&&ed<edgeDist){edgeDist=ed;nearEdge=edgePts[ei][0]}}
      if(nearEdge&&(cornerDist<edgeDist||Math.hypot(lx,ly-rotY2)<edgeDist))nearEdge=null}
     if(nearEdge){
-     pushHist((nearEdge==="l"||nearEdge==="r")?"Changed part width":"Changed part height");
+     if(o.locked){status("Layer is locked — unlock it in Layers or Edit.");return}
+     pushHist((nearEdge==="l"||nearEdge==="r")?"Changed part width":"Changed part height");vehFreezeForStretch(o);
      objDrag={kind:"resizeEdge",o:o,edge:nearEdge,ox:o.x,oy:o.y,ow:o.w,oh:o.h,rot:o.rot};
      renderObjs();return}
     if(nearRotate||cornerDist<handleTol){
-     pushHist(nearRotate?"Turned part":"Resized part");
+     if(o.locked){status("Layer is locked — unlock it in Layers or Edit.");return}
+     pushHist(nearRotate?"Turned part":"Resized part");if(!nearRotate)vehFreezeForStretch(o);
      objDrag={kind:nearRotate?"rotate":"resize",o:o,b:b,
       startDist:Math.max(10,Math.hypot(p.x-o.x,p.y-o.y)),
       startW:o.w,startH:o.h,startSize:o.size,
       startAngle:Math.atan2(p.y-o.y,p.x-o.x),startRot:o.rot};
      renderObjs();return}}
-   for(var i=objs.length-1;i>=0;i--){var oo=objs[i],bb=objBox(oo),ol=vehLocalPoint(oo,p);
+   for(var i=objs.length-1;i>=0;i--){var oo=objs[i];if(oo.visible===false)continue;var bb=objBox(oo),ol=vehLocalPoint(oo,p);
     if(Math.abs(ol.x)<bb.w/2+16&&Math.abs(ol.y)<bb.h/2+16){
-     selObj=i;if(oo.type==="image")vehPiece=oo;objDrag={kind:"move",o:oo,dx:p.x-oo.x,dy:p.y-oo.y};renderObjs();return}}
+     selObj=i;if(oo.type==="image")vehPiece=oo;
+     if(oo.locked){renderObjs();vehSetTab("edit");status("Layer is locked — unlock it to move.");return}
+     objDrag={kind:"move",o:oo,dx:p.x-oo.x,dy:p.y-oo.y};renderObjs();return}}
    for(var fi=vehFixedImages.length-1;fi>=0;fi--){var fr=vehFixedImages[fi];
     if(p.x>=fr.x&&p.x<=fr.x+fr.w&&p.y>=fr.y&&p.y<=fr.y+fr.h){
      vehFixedImages.splice(fi,1);
@@ -2784,7 +3593,11 @@ function initCanvas(){
     w:Math.abs(r.x1-r.x0),h:Math.abs(r.y1-r.y0)});return}
   if(tool==="lasso"&&selMode==="free"&&drawing){drawing=false;
    if(lassoPts.length>2)selClosed=true;syncSelUI();return}
-  drawing=false;objDrag=null;clipOff();texDirty=true;draw();renderHist()}
+  var movedObj=objDrag&&objDrag.kind==="move"?objDrag.o:null;
+  drawing=false;objDrag=null;clipOff();texDirty=true;draw();renderHist();
+  if(movedObj&&vehLayerStranded(movedObj))vehRescueLayer(movedObj,false);
+  else if(movedObj){var isl=vehIslandAt(movedObj.x,movedObj.y);
+   if(isl&&movedObj.panelIsland&&isl.id!==movedObj.panelIsland){movedObj.panelIsland=isl.id;movedObj.panel=null;renderObjs()}}}
  canvas.addEventListener("pointerup",endPointer);
  canvas.addEventListener("pointercancel",endPointer);
  vehInitSelUI();
@@ -2855,13 +3668,10 @@ function initCanvas(){
   if(!vehIsImageFile(f)){status("That isn't an image — drop a JPG, PNG or WebP.");return}
   var rd=new FileReader();rd.onload=function(){
    var im=new Image();im.onload=function(){
-    var sc=Math.min(1,640/Math.max(im.width,im.height));
-    addObj({type:"image",text:"",img:im,src:rd.result,
-     x:Math.max(0,Math.min(1024,px==null?512:px)),y:Math.max(0,Math.min(1024,py==null?512:py)),
-     w:Math.round(im.width*sc),h:Math.round(im.height*sc),size:90,font:"Arial",
-     color:"#ffffff",outline:"#000000",outlineW:0,rot:0,opacity:1,flip:false,white:false});
-    openAcc("veh-image");
-    $("vehFreeStatus").textContent="Drag to move · corner to resize · top handle to turn · Fix in place paints it on."};
+    var orig=vehOriginalPhotoData(im),panel=px==null?null:vehIslandAt(px,py);
+    vehAddPhotoData((f.name||"Photo").replace(/\.[^.]+$/,""),orig.src,orig.w,orig.h,panel?"island:"+panel.id:"full",orig.src);
+    if(px!=null&&objs[selObj]){objs[selObj].x=px;objs[selObj].y=py;renderObjs()}
+    openAcc("veh-image")};
    im.onerror=function(){status("Could not read that image — try a JPG or PNG.")};
    im.src=rd.result};rd.readAsDataURL(f)}
  $("vehImg").onchange=function(e){addVehImageFile(e.target.files[0]);e.target.value=""};
@@ -2892,13 +3702,13 @@ function initCanvas(){
  function vehDropFiles(files,pt){
   var list=Array.prototype.slice.call(files||[]);
   if(!list.length)return;
+  var proj=list.filter(function(f){return/\.json$/i.test(f.name||"")||f.type==="application/json"})[0];
+  if(proj){vehImportFile(proj);return}
   var imgs=list.filter(vehIsImageFile);
-  if(!imgs.length){status("That isn't an image — drop a JPG, PNG or WebP.");return}
+  if(!imgs.length){status("Drop a photo, atlas image or project JSON.");return}
   if(list.length>imgs.length)status("Only image files were added.");
   var panel=pt?vehPanelAt(pt):null;
-  imgs.forEach(function(f,i){
-   if(panel&&i===0)setVehPanelImage(f,panel);
-   else addVehImageFile(f,pt?pt.x+i*36:null,pt?pt.y+i*36:null)})}
+  imgs.forEach(function(f,i){addVehImageFile(f,pt?pt.x+i*36:null,pt?pt.y+i*36:null)})}
  function vehDropZone(el,usePoint){
   if(!el)return;var depth=0;
   el.addEventListener("dragenter",function(e){e.preventDefault();depth++;el.classList.add("veh-drop-over")});
@@ -2943,7 +3753,7 @@ function initCanvas(){
   var src=panelImgSrc;
   if(!src){try{var cv=document.createElement("canvas");cv.width=panelImg.width;cv.height=panelImg.height;
    cv.getContext("2d").drawImage(panelImg,0,0);src=cv.toDataURL("image/png");panelImgSrc=src}catch(e){}}
-  var o={type:"image",text:"",panel:panelSel,src:src,
+  var o={type:"image",name:"Panel photo",text:"",panel:panelSel,src:src,originalSrc:src,fit:imgFit==="stretch"?"stretch":imgFit==="contain"?"contain":"fill",visible:true,locked:false,flipY:false,feather:false,
    x:(b[0]+b[2])/2+ +$("vehImgMoveX").value*2,y:(b[1]+b[3])/2+ +$("vehImgMoveY").value*2,
    w:dw,h:dh,size:90,font:"Arial",color:"#ffffff",outline:"#000000",outlineW:0,
    rot:vehSnapQuarter(+$("vehImgRotate").value),opacity:+$("vehImgOpacity").value/100,
@@ -2996,11 +3806,15 @@ function initCanvas(){
 
  /* history / undo / redo */
  $("vehUndo").onclick=function(){var e=hist.pop();if(!e)return;
-  redoStack.push({img:snapshot2(),label:curLabel,time:curTime});
-  curLabel=e.label;curTime=e.time;objs=[];selObj=-1;restore(e.img);renderObjs();renderHist()};
+  redoStack.push({img:snapshot2(),label:curLabel,time:curTime,state:vehHistState()});
+  curLabel=e.label;curTime=e.time;
+  if(e.state){restore(e.state.img);vehApplyEditableState(e.state)}else{objs=[];selObj=-1;restore(e.img)}
+  renderObjs();renderHist()};
  $("vehRedo").onclick=function(){var e=redoStack.pop();if(!e)return;
-  hist.push({img:snapshot2(),label:curLabel,time:curTime});
-  curLabel=e.label;curTime=e.time;objs=[];selObj=-1;restore(e.img);renderObjs();renderHist()};
+  hist.push({img:snapshot2(),label:curLabel,time:curTime,state:vehHistState()});
+  curLabel=e.label;curTime=e.time;
+  if(e.state){restore(e.state.img);vehApplyEditableState(e.state)}else{objs=[];selObj=-1;restore(e.img)}
+  renderObjs();renderHist()};
  $("vehLabels").onclick=function(){labelsOn=!labelsOn;this.classList.toggle("on",labelsOn);
   this.setAttribute("aria-pressed",labelsOn);draw()};
 
@@ -3033,11 +3847,7 @@ function initCanvas(){
   var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="saur-vehicle-"+(curId||"paintjob")+"-project.json";a.click()};
- $("vehProjectFile").onchange=function(e){var f=e.target.files[0];if(!f)return;
-  f.text().then(function(t){var j=JSON.parse(t);
-   if(j.img){if(j.vehicle&&j.vehicle!==curId&&SUPPORTED[j.vehicle]){window.__vehPendingProject=j;try{localStorage.setItem("saur-vehicle-selected",String(j.vehicle))}catch(e){}var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+j.vehicle;status("Loading vehicle "+j.vehicle+" with your project…");return}
-    pushHist("Open project");restore(j.img);vehApplyEditableState(j);
-    status("Project opened"+(j.vehicle?" (vehicle "+j.vehicle+")":"")+" — images/text still editable.")}}) };
+ $("vehProjectFile").onchange=function(e){vehImportFile(e.target.files[0]);e.target.value=""};
  function vehSavedList(){try{return JSON.parse(localStorage.getItem(vehSavedKey()||"")||"[]")}catch(e){return[]}}
 function renderVehSaved(){var box=$("vehSavedDesigns");if(!box)return;box.innerHTML="";vehSavedList().forEach(function(d,i){
  var row=document.createElement("div");row.className="saved-design";
@@ -3132,53 +3942,86 @@ $("vehShare").onclick=function(){if(!curId||!SUPPORTED[curId]){status("Pick a su
   if(e.key==="ArrowLeft"){$("vehEditorGrid").style.setProperty("--veh-preview-w",Math.min(560,w+16)+"px");draw()}
   if(e.key==="ArrowRight"){$("vehEditorGrid").style.setProperty("--veh-preview-w",Math.max(260,w-16)+"px");draw()}});
 
- /* preview controls: smooth animated moves, like skin */
- var viewAnim=0;
+/* preview controls: Space movement — damped orbit, release inertia,
+    wheel/pinch zoom glide, Hero/Left/Right/Top/Front/Rear views */
+ var viewAnim=0,vehTargetYaw=yaw,vehTargetPitch=pitch,vehTargetDist=dist,vehVelYaw=0,vehVelPitch=0,vehPreviewRaf=0;
+ function vehPreviewLoop(){
+  cancelAnimationFrame(vehPreviewRaf);
+  function step(){
+   var dy=((vehTargetYaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+   var dp=vehTargetPitch-pitch,dd=vehTargetDist-dist;
+   yaw+=dy*0.12+vehVelYaw;pitch+=dp*0.12+vehVelPitch;dist+=dd*0.14;
+   pitch=Math.max(-1.5,Math.min(1.5,pitch));
+   vehVelYaw*=0.95;vehVelPitch*=0.95;
+   draw();
+   if(Math.abs(dy)>0.0004||Math.abs(dp)>0.0004||Math.abs(dd)>0.002||Math.abs(vehVelYaw)>0.00004||Math.abs(vehVelPitch)>0.00004)
+    vehPreviewRaf=requestAnimationFrame(step)}
+  vehPreviewRaf=requestAnimationFrame(step)}
  function animateView(ty,tp,td){
-  cancelAnimationFrame(viewAnim);
-  var sy=yaw,sp=pitch,sd=dist,t0=performance.now(),dur=420;
-  var dy=((ty-sy+Math.PI*3)%(Math.PI*2))-Math.PI; /* shortest way round */
-  function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
-   yaw=sy+dy*e;pitch=sp+(tp-sp)*e;if(td)dist=sd+(td-sd)*e;draw();
-   if(k<1)viewAnim=requestAnimationFrame(step)}
-  viewAnim=requestAnimationFrame(step)}
- function tapRotate(dir){ /* one tap = smooth 15 degrees */
+  vehTargetYaw=ty;vehTargetPitch=Math.max(-1.5,Math.min(1.5,tp));
+  if(td)vehTargetDist=Math.max(1.8,Math.min(16,td));
+  vehVelYaw=0;vehVelPitch=0;vehPreviewLoop()}
+ function tapRotate(dir){
   document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.remove("on")});
-  animateView(yaw+dir*Math.PI/12,pitch,null)}
+  animateView(vehTargetYaw+dir*Math.PI/12,vehTargetPitch,null)}
  $("vehRotLeft").onclick=function(){tapRotate(-1)};
  $("vehRotRight").onclick=function(){tapRotate(1)};
  document.querySelectorAll("[data-vview]").forEach(function(b){b.onclick=function(){
   var v=b.dataset.vview,ty,tp;
   document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.toggle("on",x===b)});
   $("vehFocusNow").textContent=b.textContent+" view";
-  if(v==="side"){ty=0;tp=0.16}else if(v==="front"){ty=-Math.PI/2;tp=0.16}
+  if(v==="hero"){ty=-0.7;tp=0.32}
+  else if(v==="left"||v==="side"){ty=0;tp=0.16}
+  else if(v==="right"){ty=Math.PI;tp=0.16}
+  else if(v==="front"){ty=-Math.PI/2;tp=0.16}
   else if(v==="rear"){ty=Math.PI/2;tp=0.16}
   else if(v==="bottom"){ty=Math.PI/2;tp=-1.42}
   else{ty=Math.PI/2;tp=1.42}
   animateView(ty,tp,fitDistAt(ty,tp))}});
- $("vehZoomIn").onclick=function(){animateView(yaw,pitch,Math.max(1.8,dist*0.85))};
- $("vehZoomOut").onclick=function(){animateView(yaw,pitch,Math.min(16,dist*1.18))};
+ $("vehZoomIn").onclick=function(){animateView(vehTargetYaw,vehTargetPitch,Math.max(1.8,vehTargetDist*0.85))};
+ $("vehZoomOut").onclick=function(){animateView(vehTargetYaw,vehTargetPitch,Math.min(16,vehTargetDist*1.18))};
  $("vehResetView").onclick=function(){
   document.querySelectorAll("[data-vview]").forEach(function(x){x.classList.remove("on")});
   $("vehFocusNow").textContent="3/4 view";animateView(-0.7,0.32,fitDistAt(-0.7,0.32))};
  $("vehSpin").onchange=function(){
   clearInterval(spinTimer);
-  if(this.checked)spinTimer=setInterval(function(){yaw+=0.03;draw()},50)};
- var g=$("vehGl"),drag=null;
- g.addEventListener("pointerdown",function(e){cancelAnimationFrame(viewAnim);drag={x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0};g.setPointerCapture(e.pointerId)});
- g.addEventListener("pointermove",function(e){if(!drag)return;
+  if(this.checked)spinTimer=setInterval(function(){vehTargetYaw+=0.03;yaw+=0.03;draw()},50)};
+ var g=$("vehGl"),drag=null,vehPointers=new Map(),vehPinchDist=0;
+ g.addEventListener("pointerdown",function(e){
+  cancelAnimationFrame(vehPreviewRaf);vehVelYaw=0;vehVelPitch=0;
+  vehPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(vehPointers.size===2){
+   var pts=Array.from(vehPointers.values());
+   vehPinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);drag=null}
+  else drag={x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0};
+  g.setPointerCapture(e.pointerId);g.style.cursor="grabbing"});
+ g.addEventListener("pointermove",function(e){
+  if(vehPointers.has(e.pointerId))vehPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(vehPointers.size===2){
+   var pts=Array.from(vehPointers.values());
+   var nd=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(vehPinchDist>0&&nd>0){
+    vehTargetDist=Math.max(1.8,Math.min(16,vehTargetDist*vehPinchDist/nd));vehPreviewLoop()}
+   vehPinchDist=nd;return}
+  if(!drag)return;
   var now=performance.now(),dt=Math.max(1,now-drag.t),dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  yaw+=dx*0.01;
-  pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*0.01));
+  vehTargetYaw+=dx*0.01;
+  vehTargetPitch=Math.max(-1.5,Math.min(1.5,vehTargetPitch+dy*0.01));
   drag.vx=drag.vx*0.65+(dx*0.01/dt)*0.35;drag.vy=drag.vy*0.65+(dy*0.01/dt)*0.35;
-  drag.x=e.clientX;drag.y=e.clientY;drag.t=now;draw()});
- function vehGlide(){if(!drag)return;var vx=drag.vx,vy=drag.vy,fresh=performance.now()-drag.t<90;drag=null;
-  if(fresh&&Math.hypot(vx,vy)>0.00035)animateView(yaw+vx*190,Math.max(-1.5,Math.min(1.5,pitch+vy*190)),null)}
+  drag.x=e.clientX;drag.y=e.clientY;drag.t=now;vehPreviewLoop()});
+ function vehGlide(e){
+  vehPointers.delete(e.pointerId);g.style.cursor="grab";
+  if(!drag)return;
+  var fresh=performance.now()-drag.t<90;
+  if(fresh&&Math.hypot(drag.vx,drag.vy)>0.00035){
+   vehVelYaw=drag.vx*16;vehVelPitch=drag.vy*16;vehPreviewLoop()}
+  drag=null}
  g.addEventListener("pointerup",vehGlide);
- g.addEventListener("pointercancel",function(){drag=null});
+ g.addEventListener("pointercancel",function(e){vehPointers.delete(e.pointerId);drag=null;g.style.cursor="grab"});
  g.addEventListener("wheel",function(e){e.preventDefault();
-  animateView(yaw,pitch,Math.max(1.8,Math.min(16,dist*(e.deltaY>0?1.1:0.9))))},{passive:false});
- syncObjUI();renderHist();
+  vehTargetDist=Math.max(1.8,Math.min(16,vehTargetDist*(e.deltaY>0?1.1:0.9)));
+  vehPreviewLoop()},{passive:false});
+ vehInitLayerEditor();syncObjUI();renderHist();
 }
 
 function initGl(){
@@ -3430,6 +4273,9 @@ async function loadVehicle(id){
   var vehRestored=false;
   if(window.__vehPendingProject&&window.__vehPendingProject.vehicle===id){var pp=window.__vehPendingProject;window.__vehPendingProject=null;vehRestored=true;restore(pp.img);vehApplyEditableState(pp);status("Project opened (vehicle "+id+") — images/text still editable.")}
   try{var sv=vehRestored?null:JSON.parse(localStorage.getItem(vehAutosaveKey(id)||"")||"null");if(sv&&sv.img){vehRestored=true;restore(sv.img);vehApplyEditableState(sv);status("Restored your autosaved design for vehicle "+id+" — images/text are still editable, drag to move. Template button resets.")}}catch(e){}
+  buildGuideData();vehRenderLayers();vehRenderPhotos();vehFillPanelSelect($("vehPhotoPanel"),"full",true);
+  if(window.__vehPendingProject&&window.__vehPendingProject.spaceProject){var sp=window.__vehPendingProject.spaceProject;window.__vehPendingProject=null;vehImportSpaceProject(sp)}
+  setTimeout(vehHealStranded,120);
   if(vehRestored){vehFit();draw();vehCanvasLoading(false);return}
   status("Vehicle "+id+" loaded · paintjob texture: "+meta.target+" · paint on canvas, preview updates live.");
   $("vehGlStatus").textContent="Drag or ← → to rotate · scroll to zoom";
