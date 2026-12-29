@@ -1510,6 +1510,12 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
 .veh-space-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .veh-view-switch,.veh-space-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .veh-view-switch .btn.on,.veh-tabs .btn.on{background:var(--accent);color:#fff9f2;border-color:var(--accent)}
+#vehEditor:not([hidden]){display:flex;flex-direction:column}
+#vehEditor>.sec-head{order:0}#vehEditor>.veh-space-bar{order:1}#vehEditor>.mini-bar{order:2}
+#vehEditor>.veh-editor-grid{order:3}#vehEditor>.creator{order:4;margin-top:12px}
+#vehEditor>.below-editor{order:5}#vehEditor>.veh-export-sec{order:6}
+.veh-import-btn{border:2px solid var(--accent)!important;color:var(--accent)!important;font-weight:800;background:var(--panel2)!important}
+.veh-import-btn:hover{background:var(--accent)!important;color:#fff9f2!important}
 .veh-space-note{color:var(--muted);font-size:12.5px}
 .veh-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 9px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
 .veh-tabs .btn{padding:8px 3px;font-size:13.5px}
@@ -1576,11 +1582,11 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
    <button class="btn on" type="button" data-veh-view="split">Split</button>
    <button class="btn" type="button" data-veh-view="3d">3D</button>
   </div>
-  <span class="veh-space-note" id="vehLayerStatus">Layers stay editable — drag, stretch, reorder.</span>
+  <span class="veh-space-note" id="vehLayerStatus">Import your Space project here — every photo stays a separate editable layer.</span>
   <div class="veh-space-actions">
    <button class="btn" type="button" id="vehUndoTop" title="Undo">Undo</button>
    <button class="btn" type="button" id="vehRedoTop" title="Redo">Redo</button>
-   <label class="btn" for="vehImportFile">Import</label>
+   <label class="btn veh-import-btn" for="vehImportFile" title="Import a Space editable project, Skin Studio project or atlas — layers stay customisable">Import project</label>
    <input type="file" id="vehImportFile" accept=".json,application/json,image/*" hidden>
    <button class="btn primary" type="button" id="vehExportEditable">Export project</button>
   </div>
@@ -1664,6 +1670,11 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
     <div class="veh-layer-card">
      <h3>Layers <span class="small" id="vehLayerCount"></span></h3>
      <p class="small">Top layer first. Tap a layer to edit it. Paint is the base layer.</p>
+     <div class="row">
+      <label class="btn veh-import-btn" for="vehImportFile">Import project</label>
+      <button class="btn primary" type="button" data-veh-export-editable>Export project</button>
+     </div>
+     <p class="small">Bring your Space project in here — all its photos arrive as separate layers you can move, stretch and reorder.</p>
      <div class="row">
       <button class="btn" type="button" id="vehAddPetalFrame">Add petal frame</button>
       <button class="btn" type="button" id="vehAddTextLayer">Add text</button>
@@ -2057,7 +2068,7 @@ var HIDEMAT={562:{cor:1}};
 /* these packs contain one wheel geometry only (game clones it): geom index + rear axle centre (raw y) */
 /* rear axle = wheel-arch centre measured from body side profile (front wheel centre: 551:1.29, 562:1.66, 560:1.66, 559:1.21) */
 var WHEEL={551:{g:0,rear:-1.6},562:{g:0,rear:-1.24},560:{g:14,rear:-1.4},559:{g:41,rear:-1.42}};
-function status(t){$("vehEdStatus").textContent=t}
+function status(t){$("vehEdStatus").textContent=t;var n=$("vehLayerStatus");if(n)n.textContent=t}
 function snapshot(){return composite().toDataURL("image/jpeg",0.85)}
 function fmtTime(t){var d=new Date(t);return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
 function renderHist(){var box=$("vehHist");if(!box)return;box.innerHTML="";
@@ -2152,7 +2163,7 @@ function vehApplyEditableState(sv){
  if(sv.panelSel!==undefined)panelSel=sv.panelSel;
  if(sv.patternSel)patternSel=sv.patternSel;
  setTool(vehPiece||selObj>=0?"move":(sv.tool&&TOOLNAMES[sv.tool]?sv.tool:"brush"));
- renderObjs();if(typeof buildPanelChips==="function")buildPanelChips();syncSelUI()}
+ renderObjs();vehRenderPhotos();if(typeof buildPanelChips==="function")buildPanelChips();syncSelUI()}
 function vehFlushAutosave(){if(!curId)return false;clearTimeout(saveTimer);var k=vehAutosaveKey(curId);if(!k)return false;
  for(var level=0;level<4;level++){
   try{var json=JSON.stringify(vehEditableState(level));
@@ -2936,7 +2947,7 @@ function vehLayerPanelValue(o){
  return o.noClip?"none":"full"}
 function vehSetLayerPanel(o,value,moveInto){
  if(!o)return;
- o.panel=null;o.panelIsland=null;o.noClip=false;
+ o.panel=null;o.panelIsland=null;o.noClip=false;o.panelGroup=null;o.spacePanel=null;
  if(value==="none")o.noClip=true;
  else if(value&&value.indexOf("island:")===0)o.panelIsland=value.slice(7);
  else if(value&&value.indexOf("panel:")===0)o.panel=value.slice(6);
@@ -2944,6 +2955,15 @@ function vehSetLayerPanel(o,value,moveInto){
 }
 function vehPanelClipFor(o){
  if(!o||o.noClip)return null;
+ if(o.panelGroup&&o.panelGroup.length&&model&&model.panelIslands){
+  var path=new Path2D(),bbox=[1024,1024,0,0],found=false;
+  o.panelGroup.forEach(function(id){
+   var isl=model.panelIslands.filter(function(p){return p.id===id})[0];
+   if(!isl||!isl.path)return;found=true;
+   try{path.addPath(isl.path)}catch(e){}
+   bbox[0]=Math.min(bbox[0],isl.bbox[0]);bbox[1]=Math.min(bbox[1],isl.bbox[1]);
+   bbox[2]=Math.max(bbox[2],isl.bbox[2]);bbox[3]=Math.max(bbox[3],isl.bbox[3])});
+  if(found)return{path:path,bbox:bbox}}
  if(o.panelIsland&&model&&model.panelIslands){
   for(var i=0;i<model.panelIslands.length;i++)if(model.panelIslands[i].id===o.panelIsland)return model.panelIslands[i]}
  if(o.panel&&model&&model.panelClips&&model.panelClips[o.panel])return model.panelClips[o.panel];
@@ -2975,10 +2995,10 @@ function vehRescueLayer(o,keepPanel){
  if(!o)return false;
  var island=vehIslandAt(o.x,o.y);
  if(!keepPanel&&island){
-  var oldPanel=o.panel,oldIsland=o.panelIsland,oldNo=o.noClip;
-  o.panel=null;o.panelIsland=island.id;o.noClip=false;
+  var oldPanel=o.panel,oldIsland=o.panelIsland,oldNo=o.noClip,oldGroup=o.panelGroup,oldSpace=o.spacePanel;
+  o.panel=null;o.panelIsland=island.id;o.noClip=false;o.panelGroup=null;o.spacePanel=null;
   if(vehLayerCoverage(o)>=0.2){renderObjs();status("Brought into view — now clipped to "+island.label+".");return true}
-  o.panel=oldPanel;o.panelIsland=oldIsland;o.noClip=oldNo}
+  o.panel=oldPanel;o.panelIsland=oldIsland;o.noClip=oldNo;o.panelGroup=oldGroup;o.spacePanel=oldSpace}
  var b=vehPanelBBoxFor(o);
  o.x=(b[0]+b[2])/2;o.y=(b[1]+b[3])/2;
  renderObjs();status("Brought this layer into view.");return true}
@@ -3138,7 +3158,7 @@ function vehRenderLayersNow(){
   row.setAttribute("role","button");row.tabIndex=0;
   var thumb=o.type==="image"&&o.src?'<img class="veh-layer-thumb" alt="" src="'+o.src+'">':'<span class="veh-layer-thumb"></span>';
   var meta=(o.kind==="petal-frame"?("Frame · "+Math.round((o.frame||{}).thickness||62)+"px · petals "+Math.round(((o.frame||{}).petalDensity||1)*100)+"%"):
-   ((o.panelIsland||o.panel||(o.noClip?"No clip":"Whole car"))+" · "+Math.round(objBox(o).w)+"×"+Math.round(objBox(o).h)+" · "+Math.round(o.rot||0)+"°"))+
+   ((o.spacePanel||o.panelIsland||o.panel||(o.noClip?"No clip":"Whole car"))+" · "+Math.round(objBox(o).w)+"×"+Math.round(objBox(o).h)+" · "+Math.round(o.rot||0)+"°"))+
    (vehLayerStranded(o)?" · clipped invisible":"");
   row.innerHTML=thumb+'<span><span class="veh-layer-name">'+vehEsc(o.name||objName(o))+'</span><span class="veh-layer-meta">'+vehEsc(meta)+'</span></span>';
   var eye=document.createElement("button");eye.type="button";eye.className="btn veh-icon-btn";eye.textContent=o.visible===false?"Show":"Hide";
@@ -3245,9 +3265,9 @@ function vehRasterizeLayer(o){
 function vehExportEditable(){
  var layers=objs.map(function(o){
   vehEnsureLayer(o);var b=objBox(o);
-  return{id:o.id,name:o.name||objName(o),kind:o.kind,frame:o.frame,spaceFrame:!!o.spaceFrame,photo:o.type==="image"?"upload":"text",
+  return{id:o.id,name:o.name||objName(o),kind:o.kind,frame:o.frame,spaceFrame:!!o.spaceFrame,photo:o.type==="image"?(o.photo||"upload"):"text",
    dataUrl:o.type==="image"?vehRasterizeLayer(o):undefined,
-   panel:o.panelIsland||o.panel||(o.noClip?"none":"full"),
+   panel:o.spacePanel||o.panelIsland||o.panel||(o.noClip?"none":"full"),
    x:Math.round(o.x-b.w/2),y:Math.round(o.y-b.h/2),w:Math.round(b.w),h:Math.round(b.h),
    rotation:Math.round(o.rot||0),flipX:!!o.flip,flipY:!!o.flipY,opacity:o.opacity==null?1:o.opacity,
    fit:o.fit||"stretch",frozen:!!o.frozen,feather:!!o.feather,visible:o.visible!==false,locked:!!o.locked,
@@ -3261,21 +3281,72 @@ function vehExportEditable(){
  a.download="saur-vehicle-"+(curId||"paintjob")+"-uv-project.json";a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
  status("Editable project exported — import it back anytime and every layer returns.")}
+
+function vehSpacePanelIslands(panel){
+ /* Space panels (left/right/hood/trunk/front/rear) are combined masks.
+    Site islands split e.g. side + rear quarter, so clip to the union of
+    every island belonging to that Space panel, exactly like the Space. */
+ if(!model||!model.panelIslands)return[];
+ buildGuideData();
+ var key=String(panel||"").toLowerCase().trim();
+ var want={
+  left:["side","body side","side skirt"],right:["side","body side","side skirt"],
+  side:["side","body side","side skirt"],hood:["hood","nose"],
+  trunk:["trunk","roof","top"],roof:["roof","trunk","top"],
+  front:["front bumper","front","nose"],rear:["rear bumper","rear","tail"],
+  "front bumper":["front bumper","front"],"rear bumper":["rear bumper","rear"]
+ }[key];
+ if(!want)return[];
+ var hits=model.panelIslands.filter(function(p){
+  var lab=p.label.toLowerCase().replace(/\s+\d+$/,"");
+  return want.indexOf(lab)>=0});
+ /* Ferrari 491 atlas: left side islands sit low (y>400), right side high.
+    Narrow side groups so a left photo can never spill onto the right. */
+ if((key==="left"||key==="right")&&hits.length>1){
+  var sided=hits.filter(function(p){
+   var cy=(p.bbox[1]+p.bbox[3])/2;
+   return key==="left"?cy>400:cy<400});
+  if(sided.length)hits=sided}
+ return hits}
 function vehImportSpaceProject(j){
  var layers=Array.isArray(j.layers)?j.layers:[];
- if(j.vehicle&&j.vehicle!==curId&&SUPPORTED[j.vehicle]&&!j.skinStudio){
-  window.__vehPendingProject={spaceProject:j};try{localStorage.setItem("saur-vehicle-selected",String(j.vehicle))}catch(e){}
-  var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+j.vehicle;status("Loading vehicle "+j.vehicle+" with your project…");return}
+ /* Space exports from the Kaunji editor carry no vehicle id: they are
+    Ferrari 491 projects. Never drop them onto whatever car is open. */
+ var targetVehicle=j.vehicle||(j.format==="kaunji-uv-editor-project"?491:null);
+ if(targetVehicle&&targetVehicle!==curId&&SUPPORTED[targetVehicle]){
+  window.__vehPendingProject={spaceProject:j};
+  try{localStorage.setItem("saur-vehicle-selected",String(targetVehicle))}catch(e){}
+  var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+targetVehicle;
+  status("Loading vehicle "+targetVehicle+" with your project — every layer will stay editable…");return}
+ if(!curId||!model){status("Pick vehicle 491 first, then Import project.");return}
  pushHist("Import project");
- if(j.skinStudio&&j.skinStudio.img){restore(j.skinStudio.img);vehApplyEditableState(j.skinStudio)}
+ /* A Space layer can reference a built-in photo with no dataUrl of its
+    own (e.g. Zero Two lying). Reuse the same photo's data from another
+    layer in the file instead of silently dropping that photo. */
+ var photoData={};
+ layers.forEach(function(l){if(l&&l.photo&&l.dataUrl&&!photoData[l.photo])photoData[l.photo]=l.dataUrl});
+ var missing=0,imported=0;
+ if(j.skinStudio&&j.skinStudio.img&&!layers.length){
+  restore(j.skinStudio.img);vehApplyEditableState(j.skinStudio);imported=objs.length}
  else{
   clipOff();ctx.fillStyle="#000";ctx.fillRect(0,0,1024,1024);
   if(clipPath){clipOn();ctx.fillStyle=j.baseColor||"#191970";ctx.fillRect(0,0,1024,1024);clipOff()}
-  objs=[];selObj=-1;
+  if($("vehBaseColor")&&j.baseColor)$("vehBaseColor").value=j.baseColor;
+  objs=[];selObj=-1;vehPiece=null;vehFixedImages=[];
+  /* Photos tray first, in project order, so every imported photo is
+     ready to place again from the Photos tab. */
+  var traySeen={};
+  layers.slice().reverse().forEach(function(l){
+   var src=l&&(l.dataUrl||photoData[l.photo]);
+   if(!src||traySeen[src])return;traySeen[src]=1;
+   vehRememberPhoto(l.name||"Photo",src,Math.max(1,Math.round(l.w||200)),Math.max(1,Math.round(l.h||200)),src)});
   layers.forEach(function(l){
-   if(!l||(!l.dataUrl&&l.kind!=="petal-frame"&&!l.text))return;
-   var o={id:l.id||vehLayerId(),name:l.name||"Layer",type:l.kind==="petal-frame"?"image":(l.text&&!l.dataUrl?"text":"image"),
-    kind:l.kind,frame:l.frame,spaceFrame:!!l.spaceFrame||l.kind==="petal-frame",text:l.text||"",src:l.dataUrl,originalSrc:l.dataUrl,
+   if(!l)return;
+   var src=l.dataUrl||photoData[l.photo]||null;
+   if(!src&&l.kind!=="petal-frame"&&!l.text)missing++;
+   var o={id:l.id||vehLayerId(),name:l.name||"Layer",type:l.kind==="petal-frame"?"image":(l.text&&!src?"text":"image"),
+    kind:l.kind,frame:l.frame,spaceFrame:!!l.spaceFrame||l.kind==="petal-frame",text:l.text||"",
+    photo:l.photo||"upload",src:src,originalSrc:src,
     x:(+l.x||0)+(+l.w||200)/2,y:(+l.y||0)+(+l.h||200)/2,w:+l.w||200,h:+l.h||200,
     size:l.size||90,font:l.font||"Arial",color:l.color||"#ffffff",outline:l.outline||"#000000",outlineW:l.outlineW||0,
     rot:+l.rotation||0,opacity:l.opacity==null?1:l.opacity,flip:!!l.flipX,flipY:!!l.flipY,
@@ -3284,21 +3355,33 @@ function vehImportSpaceProject(j){
    var panel=l.panel||"full";
    if(panel==="full"||panel==="none")vehSetLayerPanel(o,panel,false);
    else{
-    var island=model&&model.panelIslands?model.panelIslands.filter(function(p){return p.id===panel||p.label.toLowerCase()===String(panel).toLowerCase()})[0]:null;
-    if(island)vehSetLayerPanel(o,"island:"+island.id,false);
-    else if(model&&model.panelClips&&model.panelClips[panel])vehSetLayerPanel(o,"panel:"+panel,false);
-    else vehSetLayerPanel(o,"full",false)}
+    var group=vehSpacePanelIslands(panel);
+    if(group.length){
+     vehSetLayerPanel(o,"island:"+group[0].id,false);
+     o.panelGroup=group.map(function(g){return g.id});
+     o.spacePanel=panel}
+    else{
+     var island=model&&model.panelIslands?model.panelIslands.filter(function(p){return p.id===panel||p.label.toLowerCase()===String(panel).toLowerCase()})[0]:null;
+     if(island)vehSetLayerPanel(o,"island:"+island.id,false);
+     else if(model&&model.panelClips&&model.panelClips[panel])vehSetLayerPanel(o,"panel:"+panel,false);
+     else vehSetLayerPanel(o,"full",false)}}
    if(o.src){var im=new Image();im.onload=function(){o.img=im;o.natW=im.naturalWidth;o.natH=im.naturalHeight;
      var cr=l.crop||{l:0,t:0,r:1,b:1};
      o.crop={x:cr.l*o.natW,y:cr.t*o.natH,w:Math.max(1,(cr.r-cr.l)*o.natW),h:Math.max(1,(cr.b-cr.t)*o.natH)};
-     vehRememberPhoto(o.name,o.src,o.natW,o.natH,o.src);renderObjs()};im.src=o.src}
-   objs.push(o)});
+     renderObjs()};im.onerror=function(){status("One imported photo could not load — its layer is kept, use Replace photo in Edit.")};im.src=o.src}
+   objs.push(o);imported++});
   selObj=objs.length?objs.length-1:-1;vehPiece=objs[selObj]&&objs[selObj].type==="image"?objs[selObj]:null;
-  renderObjs();markDirty()}
+  setTool("move");renderObjs();markDirty()}
  vehDesignName=j.name||vehDesignName;if($("vehDesignName"))$("vehDesignName").value=vehDesignName;
  vehPetalsOverlay=!!j.petals;vehEdgeGlow=!!j.edgeGlow;
- setTimeout(vehHealStranded,80);
- status("Project imported — every layer is editable.")}
+ if($("vehPetalsOverlay"))$("vehPetalsOverlay").checked=vehPetalsOverlay;
+ if($("vehEdgeGlow"))$("vehEdgeGlow").checked=vehEdgeGlow;
+ vehRenderPhotos();
+ vehSetView("split");vehSetTab("layers");
+ var ed=$("vehEditor");if(ed&&ed.scrollIntoView)ed.scrollIntoView({behavior:"smooth",block:"start"});
+ autosave();
+ status("Project imported — "+imported+" separate editable layers with all their photos. Tap any layer in Layers to customise it."+
+  (missing?" "+missing+" photo had no image data in the file; its layer is kept for Replace photo.":""))}
 function vehImportFile(f){
  if(!f)return;
  if(f.size>8500000){status("That project is too big to autosave here (limit about 8.5 MB).");return}
