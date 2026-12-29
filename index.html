@@ -1516,6 +1516,15 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
 #vehEditor>.below-editor{order:5}#vehEditor>.veh-export-sec{order:6}
 .veh-import-btn{border:2px solid var(--accent)!important;color:var(--accent)!important;font-weight:800;background:var(--panel2)!important}
 .veh-import-btn:hover{background:var(--accent)!important;color:#fff9f2!important}
+#vehEditor .veh-space-bar{position:sticky;top:8px;z-index:40;box-shadow:var(--shadow-lift)}
+#vehEditor #vehMiniBar{position:static!important;transform:none!important}
+.veh-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:200;max-width:min(560px,92vw);
+ background:#2e2d2a;color:#faf9f5;border:1px solid var(--accent);border-radius:13px;padding:12px 16px;
+ font:600 14.5px 'Public Sans',system-ui,sans-serif;box-shadow:0 16px 40px rgba(43,38,32,.35);opacity:0;pointer-events:none;transition:.25s}
+.veh-toast.show{opacity:1;transform:translate(-50%,0)}
+.veh-toast.err{border-color:#b3542f;background:#3a2a22}
+.veh-panels-grid{grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))!important}
+.veh-panel-fig{cursor:pointer}.veh-panel-fig:hover{border-color:var(--accent)}
 .veh-space-note{color:var(--muted);font-size:12.5px}
 .veh-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 9px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
 .veh-tabs .btn{padding:8px 3px;font-size:13.5px}
@@ -1575,6 +1584,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
 </style>
 <section class="veh-editor" id="vehEditor" hidden>
  <div class="sec-head"><h2><b>2.</b> Design paintjob</h2></div>
+ <div class="veh-toast" id="vehToast" role="alert" aria-live="assertive"></div>
  <div class="veh-space-bar" aria-label="Vehicle editor views and project files">
   <div class="veh-view-switch" role="group" aria-label="Editor view">
    <button class="btn" type="button" data-veh-view="atlas">Atlas</button>
@@ -1584,8 +1594,6 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
   </div>
   <span class="veh-space-note" id="vehLayerStatus">Import your Space project here — every photo stays a separate editable layer.</span>
   <div class="veh-space-actions">
-   <button class="btn" type="button" id="vehUndoTop" title="Undo">Undo</button>
-   <button class="btn" type="button" id="vehRedoTop" title="Redo">Redo</button>
    <label class="btn veh-import-btn" for="vehImportFile" title="Import a Space editable project, Skin Studio project or atlas — layers stay customisable">Import project</label>
    <input type="file" id="vehImportFile" accept=".json,application/json,image/*" hidden>
    <button class="btn primary" type="button" id="vehExportEditable">Export project</button>
@@ -1797,10 +1805,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
       <label class="toggle"><input type="checkbox" id="vehEdgeGlow"> Panel edge glow</label>
      </div>
      <p class="small">Paint, colour, text, panel paint, recolour and history are below. Project import accepts editable, Skin Studio and atlas files.</p>
-     <div class="row">
-      <label class="btn" for="vehImportFile">Import project</label>
-      <button class="btn primary" type="button" data-veh-export-editable>Export project</button>
-     </div>
+     <p class="small">Use <b>Import project</b> / <b>Export project</b> in the bar at the top of the editor.</p>
     </div>
 
    <div class="acc panel tools-panel options-panel" data-acc="veh-options" data-open="false">
@@ -2031,9 +2036,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
     </div>
     <div class="row" style="margin-top:8px">
      <button class="btn primary" type="button" data-veh-export-editable>Export editable project</button>
-     <label class="btn" for="vehImportFile">Import project / atlas</label>
      <button class="btn" id="vehProject" type="button">Save Skin Studio project</button>
-     <label class="btn" for="vehProjectFile">Open project</label>
      <input type="file" id="vehProjectFile" accept=".json,application/json" hidden>
     </div>
     <p class="small" id="vehAutosaveStatus" aria-live="polite"></p><div class="saved-designs" id="vehSavedDesigns"></div>
@@ -2069,6 +2072,10 @@ var HIDEMAT={562:{cor:1}};
 /* rear axle = wheel-arch centre measured from body side profile (front wheel centre: 551:1.29, 562:1.66, 560:1.66, 559:1.21) */
 var WHEEL={551:{g:0,rear:-1.6},562:{g:0,rear:-1.24},560:{g:14,rear:-1.4},559:{g:41,rear:-1.42}};
 function status(t){$("vehEdStatus").textContent=t;var n=$("vehLayerStatus");if(n)n.textContent=t}
+var vehToastTimer=0;
+function vehToast(t,err){var el=$("vehToast");if(!el)return;el.textContent=t;
+ el.className="veh-toast show"+(err?" err":"");clearTimeout(vehToastTimer);
+ vehToastTimer=setTimeout(function(){el.className="veh-toast"},5200)}
 function snapshot(){return composite().toDataURL("image/jpeg",0.85)}
 function fmtTime(t){var d=new Date(t);return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
 function renderHist(){var box=$("vehHist");if(!box)return;box.innerHTML="";
@@ -2164,14 +2171,14 @@ function vehApplyEditableState(sv){
  if(sv.patternSel)patternSel=sv.patternSel;
  setTool(vehPiece||selObj>=0?"move":(sv.tool&&TOOLNAMES[sv.tool]?sv.tool:"brush"));
  renderObjs();vehRenderPhotos();if(typeof buildPanelChips==="function")buildPanelChips();syncSelUI()}
-function vehFlushAutosave(){if(!curId)return false;clearTimeout(saveTimer);var k=vehAutosaveKey(curId);if(!k)return false;
+function vehFlushAutosave(){if(!curId||!SUPPORTED[curId])return false;clearTimeout(saveTimer);var k=vehAutosaveKey(curId);if(!k)return false;
  for(var level=0;level<4;level++){
   try{var json=JSON.stringify(vehEditableState(level));
    if(json.length>4200000&&level<3)continue;
    localStorage.setItem(k,json);
    var st=$("vehAutosaveStatus");if(st)st.textContent="Autosaved "+fmtTime(Date.now())+" — refresh-safe, images stay editable.";return true}catch(e){}}
  var st2=$("vehAutosaveStatus");if(st2)st2.textContent="Autosave could not fit — use Save design / Save project file before closing.";return false}
-function autosave(){if(!curId)return;clearTimeout(saveTimer);saveTimer=setTimeout(vehFlushAutosave,450)}
+function autosave(){if(!curId||!SUPPORTED[curId])return;clearTimeout(saveTimer);saveTimer=setTimeout(vehFlushAutosave,450)}
 addEventListener("pagehide",vehFlushAutosave);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")vehFlushAutosave()});
 addEventListener("beforeunload",function(e){if(curId&&!vehFlushAutosave()){e.preventDefault();e.returnValue=""}});
@@ -3245,6 +3252,13 @@ function vehRenderPanels(){
   c.restore();
   var cap=document.createElement("figcaption");
   cap.innerHTML="<b>"+vehEsc(p.label)+"</b><span>upright, as on the car</span>";
+  fig.title="Tap to edit layers on this panel";
+  fig.onclick=function(){
+   for(var i=objs.length-1;i>=0;i--){
+    if(objs[i].panelIsland===p.id||(objs[i].panelGroup&&objs[i].panelGroup.indexOf(p.id)>=0)){
+     selObj=i;if(objs[i].type==="image")vehPiece=objs[i];setTool("move");break}}
+   vehSetView("split");vehSetTab(selObj>=0?"edit":"layers");renderObjs();
+   status(selObj>=0?"Editing "+(objs[selObj].name||"layer")+" on "+p.label+".":"No layer on "+p.label+" yet — add one from Photos.")};
   fig.appendChild(cv);fig.appendChild(cap);box.appendChild(fig)})}
 function vehSchedulePanels(){
  if(vehViewMode!=="panels")return;
@@ -3380,11 +3394,15 @@ function vehImportSpaceProject(j){
  vehSetView("split");vehSetTab("layers");
  var ed=$("vehEditor");if(ed&&ed.scrollIntoView)ed.scrollIntoView({behavior:"smooth",block:"start"});
  autosave();
- status("Project imported — "+imported+" separate editable layers with all their photos. Tap any layer in Layers to customise it."+
-  (missing?" "+missing+" photo had no image data in the file; its layer is kept for Replace photo.":""))}
+ var doneMsg="Project imported — "+imported+" separate editable layers with all their photos. Tap any layer in Layers to customise it."+
+  (missing?" "+missing+" photo had no image data in the file; its layer is kept for Replace photo.":"");
+ status(doneMsg);vehToast(doneMsg)}
 function vehImportFile(f){
- if(!f)return;
- if(f.size>8500000){status("That project is too big to autosave here (limit about 8.5 MB).");return}
+ if(!f){vehToast("No file chosen — tap Import project and pick your project JSON.",true);return}
+ status("Importing "+(f.name||"project")+"…");vehToast("Importing "+(f.name||"project")+"…");
+ if(f.size>8500000){status("That project is too big to autosave here (limit about 8.5 MB).");vehToast("That project is too big here (limit about 8.5 MB).",true);return}
+ try{vehImportFileInner(f)}catch(e){status("Import failed: "+e.message);vehToast("Import failed: "+e.message,true)}}
+function vehImportFileInner(f){
  if(vehIsImageFile(f)){
   var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
     pushHist("Import atlas");
@@ -3401,7 +3419,7 @@ function vehImportFile(f){
     status("Atlas imported as one flattened full-car layer. Add photos over it, or import the editable project for separate layers.")};
    im.src=rd.result};rd.readAsDataURL(f);return}
  f.text().then(function(t){
-  var j;try{j=JSON.parse(t)}catch(e){status("That file is not a project I can read.");return}
+  var j;try{j=JSON.parse(t)}catch(e){status("That file is not a project I can read.");vehToast("That file is not a project I can read.",true);return}
   if(j.project)j=j.project;if(j.uvEditorProject)j=j.uvEditorProject;
   if(Array.isArray(j.layers)){vehImportSpaceProject(j);return}
   if(j.img){
@@ -3410,13 +3428,11 @@ function vehImportFile(f){
     var lab=$("vehSelLabel");if(lab)lab.textContent="ID "+j.vehicle;status("Loading vehicle "+j.vehicle+" with your project…");return}
    pushHist("Open project");restore(j.img);vehApplyEditableState(j);
    status("Skin Studio project opened — images and text stay editable.");return}
-  status("That JSON is not an editable or Skin Studio vehicle project.")})
- .catch(function(){status("Could not read that project file.")})}
+  status("That JSON is not an editable or Skin Studio vehicle project.");vehToast("That JSON is not an editable vehicle project.",true)})
+ .catch(function(e){status("Could not read that project file: "+(e&&e.message||e));vehToast("Could not read that project file.",true)})}
 function vehInitLayerEditor(){
  document.querySelectorAll("[data-veh-tab]").forEach(function(b){b.onclick=function(){vehSetTab(b.dataset.vehTab)}});
  document.querySelectorAll("[data-veh-view]").forEach(function(b){b.onclick=function(){vehSetView(b.dataset.vehView)}});
- $("vehUndoTop").onclick=function(){$("vehUndo").click()};
- $("vehRedoTop").onclick=function(){$("vehRedo").click()};
  $("vehExportEditable").onclick=vehExportEditable;
  document.querySelectorAll("[data-veh-export-editable]").forEach(function(b){b.onclick=vehExportEditable});
  $("vehImportFile").onchange=function(e){vehImportFile(e.target.files[0]);e.target.value=""};
@@ -4157,7 +4173,7 @@ function drawGround(){
  gl.drawArrays(gl.TRIANGLE_FAN,0,sp.length/3);gl.deleteBuffer(buf);
 }
 function draw(){
- if(!gl||!model)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
+ if(!gl)return;if(!model){gl.clearColor(0.149,0.145,0.129,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
   var g=$("vehGl"),r=g.getBoundingClientRect(),dpr=Math.min(1.5,devicePixelRatio||1);
   var gw=Math.max(300,Math.round(r.width*dpr)),gh=Math.max(200,Math.round(r.height*dpr));
   if(g.width!==gw||g.height!==gh){g.width=gw;g.height=gh}gl.viewport(0,0,g.width,g.height);
@@ -4288,16 +4304,23 @@ function drawPartLabels(){
   o.fillStyle="#ffffff";o.fillText(part.label,lx,ly+0.5)});
 }
 function vehCanvasLoading(on){var el=$("vehCanvasLoading");if(el)el.classList.toggle("show",!!on);}
+var vehLoadToken=0;
 async function loadVehicle(id){
+ var myToken=++vehLoadToken;
+ if(curId&&curId!==id&&SUPPORTED[curId])vehFlushAutosave();
  curId=id;$("vehEditor").hidden=false;
  if(!SUPPORTED[id]){vehCanvasLoading(false);model=null;clipPath=null;
+  objs=[];selObj=-1;vehPiece=null;vehExitCrop();vehFixedImages=[];hist=[];redoStack=[];texDirty=true;
+  var oc0=$("vehObjCanvas");if(oc0)oc0.getContext("2d").clearRect(0,0,1024,1024);
+  if(gl){gl.clearColor(0.149,0.145,0.129,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+  vehRenderLayers();vehSyncLayerEdit();
   if(ctx){ctx.globalAlpha=1;ctx.fillStyle="#101827";ctx.fillRect(0,0,1024,1024);ctx.fillStyle="#ffb020";ctx.font="700 44px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("Vehicle "+id,512,470);ctx.fillStyle="#e8eef7";ctx.font="400 34px system-ui,sans-serif";ctx.fillText("is discontinued in SAUR",512,530);ctx.fillText("Pick a continued vehicle to design.",512,585)}
   var ov=$("vehOverlay");if(ov)ov.getContext("2d").clearRect(0,0,1024,1024);
   status("Vehicle "+id+" is discontinued — pick a continued vehicle.");return}
  vehCanvasLoading(true);
  status("Loading exact SAUR vehicle "+id+"…");
  try{
-  var res=await fetch("/vehicles/"+id+".b64");if(!res.ok)throw new Error(res.status);
+  var res=await fetch("/vehicles/"+id+".b64");if(myToken!==vehLoadToken)return;if(!res.ok)throw new Error(res.status);
   var b64=await res.text();var bin=atob(b64.trim());var gz=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)gz[i]=bin.charCodeAt(i);var buf=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   var dv=new DataView(buf),hlen=dv.getUint32(0,true);
   var meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hlen)));
@@ -4354,6 +4377,7 @@ async function loadVehicle(id){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);textures[t.name]=tx;}
+  if(myToken!==vehLoadToken)return;
   model={target:meta.target,geoms:geoms,textures:textures,uvGuide:uvGuide,half:half,bounds:{lo:lo,hi:hi,ctr:ctr,dim:dim,flip:flip}};
   model.parts=buildParts(rawGeoms,hide,meta.target,model.bounds,half,id);
   yaw=-0.7;pitch=0.32;dist=fitDist();
