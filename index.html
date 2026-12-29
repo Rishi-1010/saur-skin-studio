@@ -3074,6 +3074,7 @@ function vehAddPhotoData(name,src,w,h,panelValue,originalSrc){
   addObj(o);vehSetTab("edit");
   status("Original photo added — transparent, unstretched. Drag to move, stretch W/H in Edit.")};
  im.src=src}
+function vehIsImageFile(f){return f&&((f.type&&f.type.indexOf("image/")===0)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name||""))}
 function vehAddPhotoFile(f,panelValue){
  if(!vehIsImageFile(f)){status("That isn't an image — drop a JPG, PNG or WebP.");return}
  var rd=new FileReader();
@@ -3767,7 +3768,6 @@ function initCanvas(){
  $("vehFreeDelete").onclick=function(){if(selObj>=0){objs.splice(selObj,1);selObj=-1;renderObjs()}};
 
  /* image anywhere */
- function vehIsImageFile(f){return f&&((f.type&&f.type.indexOf("image/")===0)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name||""))}
  function addVehImageFile(f,px,py){
   if(!vehIsImageFile(f)){status("That isn't an image — drop a JPG, PNG or WebP.");return}
   var rd=new FileReader();rd.onload=function(){
