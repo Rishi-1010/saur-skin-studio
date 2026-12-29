@@ -2124,7 +2124,7 @@ function vehEditableState(level){
   selObj:selObj,pieceIndex:vehPiece?objs.indexOf(vehPiece):-1,cropMode:!!vehCropMode,
   fixedImages:(typeof vehFixedImages!=="undefined"?vehFixedImages:[]).slice(),
   tool:tool,lassoPts:JSON.parse(JSON.stringify(lassoPts||[])),selClosed:!!selClosed,selMode:selMode,
-  panelSel:panelSel,patternSel:patternSel,panelImgLayers:panelImgLayers,photos:vehPhotos.slice(0,18),baseVisible:vehBaseVisible,designName:vehDesignName,petalsOverlay:vehPetalsOverlay,edgeGlow:vehEdgeGlow,viewMode:vehViewMode}}
+  panelSel:panelSel,patternSel:patternSel,panelImgLayers:panelImgLayers,photos:vehPhotos.slice(0,[18,8,3,0][level||0]),baseVisible:vehBaseVisible,designName:vehDesignName,petalsOverlay:vehPetalsOverlay,edgeGlow:vehEdgeGlow,viewMode:vehViewMode}}
 function vehApplyEditableState(sv){
  objs=[];selObj=-1;vehPiece=null;vehExitCrop();
  (sv.objs||[]).forEach(function(o){var c=JSON.parse(JSON.stringify(o));
@@ -3122,7 +3122,12 @@ function vehLayerThumb(o){
  if(o.type==="image"&&o.src)return o.src;
  if(o.kind==="petal-frame")return composite().toDataURL("image/jpeg",.55);
  return ""}
+var vehLayersTimer=0;
 function vehRenderLayers(){
+ var box=$("vehLayerList");if(!box)return;
+ if(vehLayersTimer)return;
+ vehLayersTimer=setTimeout(function(){vehLayersTimer=0;vehRenderLayersNow()},70)}
+function vehRenderLayersNow(){
  var box=$("vehLayerList");if(!box)return;
  objs.forEach(vehEnsureLayer);
  $("vehLayerCount").textContent="· "+(objs.length+1);
@@ -3410,7 +3415,7 @@ function vehInitLayerEditor(){
  $("vehLayerTop").onclick=function(){vehMoveLayer(0,"top")};
  $("vehLayerBottom").onclick=function(){vehMoveLayer(0,"bottom")};
  $("vehDesignName").addEventListener("input",function(){vehDesignName=this.value;autosave()});
- $("vehBaseColor").addEventListener("input",function(){
+ $("vehBaseColor").addEventListener("change",function(){
   pushHist("Base fill");clipOn();ctx.globalAlpha=1;ctx.fillStyle=this.value;ctx.fillRect(0,0,1024,1024);clipOff();markDirty()});
  $("vehPetalsOverlay").onchange=function(){vehPetalsOverlay=this.checked;texDirty=true;draw();autosave()};
  $("vehEdgeGlow").onchange=function(){vehEdgeGlow=this.checked;texDirty=true;draw();autosave()};
