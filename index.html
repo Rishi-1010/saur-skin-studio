@@ -2440,7 +2440,12 @@ function vehFitZoom(){var w=$("vehStageWrap");if(!w||!w.clientWidth||!w.clientHe
 function setCanvasZoom(z,fit){vehAtFit=!!fit;canvasZoom=Math.max(.2,Math.min(3,z));var inner=$("vehStageInner"),label=$("vehCanvasZoomLabel"),fitBtn=$("vehCanvasZoomFit"),w=$("vehStageWrap");if(inner)inner.style.width=Math.floor(1024*canvasZoom)+"px";if(label)label.textContent=Math.round(canvasZoom*100)+"%";if(fitBtn)fitBtn.classList.toggle("on",vehAtFit);if(fit&&w){w.scrollTop=0;w.scrollLeft=0}}
 function vehFit(){setCanvasZoom(vehFitZoom(),true)}
 function composite(){if(!compCanvas){compCanvas=document.createElement("canvas");compCanvas.width=1024;compCanvas.height=1024}
- var c=compCanvas.getContext("2d");c.globalAlpha=1;c.fillStyle="#000";c.fillRect(0,0,1024,1024);
+ var c=compCanvas.getContext("2d");c.globalAlpha=1;c.globalCompositeOperation="source-over";c.fillStyle="#000";c.fillRect(0,0,1024,1024);
+ /* Opaque dark base inside the paintable UV panels, under every layer:
+    uncovered areas must read dark navy/black, never transparent showing
+    the model material colour through the preview texture. */
+ if(clipPath){c.save();c.clip(clipPath);
+  c.fillStyle=($("vehBaseColor")&&$("vehBaseColor").value)||"#04121c";c.fillRect(0,0,1024,1024);c.restore()}
  if(vehBaseVisible!==false)c.drawImage(canvas,0,0);
  var oc=$("vehObjCanvas");if(oc)c.drawImage(oc,0,0);
  if((vehPetalsOverlay||vehEdgeGlow)&&clipPath){
@@ -3172,9 +3177,9 @@ function vehRenderLayersNow(){
   row.innerHTML=thumb+'<span><span class="veh-layer-name">'+vehEsc(o.name||objName(o))+'</span><span class="veh-layer-meta">'+vehEsc(meta)+'</span></span>';
   var eye=document.createElement("button");eye.type="button";eye.className="btn veh-icon-btn";eye.textContent=o.visible===false?"Show":"Hide";
   eye.title=o.visible===false?"Show layer":"Hide layer";
-  eye.onclick=function(e){e.stopPropagation();o.visible=o.visible===false;renderObjs()};
+  eye.onclick=function(e){e.stopPropagation();pushHist(o.visible===false?"Showed layer":"Hid layer");o.visible=o.visible===false;renderObjs()};
   var lock=document.createElement("button");lock.type="button";lock.className="btn veh-icon-btn";lock.textContent=o.locked?"Unlock":"Lock";
-  lock.onclick=function(e){e.stopPropagation();o.locked=!o.locked;renderObjs()};
+  lock.onclick=function(e){e.stopPropagation();pushHist(o.locked?"Unlocked layer":"Locked layer");o.locked=!o.locked;renderObjs()};
   row.appendChild(eye);row.appendChild(lock);
   row.onclick=function(){selObj=i;if(o.type==="image")vehPiece=o;setTool("move");renderObjs();vehSetTab("edit")};
   row.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();row.click()}};
@@ -3348,6 +3353,7 @@ function vehImportSpaceProject(j){
   clipOff();ctx.fillStyle="#000";ctx.fillRect(0,0,1024,1024);
   if(clipPath){clipOn();ctx.fillStyle=j.baseColor||"#191970";ctx.fillRect(0,0,1024,1024);clipOff()}
   if($("vehBaseColor")&&j.baseColor)$("vehBaseColor").value=j.baseColor;
+  vehBaseVisible=true;
   objs=[];selObj=-1;vehPiece=null;vehFixedImages=[];
   /* Photos tray first, in project order, so every imported photo is
      ready to place again from the Photos tab. */
@@ -3456,7 +3462,14 @@ function vehInitLayerEditor(){
   Array.prototype.slice.call(e.target.files||[]).forEach(function(f){vehAddPhotoFile(f,$("vehPhotoPanel").value)});
   e.target.value=""};
  function selected(){return objs[selObj]}
- function bind(id,fn,event){var el=$(id);if(el)el.addEventListener(event||"input",function(){var o=selected();if(o){fn(o,this);renderObjs()}})}
+ function bind(id,fn,event){var el=$(id);if(!el)return;
+  el.addEventListener(event||"input",function(){var o=selected();if(!o)return;
+   /* One history checkpoint per edit session, before the first change,
+      so Undo removes only this edit — never the import before it. */
+   if(!el._vehHistPushed){pushHist("Edited layer");el._vehHistPushed=true}
+   fn(o,this);renderObjs()});
+  el.addEventListener("change",function(){el._vehHistPushed=false});
+  el.addEventListener("blur",function(){el._vehHistPushed=false})}
  bind("vehLayerName",function(o,el){o.name=el.value});
  bind("vehLayerPanel",function(o,el){vehSetLayerPanel(o,el.value,true);status("Clip panel changed.")},"change");
  bind("vehLayerFit",function(o,el){o.fit=el.value},"change");
@@ -3486,9 +3499,9 @@ function vehInitLayerEditor(){
    if(pair[1]==="b")o.crop.h=Math.max(o.natH*.05,o.natH*(1-v)-o.crop.y);
    o.fit="stretch"})});
  document.querySelectorAll("[data-veh-nudge]").forEach(function(b){b.onclick=function(){
-  var o=selected();if(!o)return;var p=b.dataset.vehNudge.split(",");o.x+=+p[0];o.y+=+p[1];renderObjs()}});
+  var o=selected();if(!o)return;pushHist("Moved layer");var p=b.dataset.vehNudge.split(",");o.x+=+p[0];o.y+=+p[1];renderObjs()}});
  document.querySelectorAll("[data-veh-rot]").forEach(function(b){b.onclick=function(){
-  var o=selected();if(!o)return;o.rot=+b.dataset.vehRot;renderObjs()}});
+  var o=selected();if(!o)return;pushHist("Turned layer");o.rot=+b.dataset.vehRot;renderObjs()}});
  $("vehLayerRescueBtn").onclick=function(){var o=selected();if(o)vehRescueLayer(o,false)};
  $("vehLayerCropReset").onclick=function(){var o=selected();if(o&&vehEnsureCrop(o)){o.crop={x:0,y:0,w:o.natW,h:o.natH};renderObjs()}};
  $("vehLayerCropCanvas").onclick=function(){var o=selected();if(o)vehEnterCrop(o)};
@@ -3680,7 +3693,10 @@ function initCanvas(){
     renderObjs();return}
    if(objDrag.kind==="pan"){$("vehStageWrap").scrollLeft=objDrag.sl-(e.clientX-objDrag.x);
     $("vehStageWrap").scrollTop=objDrag.st-(e.clientY-objDrag.y);return}
-   if(objDrag.kind==="move"){o.x=p.x-objDrag.dx;o.y=p.y-objDrag.dy}
+   if(objDrag.kind==="move"){
+    if(!objDrag.histPushed&&Math.hypot(p.x-objDrag.dx-o.x,p.y-objDrag.dy-o.y)>2){
+     pushHist("Moved layer");objDrag.histPushed=true}
+    o.x=p.x-objDrag.dx;o.y=p.y-objDrag.dy}
    else if(objDrag.kind==="resize"){
     var ratio=Math.max(0.12,Math.hypot(p.x-o.x,p.y-o.y)/objDrag.startDist);
     if(o.type==="text")o.size=Math.round(Math.min(420,Math.max(12,objDrag.startSize*ratio)));
