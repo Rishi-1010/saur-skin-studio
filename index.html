@@ -2445,7 +2445,8 @@ function composite(){if(!compCanvas){compCanvas=document.createElement("canvas")
  var oc=$("vehObjCanvas");if(oc)c.drawImage(oc,0,0);
  if((vehPetalsOverlay||vehEdgeGlow)&&clipPath){
   c.save();c.clip(clipPath);
-  if(vehEdgeGlow){c.strokeStyle="rgba(217,119,87,.45)";c.lineWidth=5;try{c.stroke(clipPath)}catch(e){}}
+  if(vehEdgeGlow){buildGuideData();var og=model&&model.guideData&&model.guideData.outline;
+   if(og){c.strokeStyle="rgba(34,211,238,.55)";c.lineWidth=2.5;c.lineJoin="round";try{c.stroke(og)}catch(e){}}}
   if(vehPetalsOverlay){var seed=2026;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
    for(var i=0;i<95;i++){var x=rnd()*1024,y=rnd()*1024,r=i<80?3+rnd()*4:7+rnd()*4;
     c.save();c.translate(x,y);c.rotate(rnd()*6.28);c.beginPath();c.moveTo(0,0);
