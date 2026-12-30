@@ -1612,8 +1612,8 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
      <button class="btn" id="vehFreeFlatten" type="button" disabled title="Paint it onto the vehicle">Fix in place</button>
      <button class="btn danger" id="vehFreeDelete" type="button" disabled>Delete</button>
     </div>
-    <input type="file" id="vehImg" accept="image/*" hidden>
-    <p class="small" id="vehFreeStatus" style="margin:9px 2px 0" aria-live="polite">Drag &amp; drop an image onto the canvas or preview, or paste one. Drop on a panel to place it there.</p>
+    <input type="file" id="vehImg" accept="image/*" multiple hidden>
+    <p class="small" id="vehFreeStatus" style="margin:9px 2px 0" aria-live="polite">Drag &amp; drop new image(s) anywhere in Vehicle Designing — atlas, panel, Panels or 3D — or paste with Ctrl+V. Each lands as its own editable layer.</p>
    </div>
    <div id="vehImgPanelPane" hidden>
     <div class="row" style="margin-top:10px;align-items:center">
@@ -1621,7 +1621,7 @@ body.model-mode .design-tabs{margin:6px 0 10px}body.model-mode .design-tabs butt
      <label class="btn primary" for="vehPanelImgFile">Upload image</label>
      <span class="small" id="vehPanelImgMeta"></span>
     </div>
-    <input type="file" id="vehPanelImgFile" accept="image/*" hidden>
+    <input type="file" id="vehPanelImgFile" accept="image/*" multiple hidden>
     <label class="f">Panel</label>
     <div class="zone-row" id="vehPanelChips"></div>
     <label class="f">Fit</label>
@@ -3064,7 +3064,7 @@ function vehRememberPhoto(name,src,w,h,originalSrc){
  for(var i=0;i<vehPhotos.length;i++)if(vehPhotos[i].src===src)return;
  vehPhotos.unshift({name:name||"Photo",src:src,originalSrc:originalSrc||src,w:w,h:h});
  vehPhotos=vehPhotos.slice(0,36);vehRenderPhotos()}
-function vehAddPhotoData(name,src,w,h,panelValue,originalSrc){
+function vehAddPhotoData(name,src,w,h,panelValue,originalSrc,dropX,dropY){
  var im=new Image();
  im.onload=function(){
   var maxW=330,maxH=320,sc=Math.min(maxW/w,maxH/h,1),lw=Math.max(16,Math.round(w*sc)),lh=Math.max(16,Math.round(h*sc));
@@ -3073,7 +3073,7 @@ function vehAddPhotoData(name,src,w,h,panelValue,originalSrc){
    rot:0,opacity:1,flip:false,flipY:false,white:false,fit:"cutout",visible:true,locked:false,feather:false,
    natW:w,natH:h,crop:{x:0,y:0,w:w,h:h}};
   vehSetLayerPanel(o,panelValue||"full",false);
-  var b=vehPanelBBoxFor(o);o.x=(b[0]+b[2])/2;o.y=(b[1]+b[3])/2;
+  var b=vehPanelBBoxFor(o);o.x=dropX==null?(b[0]+b[2])/2:dropX;o.y=dropY==null?(b[1]+b[3])/2:dropY;
   var island=o.panelIsland&&model&&model.panelIslands?model.panelIslands.filter(function(p){return p.id===o.panelIsland})[0]:null;
   if(island&&island.uprightRot)o.rot=island.uprightRot;
   vehRememberPhoto(name,src,w,h,originalSrc);
@@ -3453,9 +3453,7 @@ function vehPasteExactText(t){try{var j=JSON.parse(t);if(j.format!=="saur-veh-ex
 document.addEventListener("keydown",function(e){if(!document.body.classList.contains("vehicle-mode"))return;
  var tag=(e.target&&e.target.tagName)||"";if(/INPUT|TEXTAREA|SELECT/.test(tag)||e.target.isContentEditable)return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="c"){e.preventDefault();vehCopyExact(e.shiftKey)}
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="v"){var local=null;try{local=localStorage.getItem("saur-veh-exact-clipboard")}catch(err){}
-  if(local&&vehPasteExactText(local)){e.preventDefault();return}
-  if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(vehPasteExactText(t))e.preventDefault()}).catch(function(){})}});
+});
 function vehInitLayerEditor(){
  document.querySelectorAll("[data-veh-tab]").forEach(function(b){b.onclick=function(){vehSetTab(b.dataset.vehTab)}});
  document.querySelectorAll("[data-veh-view]").forEach(function(b){b.onclick=function(){vehSetView(b.dataset.vehView)}});
@@ -3808,12 +3806,11 @@ function initCanvas(){
   var rd=new FileReader();rd.onload=function(){
    var im=new Image();im.onload=function(){
     var orig=vehOriginalPhotoData(im),panel=px==null?null:vehIslandAt(px,py);
-    vehAddPhotoData((f.name||"Photo").replace(/\.[^.]+$/,""),orig.src,orig.w,orig.h,panel?"island:"+panel.id:"full",orig.src);
-    if(px!=null&&objs[selObj]){objs[selObj].x=px;objs[selObj].y=py;renderObjs()}
+    vehAddPhotoData((f.name||"Photo").replace(/\.[^.]+$/,""),orig.src,orig.w,orig.h,panel?"island:"+panel.id:"full",orig.src,px,py);
     openAcc("veh-image")};
    im.onerror=function(){status("Could not read that image — try a JPG or PNG.")};
    im.src=rd.result};rd.readAsDataURL(f)}
- $("vehImg").onchange=function(e){addVehImageFile(e.target.files[0]);e.target.value=""};
+ $("vehImg").onchange=function(e){Array.prototype.slice.call(e.target.files||[]).forEach(function(f,i){addVehImageFile(f,512+i*36,512+i*36)});e.target.value=""};
  /* image on panel */
  $("vehImgModeAny").onclick=function(){this.classList.add("on");$("vehImgModePanel").classList.remove("on");
   $("vehImgAnyPane").hidden=false;$("vehImgPanelPane").hidden=true};
@@ -3830,7 +3827,7 @@ function initCanvas(){
    $("vehPanelImgMeta").textContent=(f.name?f.name+" · ":"")+bm.width+"×"+bm.height;syncImgApply();
    status("Image ready for "+(panelSel||"panel")+" — frame it, then Apply.")})
   .catch(function(){status("Could not read that image — try a JPG or PNG.")})}
- $("vehPanelImgFile").onchange=function(e){setVehPanelImage(e.target.files[0]);e.target.value=""};
+ $("vehPanelImgFile").onchange=function(e){var fs=Array.prototype.slice.call(e.target.files||[]);if(fs.length===1)setVehPanelImage(fs[0]);else fs.forEach(function(f){vehAddPhotoFile(f,panelSel?"panel:"+panelSel:"full")});e.target.value=""};
  /* drag & drop + paste images: canvas (panel-aware), preview, image panes */
  function vehPanelAt(pt){
   if(!model||!model.panelClips)return null;
@@ -3857,14 +3854,20 @@ function initCanvas(){
    vehDropFiles(e.dataTransfer&&e.dataTransfer.files,usePoint?pos(e):null)})}
  vehDropZone($("vehStageWrap"),true);
  vehDropZone($("vehGlWrap"),false);
+ vehDropZone($("vehPanelsView"),false);
  vehDropZone($("vehImgAnyPane"),false);
  vehDropZone($("vehImgPanelPane"),false);
+ vehDropZone($("vehEditor"),false);
+ ["dragover","drop"].forEach(function(ev){document.addEventListener(ev,function(e){if(document.body.classList.contains("vehicle-mode"))e.preventDefault()})});
  document.addEventListener("paste",function(e){
   if(!document.body.classList.contains("vehicle-mode"))return;
   var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
   var items=(e.clipboardData&&e.clipboardData.items)||[],files=[];
   for(var i=0;i<items.length;i++)if(items[i].kind==="file"){var f=items[i].getAsFile();if(f)files.push(f)}
-  if(files.length){e.preventDefault();vehDropFiles(files,null)}});
+  if(files.length){e.preventDefault();vehDropFiles(files,null);return}
+  var txt=e.clipboardData&&e.clipboardData.getData("text/plain");
+  if(txt&&vehPasteExactText(txt)){e.preventDefault();return}
+  try{var local=localStorage.getItem("saur-veh-exact-clipboard");if(local&&vehPasteExactText(local))e.preventDefault()}catch(err){}});
  document.querySelectorAll("[data-vfit]").forEach(function(b){b.onclick=function(){
   imgFit=b.dataset.vfit;
   document.querySelectorAll("[data-vfit]").forEach(function(x){x.classList.toggle("on",x===b)})}});
